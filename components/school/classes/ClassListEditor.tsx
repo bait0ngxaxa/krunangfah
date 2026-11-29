@@ -1,11 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useClassList } from "./useClassList";
-import { SingleClassAdder, BulkClassAdder, ClassGroupList } from "./components";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { getSchoolClasses } from "@/lib/actions/school-setup.actions";
+import type { SchoolClassItem } from "@/types/school-setup.types";
+import { ClassTermEditor } from "./ClassTermEditor";
 import type { ClassListEditorProps } from "./types";
 
 export function ClassListEditor({
@@ -35,44 +34,17 @@ export function ClassListEditor({
             null,
         [academicYears, selectedAcademicYearId],
     );
-    const {
-        classes,
-        inputValue,
-        studentCountValue,
-        errorMsg,
-        bulkGrade,
-        bulkCount,
-        bulkStudentCount,
-        setInputValue,
-        setStudentCountValue,
-        setBulkGrade,
-        setBulkCount,
-        setBulkStudentCount,
-        handleAdd,
-        handleRemove,
-        handleUpdateStudentCount,
-        handleBulkAdd,
-    } = useClassList({
-        initialClasses: termClasses,
-        academicYearId: selectedAcademicYearId || undefined,
-        onUpdate: (updatedClasses) => {
-            setTermClasses(updatedClasses);
-            onUpdate?.(updatedClasses);
-        },
-    });
+    // A save that resolves after a term switch must not overwrite the new
+    // term's list with the old term's classes.
+    const activeYearIdRef = useRef(selectedAcademicYearId);
 
-    const [pendingDelete, setPendingDelete] = useState<{
-        id: string;
-        name: string;
-    } | null>(null);
-    const [isDeleting, setIsDeleting] = useState(false);
-
-    async function handleConfirmRemove() {
-        if (!pendingDelete) return;
-        setIsDeleting(true);
-        await handleRemove(pendingDelete.id, pendingDelete.name);
-        setIsDeleting(false);
-        setPendingDelete(null);
+    function handleTermClassesUpdate(
+        academicYearId: string,
+        updated: SchoolClassItem[],
+    ): void {
+        if (academicYearId !== activeYearIdRef.current) return;
+        setTermClasses(updated);
+        onUpdate?.(updated);
     }
 
     function handleAcademicYearChange(academicYearId: string): void {
@@ -98,6 +70,7 @@ export function ClassListEditor({
                 return;
             }
 
+            activeYearIdRef.current = academicYearId;
             setSelectedAcademicYearId(academicYearId);
             setTermClasses(result.data);
             onUpdate?.(result.data);
@@ -158,47 +131,14 @@ export function ClassListEditor({
                 </div>
             )}
 
-            {!readOnly && (
-                <SingleClassAdder
-                    inputValue={inputValue}
-                    studentCountValue={studentCountValue}
-                    onInputChange={setInputValue}
-                    onStudentCountChange={setStudentCountValue}
-                    onAdd={handleAdd}
-                />
-            )}
-
-            {!readOnly && (
-                <BulkClassAdder
-                    bulkGrade={bulkGrade}
-                    bulkCount={bulkCount}
-                    bulkStudentCount={bulkStudentCount}
-                    onGradeChange={setBulkGrade}
-                    onCountChange={setBulkCount}
-                    onStudentCountChange={setBulkStudentCount}
-                    onBulkAdd={handleBulkAdd}
-                />
-            )}
-
-            {errorMsg && (
-                <p className="text-sm text-red-500 font-medium">{errorMsg}</p>
-            )}
-
-            <ClassGroupList
-                classes={classes}
+            <ClassTermEditor
+                key={selectedAcademicYearId || "default"}
+                classes={termClasses}
+                academicYearId={selectedAcademicYearId || undefined}
                 readOnly={readOnly}
-                onRemove={(id, name) => setPendingDelete({ id, name })}
-                onStudentCountChange={handleUpdateStudentCount}
-            />
-
-            <ConfirmDialog
-                isOpen={!!pendingDelete}
-                title="ลบห้องเรียน"
-                message={`ต้องการลบห้อง "${pendingDelete?.name}" ใช่หรือไม่? หากห้องนี้มีข้อมูลเทอมก่อนหน้า ระบบจะเก็บห้องเข้าคลังแทนการลบ`}
-                confirmLabel="ยืนยันลบ"
-                isLoading={isDeleting}
-                onConfirm={handleConfirmRemove}
-                onCancel={() => setPendingDelete(null)}
+                onUpdate={(updated) =>
+                    handleTermClassesUpdate(selectedAcademicYearId, updated)
+                }
             />
         </div>
     );

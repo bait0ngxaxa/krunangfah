@@ -1,19 +1,36 @@
 "use client";
 
-import { Zap } from "lucide-react";
+import { Loader2, Zap } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
-import { normalizeClassName } from "@/lib/utils/class-normalizer";
+import { buildBulkClassNames, MAX_BULK_ROOMS } from "../bulk-class-plan";
 import type { BulkClassAdderProps } from "../types";
+import { BulkAddResultBlock } from "./BulkAddResultBlock";
+
+const FIELD_LABEL = "text-xs font-semibold text-slate-600";
+const FIELD_INPUT =
+    "w-full px-3 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors";
+
+function previewNames(grade: string, roomCount: string): string[] {
+    const parsed = parseInt(roomCount, 10);
+    if (!grade || isNaN(parsed) || parsed < 1) return [];
+    return buildBulkClassNames(grade, Math.min(parsed, MAX_BULK_ROOMS));
+}
 
 export function BulkClassAdder({
     bulkGrade,
     bulkCount,
     bulkStudentCount,
-    onGradeChange,
-    onCountChange,
-    onStudentCountChange,
-    onBulkAdd,
+    isAdding,
+    error,
+    result,
+    setBulkGrade,
+    setBulkCount,
+    setBulkStudentCount,
+    handleBulkAdd,
+    handleRetryFailed,
 }: BulkClassAdderProps) {
+    const names = previewNames(bulkGrade, bulkCount);
+
     return (
         <div className="p-4 bg-cyan-50/40 rounded-2xl border-2 border-cyan-100">
             <div className="flex items-center gap-2 mb-3">
@@ -30,50 +47,85 @@ export function BulkClassAdder({
                     </p>
                 </div>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                    type="text"
-                    value={bulkGrade}
-                    maxLength={INPUT_LIMITS.school.className}
-                    onChange={(e) => onGradeChange(e.target.value)}
-                    placeholder="ระดับชั้น เช่น ม.1"
-                    className="flex-1 min-w-[100px] px-3 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
-                />
-                <input
-                    type="number"
-                    value={bulkCount}
-                    onChange={(e) => onCountChange(e.target.value)}
-                    min={1}
-                    max={20}
-                    placeholder="จำนวนทับ"
-                    className="w-28 px-3 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
-                />
-                <input
-                    type="number"
-                    value={bulkStudentCount}
-                    onChange={(e) => onStudentCountChange(e.target.value)}
-                    min={1}
-                    max={INPUT_LIMITS.school.classStudentCount}
-                    placeholder="นร./ห้อง *"
-                    className="w-32 px-3 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
-                />
+            <div className="flex flex-col sm:flex-row sm:items-end gap-2">
+                <div className="grid flex-1 min-w-[100px] gap-1.5">
+                    <label htmlFor="bulk-class-grade" className={FIELD_LABEL}>
+                        ระดับชั้น
+                    </label>
+                    <input
+                        id="bulk-class-grade"
+                        type="text"
+                        value={bulkGrade}
+                        maxLength={INPUT_LIMITS.school.className}
+                        onChange={(e) => setBulkGrade(e.target.value)}
+                        placeholder="เช่น ม.1"
+                        className={FIELD_INPUT}
+                    />
+                </div>
+                <div className="grid w-28 gap-1.5">
+                    <label htmlFor="bulk-class-rooms" className={FIELD_LABEL}>
+                        จำนวนทับ
+                    </label>
+                    <input
+                        id="bulk-class-rooms"
+                        type="number"
+                        value={bulkCount}
+                        onChange={(e) => setBulkCount(e.target.value)}
+                        min={1}
+                        max={MAX_BULK_ROOMS}
+                        placeholder="เช่น 5"
+                        className={FIELD_INPUT}
+                    />
+                </div>
+                <div className="grid w-32 gap-1.5">
+                    <label
+                        htmlFor="bulk-class-student-count"
+                        className={FIELD_LABEL}
+                    >
+                        นร./ห้อง *
+                    </label>
+                    <input
+                        id="bulk-class-student-count"
+                        type="number"
+                        value={bulkStudentCount}
+                        onChange={(e) => setBulkStudentCount(e.target.value)}
+                        min={1}
+                        max={INPUT_LIMITS.school.classStudentCount}
+                        placeholder="เช่น 30"
+                        className={FIELD_INPUT}
+                    />
+                </div>
                 <button
                     type="button"
-                    onClick={onBulkAdd}
-                    className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+                    onClick={() => void handleBulkAdd()}
+                    disabled={isAdding}
+                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                    สร้างห้อง
+                    {isAdding && (
+                        <Loader2
+                            className="w-4 h-4 animate-spin"
+                            aria-hidden="true"
+                        />
+                    )}
+                    {isAdding ? "กำลังสร้าง…" : "สร้างห้อง"}
                 </button>
             </div>
-            {bulkGrade && bulkCount && !isNaN(parseInt(bulkCount)) && (
+            {names.length > 0 && (
                 <p className="text-xs text-gray-500 mt-2 pl-1">
-                    จะสร้าง:{" "}
-                    {Array.from(
-                        { length: Math.min(parseInt(bulkCount), 20) },
-                        (_, i) =>
-                            `${normalizeClassName(bulkGrade)}/${i + 1}`,
-                    ).join(", ")}
+                    จะสร้าง: {names.join(", ")}
                 </p>
+            )}
+            {error && (
+                <p role="alert" className="mt-2 pl-1 text-xs text-red-600">
+                    {error}
+                </p>
+            )}
+            {result && (
+                <BulkAddResultBlock
+                    result={result}
+                    isRetrying={isAdding}
+                    onRetryFailed={handleRetryFailed}
+                />
             )}
         </div>
     );

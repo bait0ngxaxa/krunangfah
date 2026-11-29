@@ -1,16 +1,27 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import type { KeyboardEvent } from "react";
+import { Loader2, Plus } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import type { SingleClassAdderProps } from "../types";
+
+const FIELD_LABEL = "text-xs font-semibold text-slate-600";
 
 export function SingleClassAdder({
     inputValue,
     studentCountValue,
-    onInputChange,
-    onStudentCountChange,
-    onAdd,
+    isAdding,
+    error,
+    setInputValue,
+    setStudentCountValue,
+    handleAdd,
 }: SingleClassAdderProps) {
+    function submitOnEnter(event: KeyboardEvent<HTMLInputElement>): void {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!isAdding) void handleAdd();
+    }
+
     return (
         <div className="p-4 bg-white rounded-2xl border-2 border-gray-100">
             <div className="flex items-center gap-2 mb-3">
@@ -21,39 +32,63 @@ export function SingleClassAdder({
                     เพิ่มแบบกำหนดเอง
                 </h3>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                    type="text"
-                    value={inputValue}
-                    maxLength={INPUT_LIMITS.school.className}
-                    onChange={(e) => onInputChange(e.target.value)}
-                    onKeyDown={(e) =>
-                        e.key === "Enter" && (e.preventDefault(), onAdd())
-                    }
-                    placeholder="เช่น ม.1/1, ป.6/2, ห้องพิเศษ..."
-                    className="w-full sm:flex-1 px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] outline-none bg-white text-sm text-gray-900 placeholder:text-gray-400 transition-colors"
-                />
-                <input
-                    type="number"
-                    value={studentCountValue}
-                    min={1}
-                    max={INPUT_LIMITS.school.classStudentCount}
-                    onChange={(e) => onStudentCountChange(e.target.value)}
-                    onKeyDown={(e) =>
-                        e.key === "Enter" && (e.preventDefault(), onAdd())
-                    }
-                    placeholder="จำนวนนักเรียน *"
-                    className="w-full sm:w-40 px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] outline-none bg-white text-sm text-gray-900 placeholder:text-gray-400 transition-colors"
-                />
+            <div className="flex flex-col sm:flex-row sm:items-end gap-2">
+                <div className="grid w-full gap-1.5 sm:flex-1">
+                    <label htmlFor="single-class-name" className={FIELD_LABEL}>
+                        ชื่อห้อง
+                    </label>
+                    <input
+                        id="single-class-name"
+                        type="text"
+                        value={inputValue}
+                        maxLength={INPUT_LIMITS.school.className}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={submitOnEnter}
+                        placeholder="เช่น ม.1/1, ป.6/2, ห้องพิเศษ..."
+                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] outline-none bg-white text-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                    />
+                </div>
+                <div className="grid w-full gap-1.5 sm:w-40">
+                    <label
+                        htmlFor="single-class-student-count"
+                        className={FIELD_LABEL}
+                    >
+                        จำนวนนักเรียน *
+                    </label>
+                    <input
+                        id="single-class-student-count"
+                        type="number"
+                        value={studentCountValue}
+                        min={1}
+                        max={INPUT_LIMITS.school.classStudentCount}
+                        onChange={(e) => setStudentCountValue(e.target.value)}
+                        onKeyDown={submitOnEnter}
+                        placeholder="เช่น 30"
+                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] outline-none bg-white text-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                    />
+                </div>
                 <button
                     type="button"
-                    onClick={onAdd}
-                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+                    onClick={() => void handleAdd()}
+                    disabled={isAdding}
+                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                    <Plus className="w-4 h-4" />
-                    เพิ่ม
+                    {isAdding ? (
+                        <Loader2
+                            className="w-4 h-4 animate-spin"
+                            aria-hidden="true"
+                        />
+                    ) : (
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    {isAdding ? "กำลังเพิ่ม…" : "เพิ่ม"}
                 </button>
             </div>
+            {error && (
+                <p role="alert" className="mt-2 text-xs text-red-600">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

@@ -18,54 +18,82 @@ export interface AcademicYearOption {
     isCurrent: boolean;
 }
 
-export interface UseClassListReturn {
-    classes: SchoolClassItem[];
+export type StudentCountSaveResult =
+    | { ok: true; expectedStudentCount: number }
+    | { ok: false; message: string };
+
+export interface BulkAddFailure {
+    name: string;
+    message: string;
+}
+
+/** What actually happened to each requested name in the last bulk add. */
+export interface BulkAddResult {
+    added: string[];
+    existing: string[];
+    failed: BulkAddFailure[];
+}
+
+/** Classes just added; `token` changes on every add so the list can react. */
+export interface ClassReveal {
+    ids: ReadonlyArray<string>;
+    token: number;
+}
+
+export interface SingleClassAddState {
     inputValue: string;
     studentCountValue: string;
-    errorMsg: string | null;
+    isAdding: boolean;
+    error: string | null;
+    setInputValue: (value: string) => void;
+    setStudentCountValue: (value: string) => void;
+    handleAdd: () => Promise<void>;
+}
+
+export interface BulkClassAddState {
     bulkGrade: string;
     bulkCount: string;
     bulkStudentCount: string;
-    setInputValue: (value: string) => void;
-    setStudentCountValue: (value: string) => void;
+    isAdding: boolean;
+    error: string | null;
+    result: BulkAddResult | null;
     setBulkGrade: (value: string) => void;
     setBulkCount: (value: string) => void;
     setBulkStudentCount: (value: string) => void;
-    handleAdd: () => Promise<void>;
+    handleBulkAdd: () => Promise<void>;
+    handleRetryFailed: () => Promise<void>;
+}
+
+export interface UseClassListReturn {
+    classes: SchoolClassItem[];
+    errorMsg: string | null;
+    recentlyAddedIds: ReadonlySet<string>;
+    reveal: ClassReveal | null;
+    single: SingleClassAddState;
+    bulk: BulkClassAddState;
     handleRemove: (id: string, name: string) => Promise<void>;
     handleUpdateStudentCount: (
         id: string,
         name: string,
         expectedStudentCount: number,
-    ) => Promise<void>;
-    handleBulkAdd: () => Promise<void>;
+    ) => Promise<StudentCountSaveResult>;
 }
 
-export interface SingleClassAdderProps {
-    inputValue: string;
-    studentCountValue: string;
-    onInputChange: (value: string) => void;
-    onStudentCountChange: (value: string) => void;
-    onAdd: () => Promise<void>;
-}
+export type SingleClassAdderProps = SingleClassAddState;
 
-export interface BulkClassAdderProps {
-    bulkGrade: string;
-    bulkCount: string;
-    bulkStudentCount: string;
-    onGradeChange: (value: string) => void;
-    onCountChange: (value: string) => void;
-    onStudentCountChange: (value: string) => void;
-    onBulkAdd: () => Promise<void>;
-}
+export type BulkClassAdderProps = BulkClassAddState;
 
 export interface ClassGroupListProps {
     classes: SchoolClassItem[];
     readOnly: boolean;
+    /** Row state is scoped to this key so nothing leaks across terms. */
+    termKey?: string;
+    recentlyAddedIds?: ReadonlySet<string>;
+    reveal?: ClassReveal | null;
     onRemove: (id: string, name: string) => void;
     onStudentCountChange: (
         id: string,
         name: string,
         expectedStudentCount: number,
-    ) => Promise<void>;
+    ) => Promise<StudentCountSaveResult>;
 }
