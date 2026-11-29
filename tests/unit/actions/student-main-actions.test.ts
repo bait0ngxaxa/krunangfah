@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Gender, StudentStatus } from "@prisma/client";
+import { Gender, RiskLevel, StudentStatus } from "@prisma/client";
 
 const prismaMocks = vi.hoisted(() => ({
     activityProgressFindMany: vi.fn(),
     phqResultCount: vi.fn(),
 }));
+
+const detailCache = vi.hoisted(() => new Map<string, string>());
 
 vi.mock("@/lib/database/prisma", () => ({
     prisma: {
@@ -34,7 +36,17 @@ vi.mock("next/cache", () => ({
     revalidatePath: vi.fn(),
     revalidateTag: vi.fn(),
     updateTag: vi.fn(),
-    unstable_cache: vi.fn((fn: unknown) => fn),
+    unstable_cache: vi.fn((fn: () => Promise<unknown>, keyParts: string[]) => {
+        if (keyParts[0] !== "student-detail:identifier-omitted") return fn;
+        const key = JSON.stringify(keyParts);
+        return async () => {
+            const body = detailCache.get(key);
+            if (body !== undefined) return JSON.parse(body) as unknown;
+            const result = await fn();
+            detailCache.set(key, JSON.stringify(result));
+            return result;
+        };
+    }),
 }));
 
 vi.mock("@/lib/utils/logging", () => ({
@@ -62,6 +74,15 @@ import {
 } from "@/lib/actions/student/main";
 import type { ViewerContext } from "@/lib/auth/viewer-context";
 import type { QueryResult } from "@/lib/actions/query-result";
+import { unstable_cache } from "next/cache";
+import { getLatestPhqResult } from "@/lib/utils/phq-result-selection";
+import {
+    filterByAcademicTermScope,
+    filterByAssessmentRoundSelection,
+    getUniqueAcademicYears,
+    resolveAcademicTermScope,
+    toCareRecordAcademicTermFilter,
+} from "@/lib/utils/student-detail-filters";
 
 function getQueryData<T>(result: QueryResult<T>): T {
     if (result.status === "success" || result.status === "empty") {
@@ -70,7 +91,7 @@ function getQueryData<T>(result: QueryResult<T>): T {
     throw new Error(`Expected query data, received ${result.status}`);
 }
 
-function createSearchResult(nationalId: string) {
+function createStudent() {
     const now = new Date("2026-05-25T00:00:00.000Z");
 
     return {
@@ -78,7 +99,6 @@ function createSearchResult(nationalId: string) {
         firstName: "สมชาย",
         lastName: "ทดสอบ",
         studentId: "001",
-        nationalId,
         class: "ม.1/1",
         schoolId: "school-1",
         school: {
@@ -107,9 +127,101 @@ function createSearchResult(nationalId: string) {
     };
 }
 
+function createSearchResult(nationalId: string) {
+    return { ...createStudent(), nationalId };
+}
+
+type StudentDetail = NonNullable<Awaited<ReturnType<typeof getStudentDetailQuery>>>;
+
+function createStudentDetail(): StudentDetail {
+    const student = createStudent();
+    const startDate = new Date("2026-10-31T17:00:00.000Z");
+    const endDate = new Date("2027-04-30T16:59:59.999Z");
+    const academicYear = {
+        id: "term-2",
+        year: 2569,
+        semester: 2,
+        startDate,
+        endDate,
+        isCurrent: true,
+        createdAt: startDate,
+        updatedAt: startDate,
+    };
+    const assessment = {
+        id: "current-round-1",
+        studentId: student.id,
+        academicYearId: academicYear.id,
+        academicYear,
+        importedById: null,
+        importedBySnapshot: { label: startDate.toISOString() },
+        assessmentRound: 1,
+        className: null,
+        q1: 1, q2: 0, q3: 0, q4: 0, q5: 0, q6: 0, q7: 0, q8: 0, q9: 0,
+        q9a: false,
+        q9b: false,
+        totalScore: 1,
+        riskLevel: RiskLevel.blue,
+        referredToHospital: false,
+        hospitalName: null,
+        createdAt: startDate,
+        updatedAt: startDate,
+    };
+    const referralDates = {
+        studentId: student.id,
+        fromTeacherUserId: "from",
+        toTeacherUserId: "to",
+        createdAt: startDate,
+        updatedAt: startDate,
+        revokedAt: null,
+        revokedById: null,
+        revokeReason: null,
+        closedAt: null,
+    };
+    return {
+        ...student,
+        statusChangedAt: startDate,
+        activeReferralId: "active",
+        referral: {
+            ...referralDates,
+            id: "active",
+            fromTeacher: { teacher: null },
+            toTeacher: { teacher: { firstName: "Test", lastName: "Teacher" } },
+        },
+        referralHistory: [
+            {
+                ...referralDates,
+                id: "closed",
+                fromTeacherName: null,
+                toTeacherName: "Test Teacher",
+                revokedByName: null,
+                closedAt: startDate,
+                status: "closed",
+            },
+        ],
+        phqResults: [
+            { ...assessment, id: "current-round-2", assessmentRound: 2 },
+            assessment,
+            {
+                ...assessment,
+                id: "historical-round-1",
+                academicYearId: "term-1",
+                academicYear: {
+                    ...academicYear,
+                    id: "term-1",
+                    semester: 1,
+                    isCurrent: false,
+                    startDate: new Date("2026-04-30T17:00:00.000Z"),
+                    endDate: new Date("2026-10-31T16:59:59.999Z"),
+                },
+            },
+        ],
+    };
+}
+
 describe("student main actions compatibility", () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        detailCache.clear();
         vi.mocked(getViewerContext).mockResolvedValue({
             advisoryClass: "ม.1/1",
             isPrimary: false,
@@ -300,9 +412,13 @@ describe("student main actions compatibility", () => {
     });
 
     it("distinguishes found, missing, and forbidden student detail", async () => {
-        const student = createSearchResult("1103700000011") as unknown as NonNullable<
-            Awaited<ReturnType<typeof getStudentDetailQuery>>
-        >;
+        const student = {
+            ...createStudentDetail(),
+            activeReferralId: null,
+            referral: null,
+            phqResults: [],
+            referralHistory: [],
+        };
         vi.mocked(getStudentDetailQuery).mockResolvedValueOnce(student);
 
         await expect(getStudentDetailResult("student-1")).resolves.toEqual({
@@ -314,6 +430,11 @@ describe("student main actions compatibility", () => {
         await expect(getStudentDetailResult("student-404")).resolves.toEqual({
             status: "not_found",
         });
+        await expect(getStudentDetail("student-1")).resolves.toEqual(student);
+        await expect(getStudentDetailResult("student-404")).resolves.toEqual({
+            status: "not_found",
+        });
+        expect(getStudentDetailQuery).toHaveBeenCalledTimes(2);
 
         vi.mocked(getViewerContext).mockResolvedValue({
             advisoryClass: undefined,
@@ -325,6 +446,124 @@ describe("student main actions compatibility", () => {
         await expect(getStudentDetailResult("student-1")).resolves.toEqual({
             status: "forbidden",
         });
+    });
+
+    it("preserves Bangkok academic scope, assessment chronology and dates across a JSON cache hit", async () => {
+        const student = createStudentDetail();
+        vi.mocked(getStudentDetailQuery).mockResolvedValue(student);
+
+        const miss = getQueryData(await getStudentDetailResult(student.id));
+        const hit = getQueryData(await getStudentDetailResult(student.id));
+
+        for (const detail of [miss, hit]) {
+            const years = getUniqueAcademicYears(
+                detail.phqResults.map((phq) => phq.academicYear),
+            );
+            const current = resolveAcademicTermScope(years, "term-2");
+            const historical = resolveAcademicTermScope(years, "term-1");
+            const year = resolveAcademicTermScope(years, "year:2569");
+            expect(current).toMatchObject({ kind: "term", semester: 2, year: 2569 });
+            expect(toCareRecordAcademicTermFilter(current)).toEqual({
+                academicYearId: "term-2",
+                dateRange: {
+                    startDate: new Date("2026-10-31T17:00:00.000Z"),
+                    endDate: new Date("2027-04-30T16:59:59.999Z"),
+                },
+            });
+            expect(toCareRecordAcademicTermFilter(historical)).toEqual({
+                academicYearId: "term-1",
+                dateRange: {
+                    startDate: new Date("2026-04-30T17:00:00.000Z"),
+                    endDate: new Date("2026-10-31T16:59:59.999Z"),
+                },
+            });
+            expect(year).toMatchObject({ kind: "year", year: 2569 });
+            expect(toCareRecordAcademicTermFilter(year)).toEqual({
+                dateRange: {
+                    startDate: new Date("2026-04-30T17:00:00.000Z"),
+                    endDate: new Date("2027-04-30T16:59:59.999Z"),
+                },
+            });
+            expect(filterByAcademicTermScope(detail.phqResults, year)).toHaveLength(3);
+            expect(resolveAcademicTermScope(years)).toEqual({ kind: "all" });
+            expect(resolveAcademicTermScope(years, "unknown")).toEqual({
+                kind: "invalid",
+                value: "unknown",
+            });
+
+            const currentResults = filterByAcademicTermScope(detail.phqResults, current);
+            expect(currentResults.map((phq) => phq.assessmentRound)).toEqual([2, 1]);
+            expect(filterByAssessmentRoundSelection(currentResults, "1").map(({ id }) => id))
+                .toEqual(["current-round-1"]);
+            expect(filterByAssessmentRoundSelection(currentResults, "2").map(({ id }) => id))
+                .toEqual(["current-round-2"]);
+            expect(filterByAcademicTermScope(detail.phqResults, historical).map(({ id }) => id))
+                .toEqual(["historical-round-1"]);
+            expect(getLatestPhqResult(detail.phqResults)?.id).toBe("current-round-2");
+            expect(detail).toEqual(student);
+            expect(detail).not.toHaveProperty("nationalId");
+        }
+        expect(getStudentDetailQuery).toHaveBeenCalledTimes(1);
+        expect(unstable_cache).toHaveBeenCalledWith(expect.any(Function), [
+            "student-detail:identifier-omitted",
+            "role:school_admin",
+            "school:school-1",
+            "advisory:ม.1/1",
+            "user:user-1",
+            "student:student-1",
+        ], {
+            revalidate: 60,
+            tags: ["student-detail", "students:school:school-1", "student-detail:item:student-1"],
+        });
+    });
+
+    it.each(["2026-11-01", "2026-02-30T00:00:00.000Z", null, undefined])(
+        "returns a transient error for an invalid or missing required cached timestamp (%s)",
+        async (startDate) => {
+            const student = createStudentDetail();
+            vi.mocked(getStudentDetailQuery).mockResolvedValueOnce(student);
+            expect((await getStudentDetailResult(student.id)).status).toBe("success");
+
+            const [key] = detailCache.keys();
+            const phqResults = student.phqResults.map((phq) => ({
+                ...phq,
+                academicYear: { ...phq.academicYear, startDate },
+            }));
+            detailCache.set(key, JSON.stringify({ ...student, phqResults }));
+
+            const result = await getStudentDetailResult(student.id);
+            expect(result.status).toBe("transient_error");
+            expect(result).not.toHaveProperty("data");
+            expect(getStudentDetailQuery).toHaveBeenCalledTimes(1);
+        },
+    );
+
+    it("keeps an authorized warm result isolated from another viewer or school", async () => {
+        const student = createStudentDetail();
+        const teacher: ViewerContext = {
+            advisoryClass: "ม.1/1",
+            isPrimary: false,
+            role: "class_teacher",
+            schoolId: "school-1",
+            userId: "teacher-1",
+        };
+        vi.mocked(getStudentDetailQuery).mockResolvedValueOnce(student).mockResolvedValue(null);
+        vi.mocked(getViewerContext).mockResolvedValue(teacher);
+        expect((await getStudentDetailResult(student.id)).status).toBe("success");
+
+        for (const viewer of [
+            { ...teacher, userId: "teacher-2" },
+            { ...teacher, advisoryClass: "ม.1/2" },
+            { ...teacher, schoolId: "school-2" },
+            { ...teacher, role: "school_admin" } satisfies ViewerContext,
+        ]) {
+            vi.mocked(getViewerContext).mockResolvedValue(viewer);
+            expect(await getStudentDetailResult(student.id)).toEqual({ status: "not_found" });
+        }
+
+        vi.mocked(getViewerContext).mockResolvedValue(teacher);
+        await expect(getStudentDetail(student.id)).resolves.toEqual(student);
+        expect(getStudentDetailQuery).toHaveBeenCalledTimes(5);
     });
 
     it("keeps false boolean checks distinct from query failures", async () => {
