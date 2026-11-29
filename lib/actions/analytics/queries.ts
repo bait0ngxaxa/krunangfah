@@ -16,6 +16,8 @@ import {
 } from "./query-conditions";
 
 export type { AnalyticsClassScope } from "./query-conditions";
+// Kept in its own module: this file is already past the size limit.
+export { getTrendHistoryData } from "./trend-history-queries";
 
 // ========================================
 // Type Definitions

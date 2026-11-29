@@ -1,3 +1,7 @@
+import type { TrendMode } from "@/lib/actions/analytics/types";
+
+const TREND_PARAM = "trend";
+
 export type FilterKey = "school" | "class" | "year" | "semester" | "round";
 export type FilterUpdates = Partial<Record<FilterKey, string | null>>;
 
@@ -98,9 +102,15 @@ export function setFilterParams(
     setFilterParam(params, "round", filters.round);
 }
 
-export function buildFilterUrl(pathname: string, filters: FilterState): string {
+/** Filter changes keep the trend view; it is not a data filter. */
+export function buildFilterUrl(
+    pathname: string,
+    filters: FilterState,
+    trendMode: TrendMode = "selected-year",
+): string {
     const params = new URLSearchParams();
     setFilterParams(params, filters);
+    if (trendMode === "history") params.set(TREND_PARAM, "history");
 
     const queryString = params.toString();
     return queryString ? `${pathname}?${queryString}` : pathname;
@@ -112,5 +122,19 @@ export function buildNamedSubmissionExportUrl(filters: FilterState): string {
 
     const queryString = params.toString();
     const pathname = "/api/v1/exports/named-submission";
+    return queryString ? `${pathname}?${queryString}` : pathname;
+}
+
+/** Sets or removes `trend` and keeps every other param as it is. */
+export function buildTrendModeUrl(
+    pathname: string,
+    search: string,
+    mode: TrendMode,
+): string {
+    const params = new URLSearchParams(search);
+    if (mode === "history") params.set(TREND_PARAM, "history");
+    else params.delete(TREND_PARAM);
+
+    const queryString = params.toString();
     return queryString ? `${pathname}?${queryString}` : pathname;
 }

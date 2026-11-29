@@ -46,6 +46,7 @@ const analyticsData: AnalyticsData = {
     selectableAcademicTerms: [],
     availableRounds: [],
     trendData: [],
+    trendHistory: null,
     activityAnalyticsApplicable: true,
     activityAnalyticsRound: 1,
     activityProgressByRisk: [],

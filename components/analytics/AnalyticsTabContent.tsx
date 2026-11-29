@@ -3,7 +3,7 @@ import { BarChart3, TrendingUp, Target } from "lucide-react";
 import { RiskPieChart } from "@/components/ui/RiskPieChart";
 import type { RiskPieChartDataItem } from "@/components/ui/RiskPieChart";
 import type { Tab } from "@/components/ui/Tabs";
-import type { AnalyticsData } from "@/lib/actions/analytics/types";
+import type { AnalyticsData, TrendMode } from "@/lib/actions/analytics/types";
 import {
     getClassScopeLabel,
     normalizeGradeRiskData,
@@ -22,6 +22,7 @@ interface AnalyticsTabContentProps {
     showAdminTables: boolean;
     userRole?: string;
     selectedClass: string;
+    trendMode?: TrendMode;
 }
 
 export function buildAnalyticsTabs({
@@ -31,6 +32,7 @@ export function buildAnalyticsTabs({
     showAdminTables,
     userRole,
     selectedClass,
+    trendMode = "selected-year",
 }: AnalyticsTabContentProps): Tab[] {
     const isClassTeacher = userRole === "class_teacher";
     const safeTrendData = normalizeTrendData(data.trendData);
@@ -77,7 +79,11 @@ export function buildAnalyticsTabs({
             ),
             content: (
                 <div className="space-y-6">
-                    <RiskLevelTrendChart trendData={safeTrendData} />
+                    <RiskLevelTrendChart
+                        trendData={safeTrendData}
+                        trendMode={trendMode}
+                        trendHistory={data.trendHistory}
+                    />
                     {!isClassTeacher ? (
                         <RiskLevelByGradeChart
                             gradeRiskData={safeGradeRiskData}

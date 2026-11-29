@@ -42,6 +42,7 @@ const analyticsData: AnalyticsData = {
     selectableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
     availableRounds: [1],
     trendData: [],
+    trendHistory: null,
     activityAnalyticsApplicable: true,
     activityAnalyticsRound: 1,
     activityProgressByRisk: [],
@@ -116,6 +117,7 @@ describe("Analytics page filter validation", () => {
             2569,
             2,
             undefined,
+            "selected-year",
         );
     });
 
@@ -138,6 +140,7 @@ describe("Analytics page filter validation", () => {
             2600,
             undefined,
             undefined,
+            "selected-year",
         );
         expect(analyticsContent.props.selectedAcademicYear).toBe("2600");
         expect(analyticsContent.props.filterWarnings).toContain(
@@ -288,6 +291,7 @@ describe("Analytics page filter validation", () => {
             2568,
             undefined,
             undefined,
+            "selected-year",
         );
         expect(analyticsContent.props.selectedAcademicYear).toBe("2568");
         expect(analyticsContent.props.selectedSemester).toBe("all");

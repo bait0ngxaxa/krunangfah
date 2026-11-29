@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useTransition, type ReactElement } from "react";
 import { RotateCcw } from "lucide-react";
 
-import type { AcademicTermOption } from "@/lib/actions/analytics/types";
+import type { AcademicTermOption, TrendMode } from "@/lib/actions/analytics/types";
 import { AcademicYearFilter } from "./filters/AcademicYearFilter";
 import { AssessmentRoundFilter } from "./filters/AssessmentRoundFilter";
 import { ClassFilter } from "./filters/ClassFilter";
@@ -42,6 +42,8 @@ interface AnalyticsFiltersProps {
     canExportNamedSubmission?: boolean;
     canManageNamedSubmissionExport?: boolean;
     showLegacyClassNote?: boolean;
+    /** Kept in the URL on filter changes. */
+    trendMode?: TrendMode;
 }
 
 export const LEGACY_CLASS_NOTE =
@@ -83,6 +85,7 @@ export function AnalyticsFilters({
     canExportNamedSubmission = false,
     canManageNamedSubmissionExport = false,
     showLegacyClassNote = false,
+    trendMode = "selected-year",
 }: AnalyticsFiltersProps): ReactElement {
     const router = useRouter();
     const pathname = usePathname();
@@ -144,7 +147,7 @@ export function AnalyticsFilters({
             isSystemAdmin,
         );
         latestFiltersRef.current = nextFilters;
-        const nextUrl = buildFilterUrl(pathname, nextFilters);
+        const nextUrl = buildFilterUrl(pathname, nextFilters, trendMode);
 
         startTransition(() => {
             setOptimisticFilters(nextFilters);

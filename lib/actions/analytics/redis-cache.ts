@@ -1,6 +1,7 @@
 import { getRedisClient } from "@/lib/cache/redis";
 import { logError } from "@/lib/utils/logging";
-import type { AnalyticsData, SystemAnalyticsOverview } from "./types";
+import type { AnalyticsData, SystemAnalyticsOverview, TrendMode } from "./types";
+import { isTrendHistoryOrNull } from "./trend-history";
 import {
     ANALYTICS_REDIS_GLOBAL_TAG,
     ANALYTICS_REDIS_OVERVIEW_TAG,
@@ -130,7 +131,9 @@ function isCoverageCountMismatch(value: unknown): boolean {
 function isAnalyticsData(value: unknown): value is AnalyticsData {
     if (!isRecord(value)) return false;
     return (
-        typeof value.totalStudents === "number" &&
+        // null for a multi-term scope or a term without a planned total.
+        (value.totalStudents === null ||
+            typeof value.totalStudents === "number") &&
         Array.isArray(value.riskLevelSummary) &&
         value.riskLevelSummary.every(isRiskLevelSummary) &&
         typeof value.studentsWithAssessment === "number" &&
@@ -156,6 +159,7 @@ function isAnalyticsData(value: unknown): value is AnalyticsData {
             typeof value.currentRound === "number") &&
         Array.isArray(value.trendData) &&
         value.trendData.every(isTrendDataPoint) &&
+        isTrendHistoryOrNull(value.trendHistory) &&
         typeof value.activityAnalyticsApplicable === "boolean" &&
         (value.activityAnalyticsApplicable
             ? value.activityAnalyticsRound === 1 &&
@@ -278,6 +282,7 @@ export function createAnalyticsRedisKeyParts(input: {
     academicYearStr: string;
     semesterStr: string;
     roundStr: string;
+    trendMode: TrendMode;
 }): string[] {
     return [
         "analytics-data",
@@ -294,6 +299,9 @@ export function createAnalyticsRedisKeyParts(input: {
         `year:${input.academicYearStr || "all"}`,
         `semester:${input.semesterStr || "all"}`,
         `round:${input.roundStr || "all"}`,
+        // The history view adds a cross-term trend to the payload.
+        "trend-history-v1",
+        `trend:${input.trendMode}`,
     ];
 }
 

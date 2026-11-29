@@ -45,6 +45,7 @@ function createAnalyticsData(): AnalyticsData {
         coverageCountMismatches: [{ className: "ม.1/2", expected: 3, assessed: 4 }],
         coverageUncountedStudents: 1,
         selectedAcademicTermExists: true,
+        trendHistory: null,
         availableClasses: ["ม.1/1"],
         availableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
         selectableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
@@ -156,6 +157,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -165,6 +167,35 @@ describe("analytics Redis cache", () => {
 
         expect(cached).toEqual(data);
         expect(mocks.get).toHaveBeenCalledWith(expect.stringMatching(/^analytics:cache:/));
+    });
+
+    it("returns cached analytics data without a planned total (totalStudents null)", async () => {
+        const data = {
+            ...createAnalyticsData(),
+            totalStudents: null,
+            studentsWithoutAssessment: null,
+            screeningCoveragePercent: null,
+            coverageCountMismatches: [],
+            coverageUncountedStudents: 0,
+        };
+        mocks.get
+            .mockResolvedValueOnce("0")
+            .mockResolvedValueOnce(JSON.stringify(data));
+
+        await expect(
+            readRedisCachedAnalyticsData(["analytics-data", "year:2569"]),
+        ).resolves.toMatchObject({ data });
+    });
+
+    it("still rejects a cached payload with a non-numeric totalStudents", async () => {
+        const data = { ...createAnalyticsData(), totalStudents: "60" };
+        mocks.get
+            .mockResolvedValueOnce("0")
+            .mockResolvedValueOnce(JSON.stringify(data));
+
+        await expect(
+            readRedisCachedAnalyticsData(["analytics-data", "year:2569"]),
+        ).resolves.toMatchObject({ data: null });
     });
 
     it("rejects cached analytics data from the pre-round-scoped contract", async () => {
@@ -182,6 +213,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -202,6 +234,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2568",
             semesterStr: "2",
             roundStr: "",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -224,6 +257,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -245,6 +279,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -277,6 +312,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
 
         await setRedisCachedAnalyticsData(keyParts, data, "school-1");
@@ -373,6 +409,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("4")
