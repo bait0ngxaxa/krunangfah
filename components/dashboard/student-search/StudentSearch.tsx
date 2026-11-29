@@ -58,7 +58,7 @@ export function StudentSearch({
                 />
             )}
 
-            {!queryError && !searchAccessDenied && (
+            {!queryError && !searchAccessDenied && results.length > 0 && (
                 <SearchResultsList
                     results={results}
                     onStudentClick={handleStudentClick}
