@@ -102,8 +102,9 @@ nav.protected-shell-header {
         z-index: 50;
     }
 
-    .protected-shell:has(> main :is([aria-modal="true"], dialog:modal))
-        > :is(.protected-shell-header, .mobile-bottom-nav) {
+    /* Some dialogs render in a portal under body. */
+    body:has([aria-modal="true"], dialog:modal)
+        .protected-shell > :is(.protected-shell-header, .mobile-bottom-nav) {
         visibility: hidden;
     }
 }
