@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronDown, Inbox, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 interface HeroCardProps {
     href: string;
@@ -29,7 +29,7 @@ export function HeroCard({
     emptyDescription,
     imageSrc,
     theme = "teal",
-}: HeroCardProps) {
+}: HeroCardProps): ReactElement | null {
     if (!show) return null;
 
     if (isEmpty) {
@@ -76,7 +76,7 @@ export function HeroCard({
     return (
         <Link
             href={href}
-            className={`group relative flex min-h-[140px] w-full items-stretch rounded-3xl border-2 bg-white p-5 shadow-md sm:min-h-[160px] sm:p-6 ${colors.border}
+            className={`group relative flex min-h-11 w-full items-stretch rounded-3xl border-2 bg-white p-3 shadow-md sm:min-h-[160px] sm:p-6 ${colors.border}
                 motion-safe:hover:-translate-y-1
                 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 focus-visible:outline-none
                 motion-safe:transition-transform motion-safe:duration-300
@@ -84,26 +84,22 @@ export function HeroCard({
         >
             {imageSrc && (
                 <div
-                    className={`relative shrink-0 sm:w-[100px] ${
-                        isEmerald ? "w-[96px]" : "w-[118px]"
-                    }`}
+                    className={`relative flex w-16 shrink-0 items-end sm:w-[100px]`}
                 >
                     <Image
                         src={imageSrc}
                         alt=""
                         width={160}
                         height={180}
-                        sizes="(min-width: 640px) 150px, 112px"
-                        className={`absolute -bottom-1 left-0 z-0 max-w-none origin-bottom object-contain drop-shadow-md sm:-bottom-2 sm:-left-4 sm:w-[150px]
-                            motion-safe:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300 ${
-                                isEmerald ? "w-[88px]" : "w-[112px]"
-                            }`}
+                        sizes="(min-width: 640px) 150px, 64px"
+                        className={`z-0 h-auto w-full origin-bottom object-contain drop-shadow-md sm:absolute sm:-bottom-2 sm:-left-4 sm:w-[150px] sm:max-w-none
+                            sm:motion-safe:group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-300`}
                     />
                 </div>
             )}
 
             <div
-                className={`relative z-10 flex min-w-0 flex-1 flex-col justify-between sm:flex-row sm:items-center ${!imageSrc ? "pl-1 sm:pl-2" : "pl-2 sm:pl-10"} pr-10 sm:pr-24`}
+                className={`relative z-10 flex min-w-0 flex-1 flex-col justify-between sm:flex-row sm:items-center ${!imageSrc ? "pl-1 sm:pl-2" : "pl-2 sm:pl-10"} pr-8 sm:pr-24`}
             >
                 <div className="flex min-w-0 flex-col justify-center">
                     {!isEmerald && (
@@ -125,7 +121,7 @@ export function HeroCard({
 
                     {badge && (
                         <div
-                            className={`mb-2 inline-flex max-w-full items-center gap-2 rounded-xl border px-4 py-1.5 shadow-sm ${colors.badgeBg} ${colors.badgeBorder}`}
+                            className={`mb-2 inline-flex max-w-full items-center gap-2 rounded-xl border px-2 py-1.5 shadow-sm sm:px-4 ${colors.badgeBg} ${colors.badgeBorder}`}
                         >
                             <Icon
                                 className={`h-4 w-4 shrink-0 ${colors.badgeIcon} stroke-[2.5]`}
@@ -147,8 +143,8 @@ export function HeroCard({
                 </div>
 
                 {isEmerald && description && (
-                    <div className="hidden min-w-0 items-center justify-end text-right sm:flex">
-                        <p className="mr-2 max-w-[140px] break-words text-[13px] font-bold leading-snug text-gray-500">
+                    <div className="flex min-w-0 items-center sm:justify-end sm:text-right">
+                        <p className="break-words sm:mr-2 sm:max-w-[140px] text-[13px] font-bold leading-snug text-gray-500">
                             {description}
                         </p>
                     </div>
@@ -156,7 +152,7 @@ export function HeroCard({
             </div>
 
             <div
-                className={`absolute ${isEmerald ? "right-4 top-1/2 -translate-y-1/2 sm:right-5" : "bottom-5 right-5"} flex h-8 w-8 items-center justify-center rounded-full sm:h-9 sm:w-9 ${colors.iconBg} ${colors.iconColor} shadow-lg
+                className={`absolute ${isEmerald ? "right-2 top-1/2 -translate-y-1/2 sm:right-5" : "bottom-3 right-2 sm:bottom-5 sm:right-5"} flex h-8 w-8 items-center justify-center rounded-full sm:h-9 sm:w-9 ${colors.iconBg} ${colors.iconColor} shadow-lg
                     motion-safe:group-hover:brightness-95 motion-safe:transition-transform motion-safe:duration-200`}
             >
                 <ChevronDown

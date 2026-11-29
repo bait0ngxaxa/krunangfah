@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { ChevronRight } from "lucide-react";
 import type { RiskLevel } from "@/lib/constants/risk-levels";
 import { RISK_CONFIG } from "./constants";
@@ -13,7 +14,7 @@ export function StudentResultItem({
     student,
     onClick,
     canViewNationalId = false,
-}: StudentResultItemProps) {
+}: StudentResultItemProps): ReactElement {
     const latestResult = student.phqResults[0];
     const risk = latestResult
         ? RISK_CONFIG[latestResult.riskLevel as RiskLevel]
@@ -29,10 +30,10 @@ export function StudentResultItem({
         <button
             type="button"
             onClick={() => onClick(student.id)}
-            className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-base hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:px-5"
+            className="group flex w-full max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:scroll-mb-2 items-center justify-between gap-2 px-3 py-3.5 sm:gap-3 text-left transition-base hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:px-5"
         >
             {/* Student Info */}
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3 max-lg:col-start-1 max-lg:row-start-1">
                 <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold shadow-sm motion-safe:transition-transform motion-safe:group-hover:scale-105 ${avatarClass}`}
                 >
@@ -66,21 +67,21 @@ export function StudentResultItem({
             </div>
 
             {/* Risk Badge + Arrow */}
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 max-lg:contents">
                 {risk && (
                     <span
-                        className={`inline-flex max-w-[8rem] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold ${risk.bgColor} ${risk.textColor} ${risk.borderColor}`}
+                        className={`inline-flex max-w-[8rem] items-center gap-1 max-lg:col-start-1 max-lg:row-start-2 max-lg:ml-13 max-lg:max-w-[calc(100%_-_3.25rem)] max-lg:justify-self-start rounded-full border px-2.5 py-1 text-xs font-bold ${risk.bgColor} ${risk.textColor} ${risk.borderColor}`}
                     >
-                        <span className="text-[10px] leading-none">
+                        <span className="text-[10px] leading-none max-lg:shrink-0">
                             {risk.emoji}
                         </span>
-                        <span className="hidden min-w-0 break-words sm:inline">
+                        <span className="min-w-0 break-words">
                             {risk.label}
                         </span>
                     </span>
                 )}
                 <ChevronRight
-                    className="h-4 w-4 text-gray-300 transition-colors group-hover:text-emerald-400 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                    className="h-4 w-4 max-lg:col-start-2 max-lg:row-start-1 text-gray-300 transition-colors group-hover:text-emerald-400 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
                     aria-hidden="true"
                 />
             </div>

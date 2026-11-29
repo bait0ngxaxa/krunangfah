@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import { searchStudents } from "@/lib/actions/student/main";
 import { actionFetcher, searchSWRConfig, swrKeys } from "@/lib/swr/config";
-import { MAX_VISIBLE_RESULTS } from "./constants";
-import { useState, useEffect, useRef } from "react";
 import type { Student } from "./types";
 import { studentRoute } from "@/lib/constants/student-routes";
-import type { Dispatch, RefObject, SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 
 interface StudentSearchState {
     query: string;
@@ -21,12 +19,6 @@ interface StudentSearchState {
     searchAccessDenied: boolean;
     retrySearch: () => void;
     handleStudentClick: (studentId: string) => void;
-}
-
-interface ScrollFadeState {
-    scrollRef: RefObject<HTMLDivElement | null>;
-    isScrollable: boolean;
-    showFade: boolean;
 }
 
 /**
@@ -86,37 +78,4 @@ export function useStudentSearch(): StudentSearchState {
         retrySearch,
         handleStudentClick,
     };
-}
-
-/**
- * Hook for scroll-fade behavior on the results list.
- */
-export function useScrollFade(resultCount: number): ScrollFadeState {
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const [scrolledToBottom, setScrolledToBottom] = useState(false);
-
-    const isScrollable = resultCount > MAX_VISIBLE_RESULTS;
-    const showFade = isScrollable && !scrolledToBottom;
-
-    const checkScroll = useCallback(() => {
-        const el = scrollRef.current;
-        if (!el) return;
-        const distanceFromBottom =
-            el.scrollHeight - el.scrollTop - el.clientHeight;
-        setScrolledToBottom(distanceFromBottom <= 8);
-    }, []);
-
-    useEffect(() => {
-        if (!isScrollable) return;
-        const el = scrollRef.current;
-        if (!el) return;
-        const rafId = requestAnimationFrame(() => checkScroll());
-        el.addEventListener("scroll", checkScroll, { passive: true });
-        return () => {
-            cancelAnimationFrame(rafId);
-            el.removeEventListener("scroll", checkScroll);
-        };
-    }, [isScrollable, checkScroll, resultCount]);
-
-    return { scrollRef, isScrollable, showFade };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useStudentSearch, useScrollFade } from "./useStudentSearch";
+import { useStudentSearch } from "./useStudentSearch";
 import { SearchInput } from "./SearchInput";
 import { EmptyState } from "./EmptyState";
 import { SearchResultsList } from "./SearchResultsList";
@@ -24,7 +24,6 @@ export function StudentSearch({
         retrySearch,
         handleStudentClick,
     } = useStudentSearch();
-    const { scrollRef, isScrollable, showFade } = useScrollFade(results.length);
 
     const hasQuery = query.trim().length > 0;
 
@@ -59,12 +58,9 @@ export function StudentSearch({
                 />
             )}
 
-            {!queryError && !searchAccessDenied && (
+            {!queryError && !searchAccessDenied && results.length > 0 && (
                 <SearchResultsList
                     results={results}
-                    scrollRef={scrollRef}
-                    isScrollable={isScrollable}
-                    showFade={showFade}
                     onStudentClick={handleStudentClick}
                     canViewNationalId={canSearchNationalId}
                 />

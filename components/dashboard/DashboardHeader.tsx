@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 export interface StatItem {
@@ -91,7 +91,7 @@ export function DashboardHeader({
     extra,
     stats,
     variant = "teacher",
-}: DashboardHeaderProps) {
+}: DashboardHeaderProps): ReactElement {
     const isSystemAdmin = variant === "system_admin";
     const titlePrefix = isSystemAdmin ? "สวัสดี " : "สวัสดี ";
     const titleHighlight = isSystemAdmin
@@ -102,22 +102,22 @@ export function DashboardHeader({
         : `ครู${teacherName.replace(/^ครู/, "")}`;
 
     return (
-        <div className="relative mb-6 flex flex-col items-center gap-6 overflow-hidden rounded-3xl border-2 border-[var(--brand-primary)] bg-white p-5 shadow-[0_8px_24px_-4px_rgba(11,208,217,0.15)] sm:flex-row sm:items-start sm:gap-8 sm:p-7">
+        <div className="relative mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 sm:flex overflow-hidden rounded-3xl border-2 border-[var(--brand-primary)] bg-white p-4 shadow-[0_8px_24px_-4px_rgba(11,208,217,0.15)] sm:flex-row sm:items-start sm:gap-8 sm:p-7">
             {/* Left Avatar (Big image) */}
-            <div className="relative flex h-[120px] w-[120px] shrink-0 flex-none items-center justify-center overflow-hidden rounded-3xl bg-[#FDE24F] shadow-inner sm:h-[160px] sm:w-[160px]">
+            <div className="relative flex size-16 shrink-0 flex-none items-center justify-center overflow-hidden rounded-3xl bg-[#FDE24F] shadow-inner sm:h-[160px] sm:w-[160px]">
                 <Image
                     src="/image/dashboard/teacherprofile.png"
                     alt="รูปโปรไฟล์ครู"
                     width={160}
                     height={160}
-                    sizes="(min-width: 640px) 160px, 120px"
+                    sizes="(min-width: 640px) 160px, 64px"
                     className="h-full w-full object-contain p-2 drop-shadow-md sm:p-3"
                     priority
                 />
             </div>
 
             {/* Right Content */}
-            <div className="flex w-full min-w-0 flex-1 flex-col pt-2 text-center sm:text-left">
+            <div className="contents sm:flex sm:w-full sm:min-w-0 sm:flex-1 sm:flex-col sm:pt-2">
                 {/* Titles */}
                 <div className="min-w-0">
                     <h1 className="break-words pb-1 text-2xl font-extrabold leading-tight sm:text-3xl lg:text-[28px]">
@@ -129,7 +129,7 @@ export function DashboardHeader({
                     <h2 className="mb-0.5 break-words text-lg font-bold leading-tight text-gray-800 sm:text-xl lg:text-2xl">
                         {displayName}
                     </h2>
-                    <p className="mt-1 flex min-w-0 flex-col items-center text-base font-bold text-gray-800 sm:flex-row sm:items-start sm:gap-4 sm:text-lg">
+                    <p className="mt-1 flex min-w-0 flex-col items-start text-base font-bold text-gray-800 sm:flex-row sm:items-start sm:gap-4 sm:text-lg">
                         <span className="min-w-0 break-words">{schoolName}</span>
                         {subtitle && (
                             <span className="min-w-0 break-words text-[var(--brand-primary)]">
@@ -139,14 +139,14 @@ export function DashboardHeader({
                     </p>
                 </div>
 
-                {extra && <div className="mt-2">{extra}</div>}
+                {extra && <div className="col-span-2 mt-2">{extra}</div>}
 
                 {/* Gray Separator Line */}
-                <hr className="border-t-2 border-gray-200/80 my-4 sm:my-5 w-full" />
+                <hr className="col-span-2 my-3 w-full border-t-2 border-gray-200/80 sm:my-5" />
 
                 {/* Badges / Stats */}
                 {stats && stats.length > 0 && (
-                    <div className="flex flex-wrap items-stretch justify-center gap-3 sm:justify-start">
+                    <div className="col-span-2 flex flex-wrap items-stretch gap-3 sm:justify-start">
                         {stats.map((stat) => {
                             const assignedColor =
                                 stat.color ??
@@ -158,7 +158,7 @@ export function DashboardHeader({
                             return (
                                 <div
                                     key={stat.label}
-                                    className={`flex w-full min-w-0 flex-col items-center justify-center rounded-2xl border-b-[3px] border-r-2 px-4 py-2.5 sm:w-auto sm:min-w-[140px] ${style.bg} ${style.border} ${style.shadow}`}
+                                    className={`flex min-w-[min(100%,8rem)] flex-1 flex-col items-center justify-center rounded-2xl border-b-[3px] border-r-2 px-3 py-2.5 sm:w-auto sm:min-w-[140px] sm:flex-none sm:px-4 ${style.bg} ${style.border} ${style.shadow}`}
                                 >
                                     <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
                                         <Icon
@@ -169,7 +169,7 @@ export function DashboardHeader({
                                             {stat.label}
                                         </span>
                                     </div>
-                                    <span className="min-w-0 break-words text-center text-sm font-extrabold leading-tight tracking-tight text-gray-900">
+                                    <span className="min-w-0 max-w-full wrap-anywhere text-center text-sm font-extrabold leading-tight tracking-tight text-gray-900">
                                         {stat.value}
                                         {stat.unit && ` ${stat.unit}`}
                                     </span>

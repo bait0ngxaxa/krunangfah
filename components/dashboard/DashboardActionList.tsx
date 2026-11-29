@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import type { ReactElement } from "react";
 import { HeroCard } from "@/components/dashboard/cards/HeroCard";
 import { QuickActionCard } from "@/components/dashboard/cards/QuickActionCard";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -27,7 +28,7 @@ const StudentSearch = dynamic(
                 role="status"
                 aria-label="กำลังโหลดช่องค้นหานักเรียน"
             >
-                <Skeleton className="h-14 rounded-2xl" />
+                <Skeleton className="h-56 rounded-2xl lg:h-14" />
             </div>
         ),
     },
@@ -43,7 +44,7 @@ export function DashboardActionList({
     userRole,
     studentCount,
     isPrimary,
-}: DashboardActionListProps) {
+}: DashboardActionListProps): ReactElement {
     const isSystemAdmin = userRole === "system_admin";
     const isSchoolAdmin = userRole === "school_admin";
 
@@ -105,14 +106,14 @@ export function DashboardActionList({
                         title="นำเข้าข้อมูลนักเรียน"
                         description="อัปโหลดไฟล์ Excel พร้อมข้อมูลนักเรียนและผลคัดกรอง"
                         imageSrc="/image/dashboard/import.webp"
-                        imageClassName="w-[85px] sm:w-[95px]"
+                        imageClassName="sm:w-[95px]"
                         actionButton={
                             <div className="inline-flex max-w-full items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--brand-on-primary)] shadow-sm transition-base hover:brightness-95 sm:text-xs">
                                 <Upload
                                     className="h-3.5 w-3.5 shrink-0 stroke-[2.5]"
                                     aria-hidden="true"
                                 />
-                                <span className="min-w-0 break-words">
+                                <span className="min-w-0 wrap-anywhere">
                                     นำเข้า Excel
                                 </span>
                             </div>
