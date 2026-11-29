@@ -20,10 +20,10 @@ Detail และ focused ใช้ส่วนบนร่วมกับปุ�
 
 ## ขนาดและลำดับชั้น
 
-- ใช้ Tailwind `lg` ที่ 64rem กับแถบเดสก์ท็อป 80px และ offset เดิมของ Analytics แถบบนมือถือใช้ 64 CSS px เพื่อให้โลโก้เดิมยังอ่านได้และมีพื้นที่กดบัญชีอย่างน้อย 44 CSS px แถบล่างใช้ 4.75rem หรือ 76 CSS px ที่ค่าเริ่มต้น เพื่อให้ไอคอนและป้ายไทยเต็มมีพื้นที่สองบรรทัด
-- Protected shell แบ่งพื้นที่ด้านบนตามความสูงแถบและ top safe area พื้นที่ล่างเท่ากับ bottom safe area บวกความสูงแถบเฉพาะ root ทั้ง placeholder และแถบจริงใช้เรขาคณิตเดียวกัน Document เป็นตัวเลื่อนหลัก และ `scroll-padding` ให้พื้นที่สำหรับเลื่อนมาที่จุด focus ไม่ต้องเปลี่ยน viewport metadata เดิม
+- ใช้ Tailwind `lg` ที่ 64rem กับแถบเดสก์ท็อป 80px และ offset เดิมของ Analytics แถบบนมือถือใช้ 64 CSS px เพื่อให้โลโก้เดิมยังอ่านได้และมีพื้นที่กดบัญชีอย่างน้อย 44 CSS px แถบล่างมีความสูงขั้นต่ำ 4.75rem หรือ 76 CSS px ที่ขนาดข้อความเดิม และขยายตามป้ายเมื่อข้อความต้องการพื้นที่เพิ่ม
+- Protected shell คำนวณพื้นที่ด้านบนจากความสูงแถบและ top safe area เมื่อมีแถบล่างบน root, `ResizeObserver` ส่งความสูง border box ซึ่งรวม bottom safe area แล้วให้ padding ของ shell และ `scroll-padding-bottom` ช่วง placeholder ใช้ค่าขั้นต่ำ Detail และ focused เผื่อเฉพาะ bottom safe area และ document เป็นตัวเลื่อนหลัก
 - ปุ่มบัญชีและ `LogoutButton` ชุดเดียวใช้ได้ทุกขนาดจอ เมนูปิดด้วย Escape, pointer ภายนอก, focus ที่ออกนอกเมนู และเมื่อเปลี่ยน pathname หรือข้าม `lg` เมื่อปิดด้วย Escape จะคืน focus ไปที่ปุ่มบัญชี
-- บนมือถือ แถบล่างอยู่ที่ชั้น 30 และแถบบนอยู่ที่ชั้น 40 กล่อง modal ที่ประกาศ `aria-modal` หรืออยู่ใน native modal top layer ทำให้ shell พ้นจากลำดับ focus ชั่วคราว ทั้งกรณีที่ modal อยู่ในเนื้อหาหน้าและกรณีที่อยู่ใน portal ใต้ `body` เช่น Import Error Toast ใช้ตัวจัดชั้นเดิมของ Sonner ลำดับชั้นเดสก์ท็อปคงตามเดิม
+- บนมือถือ แถบล่างอยู่ที่ชั้น 30 และแถบบนอยู่ที่ชั้น 40 กล่อง modal ที่เปิดอยู่ทำให้ shell พ้นจากลำดับ focus ชั่วคราว ทั้งกรณีที่ modal อยู่ในเนื้อหาหน้าและกรณีที่อยู่ใน portal ใต้ `body` Toast ใช้ตัวจัดชั้นเดิมของ Sonner ลำดับชั้นเดสก์ท็อปคงตามเดิม
 - กล่องยืนยันบางตัวเดิมไม่มี focus trap หรือการคืน focus ครบ และ preview บางตัวไม่มี modal semantics การปรับ dialog และฟอร์มทั้งชุดอยู่ใน PR ถัดไป
 
 ## การถ่ายภาพ
@@ -60,3 +60,43 @@ node scripts/mobile-shell-pr02/capture.cjs
 Chrome ยืนยัน Browser Back/Forward ของ URL ตัวกรองแยกจากลิงก์ย้อนกลับในหน้า การคง query ของแท็บและ pagination และการคงค่าแบบฟอร์มเมื่อข้าม `lg` การกด Escape คืน focus ให้ปุ่มบัญชี ส่วน Import Error ที่อยู่ใน portal กันปุ่ม shell จากทั้ง focus และ pointer เมื่อออกจากระบบจากหน้านำเข้า เบราว์เซอร์ส่งคำขอ sign-out ครั้งเดียวและกลับหน้าแรก Analytics บนเดสก์ท็อปคงตำแหน่ง sticky ที่ 96px ขณะเลื่อน
 
 เมื่อเปิดรายละเอียดนักเรียนด้วยปีการศึกษาและรอบหลายครั้งหลัง cache อุ่น พบ `date.getTime is not a function` ใน `resolveAcademicTermScope` ทั้งบน baseline และ candidate เทสต์ของ Student Detail ยืนยันปลายทาง `/students` เมื่อเปิดตรงและการคง `school`, `class`, `year`, `round` ใน href ข้อผิดพลาดเกี่ยวกับวันที่จำกัดการตรวจเบราว์เซอร์ของกรณี cache อุ่น
+
+## ผลตรวจหลังรีวิว PR #33
+
+เทียบกับ reviewed HEAD `d3293fba4d7cbbcb5fea7c5ea5c2f0dd82cd9c5c`
+
+| Overlay ที่ตรวจจากซอร์ส | สัญญาณที่ shell ใช้ |
+| --- | --- |
+| กล่องยืนยันส่วนกลาง, Admin Staff Account และ Admin Data Management | `aria-modal` ขณะเปิด |
+| Counseling, Home Visit, Home Visit Photo Viewer, Teacher Referral และ Referral Form | `aria-modal` ใน modal ที่ render ผ่าน portal |
+| Worksheet Preview, Import Error, Import Result และ Import Confirmation | `aria-modal` บน overlay ที่เปิดอยู่ |
+| Student Profile Edit และ Activity Workspace Uploaded-file Preview | `data-mobile-shell-overlay` บน backdrop ที่ render เฉพาะขณะเปิด |
+
+ตัวตรวจยังรองรับ `dialog:modal` และข้าม element ที่มี `hidden` หรือ `aria-hidden="true"` รวมถึงลูกของ element เหล่านั้น เมนูบัญชีและเมนูตัวเลือกกิจกรรมใช้พฤติกรรม popover ตามเดิม งาน focus trap และการปรับฟอร์มของ legacy dialogs อยู่ใน PR 05 และ PR 06
+
+Chrome CDP ยืนยันว่าก่อนแก้ ทั้ง Profile Edit และ Activity Preview เปิดให้ปุ่มบัญชีรับ focus และ Shift+Tab ยังไปถึง shell หลังแก้ ตรวจว่าปุ่ม shell รับ focus ไม่ได้ขณะ overlay เปิด และกลับมาใช้งานได้หลังปิดทั้งสองกรณี ตรวจ Activity Preview ที่ 1440px และ marker ภายใต้ ancestor ที่มี `hidden` ด้วย [ภาพ overlay ก่อนและหลัง](mobile-shell-pr02/review-overlay-focus.webp)
+
+### ทำซ้ำการตรวจข้อความ
+
+ใช้ Chrome CDP กับ fixture แยกเหมือนการตรวจข้างต้น เปิด Settings ที่ 320×568, 390×844 และ 568×320 ใช้ครู `teacher` เพื่อทดสอบสี่ลิงก์และ `other` เพื่อทดสอบสองลิงก์ สำหรับ query error ให้ล็อกตาราง students ใน PostgreSQL fixture ชั่วคราวจน count ของ Navbar รอ lock แล้วส่ง `pg_cancel_backend` เฉพาะ backend ที่รอ count นี้ จากนั้นตรวจข้อความแจ้งเตือนพร้อมลิงก์สี่รายการ
+
+ตรวจสี่แบบต่อ viewport และสถานะ ได้แก่ ขนาดเดิม, 200% แบบ text-only (จาก 13 เป็น 26 CSS px), text spacing และใช้ทั้งสองอย่างพร้อมกัน ใช้กฎทดสอบด้านล่างกับ app shell และเลือกเปิดทีละชุด ไม่มี paragraph ภายในลิงก์ ส่วน margin ทดสอบกับข้อความแจ้งเตือนที่อยู่ในย่อหน้า
+
+```css
+/* 200% text-only */
+.mobile-bottom-nav a { font-size: 1.625rem !important; }
+
+/* Text spacing */
+.mobile-bottom-nav a, .mobile-bottom-nav a span {
+    line-height: 1.5 !important;
+    letter-spacing: .12em !important;
+    word-spacing: .16em !important;
+}
+.protected-shell > p { margin-block-end: 2em !important; }
+```
+
+วัดกรอบข้อความทุกบรรทัดเทียบกับลิงก์และ viewport ตรวจพื้นที่กดขั้นต่ำ 44×44px และเทียบ `scroll-padding-bottom` กับกรอบแถบ หลังเลื่อนมาที่ control สุดท้ายใน Settings ให้ focus แล้วตรวจว่าขอบล่างของ control อยู่เหนือแถบ [WCAG 2.2 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) · [WCAG 2.2 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html)
+
+Chrome 158.0.8127.38 ผ่านครบ 36 กรณี เทียบกับ 15 กรณีที่ป้ายล้นกรอบหรือทับพื้นที่ไอคอนก่อนแก้ ความสูงที่วัดได้อยู่ที่ 76–160px เมื่อมีสี่ลิงก์ทั้งแบบปกติและ query error และ 76–82px เมื่อมีสองลิงก์ ที่ 390px ขนาดข้อความ 200% พร้อม text spacing และ bottom safe area จำลอง 24px ให้แถบและ inset 184px จากเดิม 160px กด Tab ไปยัง control ที่เริ่มอยู่หลังแถบแล้ว control เลื่อนพ้นแถบ [ภาพขยายข้อความก่อนและหลังที่ 320px](mobile-shell-pr02/review-text-resize.webp)
+
+บันทึกข้อผิดพลาด Date/cache และเงื่อนไข cold/warm แยกไว้ใน [Issue #34](https://github.com/bait0ngxaxa/krunangfah/issues/34)
