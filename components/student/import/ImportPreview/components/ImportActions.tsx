@@ -262,7 +262,7 @@ export function ImportActions({
                 >
                     {isLoading ? (
                         <>
-                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[var(--brand-on-primary)]" />
                             กำลังนำเข้า…
                         </>
                     ) : (

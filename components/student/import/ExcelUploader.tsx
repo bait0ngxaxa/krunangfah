@@ -311,7 +311,7 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                             fullWidth
                         >
                             {isTemplateLoading ? (
-                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-b-white" />
+                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--brand-on-primary)]/40 border-b-[var(--brand-on-primary)]" />
                             ) : (
                                 <Download className="h-4 w-4" />
                             )}

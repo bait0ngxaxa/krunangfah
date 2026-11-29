@@ -18,7 +18,7 @@ const BASE_BUTTON_CLASS =
 function getVariantClass(variant: ButtonVariant): string {
     switch (variant) {
         case "primary":
-            return "text-white border-[var(--btn-primary-border)] bg-linear-to-r from-[var(--btn-primary-from)] to-[var(--btn-primary-to)] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:from-[var(--btn-primary-from-hover)] hover:to-[var(--btn-primary-to-hover)]";
+            return "text-[var(--brand-on-primary)] border-[var(--btn-primary-border)] bg-linear-to-r from-[var(--btn-primary-from)] to-[var(--btn-primary-to)] shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:from-[var(--btn-primary-from-hover)] hover:to-[var(--btn-primary-to-hover)]";
         case "secondary":
             return "bg-[var(--btn-secondary-bg)] text-[var(--btn-secondary-text)] border-[var(--btn-secondary-border)] shadow-sm hover:bg-[var(--btn-secondary-bg-hover)] hover:border-[var(--btn-secondary-border-hover)] hover:text-[var(--btn-secondary-text-hover)] hover:-translate-y-0.5";
         case "ghost":

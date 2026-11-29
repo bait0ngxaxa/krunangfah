@@ -18,7 +18,7 @@ export function SubmitButton({
             {isLoading ? (
                 <span className="flex min-w-0 items-center justify-center gap-2">
                     <span
-                        className="h-4 w-4 shrink-0 rounded-full border-2 border-white/50 border-t-white animate-spin"
+                        className="h-4 w-4 shrink-0 rounded-full border-2 border-[var(--brand-on-primary)]/50 border-t-[var(--brand-on-primary)] animate-spin"
                         aria-hidden="true"
                     />
                     กำลังบันทึก…

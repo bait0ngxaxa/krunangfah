@@ -112,7 +112,7 @@ export function ScheduleDateSection({
                             type="button"
                             onClick={handleSave}
                             disabled={isPending || !dateValue}
-                            className="rounded-lg bg-cyan-500 p-1.5 text-white shadow-sm transition-colors hover:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-lg bg-cyan-500 p-1.5 text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
                             title="บันทึก"
                         >
                             {isPending ? (

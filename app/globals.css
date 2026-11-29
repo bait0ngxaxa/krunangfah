@@ -13,6 +13,9 @@
     --brand-primary: #0bd0d9;
     --brand-primary-hover: #09b8c0;
     --brand-primary-soft: #e6fafb;
+    /* Text and icons on --brand-primary, its hover and cyan-400/500 fills:
+       white there is ~1.9-2.4:1, this is >= 4.5:1 (see contrast test). */
+    --brand-on-primary: #0f172a;
     --btn-primary-from: var(--brand-primary);
     --btn-primary-to: var(--brand-primary);
     --btn-primary-from-hover: var(--brand-primary-hover);

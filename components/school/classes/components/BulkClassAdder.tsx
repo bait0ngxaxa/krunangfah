@@ -99,7 +99,7 @@ export function BulkClassAdder({
                     type="button"
                     onClick={() => void handleBulkAdd()}
                     disabled={isAdding || writeCount === 0}
-                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
+                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-[var(--brand-on-primary)] rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
                 >
                     {isAdding && (
                         <Loader2

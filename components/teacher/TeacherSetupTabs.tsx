@@ -57,7 +57,7 @@ function SectionCard({
             className="scroll-mt-32 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
         >
             <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center shadow-sm text-white">
+                <div className="w-8 h-8 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center shadow-sm text-[var(--brand-on-primary)]">
                     {icon}
                 </div>
                 <div>
