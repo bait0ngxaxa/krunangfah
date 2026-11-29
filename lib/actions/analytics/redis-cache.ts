@@ -183,6 +183,7 @@ function isSystemAnalyticsOverview(value: unknown): value is SystemAnalyticsOver
         (value.screeningCoveragePercent === null ||
             typeof value.screeningCoveragePercent === "number") &&
         typeof value.schoolsWithCountMismatch === "number" &&
+        typeof value.schoolsWithoutPlannedCounts === "number" &&
         typeof value.academicYearLabel === "string" &&
         isAcademicTermArray(value.availableAcademicTerms) &&
         (value.currentAcademicYear === undefined ||
@@ -284,8 +285,9 @@ export function createAnalyticsRedisKeyParts(input: {
         "activity-scope:round-one-v1",
         // Past-term class filter and grouping follow the class at assessment.
         "class-attribution:assessment-v1",
-        // Coverage is capped per class and lists planned-count mismatches.
-        "coverage:per-class-v1",
+        // Coverage is capped per class and lists planned-count mismatches;
+        // v2: a term without any planned count lists no mismatch.
+        "coverage:per-class-v2",
         `role:${input.role}`,
         `school:${input.schoolId ?? "none"}`,
         `class:${input.targetClass || "all"}`,
@@ -302,7 +304,8 @@ export function createSystemOverviewRedisKeyParts(input: {
     return [
         "analytics-system-overview",
         // Coverage is capped per class; null without a planned count.
-        "coverage:per-class-v1",
+        // v2: schools that never set a count are apart from "set too low".
+        "coverage:per-class-v2",
         `year:${input.academicYear ?? "current"}`,
         `semester:${input.semester ?? "current"}`,
     ];

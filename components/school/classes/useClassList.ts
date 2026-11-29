@@ -23,6 +23,8 @@ import { useSingleClassAdd } from "./useSingleClassAdd";
 interface UseClassListParams {
     initialClasses: SchoolClassItem[];
     academicYearId?: string;
+    /** Archived school-wide; lets the bulk result tell restores from adds. */
+    archivedNames?: ReadonlySet<string>;
     onUpdate?: (classes: SchoolClassItem[]) => void;
     /** Added or restored names are active now, so no longer archived. */
     onClassesActivated?: (names: ReadonlyArray<string>) => void;
@@ -30,6 +32,7 @@ interface UseClassListParams {
 }
 
 const COUNT_FAILURE = "อัปเดตจำนวนนักเรียนไม่สำเร็จ";
+const NO_ARCHIVED_NAMES: ReadonlySet<string> = new Set();
 
 /**
  * Term-scoped: the editor remounts this per term, so "just added" marks,
@@ -38,6 +41,7 @@ const COUNT_FAILURE = "อัปเดตจำนวนนักเรียน
 export function useClassList({
     initialClasses,
     academicYearId,
+    archivedNames = NO_ARCHIVED_NAMES,
     onUpdate,
     onClassesActivated,
     onClassArchived,
@@ -85,6 +89,7 @@ export function useClassList({
     });
     const bulk = useBulkClassAdd({
         classes,
+        archivedNames,
         academicYearId,
         onAdded: handleClassesAdded,
     });

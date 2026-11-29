@@ -32,6 +32,8 @@ export interface BulkAddFailure {
 /** What actually happened to each requested name in the last bulk add. */
 export interface BulkAddResult {
     added: string[];
+    /** Archived names this batch brought back; the preview said "จะกู้คืน". */
+    restored: string[];
     existing: string[];
     failed: BulkAddFailure[];
 }

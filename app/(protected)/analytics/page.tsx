@@ -12,6 +12,7 @@ import { getSchools } from "@/lib/actions/dashboard.actions";
 import { requireAuth } from "@/lib/auth/session";
 import { canManageSchoolClasses } from "@/lib/auth/teacher-management-policy";
 import { getCurrentAcademicYear } from "@/lib/utils/academic-year";
+import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import type { Metadata } from "next";
 import type { AcademicTermOption } from "@/lib/actions/analytics/types";
 
@@ -144,8 +145,18 @@ export default async function AnalyticsPage({
         warnings.push("ผู้ใช้ที่ไม่ใช่ system_admin ไม่สามารถกรอง school ได้ จึงไม่ใช้ค่า school จาก URL");
     }
 
+    // The class value becomes part of the analytics cache key; no real class
+    // name is longer than the class-name input limit.
+    const classParamTooLong =
+        (params.class?.length ?? 0) > INPUT_LIMITS.school.className;
+    if (userRole !== "class_teacher" && classParamTooLong) {
+        warnings.push("ค่า class ใน URL ยาวเกินไป จึงไม่ใช้ค่านี้");
+    }
+
     let selectedSchoolId = isSystemAdmin ? (params.school ?? "") : "all";
-    const selectedClass = userRole === "class_teacher" ? "all" : (params.class ?? "all");
+    const selectedClass = userRole === "class_teacher" || classParamTooLong
+        ? "all"
+        : (params.class ?? "all");
     let selectedAcademicYear = parsedYear === undefined ? "all" : params.year ?? "all";
     let selectedSemester = parsedSemester === undefined ? "all" : params.semester ?? "all";
     const selectedRound = parsedRound === undefined ? "all" : params.round ?? "all";

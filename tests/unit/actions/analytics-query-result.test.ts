@@ -68,6 +68,7 @@ const overviewData: SystemAnalyticsOverview = {
     studentsWithAssessment: 0,
     screeningCoveragePercent: 0,
     schoolsWithCountMismatch: 0,
+    schoolsWithoutPlannedCounts: 0,
     academicYearLabel: "ยังไม่มีข้อมูลปีการศึกษา",
     availableAcademicTerms: [],
 };

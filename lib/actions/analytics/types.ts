@@ -112,6 +112,8 @@ export interface SystemAnalyticsOverview {
     screeningCoveragePercent: number | null;
     /** Schools with at least one class screened above its planned count. */
     schoolsWithCountMismatch: number;
+    /** Schools with results but no planned count in the term (not in coverage). */
+    schoolsWithoutPlannedCounts: number;
     academicYearLabel: string;
     availableAcademicTerms: AcademicTermOption[];
     currentAcademicYear?: number;

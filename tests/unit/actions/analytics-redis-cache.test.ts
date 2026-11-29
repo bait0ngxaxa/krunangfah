@@ -118,6 +118,7 @@ function createOverview(): SystemAnalyticsOverview {
         studentsWithAssessment: 80,
         screeningCoveragePercent: 80,
         schoolsWithCountMismatch: 1,
+        schoolsWithoutPlannedCounts: 0,
         academicYearLabel: "ปีการศึกษา 2569 เทอม 1",
         availableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
         currentAcademicYear: 2569,
@@ -228,7 +229,7 @@ describe("analytics Redis cache", () => {
             .mockResolvedValueOnce("0")
             .mockResolvedValueOnce(JSON.stringify(preCoveragePayload));
 
-        expect(keyParts).toContain("coverage:per-class-v1");
+        expect(keyParts).toContain("coverage:per-class-v2");
         await expect(readRedisCachedAnalyticsData(keyParts)).resolves.toMatchObject({
             data: null,
         });
@@ -320,8 +321,21 @@ describe("analytics Redis cache", () => {
             .mockResolvedValueOnce("0")
             .mockResolvedValueOnce(JSON.stringify(preCoverageOverview));
 
-        expect(keyParts).toContain("coverage:per-class-v1");
+        expect(keyParts).toContain("coverage:per-class-v2");
         await expect(getRedisCachedSystemOverview(keyParts)).resolves.toBeNull();
+    });
+
+    it("rejects a cached system overview without the never-set school count", async () => {
+        const preSplitOverview = { ...createOverview() } as Record<string, unknown>;
+        delete preSplitOverview.schoolsWithoutPlannedCounts;
+        mocks.get
+            .mockResolvedValueOnce("0")
+            .mockResolvedValueOnce("0")
+            .mockResolvedValueOnce(JSON.stringify(preSplitOverview));
+
+        await expect(
+            getRedisCachedSystemOverview(["analytics-system-overview"]),
+        ).resolves.toBeNull();
     });
 
     it("accepts a cached system overview without a computable coverage", async () => {

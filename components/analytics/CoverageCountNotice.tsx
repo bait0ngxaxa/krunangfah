@@ -12,6 +12,38 @@ interface CoverageCountMismatchNoticeProps {
     canEditPlannedCounts: boolean;
 }
 
+/** What the viewer can do about a planned count: edit it, or ask the admin. */
+export function PlannedCountActionLine({
+    canEditPlannedCounts,
+    className,
+}: {
+    canEditPlannedCounts: boolean;
+    className?: string;
+}): React.ReactNode {
+    return (
+        <p className={className}>
+            {canEditPlannedCounts ? (
+                <Link
+                    href={SCHOOL_CLASSES_PATH}
+                    className="font-bold text-amber-700 underline underline-offset-2 hover:text-amber-900"
+                >
+                    แก้ไขจำนวนนักเรียน
+                </Link>
+            ) : (
+                "แจ้งผู้ดูแลโรงเรียนเพื่อแก้ไขจำนวนนักเรียน"
+            )}
+        </p>
+    );
+}
+
+/** A class at 0 has no planned count at all; it was not set "too low". */
+function describeMismatch(row: CoverageCountMismatch): string {
+    const planned = row.expected === 0
+        ? "ยังไม่ได้ตั้งจำนวนในเทอมนี้"
+        : `ตั้งไว้ ${row.expected} คน`;
+    return `${row.className}: ${planned} · คัดกรองแล้ว ${row.assessed} คน`;
+}
+
 /**
  * Coverage counts each class up to its planned count, so students screened
  * above it are not in the percentage. Says so instead of hiding it.
@@ -39,46 +71,59 @@ export function CoverageCountMismatchNotice({
             </p>
             <ul className="space-y-0.5 pl-5">
                 {listed.map((row) => (
-                    <li key={row.className}>
-                        {`${row.className}: ตั้งไว้ ${row.expected} คน · คัดกรองแล้ว ${row.assessed} คน`}
-                    </li>
+                    <li key={row.className}>{describeMismatch(row)}</li>
                 ))}
                 {remaining > 0 ? <li>{`และอีก ${remaining} ห้อง`}</li> : null}
             </ul>
-            <p className="pl-5">
-                {canEditPlannedCounts ? (
-                    <Link
-                        href={SCHOOL_CLASSES_PATH}
-                        className="font-bold text-amber-700 underline underline-offset-2 hover:text-amber-900"
-                    >
-                        แก้ไขจำนวนนักเรียน
-                    </Link>
-                ) : (
-                    "แจ้งผู้ดูแลโรงเรียนเพื่อแก้ไขจำนวนนักเรียน"
-                )}
-            </p>
+            <PlannedCountActionLine
+                canEditPlannedCounts={canEditPlannedCounts}
+                className="pl-5"
+            />
         </div>
     );
 }
 
-export function MissingPlannedCountNotice(): React.ReactNode {
+export function MissingPlannedCountNotice({
+    canEditPlannedCounts,
+}: {
+    canEditPlannedCounts: boolean;
+}): React.ReactNode {
     return (
-        <p className="mt-3 text-xs font-semibold text-slate-500" role="note">
-            ยังไม่ได้กำหนดจำนวนนักเรียน จึงคำนวณความครอบคลุมไม่ได้
-        </p>
+        <div className="mt-3 space-y-1.5 text-xs" role="note">
+            <p className="font-semibold text-slate-500">
+                ยังไม่ได้กำหนดจำนวนนักเรียน จึงคำนวณความครอบคลุมไม่ได้
+            </p>
+            <PlannedCountActionLine
+                canEditPlannedCounts={canEditPlannedCounts}
+                className="text-amber-800"
+            />
+        </div>
     );
 }
 
 export function SystemCountMismatchNote({
     schoolsWithCountMismatch,
+    schoolsWithoutPlannedCounts,
 }: {
     schoolsWithCountMismatch: number;
+    schoolsWithoutPlannedCounts: number;
 }): React.ReactNode {
-    if (schoolsWithCountMismatch <= 0) return null;
+    if (schoolsWithCountMismatch <= 0 && schoolsWithoutPlannedCounts <= 0) {
+        return null;
+    }
 
     return (
-        <p className="text-sm text-slate-500" role="note">
-            {`${schoolsWithCountMismatch} โรงเรียนมีจำนวนนักเรียนที่ตั้งไว้น้อยกว่าที่คัดกรองจริง ความครอบคลุมนับไม่เกินจำนวนที่ตั้งไว้ของแต่ละห้อง`}
-        </p>
+        <div className="space-y-1 text-sm text-slate-500" role="note">
+            {schoolsWithCountMismatch > 0 ? (
+                <p>
+                    {`${schoolsWithCountMismatch} โรงเรียนมีจำนวนนักเรียนที่ตั้งไว้น้อยกว่าที่คัดกรองจริง ความครอบคลุมนับไม่เกินจำนวนที่ตั้งไว้ของแต่ละห้อง`}
+                </p>
+            ) : null}
+            {schoolsWithoutPlannedCounts > 0 ? (
+                <p>
+                    {`${schoolsWithoutPlannedCounts} โรงเรียนมีผลคัดกรองแต่ยังไม่ได้กำหนดจำนวนนักเรียน จึงไม่ถูกนับในความครอบคลุม`}
+                </p>
+            ) : null}
+        </div>
     );
 }

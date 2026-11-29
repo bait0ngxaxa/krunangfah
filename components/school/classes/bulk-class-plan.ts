@@ -144,3 +144,22 @@ export function partitionBulkResponses(
     }
     return { added, failed };
 }
+
+export interface SucceededNames {
+    added: string[];
+    restored: string[];
+}
+
+/**
+ * The server restores an archived class under the same name, so the archived
+ * set taken when the batch started tells a restore apart from a new class.
+ */
+export function splitRestoredNames(
+    names: ReadonlyArray<string>,
+    archivedAtStart: ReadonlySet<string>,
+): SucceededNames {
+    return {
+        added: names.filter((name) => !archivedAtStart.has(name)),
+        restored: names.filter((name) => archivedAtStart.has(name)),
+    };
+}
