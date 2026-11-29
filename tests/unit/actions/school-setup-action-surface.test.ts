@@ -9,6 +9,7 @@ describe("school setup Server Action surface", () => {
         expect(Object.keys(schoolSetupActions).sort()).toEqual([
             "addSchoolClass",
             "createSchoolAndLink",
+            "getArchivedSchoolClassNames",
             "getSchoolClasses",
             "removeSchoolClass",
             "updateSchoolClassStudentCount",

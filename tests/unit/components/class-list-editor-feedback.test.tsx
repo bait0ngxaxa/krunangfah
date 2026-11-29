@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     removeSchoolClass: vi.fn(),
     updateSchoolClassStudentCount: vi.fn(),
     getSchoolClasses: vi.fn(),
+    getArchivedSchoolClassNames: vi.fn(),
 }));
 
 vi.mock("@/lib/actions/school-setup.actions", () => mocks);
@@ -76,6 +77,10 @@ async function fillBulk(grade: string, rooms: string, count: string) {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    mocks.getArchivedSchoolClassNames.mockResolvedValue({
+        status: "empty",
+        data: [],
+    });
     Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -159,7 +164,7 @@ describe("ClassListEditor bulk add", () => {
         const user = userEvent.setup();
         await fillBulk("ม.3", "5", "30");
 
-        await user.click(screen.getByRole("button", { name: "สร้างห้อง" }));
+        await user.click(screen.getByRole("button", { name: "สร้าง 4 ห้อง" }));
 
         const calledNames = mocks.addSchoolClass.mock.calls.map(([name]) => name);
         expect(calledNames).toEqual(["ม.3/1", "ม.3/3", "ม.3/4", "ม.3/5"]);
@@ -198,21 +203,20 @@ describe("ClassListEditor bulk add", () => {
         expect((screen.getByLabelText("ระดับชั้น") as HTMLInputElement).value).toBe("");
     });
 
-    it("shows only the existing line when every name already exists", async () => {
+    it("previews every name as existing and disables creating when nothing is new", async () => {
         renderEditor([
             { id: "c11", name: "ม.1/1", expectedStudentCount: 30 },
             { id: "c12", name: "ม.1/2", expectedStudentCount: 30 },
         ]);
-        const user = userEvent.setup();
         await fillBulk("ม.1", "2", "30");
 
-        await user.click(screen.getByRole("button", { name: "สร้างห้อง" }));
-
+        const button = screen.getByRole("button", { name: "สร้าง 0 ห้อง" });
+        expect((button as HTMLButtonElement).disabled).toBe(true);
+        const existing = screen.getByRole("list", { name: "มีอยู่แล้ว · ข้าม" });
+        expect(within(existing).getAllByRole("listitem").map((li) => li.textContent))
+            .toEqual(["ม.1/1", "ม.1/2"]);
+        expect(screen.queryByRole("list", { name: "ใหม่" })).toBeNull();
         expect(mocks.addSchoolClass).not.toHaveBeenCalled();
-        const block = screen.getByRole("status");
-        expect(within(block).getByText(/มีอยู่แล้ว 2 ห้อง/)).toBeTruthy();
-        expect(within(block).queryByText(/เพิ่มแล้ว/)).toBeNull();
-        expect(within(block).queryByText(/ไม่สำเร็จ/)).toBeNull();
     });
 });
 
@@ -227,7 +231,10 @@ describe("ClassListEditor term switch", () => {
         });
         mocks.getSchoolClasses.mockResolvedValue({
             status: "success",
-            data: [{ id: "c11", name: "ม.1/1", expectedStudentCount: 29 }],
+            data: [
+                { id: "c11", name: "ม.1/1", expectedStudentCount: 29 },
+                { id: "id-ม.2/1", name: "ม.2/1", expectedStudentCount: null },
+            ],
         });
         renderEditor(termClasses);
         const user = userEvent.setup();
@@ -236,8 +243,9 @@ describe("ClassListEditor term switch", () => {
         await user.clear(input);
         await user.type(input, "35");
         await user.tab();
-        await fillBulk("ม.1", "1", "30");
-        await user.click(screen.getByRole("button", { name: "สร้างห้อง" }));
+        mocks.addSchoolClass.mockResolvedValue(added("ม.2/1", 30));
+        await fillBulk("ม.2", "1", "30");
+        await user.click(screen.getByRole("button", { name: "สร้าง 1 ห้อง" }));
         expect(screen.getByText(/บันทึกไม่สำเร็จ/)).toBeTruthy();
         expect(screen.getByRole("status")).toBeTruthy();
 

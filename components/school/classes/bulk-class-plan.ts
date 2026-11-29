@@ -30,6 +30,19 @@ export type BulkAddPlan =
           studentCount: number;
       };
 
+/** What adding a normalized name will do: create, skip, or restore. */
+export type ClassNameStatus = "new" | "existing" | "restore";
+
+export interface BulkAddPreview {
+    newNames: string[];
+    existing: string[];
+    restore: string[];
+    /** A room count was typed but is not 1..MAX_BULK_ROOMS; nothing previews. */
+    roomCountInvalid: boolean;
+}
+
+export const ROOM_COUNT_RANGE_MESSAGE = `จำนวนทับต้องเป็น 1–${MAX_BULK_ROOMS}`;
+
 export interface BulkBatchOutcome {
     added: SchoolClassItem[];
     failed: BulkAddFailure[];
@@ -42,6 +55,46 @@ export function buildBulkClassNames(grade: string, roomCount: number): string[] 
         { length: roomCount },
         (_, i) => `${normalizedGrade}/${i + 1}`,
     );
+}
+
+export function classifyClassName(
+    normalizedName: string,
+    existingNames: ReadonlySet<string>,
+    archivedNames: ReadonlySet<string>,
+): ClassNameStatus {
+    if (existingNames.has(normalizedName)) return "existing";
+    return archivedNames.has(normalizedName) ? "restore" : "new";
+}
+
+/**
+ * Parses the room count exactly like planBulkAdd, so the preview never
+ * promises rooms that the click would then reject.
+ */
+export function previewBulkAdd(
+    grade: string,
+    roomCount: string,
+    existingNames: ReadonlySet<string>,
+    archivedNames: ReadonlySet<string>,
+): BulkAddPreview {
+    const preview: BulkAddPreview = {
+        newNames: [],
+        existing: [],
+        restore: [],
+        roomCountInvalid: false,
+    };
+    if (roomCount.trim() === "") return preview;
+    const rooms = parseStudentCount(roomCount, MAX_BULK_ROOMS);
+    if (rooms === null) return { ...preview, roomCountInvalid: true };
+    if (!grade.trim()) return preview;
+
+    const names = buildBulkClassNames(grade, rooms);
+    for (const name of names) {
+        const status = classifyClassName(name, existingNames, archivedNames);
+        if (status === "existing") preview.existing.push(name);
+        else if (status === "restore") preview.restore.push(name);
+        else preview.newNames.push(name);
+    }
+    return preview;
 }
 
 export function planBulkAdd(input: BulkAddInput): BulkAddPlan {

@@ -1,4 +1,6 @@
 import type { SchoolClassItem } from "@/types/school-setup.types";
+import type { BulkAddPreview, ClassNameStatus } from "./bulk-class-plan";
+import type { ArchiveCheckStatus } from "./useArchivedClassNames";
 
 // Re-export for convenience
 export type { SchoolClassItem };
@@ -79,9 +81,18 @@ export interface UseClassListReturn {
     ) => Promise<StudentCountSaveResult>;
 }
 
-export type SingleClassAdderProps = SingleClassAddState;
+export interface SingleClassAdderProps extends SingleClassAddState {
+    /** Status of the typed name; null while the name is empty. */
+    nameStatus: ClassNameStatus | null;
+    archiveCheck: ArchiveCheckStatus;
+}
 
-export type BulkClassAdderProps = BulkClassAddState;
+export interface BulkClassAdderProps extends BulkClassAddState {
+    preview: BulkAddPreview;
+    archiveCheck: ArchiveCheckStatus;
+    /** e.g. "ปีการศึกษา 2569 เทอม 2"; omitted when no term is selectable. */
+    targetTermLabel?: string;
+}
 
 export interface ClassGroupListProps {
     classes: SchoolClassItem[];

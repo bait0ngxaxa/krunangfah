@@ -202,6 +202,7 @@ describe("Integration: school class archive", () => {
 
         expect(result).toEqual({
             success: true,
+            outcome: "archived",
             message: `เก็บห้อง "${archivedName}" เข้าคลังแล้ว ข้อมูลเทอมก่อนหน้ายังอยู่ครบ`,
         });
         await expect(termRowIds(classId)).resolves.toEqual([semesterOne.id]);
@@ -225,7 +226,11 @@ describe("Integration: school class archive", () => {
 
         const result = await removeSchoolClass(classId);
 
-        expect(result).toEqual({ success: true, message: `ลบห้อง "${name}" สำเร็จ` });
+        expect(result).toEqual({
+            success: true,
+            outcome: "deleted",
+            message: `ลบห้อง "${name}" สำเร็จ`,
+        });
         await expect(prisma.schoolClass.count({ where: { id: classId } })).resolves.toBe(0);
     });
 

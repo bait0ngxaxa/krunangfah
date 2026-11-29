@@ -2,19 +2,14 @@
 
 import { Loader2, Zap } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
-import { buildBulkClassNames, MAX_BULK_ROOMS } from "../bulk-class-plan";
+import { MAX_BULK_ROOMS } from "../bulk-class-plan";
 import type { BulkClassAdderProps } from "../types";
+import { BulkAddPreviewList } from "./BulkAddPreviewList";
 import { BulkAddResultBlock } from "./BulkAddResultBlock";
 
 const FIELD_LABEL = "text-xs font-semibold text-slate-600";
 const FIELD_INPUT =
     "w-full px-3 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors";
-
-function previewNames(grade: string, roomCount: string): string[] {
-    const parsed = parseInt(roomCount, 10);
-    if (!grade || isNaN(parsed) || parsed < 1) return [];
-    return buildBulkClassNames(grade, Math.min(parsed, MAX_BULK_ROOMS));
-}
 
 export function BulkClassAdder({
     bulkGrade,
@@ -23,13 +18,18 @@ export function BulkClassAdder({
     isAdding,
     error,
     result,
+    preview,
+    archiveCheck,
+    targetTermLabel,
     setBulkGrade,
     setBulkCount,
     setBulkStudentCount,
     handleBulkAdd,
     handleRetryFailed,
 }: BulkClassAdderProps) {
-    const names = previewNames(bulkGrade, bulkCount);
+    const writeCount = preview.newNames.length + preview.restore.length;
+    const hasPreview = writeCount + preview.existing.length > 0;
+    const idleLabel = hasPreview ? `สร้าง ${writeCount} ห้อง` : "สร้างห้อง";
 
     return (
         <div className="p-4 bg-cyan-50/40 rounded-2xl border-2 border-cyan-100">
@@ -98,7 +98,7 @@ export function BulkClassAdder({
                 <button
                     type="button"
                     onClick={() => void handleBulkAdd()}
-                    disabled={isAdding}
+                    disabled={isAdding || writeCount === 0}
                     className="flex items-center justify-center gap-1.5 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
                 >
                     {isAdding && (
@@ -107,14 +107,14 @@ export function BulkClassAdder({
                             aria-hidden="true"
                         />
                     )}
-                    {isAdding ? "กำลังสร้าง…" : "สร้างห้อง"}
+                    {isAdding ? "กำลังสร้าง…" : idleLabel}
                 </button>
             </div>
-            {names.length > 0 && (
-                <p className="text-xs text-gray-500 mt-2 pl-1">
-                    จะสร้าง: {names.join(", ")}
-                </p>
-            )}
+            <BulkAddPreviewList
+                preview={preview}
+                archiveCheck={archiveCheck}
+                targetTermLabel={targetTermLabel}
+            />
             {error && (
                 <p role="alert" className="mt-2 pl-1 text-xs text-red-600">
                     {error}

@@ -24,6 +24,9 @@ interface UseClassListParams {
     initialClasses: SchoolClassItem[];
     academicYearId?: string;
     onUpdate?: (classes: SchoolClassItem[]) => void;
+    /** Added or restored names are active now, so no longer archived. */
+    onClassesActivated?: (names: ReadonlyArray<string>) => void;
+    onClassArchived?: (name: string) => void;
 }
 
 const COUNT_FAILURE = "อัปเดตจำนวนนักเรียนไม่สำเร็จ";
@@ -36,6 +39,8 @@ export function useClassList({
     initialClasses,
     academicYearId,
     onUpdate,
+    onClassesActivated,
+    onClassArchived,
 }: UseClassListParams): UseClassListReturn {
     const [classes, setClasses] = useOptimistic(
         initialClasses,
@@ -69,6 +74,7 @@ export function useClassList({
         if (added.length === 0) return;
         const ids = added.map((schoolClass) => schoolClass.id);
         syncUpdate((latest) => mergeAddedClasses(latest, added));
+        onClassesActivated?.(added.map((schoolClass) => schoolClass.name));
         setRecentlyAddedIds((previous) => new Set([...previous, ...ids]));
         setReveal((previous) => ({ ids, token: (previous?.token ?? 0) + 1 }));
     }
@@ -92,6 +98,7 @@ export function useClassList({
             return;
         }
         syncUpdate((latest) => latest.filter((c) => c.id !== id));
+        if (result.outcome === "archived") onClassArchived?.(name);
         // The server says whether the class was deleted or archived.
         toast.success(result.message || `ลบห้อง "${name}" สำเร็จ`);
     }
