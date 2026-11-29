@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { ReactElement } from "react";
 
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { PieChartDataItem } from "./types";
@@ -35,13 +36,14 @@ export function StudentRiskPieChart({
     data,
     totalStudents,
     scopeLabel,
-}: StudentRiskPieChartProps) {
+}: StudentRiskPieChartProps): ReactElement {
     return (
         <RiskPieChart
             data={data}
             title={`${scopeLabel} (${totalStudents} คน)`}
             height={280}
             outerRadius={85}
+            mobileOuterRadius={60}
         />
     );
 }
