@@ -14,6 +14,7 @@ export function PreviewModal({ file, onClose }: PreviewModalProps) {
 
     return (
         <div
+            data-mobile-shell-overlay
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 animate-fade-in"
             onClick={onClose}
         >

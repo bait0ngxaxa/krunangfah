@@ -43,6 +43,80 @@
     --font-sans: var(--font-google-sans);
 }
 
+nav.protected-shell-header {
+    /* Preserve the original desktop green bar's offscreen top edge. */
+    margin-top: -24px;
+    padding-top: 24px;
+}
+
+@variant max-lg {
+    html:has(.protected-shell) {
+        --mobile-navbar-height: 64px;
+        --mobile-nav-min-height: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+        --shell-top-inset: calc(var(--mobile-navbar-height) + env(safe-area-inset-top, 0px));
+        --shell-bottom-inset: env(safe-area-inset-bottom, 0px);
+        scroll-padding-top: var(--shell-top-inset);
+        scroll-padding-bottom: var(--shell-bottom-inset);
+
+        &:has(.protected-shell > .mobile-bottom-nav) {
+            --shell-bottom-inset: max(var(--mobile-nav-min-height), var(--mobile-nav-measured-height, 0px));
+        }
+    }
+
+    .protected-shell {
+        padding-block: var(--shell-top-inset) var(--shell-bottom-inset);
+    }
+
+    .protected-shell-header {
+        z-index: 40;
+        --navbar-height: var(--mobile-navbar-height);
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    nav.protected-shell-header {
+        margin-top: 0;
+        padding-top: env(safe-area-inset-top, 0px);
+        background: linear-gradient(#00db87, #00db87) top / 100% env(safe-area-inset-top, 0px) no-repeat;
+    }
+
+    nav > .protected-shell-bar {
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .mobile-bottom-nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 30;
+        min-height: var(--mobile-nav-min-height);
+        padding: 0.25rem max(0.25rem, env(safe-area-inset-right, 0px))
+            calc(0.25rem + env(safe-area-inset-bottom, 0px))
+            max(0.25rem, env(safe-area-inset-left, 0px));
+        border-top: 1px solid var(--color-emerald-200);
+        background: white;
+    }
+
+    /* A modal can live inside an existing page stacking context, such as import. */
+    .protected-shell > main:has(
+        :is([aria-modal="true"], [data-mobile-shell-overlay], dialog:modal):not(
+            [hidden], [aria-hidden="true"], [hidden] *, [aria-hidden="true"] *
+        )
+    ) {
+        position: relative;
+        z-index: 50;
+    }
+
+    /* Some dialogs render in a portal under body. */
+    body:has(
+        :is([aria-modal="true"], [data-mobile-shell-overlay], dialog:modal):not(
+            [hidden], [aria-hidden="true"], [hidden] *, [aria-hidden="true"] *
+        )
+    )
+        .protected-shell > :is(.protected-shell-header, .mobile-bottom-nav) {
+        visibility: hidden;
+    }
+}
+
 body {
     background-color: var(--background);
     color: var(--foreground);

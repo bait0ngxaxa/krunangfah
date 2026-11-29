@@ -31,9 +31,6 @@ vi.mock("next/dynamic", () => ({
     default: () => () => null,
 }));
 
-vi.mock("@/components/ui/BackButton", () => ({
-    BackButton: () => null,
-}));
 vi.mock("@/components/ui/QueryErrorState", () => ({
     QueryErrorState: () => <div>query-error</div>,
 }));
@@ -210,6 +207,27 @@ describe("Student detail care presentation", () => {
         expect(html).toContain("data-testid=\"home-visit-records\"");
     });
 
+    it("keeps the explicit list link on a direct entry with no history", async () => {
+        const html = await renderStudentDetail();
+        expect(html).toContain('href="/students"');
+        expect(html).toContain("กลับหน้านักเรียน");
+    });
+
+    it("preserves school, class, academic year and round in the explicit list link", async () => {
+        const html = await renderStudentDetail({
+            school: "school-1",
+            class: "M1",
+            year: academicYear.id,
+            round: "1",
+            phqPage: "2",
+            tab: "home-visits",
+        });
+
+        expect(html).toContain(
+            'href="/students?school=school-1&amp;class=M1&amp;year=academic-year-1&amp;round=1"',
+        );
+    });
+
     it.each(["class_teacher", "school_admin", "system_admin"])("never serializes a raw identifier to profile props for %s", async (role) => {
         const nationalId = "G1234567890123";
         mocks.requireAuth.mockResolvedValue({ user: { id: "user-1", role } });
@@ -284,5 +302,5 @@ async function renderStudentDetail(searchParams: Record<string, string> = {}) {
         contentElement.props as Record<string, unknown>,
     );
 
-    return renderToStaticMarkup(renderedContent);
+    return renderToStaticMarkup(<>{detailChildren[0]}{renderedContent}</>);
 }
