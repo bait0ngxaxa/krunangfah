@@ -1,14 +1,14 @@
 "use client";
 
-import { ChevronDown, LayoutGrid, X } from "lucide-react";
-import { INPUT_LIMITS } from "@/lib/constants/input-limits";
-import {
-    CLASS_NOT_IN_TERM_LABEL,
-    formatClassStudentCount,
-    sumExpectedStudentCounts,
-} from "@/lib/utils/school-class-count";
-import type { ClassGroupListProps } from "../types";
-import type { SchoolClassItem } from "../types";
+import { useState } from "react";
+import { ChevronDown, LayoutGrid } from "lucide-react";
+import { sumExpectedStudentCounts } from "@/lib/utils/school-class-count";
+import type {
+    ClassGroupListProps,
+    ClassReveal,
+    SchoolClassItem,
+} from "../types";
+import { ClassItemRow } from "./ClassItemRow";
 
 interface ClassGroup {
     grade: string;
@@ -16,9 +16,14 @@ interface ClassGroup {
     expectedStudentCount: number;
 }
 
+const NO_RECENT_IDS: ReadonlySet<string> = new Set();
+
 export function ClassGroupList({
     classes,
     readOnly,
+    termKey = "default",
+    recentlyAddedIds = NO_RECENT_IDS,
+    reveal = null,
     onRemove,
     onStudentCountChange,
 }: ClassGroupListProps) {
@@ -50,10 +55,13 @@ export function ClassGroupList({
                 <div className="grid gap-2">
                     {groups.map((group) => (
                         <ClassGroupPanel
-                            key={group.grade}
+                            key={`${termKey}:${group.grade}`}
                             group={group}
                             readOnly={readOnly}
+                            termKey={termKey}
                             defaultOpen={groups.length <= 3}
+                            recentlyAddedIds={recentlyAddedIds}
+                            reveal={reveal}
                             onRemove={onRemove}
                             onStudentCountChange={onStudentCountChange}
                         />
@@ -86,23 +94,59 @@ function groupClassesByGrade(classes: SchoolClassItem[]): ClassGroup[] {
         }));
 }
 
+function groupHasRevealed(group: ClassGroup, reveal: ClassReveal | null): boolean {
+    if (!reveal) return false;
+    const revealedIds = new Set(reveal.ids);
+    return group.items.some((item) => revealedIds.has(item.id));
+}
+
+function useGroupOpenState(
+    group: ClassGroup,
+    defaultOpen: boolean,
+    reveal: ClassReveal | null,
+): [boolean, (open: boolean) => void] {
+    const [isOpen, setIsOpen] = useState(
+        () => defaultOpen || groupHasRevealed(group, reveal),
+    );
+    const [seenToken, setSeenToken] = useState(reveal?.token ?? null);
+
+    // A class added into a collapsed group must not land out of sight. The
+    // user can still collapse the group again afterwards.
+    if (reveal && reveal.token !== seenToken) {
+        setSeenToken(reveal.token);
+        if (groupHasRevealed(group, reveal)) setIsOpen(true);
+    }
+
+    return [isOpen, setIsOpen];
+}
+
 function ClassGroupPanel({
     group,
     readOnly,
+    termKey,
     defaultOpen,
+    recentlyAddedIds,
+    reveal,
     onRemove,
     onStudentCountChange,
 }: {
     group: ClassGroup;
     readOnly: boolean;
+    termKey: string;
     defaultOpen: boolean;
+    recentlyAddedIds: ReadonlySet<string>;
+    reveal: ClassReveal | null;
     onRemove: ClassGroupListProps["onRemove"];
     onStudentCountChange: ClassGroupListProps["onStudentCountChange"];
 }) {
+    const [isOpen, setIsOpen] = useGroupOpenState(group, defaultOpen, reveal);
+    const firstRevealedId = reveal?.ids[0];
+
     return (
         <details
             className="group rounded-xl border border-gray-100 bg-white shadow-sm"
-            open={defaultOpen}
+            open={isOpen}
+            onToggle={(event) => setIsOpen(event.currentTarget.open)}
         >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5">
                 <div className="min-w-0">
@@ -120,9 +164,17 @@ function ClassGroupPanel({
                 <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     {group.items.map((schoolClass) => (
                         <ClassItemRow
-                            key={schoolClass.id}
+                            key={`${termKey}:${schoolClass.id}`}
                             schoolClass={schoolClass}
                             readOnly={readOnly}
+                            isRecentlyAdded={recentlyAddedIds.has(
+                                schoolClass.id,
+                            )}
+                            revealToken={
+                                firstRevealedId === schoolClass.id
+                                    ? (reveal?.token ?? null)
+                                    : null
+                            }
                             onRemove={onRemove}
                             onStudentCountChange={onStudentCountChange}
                         />
@@ -131,116 +183,4 @@ function ClassGroupPanel({
             </div>
         </details>
     );
-}
-
-function ClassItemRow({
-    schoolClass,
-    readOnly,
-    onRemove,
-    onStudentCountChange,
-}: {
-    schoolClass: SchoolClassItem;
-    readOnly: boolean;
-    onRemove: ClassGroupListProps["onRemove"];
-    onStudentCountChange: ClassGroupListProps["onStudentCountChange"];
-}) {
-    return (
-        <div className="flex min-h-10 items-center justify-between gap-2 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2">
-            <span className="min-w-0 truncate text-sm font-bold text-gray-700">
-                {schoolClass.name}
-            </span>
-            <div className="flex shrink-0 items-center gap-2">
-                <StudentCountControl
-                    schoolClass={schoolClass}
-                    readOnly={readOnly}
-                    onStudentCountChange={onStudentCountChange}
-                />
-                {!readOnly && (
-                    <button
-                        type="button"
-                        onClick={() =>
-                            onRemove(schoolClass.id, schoolClass.name)
-                        }
-                        className="rounded-md p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
-                        title="ลบห้อง"
-                    >
-                        <X className="h-3.5 w-3.5" />
-                    </button>
-                )}
-            </div>
-        </div>
-    );
-}
-
-function StudentCountControl({
-    schoolClass,
-    readOnly,
-    onStudentCountChange,
-}: {
-    schoolClass: SchoolClassItem;
-    readOnly: boolean;
-    onStudentCountChange: ClassGroupListProps["onStudentCountChange"];
-}) {
-    if (readOnly) {
-        return (
-            <span className="text-xs font-semibold text-gray-500">
-                {formatClassStudentCount(schoolClass.expectedStudentCount)}
-            </span>
-        );
-    }
-
-    const isAbsentFromTerm = schoolClass.expectedStudentCount === null;
-
-    return (
-        <div className="flex items-center gap-1">
-            {isAbsentFromTerm && (
-                <span className="text-xs font-semibold text-gray-400">
-                    {CLASS_NOT_IN_TERM_LABEL}
-                </span>
-            )}
-            {/* Saving a count for an absent class is the explicit way to add it to this term. */}
-            <input
-                key={`${schoolClass.id}-${schoolClass.expectedStudentCount ?? "none"}`}
-                type="number"
-                min={1}
-                max={INPUT_LIMITS.school.classStudentCount}
-                defaultValue={schoolClass.expectedStudentCount ?? undefined}
-                placeholder={isAbsentFromTerm ? "-" : undefined}
-                aria-label={`จำนวนนักเรียน ${schoolClass.name}`}
-                onBlur={(event) =>
-                    saveStudentCount(
-                        schoolClass,
-                        event.currentTarget.value,
-                        onStudentCountChange,
-                    )
-                }
-                onKeyDown={(event) => {
-                    if (event.key !== "Enter") {
-                        return;
-                    }
-                    event.preventDefault();
-                    event.currentTarget.blur();
-                }}
-                className="w-14 rounded-lg border border-gray-200 bg-white px-2 py-1 text-center text-xs font-semibold text-gray-700 outline-none focus:border-[var(--brand-primary)]"
-            />
-            <span className="text-xs font-semibold text-gray-500">คน</span>
-        </div>
-    );
-}
-
-async function saveStudentCount(
-    schoolClass: SchoolClassItem,
-    inputValue: string,
-    onStudentCountChange: ClassGroupListProps["onStudentCountChange"],
-): Promise<void> {
-    const parsed = Number(inputValue.trim());
-    if (
-        !Number.isInteger(parsed) ||
-        parsed < 1 ||
-        parsed === schoolClass.expectedStudentCount
-    ) {
-        return;
-    }
-
-    await onStudentCountChange(schoolClass.id, schoolClass.name, parsed);
 }
