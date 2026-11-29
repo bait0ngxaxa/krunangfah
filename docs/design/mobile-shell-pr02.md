@@ -38,4 +38,23 @@ node scripts/mobile-shell-pr02/capture.cjs
 
 สคริปต์ตรวจ SHA และ tracked source ของ candidate ใช้ชุด capture เดิมผ่านไฟล์ชั่วคราว และพิมพ์ตำแหน่งชุด PNG และ manifest ใน directory ใหม่ทุกครั้ง ระบุชื่อ case ต่อท้ายเพื่อจับเฉพาะจุดที่ตรวจซ้ำได้
 
+## ผลตรวจด้วยเบราว์เซอร์
+
+ใช้ Chrome 158.0.8127.38 ผ่าน CDP ที่ DPR 1 และ fixture สังเคราะห์เดิมของ PR 01 ครอบคลุมครูประจำชั้นที่มีและไม่มีนักเรียน ผู้ดูแลโรงเรียนหลัก และผู้ดูแลระบบ แอป candidate รันกับ PostgreSQL 18.6 และ Redis 8.0.5 แบบชั่วคราวบน loopback เทียบกับ PostgreSQL 16 และ Redis 7 ในชุด baseline
+
+| กลุ่ม | ผลตรวจ |
+| --- | --- |
+| Dashboard | ถ่ายครบ 320×568, 375×667, 390×844, 430×932, 768×1024, 1023×768, 1024×768, 1025×768, 1440×900 และแนวนอน 568×320 |
+| แถบมือถือ | ที่ 320px ป้ายไทยทั้งสี่อยู่ในขอบพื้นที่กด แต่ละลิงก์วัดได้ 78×67px ตรวจเมนูบัญชี แนวตั้งและแนวนอน การข้าม `lg` และการสลับ visibility ของแถบทั้งสอง |
+| เส้นทาง | ถ่าย Student List, Analytics, Settings, Student Detail, งานช่วยเหลือและหน้าเริ่มกิจกรรม, Import, Teacher/School Management, System Center, Invites และ legacy redirects |
+| ข้อมูลและการโหลด | ถ่ายกรณีไม่มีนักเรียน, route loading ของ Students และ Navbar Suspense fallback ที่ 390px ทดสอบล็อกรอและยกเลิกเฉพาะ count query ในฐาน fixture เมื่อ query ล้มเหลวลิงก์กลับมาครบสี่รายการ ความสูง 64px/76px เท่ากันระหว่าง placeholder และแถบจริง |
+| Modal | ถ่าย Counseling และ Import Error บนมือถือและเดสก์ท็อป ใน Counseling ที่ 320px focus แรกอยู่นอก dialog เหมือนหลักฐาน baseline |
+| Desktop | เปรียบเทียบพิกเซล 80 แถวแรกกับ baseline แล้วตรงกันใน Dashboard ที่ 1024px และ 1440px รวมถึง Analytics และ System Center ที่ 1440px ถ่าย Analytics หลังเลื่อนเพื่อดู sticky filter ด้วย |
+
+- [Dashboard 320px ก่อนและหลัง](mobile-shell-pr02/dashboard-mobile.webp) ภาพซ้ายเป็น baseline และภาพขวาเป็น candidate
+- [Dashboard และ System Center บนเดสก์ท็อป](mobile-shell-pr02/desktop-nav.webp) แต่ละคู่เรียง baseline แล้วตามด้วย candidate
+- [ตัวอย่างสถานะมือถือ](mobile-shell-pr02/mobile-states.webp) จากซ้ายคือเมนูบัญชี รายละเอียดนักเรียน Import Error และ query error
+
 การถ่ายภาพด้วย Chromium emulation ตรวจขนาดและการจัดวาง ส่วนข้อยืนยันบนเครื่องจริงสำหรับ iOS Safari และ Android Chrome ยังต้องตรวจ safe area ที่มีค่าจริง คีย์บอร์ด แถบเบราว์เซอร์ และการแตะบนอุปกรณ์
+
+ทดสอบ Browser Back/Forward แยกจากลิงก์ย้อนกลับในหน้า และตรวจการคงค่าแบบฟอร์มเมื่อข้าม `lg` เมื่อเปิดรายละเอียดนักเรียนด้วยปีการศึกษาและรอบหลายครั้งหลัง cache อุ่น พบ `date.getTime is not a function` ใน `resolveAcademicTermScope` ทั้งบน baseline และ candidate เทสต์ของ Student Detail ยืนยันปลายทาง `/students` เมื่อเปิดตรงและการคง `school`, `class`, `year`, `round` ใน href ข้อผิดพลาดเกี่ยวกับวันที่จำกัดการตรวจเบราว์เซอร์ของกรณี cache อุ่น
