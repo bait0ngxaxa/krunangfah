@@ -6,6 +6,8 @@ interface NavbarGreenBarProps {
     logoHref?: string;
     /** Whether this navbar is fixed (used inside layouts). Defaults to false (relative, for standalone pages) */
     fixed?: boolean;
+    /** Apply the protected layout's mobile app bar geometry. */
+    protectedShell?: boolean;
     /** Content to render on the right side of the navbar (nav links, logout, text, etc.) */
     children?: React.ReactNode;
 }
@@ -24,19 +26,17 @@ interface NavbarGreenBarProps {
 export function NavbarGreenBar({
     logoHref = "/",
     fixed = false,
+    protectedShell = false,
     children,
-}: NavbarGreenBarProps) {
+}: NavbarGreenBarProps): React.ReactElement {
     return (
         <nav
             aria-label="เมนูหลัก"
-            className={`${fixed ? "fixed left-0 right-0 top-0 z-[50]" : "relative z-20"}`}
-            style={{
-                marginTop: "-24px",
-                paddingTop: "24px",
-            }}
+            className={`${fixed ? "fixed left-0 right-0 top-0 z-[50]" : "relative z-20"} ${protectedShell ? "protected-shell-header" : ""}`}
+            style={protectedShell ? undefined : { marginTop: "-24px", paddingTop: "24px" }}
         >
             <div
-                className="relative flex w-full min-w-0 items-center motion-safe:transition-shadow motion-safe:duration-300"
+                className={`relative flex w-full min-w-0 items-center motion-safe:transition-shadow motion-safe:duration-300 ${protectedShell ? "protected-shell-bar" : ""}`}
                 style={{
                     background:
                         "linear-gradient(180deg, #00DB87 0%, #00C67A 100%)",

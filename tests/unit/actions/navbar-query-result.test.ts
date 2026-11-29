@@ -78,6 +78,24 @@ describe("navbar student query result", () => {
         expect(mocks.studentCount).not.toHaveBeenCalled();
     });
 
+    it("checks active visible students across schools for a system admin", async () => {
+        mocks.userFindUnique.mockResolvedValue({
+            schoolId: null,
+            role: "system_admin",
+            teacher: null,
+        });
+        mocks.studentCount.mockResolvedValue(1);
+
+        expect(await hasStudents()).toEqual({ status: "success", data: true });
+        expect(mocks.studentCount).toHaveBeenCalledWith({
+            where: {
+                disabledAt: null,
+                isTestData: false,
+                school: { disabledAt: null, isTestData: false },
+            },
+        });
+    });
+
     it("does not hide navigation when the student count query fails", async () => {
         mocks.studentCount.mockRejectedValue(new Error("database unavailable"));
 

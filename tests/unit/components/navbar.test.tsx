@@ -1,23 +1,31 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Navbar } from "@/components/layout/Navbar";
+import { NavbarFallback } from "@/components/layout/NavbarFallback";
+import { NavbarWrapper } from "@/components/layout/NavbarWrapper";
 
 const navigation = vi.hoisted(() => ({
     pathname: "/admin/system",
+    hasStudents: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
     usePathname: () => navigation.pathname,
 }));
 
+vi.mock("@/lib/actions/navbar.actions", () => ({
+    hasStudents: navigation.hasStudents,
+}));
+
 vi.mock("next/link", () => ({
     default: ({
         children,
         href,
+        prefetch: _prefetch,
         ...props
     }: { children: ReactNode; href: string } & Record<string, unknown>) => (
         <a href={href} {...props}>
@@ -44,22 +52,58 @@ function renderNavbar(pathname = "/admin/system"): void {
 describe("Navbar responsive navigation", () => {
     beforeEach(() => {
         navigation.pathname = "/admin/system";
+        navigation.hasStudents.mockReset();
     });
 
-    it("keeps the mobile menu through tablet widths and removes primary-nav scrolling", () => {
-        renderNavbar();
+    it.each([
+        [{ status: "success", data: true }, ["หน้าหลัก", "นักเรียนของฉัน", "สรุปข้อมูล", "ตั้งค่าบัญชี"], false],
+        [{ status: "empty", data: false }, ["หน้าหลัก", "ตั้งค่าบัญชี"], false],
+        [{ status: "transient_error", requestId: "request-1" }, ["หน้าหลัก", "นักเรียนของฉัน", "สรุปข้อมูล", "ตั้งค่าบัญชี"], true],
+    ])("shares navigation availability for query result %j", async (result, labels, error) => {
+        navigation.pathname = "/dashboard";
+        navigation.hasStudents.mockResolvedValue(result);
+        render(await NavbarWrapper());
 
-        const primaryNav = screen.getByRole("link", { name: "หน้าหลัก" })
-            .parentElement;
-        const mobileMenuButton = screen.getByRole("button", {
-            name: "เปิดเมนูหลัก",
-        });
+        const desktop = within(screen.getByRole("navigation", { name: "เมนูหลัก" }));
+        const mobile = within(screen.getByRole("navigation", { name: "เมนูนำทางด้านล่าง" }));
+        expect(desktop.getAllByRole("link").slice(1).map((link) => link.textContent)).toEqual(labels);
+        expect(mobile.getAllByRole("link").map((link) => link.textContent)).toEqual(labels);
+        expect(screen.queryByRole("status")?.textContent).toBe(
+            error ? "โหลดสถานะข้อมูลไม่สำเร็จ" : undefined,
+        );
+        expect(navigation.hasStudents).toHaveBeenCalledTimes(1);
+    });
 
-        expect(primaryNav?.className).toContain("lg:flex");
-        expect(primaryNav?.className).not.toContain("md:flex");
-        expect(primaryNav?.className).not.toContain("overflow-x-auto");
-        expect(mobileMenuButton.className).toContain("lg:hidden");
-        expect(mobileMenuButton.className).not.toContain("md:hidden");
+    it("keeps the desktop student destination active on a detail route without mobile bottom links", () => {
+        renderNavbar("/students/synthetic-id");
+        const desktop = within(screen.getByRole("navigation", { name: "เมนูหลัก" }));
+        expect(desktop.getByRole("link", { current: "page" }).getAttribute("href")).toBe("/students");
+        expect(screen.getByText("ข้อมูลนักเรียน")).toBeTruthy();
+        expect(screen.queryByRole("navigation", { name: "เมนูนำทางด้านล่าง" })).toBeNull();
+    });
+
+    it("shows focused route context during loading without offering any enabled destinations", () => {
+        navigation.pathname = "/students/synthetic-id/help/start";
+        render(<NavbarFallback />);
+        expect(screen.getByRole("status", { name: "กำลังโหลดแถบนำทาง" })).toBeTruthy();
+        expect(screen.getByText("กิจกรรมช่วยเหลือนักเรียน")).toBeTruthy();
+        expect(screen.queryByRole("link")).toBeNull();
+        expect(screen.queryByRole("button")).toBeNull();
+    });
+
+    it("offers the existing destinations in the mobile bottom navigation", () => {
+        renderNavbar("/dashboard");
+
+        const mobile = within(screen.getByRole("navigation", { name: "เมนูนำทางด้านล่าง" }));
+        expect(mobile.getAllByRole("link").map((link) => [
+            link.textContent, link.getAttribute("href"),
+        ])).toEqual([
+            ["หน้าหลัก", "/dashboard"],
+            ["นักเรียนของฉัน", "/students"],
+            ["สรุปข้อมูล", "/analytics"],
+            ["ตั้งค่าบัญชี", "/settings"],
+        ]);
+        expect(mobile.getByRole("link", { current: "page" }).textContent).toBe("หน้าหลัก");
     });
 
     it("shows path context without a role-based management menu", () => {
@@ -96,5 +140,62 @@ describe("Navbar responsive navigation", () => {
         expect(accountPopup).toBeTruthy();
         expect(accountPopup.className).toContain("rounded-2xl");
         expect(logoutButton.className).toContain("w-full");
+    });
+
+    it("dismisses the disclosure with Escape, restores focus and skips hidden logout", async () => {
+        const user = userEvent.setup();
+        renderNavbar("/dashboard");
+
+        const trigger = screen.getByRole("button", { name: "เปิดเมนูบัญชี" });
+        await user.click(trigger);
+        expect(trigger.getAttribute("aria-expanded")).toBe("true");
+        await user.tab();
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "ออกจากระบบ" }));
+
+        await user.keyboard("{Escape}");
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(trigger);
+        expect(screen.queryByRole("button", { name: "ออกจากระบบ" })).toBeNull();
+        await user.tab();
+        expect(document.activeElement).toBe(
+            within(screen.getByRole("navigation", { name: "เมนูนำทางด้านล่าง" }))
+                .getByRole("link", { name: "หน้าหลัก" }),
+        );
+    });
+
+    it("dismisses the account popup on outside interaction and route changes", async () => {
+        const user = userEvent.setup();
+        navigation.pathname = "/dashboard";
+        const { rerender } = render(<Navbar hasStudents />);
+        const trigger = screen.getByRole("button", { name: "เปิดเมนูบัญชี" });
+        await user.click(trigger);
+        await user.click(document.body);
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        await user.click(trigger);
+        navigation.pathname = "/students/import";
+        rerender(<Navbar hasStudents />);
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        expect(screen.getByText("นำเข้าข้อมูลนักเรียน")).toBeTruthy();
+        expect(screen.queryByRole("navigation", { name: "เมนูนำทางด้านล่าง" })).toBeNull();
+    });
+
+    it("uses the existing sign-out endpoint once while the same request is pending", async () => {
+        const fetch = vi.fn(() => new Promise<Response>(() => {}));
+        vi.stubGlobal("fetch", fetch);
+        try {
+            const user = userEvent.setup();
+            renderNavbar("/students/import");
+            const trigger = screen.getByRole("button", { name: "เปิดเมนูบัญชี" });
+            await user.click(trigger);
+            await user.click(screen.getByRole("button", { name: "ออกจากระบบ" }));
+            await user.keyboard("{Escape}");
+            await user.click(trigger);
+            const busy = screen.getByRole("button", { name: "กำลังออกจากระบบ…" });
+            expect(busy.hasAttribute("disabled")).toBe(true);
+            await user.click(busy);
+            expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/auth/signout", { method: "POST" });
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });
