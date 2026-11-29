@@ -169,6 +169,35 @@ describe("analytics Redis cache", () => {
         expect(mocks.get).toHaveBeenCalledWith(expect.stringMatching(/^analytics:cache:/));
     });
 
+    it("returns cached analytics data without a planned total (totalStudents null)", async () => {
+        const data = {
+            ...createAnalyticsData(),
+            totalStudents: null,
+            studentsWithoutAssessment: null,
+            screeningCoveragePercent: null,
+            coverageCountMismatches: [],
+            coverageUncountedStudents: 0,
+        };
+        mocks.get
+            .mockResolvedValueOnce("0")
+            .mockResolvedValueOnce(JSON.stringify(data));
+
+        await expect(
+            readRedisCachedAnalyticsData(["analytics-data", "year:2569"]),
+        ).resolves.toMatchObject({ data });
+    });
+
+    it("still rejects a cached payload with a non-numeric totalStudents", async () => {
+        const data = { ...createAnalyticsData(), totalStudents: "60" };
+        mocks.get
+            .mockResolvedValueOnce("0")
+            .mockResolvedValueOnce(JSON.stringify(data));
+
+        await expect(
+            readRedisCachedAnalyticsData(["analytics-data", "year:2569"]),
+        ).resolves.toMatchObject({ data: null });
+    });
+
     it("rejects cached analytics data from the pre-round-scoped contract", async () => {
         const legacyPayload = { ...createAnalyticsData() } as Record<
             string,

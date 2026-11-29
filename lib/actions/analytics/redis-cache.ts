@@ -131,7 +131,9 @@ function isCoverageCountMismatch(value: unknown): boolean {
 function isAnalyticsData(value: unknown): value is AnalyticsData {
     if (!isRecord(value)) return false;
     return (
-        typeof value.totalStudents === "number" &&
+        // null for a multi-term scope or a term without a planned total.
+        (value.totalStudents === null ||
+            typeof value.totalStudents === "number") &&
         Array.isArray(value.riskLevelSummary) &&
         value.riskLevelSummary.every(isRiskLevelSummary) &&
         typeof value.studentsWithAssessment === "number" &&
