@@ -128,14 +128,14 @@ export function PHQTrendChart({ results }: PHQTrendChartProps) {
     };
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-6 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)] transition-base duration-300 hover:shadow-[0_24px_44px_-24px_rgba(15,23,42,0.5)] md:p-8">
+        <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-4 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)] transition-base duration-300 hover:shadow-[0_24px_44px_-24px_rgba(15,23,42,0.5)] md:p-8">
             <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-emerald-200/35 glow-blob-k162" />
             <div className="pointer-events-none absolute -left-24 -bottom-20 h-56 w-56 rounded-full bg-cyan-200/20 glow-blob-k175" />
 
             <div className="relative z-10">
-                <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-                    <h2 className="flex items-center gap-3 text-2xl font-bold text-gray-800">
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-200 bg-white text-[var(--brand-primary)] shadow-sm">
+                <div className="mb-4 flex flex-wrap items-start justify-between gap-3 md:mb-6 md:gap-4">
+                    <h2 className="flex min-w-0 items-center gap-3 wrap-break-word text-2xl font-bold text-gray-800">
+                        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-200 bg-white text-[var(--brand-primary)] shadow-sm">
                             <TrendingUp className="h-5 w-5" aria-hidden="true" />
                         </span>
                         กราฟแนวโน้มคะแนน PHQ-A
@@ -147,8 +147,8 @@ export function PHQTrendChart({ results }: PHQTrendChartProps) {
                     </span>
                 </div>
 
-                <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-2xl border border-gray-200 bg-white/85 px-4 py-3 shadow-sm">
+                <div className="mb-4 grid grid-cols-1 gap-2 md:mb-5 md:gap-3 sm:grid-cols-3">
+                    <div className="rounded-2xl border border-gray-200 bg-white/85 px-3 py-2 md:px-4 md:py-3 shadow-sm">
                         <p className="text-xs font-semibold text-gray-500">
                             คะแนนล่าสุด
                         </p>
@@ -156,7 +156,7 @@ export function PHQTrendChart({ results }: PHQTrendChartProps) {
                             {latestScore}
                         </p>
                     </div>
-                    <div className="rounded-2xl border border-gray-200 bg-white/85 px-4 py-3 shadow-sm">
+                    <div className="rounded-2xl border border-gray-200 bg-white/85 px-3 py-2 md:px-4 md:py-3 shadow-sm">
                         <p className="text-xs font-semibold text-gray-500">
                             เปลี่ยนจากครั้งก่อน
                         </p>
@@ -172,7 +172,7 @@ export function PHQTrendChart({ results }: PHQTrendChartProps) {
                             {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta}
                         </p>
                     </div>
-                    <div className="rounded-2xl border border-gray-200 bg-white/85 px-4 py-3 shadow-sm">
+                    <div className="rounded-2xl border border-gray-200 bg-white/85 px-3 py-2 md:px-4 md:py-3 shadow-sm">
                         <p className="text-xs font-semibold text-gray-500">
                             ค่าสูงสุดที่เคยได้
                         </p>
@@ -182,7 +182,7 @@ export function PHQTrendChart({ results }: PHQTrendChartProps) {
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white/90 p-4 shadow-sm">
+                <div className="rounded-2xl border border-gray-200 bg-white/90 p-2 shadow-sm md:p-4">
                     <div ref={chartContainerRef} className="h-96 min-h-[320px] w-full">
                         {isChartReady ? (
                             <div
@@ -278,7 +278,7 @@ export function PHQTrendChart({ results }: PHQTrendChartProps) {
                 </div>
             </div>
 
-            <div className="relative z-10 mt-4 rounded-2xl border border-gray-200 bg-white/75 p-4">
+            <div className="relative z-10 mt-4 rounded-2xl border border-gray-200 bg-white/75 p-3 md:p-4">
                 <p className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-200 bg-white text-[var(--brand-primary)] shadow-sm">
                         <Activity className="h-3.5 w-3.5" aria-hidden="true" />

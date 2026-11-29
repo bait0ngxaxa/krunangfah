@@ -104,7 +104,7 @@ export function StudentFilterBar({
         <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5">
             <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-indigo-300/30 to-transparent" />
 
-            <div className="px-5 py-4 relative z-10">
+            <div className="relative z-10 px-3 py-3 lg:px-5 lg:py-4">
                 <div className="mb-3 flex min-w-0 items-center gap-3">
                     <div className="rounded-xl border border-indigo-100 bg-linear-to-br from-indigo-50 to-violet-50 p-2 text-indigo-600 shadow-sm">
                         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -119,7 +119,7 @@ export function StudentFilterBar({
                         type="button"
                         onClick={() => onRiskFilterChange("all")}
                         aria-pressed={isAllSelected}
-                        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
+                        className={`inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
                             isAllSelected
                                 ? "bg-slate-800 text-white border-slate-700 ring-1 ring-slate-600"
                                 : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
@@ -143,7 +143,7 @@ export function StudentFilterBar({
                                 type="button"
                                 onClick={() => onRiskFilterChange(level)}
                                 aria-pressed={isActive}
-                                className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
+                                className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
                                     isActive ? colors.active : colors.inactive
                                 }`}
                             >
@@ -169,7 +169,7 @@ export function StudentFilterBar({
                             type="button"
                             onClick={onReferredToggle}
                             aria-pressed={showReferredOnly}
-                            className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-200 ${
+                            className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-200 ${
                                 showReferredOnly
                                     ? "bg-purple-100 text-purple-700 border-purple-300 ring-1 ring-purple-200"
                                     : "bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-600"
@@ -194,7 +194,7 @@ export function StudentFilterBar({
                             type="button"
                             onClick={onUnscreenedToggle}
                             aria-pressed={unscreenedChip.active}
-                            className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
+                            className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
                                 unscreenedChip.active
                                     ? "bg-amber-100 text-amber-700 border-amber-300 ring-1 ring-amber-200"
                                     : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-700"

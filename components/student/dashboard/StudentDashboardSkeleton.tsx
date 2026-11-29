@@ -8,23 +8,23 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export function StudentDashboardSkeleton() {
     return (
         <div
-            className="space-y-6"
+            className="space-y-3 lg:space-y-6"
             role="status"
             aria-label="กำลังโหลดแดชบอร์ดนักเรียน"
         >
             {/* Class filter skeleton */}
             <div className="bg-white rounded-xl shadow-md p-4">
                 <Skeleton className="mb-2 h-4 w-24 rounded" />
-                <Skeleton className="h-10 w-64 rounded-lg" />
+                <Skeleton className="h-11 w-64 max-w-full rounded-lg lg:h-10" />
             </div>
 
             {/* Pie chart skeleton */}
             <div className="bg-white rounded-xl shadow-md p-6">
-                <Skeleton className="mx-auto mb-6 h-6 w-48 rounded" />
+                <Skeleton className="mx-auto mb-4 h-6 w-48 max-w-full rounded lg:mb-6" />
                 <div className="flex justify-center">
                     <Skeleton className="h-48 w-48 rounded-full" />
                 </div>
-                <div className="flex justify-center gap-4 mt-6">
+                <div className="mt-4 flex flex-wrap justify-center gap-3 lg:mt-6 lg:gap-4">
                     {[1, 2, 3, 4, 5].map((i) => (
                         <div key={i} className="flex items-center gap-2">
                             <Skeleton className="h-3 w-3 rounded-full" />
@@ -36,7 +36,7 @@ export function StudentDashboardSkeleton() {
 
             {/* Student groups skeleton */}
             <div className="bg-white p-4 rounded-xl border-2 border-gray-100 shadow-sm">
-                <Skeleton className="h-6 w-64 rounded" />
+                <Skeleton className="h-6 w-64 max-w-full rounded" />
             </div>
 
             {/* Risk group cards skeleton */}

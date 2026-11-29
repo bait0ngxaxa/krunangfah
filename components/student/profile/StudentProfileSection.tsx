@@ -98,7 +98,7 @@ export function StudentProfileSection({
             )}
 
             {canShowActionButtons && (
-                <div className="flex flex-wrap justify-end gap-3">
+                <div className="flex flex-wrap gap-2 max-sm:flex-col max-sm:items-start sm:justify-end lg:gap-3">
                     {latestResult.riskLevel === "red" && (
                         <HospitalReferralButton
                             phqResultId={latestResult.id}
@@ -119,7 +119,7 @@ export function StudentProfileSection({
             {referralHistory.length > 0 ? (
                 <section
                     aria-labelledby="student-referral-history-title"
-                    className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                    className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
                 >
                     <div>
                         <h2

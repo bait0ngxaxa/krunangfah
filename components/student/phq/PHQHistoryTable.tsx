@@ -31,7 +31,7 @@ interface PHQHistoryTableProps {
 export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
     if (pagination.total === 0) {
         return (
-            <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+            <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white p-5 md:p-8 text-center shadow-sm">
                 <p className="relative text-gray-500">
                     ยังไม่มีประวัติการคัดกรอง
                 </p>
@@ -40,13 +40,13 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
     }
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm transition-base duration-300 md:p-8">
+        <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-4 shadow-sm transition-base duration-300 md:p-8">
             <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-100/45 glow-blob-k125" />
-            <h2 className="relative text-2xl font-bold mb-6 flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-200 bg-white text-[var(--brand-primary)] shadow-sm">
+            <h2 className="relative text-2xl font-bold mb-4 flex items-center gap-3 md:mb-6">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-200 bg-white text-[var(--brand-primary)] shadow-sm">
                     <ClipboardList className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <span className="text-gray-800">
+                <span className="wrap-break-word text-gray-800">
                     ประวัติการคัดกรองสุขภาพจิต
                 </span>
             </h2>
@@ -144,7 +144,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden space-y-4">
+            <div className="space-y-3 md:hidden">
                 {results.map((result) => {
                     const risk = getRiskLevelConfig(
                         result.riskLevel as RiskLevel,
@@ -154,9 +154,9 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                     return (
                         <div
                             key={result.id}
-                            className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-base hover:shadow-md"
+                            className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm transition-base hover:shadow-md"
                         >
-                            <div className="flex justify-between items-start mb-4">
+                            <div className="mb-3 wrap-anywhere">
                                 <div>
                                     <div className="mb-1 text-sm font-medium text-slate-500">
                                         {formatAcademicYear(
@@ -178,7 +178,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                                 </div>
                             </div>
                             {hasWarning && (
-                                <div className="bg-orange-50 border border-orange-200 rounded-xl p-3 space-y-1">
+                                <div className="mb-3 space-y-1 rounded-xl border border-orange-200 bg-orange-50 p-3 wrap-anywhere">
                                     {result.q9a && (
                                         <div className="flex items-center gap-1.5 text-orange-600 text-sm font-medium">
                                             <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -193,8 +193,8 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                                     )}
                                 </div>
                             )}
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <div className="space-y-2">
+                                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl bg-gray-50 px-3 py-2">
                                     <span className="text-sm text-gray-600 font-medium">
                                         คะแนนรวม
                                     </span>
@@ -219,6 +219,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                 page={pagination.page}
                 totalPages={pagination.totalPages}
                 pageParam="phqPage"
+                compactOnMobile
             />
         </div>
     );

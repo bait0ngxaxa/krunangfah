@@ -23,6 +23,7 @@ export interface RiskPieChartProps {
     title?: string;
     height?: number;
     outerRadius?: number;
+    mobileOuterRadius?: number;
     showPercentageInLegend?: boolean;
 }
 
@@ -204,6 +205,7 @@ function RiskPieChartComponent({
     title,
     height = 300,
     outerRadius = 100,
+    mobileOuterRadius = 78,
     showPercentageInLegend = false,
 }: RiskPieChartProps): React.ReactElement {
     const reduceMotion = usePrefersReducedMotion();
@@ -217,7 +219,6 @@ function RiskPieChartComponent({
         [data],
     );
     const mobileHeight = Math.max(240, Math.min(height, 300));
-    const mobileOuterRadius = Math.min(outerRadius, 78);
 
     if (chartData.length === 0) {
         return (
@@ -260,7 +261,7 @@ function RiskPieChartComponent({
                 <PieChartBody
                     chartData={chartData}
                     height={mobileHeight}
-                    outerRadius={mobileOuterRadius}
+                    outerRadius={Math.min(outerRadius, mobileOuterRadius)}
                     compactLabels
                     chartLabel={title ?? "แผนภูมิวงกลมระดับความเสี่ยง"}
                     reduceMotion={reduceMotion}

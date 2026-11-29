@@ -29,6 +29,7 @@ export function AssessmentRoundSelect({
 
     return (
         <FilterSelect
+            compactOnMobile
             icon={ListChecks}
             label="ครั้งที่:"
             id={id}

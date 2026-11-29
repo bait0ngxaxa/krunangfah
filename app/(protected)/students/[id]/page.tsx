@@ -25,7 +25,7 @@ const PHQTrendChart = dynamic(
     {
         loading: () => (
             <div
-                className="flex h-[300px] items-center justify-center rounded-2xl border border-gray-200 bg-white p-6"
+                className="flex h-[300px] items-center justify-center rounded-2xl border border-gray-200 bg-white p-4 md:p-6"
                 role="status"
                 aria-label="กำลังโหลดกราฟ"
             >
@@ -48,6 +48,7 @@ import {
     toCareRecordAcademicTermFilter,
 } from "@/lib/utils/student-detail-filters";
 import { buildStudentFilterUrl } from "@/lib/utils/student-filter-url";
+import { buildStudentListReturnHref } from "@/lib/utils/student-list-return";
 import { getLatestPhqResult } from "@/lib/utils/phq-result-selection";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { getStudentActionBlockedMessage } from "@/lib/constants/student-status";
@@ -85,9 +86,11 @@ interface StudentDetailPageProps {
     params: Promise<{ id: string }>;
     searchParams: Promise<{
         year?: string | string[];
-        round?: string;
-        class?: string;
-        school?: string;
+        round?: string | string[];
+        class?: string | string[];
+        school?: string | string[];
+        list?: string | string[];
+        tab?: string | string[];
         phqPage?: string;
         counselingPage?: string;
         homeVisitPage?: string;
@@ -103,31 +106,15 @@ export default async function StudentDetailPage({
     const {
         year,
         round,
-        class: selectedClass,
-        school: selectedSchoolId,
         phqPage,
         counselingPage,
         homeVisitPage,
     } = rawFilters;
     const selectedYearId = typeof year === "string" ? year : undefined;
     const selectedRound = round === "1" || round === "2" ? round : undefined;
-    const backParams = new URLSearchParams();
-    if (selectedSchoolId) {
-        backParams.set("school", selectedSchoolId);
-    }
-    if (selectedClass) {
-        backParams.set("class", selectedClass);
-    }
-    if (selectedYearId) {
-        backParams.set("year", selectedYearId);
-    }
-    if (selectedRound) {
-        backParams.set("round", selectedRound);
-    }
-    const backQuery = backParams.toString();
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-50 via-white to-emerald-50/40 py-6 px-4">
+        <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-50 via-white to-emerald-50/40 px-4 py-4 lg:py-6">
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
                 <div className="absolute -top-16 -right-12 h-72 w-72 rounded-full bg-emerald-100/60 glow-blob-k225" />
                 <div className="absolute bottom-8 -left-16 h-72 w-72 rounded-full bg-cyan-100/45 glow-blob-k225" />
@@ -136,8 +123,9 @@ export default async function StudentDetailPage({
 
             <div className="relative z-10 mx-auto max-w-7xl">
                 <BackButton
-                    href={backQuery ? `/students?${backQuery}` : "/students"}
+                    href={buildStudentListReturnHref(rawFilters)}
                     label="กลับหน้านักเรียน"
+                    className="max-lg:mb-3 max-lg:[&>a]:min-h-11"
                 />
                 <StudentDetailScrollTop key={id} />
 
@@ -334,7 +322,7 @@ async function StudentDetailContent({
     );
 
     const phqResultsTab = (
-        <div className="space-y-6">
+        <div className="space-y-4 lg:space-y-6">
             {filteredPhqResults.length > 0 && (
                 <PHQTrendChart results={filteredPhqResults} />
             )}
@@ -346,7 +334,7 @@ async function StudentDetailContent({
     );
 
     const activitiesTab = (
-        <div className="space-y-6">
+        <div className="space-y-4 lg:space-y-6">
             {latestResult && latestResult.academicYear && (
                 <ActivityProgressTable
                     studentId={studentId}
@@ -394,8 +382,8 @@ async function StudentDetailContent({
         {
             id: "phq-results",
             label: (
-                <span className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
+                <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
+                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
                         <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                     ผลการคัดกรอง
@@ -406,8 +394,8 @@ async function StudentDetailContent({
         {
             id: "activities",
             label: (
-                <span className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
+                <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
+                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
                         {displaysActivityWorkflow ? (
                             <Target className="w-3.5 h-3.5" aria-hidden="true" />
                         ) : (
@@ -427,8 +415,8 @@ async function StudentDetailContent({
         {
             id: "home-visits",
             label: (
-                <span className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
+                <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
+                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
                         <Home className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                     เยี่ยมบ้าน
@@ -440,7 +428,7 @@ async function StudentDetailContent({
 
     return (
         <StudentStatusProvider initialStatus={visibleStudent.status}>
-            <div className="space-y-7">
+            <div className="space-y-4 lg:space-y-7">
                 <StudentProfileSection
                     key={`${visibleStudent.id}:${visibleStudent.status}`}
                     student={visibleStudent}
@@ -467,7 +455,7 @@ async function StudentDetailContent({
                     currentRound={selectedRound}
                 />
 
-                <Tabs tabs={tabs} defaultTab="phq-results" syncWithUrl />
+                <Tabs tabs={tabs} defaultTab="phq-results" syncWithUrl wrapOnMobile />
             </div>
         </StudentStatusProvider>
     );
@@ -476,16 +464,16 @@ async function StudentDetailContent({
 function StudentDetailSkeleton() {
     return (
         <div
-            className="space-y-7"
+            className="space-y-4 lg:space-y-7"
             role="status"
             aria-label="กำลังโหลดข้อมูลนักเรียน"
         >
-            <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-3xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
-                    <Skeleton className="h-16 w-16 rounded-2xl" />
-                    <div className="flex-1">
-                        <Skeleton className="mb-2 h-6 w-40 rounded" />
-                        <Skeleton className="h-4 w-56 rounded" />
+                    <Skeleton className="size-12 shrink-0 rounded-2xl sm:size-16" />
+                    <div className="min-w-0 flex-1">
+                        <Skeleton className="mb-2 h-6 w-40 max-w-full rounded" />
+                        <Skeleton className="h-4 w-56 max-w-full rounded" />
                     </div>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
@@ -498,8 +486,8 @@ function StudentDetailSkeleton() {
                 </div>
             </div>
 
-            <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex gap-4 mb-6">
+            <div className="rounded-3xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
+                <div className="mb-4 flex gap-2 sm:mb-6 sm:gap-4">
                     <Skeleton className="h-10 w-32 rounded-lg" />
                     <Skeleton className="h-10 w-40 rounded-lg" />
                 </div>

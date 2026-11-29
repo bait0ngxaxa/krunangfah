@@ -162,11 +162,11 @@ export function StudentProfileCard({
 
     return (
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_8px_rgba(15,23,42,0.04)]">
-            <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:p-7">
+            <div className="grid gap-4 p-4 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:p-7">
                 <div className="min-w-0">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:items-start">
                         <div
-                            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${avatarBg} ${avatarText} text-2xl font-bold sm:h-20 sm:w-20 sm:text-3xl`}
+                            className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${avatarBg} ${avatarText} text-2xl font-bold sm:h-20 sm:w-20 sm:text-3xl`}
                             aria-hidden="true"
                         >
                             {profileStudent.firstName.charAt(0)}
@@ -178,7 +178,7 @@ export function StudentProfileCard({
                                     <p className="text-sm font-semibold text-slate-500">
                                         ข้อมูลนักเรียน
                                     </p>
-                                    <h1 className="mt-1 break-words text-pretty text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
+                                    <h1 className="mt-1 wrap-break-word text-pretty max-lg:wrap-anywhere text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
                                         {profileStudent.firstName}{" "}
                                         {profileStudent.lastName}
                                     </h1>
@@ -187,7 +187,7 @@ export function StudentProfileCard({
                                     <button
                                         type="button"
                                         onClick={() => setIsProfileEditOpen(true)}
-                                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                                        className="inline-flex size-11 shrink-0 lg:size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                                         aria-label="แก้ไขข้อมูลนักเรียน"
                                     >
                                         <Pencil
@@ -198,7 +198,7 @@ export function StudentProfileCard({
                                 )}
                             </div>
 
-                            <div className="mt-4 flex flex-wrap gap-2">
+                            <div className="mt-3 flex flex-wrap gap-2 lg:mt-4">
                                 {detailItems.map((item) => (
                                     <DetailPill key={item.label} item={item} />
                                 ))}
@@ -207,7 +207,7 @@ export function StudentProfileCard({
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-4 border-t border-slate-100 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                <div className="flex min-w-0 flex-col gap-3 border-t border-slate-100 pt-4 sm:gap-4 sm:pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                     {risk && latestResult && (
                         <>
                             <div className="flex flex-wrap items-center gap-3">
@@ -236,7 +236,7 @@ export function StudentProfileCard({
                                         className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
                                         aria-hidden="true"
                                     />
-                                    <div>
+                                    <div className="min-w-0 wrap-break-word">
                                         <p className="font-semibold text-slate-800">
                                             {formatAcademicYear(
                                                 latestResult.academicYear.year,
@@ -275,7 +275,7 @@ export function StudentProfileCard({
             )}
 
             {!latestResult && (
-                <div className="mx-5 mb-5 flex items-center gap-3 rounded-xl border border-dashed border-emerald-200 bg-emerald-50 px-4 py-3 text-slate-600 sm:mx-6 lg:mx-7">
+                <div className="mx-4 mb-4 flex sm:mb-5 items-center gap-3 rounded-xl border border-dashed border-emerald-200 bg-emerald-50 px-4 py-3 text-slate-600 sm:mx-6 lg:mx-7">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-white text-emerald-700">
                         <FileText className="h-5 w-5" aria-hidden="true" />
                     </span>
@@ -295,11 +295,11 @@ function DetailPill({ item }: { item: DetailItem }): ReactElement {
         >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             {!item.hideLabel && (
-                <span className="shrink-0 text-current opacity-70">
+                <span className="text-current opacity-70 lg:shrink-0">
                     {item.label}
                 </span>
             )}
-            <span className="truncate">{item.value}</span>
+            <span className="min-w-0 max-lg:wrap-anywhere lg:truncate">{item.value}</span>
         </span>
     );
 }
@@ -324,7 +324,7 @@ function ReferralState({
             className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold ${tone}`}
         >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{label}</span>
+            <span className="min-w-0 max-lg:wrap-anywhere lg:truncate">{label}</span>
         </div>
     );
 }

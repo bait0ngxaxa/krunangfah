@@ -10,14 +10,15 @@ import { StudentDashboardSkeleton } from "@/components/student/dashboard/Student
 import { shouldShowStudentsImportEmptyState } from "@/components/student/dashboard/page-state";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { buttonVariants } from "@/components/ui/Button";
-import { isRiskLevel } from "@/lib/constants/risk-levels";
-import { UNSCREENED_THIS_YEAR_PARAM } from "@/lib/constants/student-filters";
-import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import { buildStudentFilterUrl } from "@/lib/utils/student-filter-url";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { z } from "zod";
+import {
+    normalizeStudentsFilters,
+    type NormalizedStudentFilters,
+    type StudentListSearchParams,
+} from "@/lib/utils/student-list-filters";
 
 export const metadata: Metadata = {
     title: "นักเรียนทั้งหมด | โครงการครูนางฟ้า",
@@ -25,100 +26,7 @@ export const metadata: Metadata = {
 };
 
 interface StudentsPageProps {
-    searchParams: Promise<{
-        class?: string;
-        page?: string;
-        referred?: string;
-        risk?: string;
-        school?: string;
-        year?: string;
-        round?: string;
-        unscreened?: string;
-    }>;
-}
-
-interface NormalizedStudentFilters {
-    class?: string;
-    page: number;
-    pageParam?: string;
-    referred?: "true";
-    risk?: string;
-    school?: string;
-    academicYearId?: string;
-    assessmentRound?: number;
-    unscreened?: "year";
-}
-
-function normalizeOptionalParam(value: string | undefined): string | undefined {
-    const trimmed = typeof value === "string" ? value.trim() : undefined;
-    if (!trimmed || trimmed.length > 100) {
-        return undefined;
-    }
-
-    return trimmed;
-}
-
-function normalizePageParam(value: string | undefined): {
-    page: number;
-    pageParam?: string;
-} {
-    const page = Number(value);
-    if (!Number.isSafeInteger(page) || page < 1) {
-        return { page: 1 };
-    }
-
-    return page > 1 ? { page, pageParam: String(page) } : { page: 1 };
-}
-
-function normalizeAcademicYearId(value: string | undefined): string | undefined {
-    const trimmed = typeof value === "string" ? value.trim() : undefined;
-    if (!trimmed) {
-        return undefined;
-    }
-
-    const parsed = z.string().cuid().safeParse(trimmed);
-    return parsed.success ? parsed.data : undefined;
-}
-
-function normalizeAssessmentRound(value: string | undefined): number | undefined {
-    if (value !== "1" && value !== "2") {
-        return undefined;
-    }
-
-    return Number(value);
-}
-
-function normalizeStudentsFilters(filters: {
-    class?: string;
-    page?: string;
-    referred?: string;
-    risk?: string;
-    school?: string;
-    year?: string;
-    round?: string;
-    unscreened?: string;
-}): NormalizedStudentFilters {
-    const page = normalizePageParam(filters.page);
-    const classFilter = normalizeOptionalParam(filters.class);
-    const risk = isRiskLevel(filters.risk) ? filters.risk : undefined;
-    const academicYearId = normalizeAcademicYearId(filters.year);
-    // A selected term wins over `unscreened`, which is a default-view filter.
-    const unscreened =
-        !academicYearId && filters.unscreened === UNSCREENED_THIS_YEAR_PARAM
-            ? UNSCREENED_THIS_YEAR_PARAM
-            : undefined;
-
-    return {
-        class: classFilter ? normalizeClassName(classFilter) : undefined,
-        page: page.page,
-        pageParam: page.pageParam,
-        referred: filters.referred === "true" ? "true" : undefined,
-        risk,
-        school: normalizeOptionalParam(filters.school),
-        academicYearId,
-        assessmentRound: normalizeAssessmentRound(filters.round),
-        unscreened,
-    };
+    searchParams: Promise<StudentListSearchParams>;
 }
 
 export default async function MyStudentsPage({
@@ -147,6 +55,10 @@ export default async function MyStudentsPage({
                 icon={Users}
                 imageSrc="/image/dashboard/students.webp"
                 imageAlt="รายชื่อนักเรียนและผลคัดกรอง"
+                compactMobile
+                imageDimensions={{ width: 305, height: 204 }}
+                imageSizes="(min-width: 1024px) 460px, (min-width: 640px) 256px, 176px"
+                imageContainerClassName="pointer-events-none relative z-10 mx-auto flex w-44 max-w-full items-end sm:w-64 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-[460px] lg:-translate-x-1/2"
                 actionNode={
                     !isAdmin ? (
                         <Link
@@ -155,7 +67,7 @@ export default async function MyStudentsPage({
                                 variant: "secondary",
                                 size: "md",
                                 className:
-                                    "relative z-30 rounded-2xl break-words",
+                                    "relative z-30 rounded-2xl max-lg:min-h-11 wrap-break-word",
                             })}
                         >
                             <FileUp className="h-4 w-4 shrink-0 stroke-3" />{" "}
@@ -167,7 +79,7 @@ export default async function MyStudentsPage({
                 }
             />
 
-            <div className="max-w-4xl mx-auto relative z-10 px-4 py-8">
+            <div className="max-w-4xl mx-auto relative z-10 px-4 py-4 lg:py-8">
                 <Suspense fallback={<StudentDashboardSkeleton />}>
                     <StudentsContent
                         filters={params}
@@ -288,7 +200,7 @@ async function StudentsContent({
     if (shouldShowImportEmptyState) {
         return (
             <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm md:p-12">
-                <div className="relative py-8">
+                <div className="relative py-3 sm:py-8">
                     <div className="relative mx-auto mb-6 h-24 w-24">
                         <div className="relative flex h-full w-full items-center justify-center rounded-full bg-gray-100 shadow-sm ring-1 ring-gray-200/70">
                             <ClipboardList className="h-10 w-10 text-gray-400" />

@@ -1,3 +1,4 @@
+import type { StudentListLinkFilters } from "@/lib/utils/student-list-return";
 import type { RiskLevel } from "@/lib/constants/risk-levels";
 import type { ReferredOutStudent } from "@/types/referral.types";
 import type {
@@ -39,15 +40,8 @@ export interface ClassOption {
 
 export type DashboardRiskFilter = RiskLevel | "all";
 
-export interface StudentDashboardFilters {
-    schoolId?: string;
-    className?: string;
+export interface StudentDashboardFilters extends StudentListLinkFilters {
     page?: string;
-    riskLevel?: string;
-    referredOnly?: string;
-    academicYearId?: string;
-    assessmentRound?: number;
-    unscreened?: string;
 }
 
 export interface StudentDashboardProps {

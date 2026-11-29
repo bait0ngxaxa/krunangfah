@@ -60,7 +60,7 @@ export function PageBanner({
                 />
             )}
 
-            <div className="relative z-20 max-w-7xl mx-auto w-full h-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start gap-4">
+            <div className={`relative z-20 max-w-7xl mx-auto w-full h-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start gap-4${compactMobile && showBackButton ? " sm:max-lg:flex-col" : ""}`}>
                 {/* Content Layer */}
                 <div className={`text-gray-900 relative z-20 ${compactMobile ? "max-lg:min-w-0 max-lg:w-full max-lg:wrap-anywhere" : ""}`}>
                     {Icon && (
@@ -89,10 +89,10 @@ export function PageBanner({
                     <div className="w-full sm:w-auto flex justify-end sm:justify-start">
                         <Link
                             href={backUrl}
-                            className="inline-flex items-center gap-1.5 px-3 sm:px-6 py-1.5 sm:py-2.5 bg-[#FFE1ED] border-2 border-[#FFB7D5] text-[#FF5A92] rounded-full font-bold text-xs sm:text-base hover:bg-[#FFD1E3] transition-colors shadow-sm relative z-30 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-pink-300 focus-visible:outline-none"
+                            className={`inline-flex items-center gap-1.5 px-3 sm:px-6 py-1.5 sm:py-2.5 bg-[#FFE1ED] border-2 border-[#FFB7D5] text-[#FF5A92] rounded-full font-bold text-xs sm:text-base hover:bg-[#FFD1E3] transition-colors shadow-sm relative z-30 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-pink-300 focus-visible:outline-none ${compactMobile ? "max-lg:min-h-11 max-lg:max-w-full max-lg:wrap-anywhere" : ""}`}
                         >
                             <ArrowLeft
-                                className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-3"
+                                className={`w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-3 ${compactMobile ? "max-lg:shrink-0" : ""}`}
                                 aria-hidden="true"
                             />
                             {backLabel}

@@ -18,6 +18,7 @@ export function SchoolSelector({
 
     return (
         <FilterSelect
+            compactOnMobile
             icon={School}
             label="เลือกโรงเรียน:"
             id="student-school-filter"

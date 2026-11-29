@@ -90,6 +90,23 @@ describe("URL-synchronized tabs", () => {
             { scroll: false },
         );
     });
+
+    it("keeps keyboard focus and the list snapshot when mobile tabs wrap", async () => {
+        const list = "class=1%2F1&page=2";
+        navigation.search = new URLSearchParams({ list }).toString();
+        const user = userEvent.setup();
+        render(<Tabs tabs={tabs} defaultTab="phq-results" syncWithUrl wrapOnMobile />);
+
+        await user.tab();
+        expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Results" }));
+        await user.keyboard("{End}");
+        const target = screen.getByRole("tab", { name: "Home visits" });
+        await waitFor(() => expect(document.activeElement).toBe(target));
+        expect(navigation.replace).toHaveBeenCalledWith(
+            "/students/student-1?" + new URLSearchParams({ list, tab: "home-visits" }),
+            { scroll: false },
+        );
+    });
 });
 
 describe("tab-preserving query navigation", () => {
@@ -110,6 +127,23 @@ describe("tab-preserving query navigation", () => {
 
         expect(navigation.replace).toHaveBeenCalledWith(
             "/students/student-1?tab=activities&year=year-1&counselingPage=2",
+            { scroll: false },
+        );
+    });
+
+    it("changes only the detail page when the mobile history is paginated", async () => {
+        const list = "risk=orange&page=3";
+        navigation.search = new URLSearchParams({ list, tab: "phq-results" }).toString();
+        const user = userEvent.setup();
+        render(<QueryPagination page={1} totalPages={2} pageParam="phqPage" compactOnMobile />);
+
+        const previous = screen.getByRole("button", { name: "ก่อนหน้า" });
+        expect(previous).toHaveProperty("disabled", true);
+        await user.click(previous);
+        expect(navigation.replace).not.toHaveBeenCalled();
+        await user.click(screen.getByRole("button", { name: "ถัดไป" }));
+        expect(navigation.replace).toHaveBeenCalledWith(
+            "/students/student-1?" + new URLSearchParams({ list, tab: "phq-results", phqPage: "2" }),
             { scroll: false },
         );
     });

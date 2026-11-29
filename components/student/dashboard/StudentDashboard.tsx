@@ -156,7 +156,7 @@ export function StudentDashboard(props: StudentDashboardProps) {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-3 lg:space-y-6">
             {showSchoolPrompt ? (
                 <>
                     <StudentDashboardFilters

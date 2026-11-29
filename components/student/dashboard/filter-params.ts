@@ -1,18 +1,10 @@
 import { isRiskLevel } from "@/lib/constants/risk-levels";
 import { UNSCREENED_THIS_YEAR_PARAM } from "@/lib/constants/student-filters";
+import type { StudentListParam } from "@/lib/utils/student-list-filters";
 import type { DashboardRiskFilter } from "./types";
 
-export type DashboardParamKey =
-    | "school"
-    | "class"
-    | "page"
-    | "risk"
-    | "referred"
-    | "year"
-    | "round"
-    | "unscreened";
 export type DashboardFilterUpdates = Partial<
-    Record<DashboardParamKey, string | null>
+    Record<StudentListParam, string | null>
 >;
 
 export interface DashboardFilterState {
@@ -76,7 +68,7 @@ export function applyDashboardFilterUpdates(
 
 function setOptionalParam(
     params: URLSearchParams,
-    key: DashboardParamKey,
+    key: StudentListParam,
     value: string,
 ): void {
     if (!value || value === "all") {

@@ -24,9 +24,10 @@ interface TabsProps {
     defaultTab?: string;
     /** When true, syncs active tab with URL ?tab= parameter */
     syncWithUrl?: boolean;
+    wrapOnMobile?: boolean;
 }
 
-export function Tabs({ tabs, defaultTab, syncWithUrl = false }: TabsProps) {
+export function Tabs({ tabs, defaultTab, syncWithUrl = false, wrapOnMobile = false }: TabsProps) {
     const instanceId = useId();
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -110,7 +111,7 @@ export function Tabs({ tabs, defaultTab, syncWithUrl = false }: TabsProps) {
         <div className="w-full">
             {tabs.length > 1 && (
                 <div
-                    className="flex gap-2 mb-6 p-1.5 bg-white rounded-2xl border-2 border-gray-100 shadow-sm overflow-x-auto scrollbar-hide"
+                    className={`flex gap-2 mb-6 p-1.5 bg-white rounded-2xl border-2 border-gray-100 shadow-sm overflow-x-auto scrollbar-hide ${wrapOnMobile ? "max-sm:mb-4 max-sm:flex-wrap" : ""}`}
                     role="tablist"
                     aria-orientation="horizontal"
                 >
@@ -128,7 +129,8 @@ export function Tabs({ tabs, defaultTab, syncWithUrl = false }: TabsProps) {
                                 handleTabKeyDown(event, tab.id)
                             }
                             className={`
-                            flex-1 px-3 sm:px-5 py-3 font-bold text-sm sm:text-base rounded-xl transition-base duration-300 cursor-pointer border whitespace-nowrap min-w-fit relative focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:outline-none
+                            flex-1 px-3 sm:px-5 py-3 font-bold text-sm sm:text-base rounded-xl transition-base duration-300 cursor-pointer border relative focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:outline-none
+                            ${wrapOnMobile ? "min-w-0 max-sm:min-h-11 max-sm:flex-[1_1_auto] max-sm:whitespace-normal sm:min-w-fit sm:whitespace-nowrap motion-reduce:transition-none" : "min-w-fit whitespace-nowrap"}
                             ${
                                 resolvedActiveTab === tab.id
                                     ? "text-emerald-700 bg-white border-emerald-200 shadow-sm ring-1 ring-emerald-100"
@@ -151,7 +153,7 @@ export function Tabs({ tabs, defaultTab, syncWithUrl = false }: TabsProps) {
                 id={tabPanelId}
                 role="tabpanel"
                 aria-labelledby={activeTabButtonId}
-                className="animate-fadeIn"
+                className={wrapOnMobile ? "animate-fadeIn motion-reduce:animate-none" : "animate-fadeIn"}
             >
                 {activeTabContent}
             </div>
