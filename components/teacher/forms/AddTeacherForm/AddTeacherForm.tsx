@@ -309,7 +309,7 @@ export function AddTeacherForm({
                         {isLoading ? (
                                 <span className="flex items-center justify-center gap-2">
                                 <span
-                                    className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin"
+                                    className="w-4 h-4 border-2 border-[var(--brand-on-primary)]/50 border-t-[var(--brand-on-primary)] rounded-full animate-spin"
                                     aria-hidden="true"
                                 />
                                 กำลังสร้างคำเชิญ…

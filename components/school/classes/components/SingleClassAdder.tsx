@@ -97,7 +97,7 @@ export function SingleClassAdder({
                     type="button"
                     onClick={() => void handleAdd()}
                     disabled={isBlocked}
-                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-70"
+                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[var(--brand-on-primary)] rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-70"
                 >
                     {isAdding ? (
                         <Loader2

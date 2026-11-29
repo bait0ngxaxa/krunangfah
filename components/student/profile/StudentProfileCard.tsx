@@ -148,6 +148,8 @@ export function StudentProfileCard({
     const risk = latestRiskLevel ? getRiskLevelConfig(latestRiskLevel) : null;
     const detailItems = buildDetailItems(profileStudent, canViewSchool);
     const avatarBg = risk ? risk.bgSolid : "bg-[var(--brand-primary)]";
+    // Risk fills keep their own text colour; only the cyan fallback changes.
+    const avatarText = risk ? "text-white" : "text-[var(--brand-on-primary)]";
 
     function handleProfileSaved(updatedStudent: StudentProfileStudent): void {
         const nextStudent = {
@@ -164,7 +166,7 @@ export function StudentProfileCard({
                 <div className="min-w-0">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                         <div
-                            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${avatarBg} text-2xl font-bold text-white sm:h-20 sm:w-20 sm:text-3xl`}
+                            className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${avatarBg} ${avatarText} text-2xl font-bold sm:h-20 sm:w-20 sm:text-3xl`}
                             aria-hidden="true"
                         >
                             {profileStudent.firstName.charAt(0)}

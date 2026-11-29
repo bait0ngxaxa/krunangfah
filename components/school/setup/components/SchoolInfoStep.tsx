@@ -107,7 +107,7 @@ export function SchoolInfoStep({
                     type="submit"
                     disabled={isSubmitting}
                     aria-busy={isSubmitting}
-                    className="flex w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-white shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <span className="min-w-0 break-words">
                         {isSubmitting ? "กำลังบันทึก…" : "ถัดไป"}

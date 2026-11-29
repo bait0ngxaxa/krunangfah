@@ -8,6 +8,7 @@ import {
     HEALTHY_EMOTION_TOOLS,
     COLOR_STYLES,
     BORDER_STYLES,
+    ICON_STYLES,
 } from "@/lib/constants/healthyEmotionTools";
 
 export function ToolsIntroTab() {
@@ -45,7 +46,7 @@ export function ToolsIntroTab() {
                                 className={`mb-4 rounded-2xl p-5 shadow-sm transition-transform duration-300 ${COLOR_STYLES[tool.color]}`}
                             >
                                 <tool.icon
-                                    className="h-10 w-10 text-white"
+                                    className={`h-10 w-10 ${ICON_STYLES[tool.color]}`}
                                     aria-hidden="true"
                                 />
                             </div>

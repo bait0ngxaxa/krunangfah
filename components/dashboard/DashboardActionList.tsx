@@ -107,7 +107,7 @@ export function DashboardActionList({
                         imageSrc="/image/dashboard/import.webp"
                         imageClassName="w-[85px] sm:w-[95px]"
                         actionButton={
-                            <div className="inline-flex max-w-full items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition-base hover:brightness-95 sm:text-xs">
+                            <div className="inline-flex max-w-full items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--brand-on-primary)] shadow-sm transition-base hover:brightness-95 sm:text-xs">
                                 <Upload
                                     className="h-3.5 w-3.5 shrink-0 stroke-[2.5]"
                                     aria-hidden="true"

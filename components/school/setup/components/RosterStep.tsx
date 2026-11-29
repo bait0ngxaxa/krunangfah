@@ -46,7 +46,7 @@ export function RosterStep({
                 <button
                     type="button"
                     onClick={onNext}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-white shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)]"
+                    className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)]"
                 >
                     <span className="min-w-0 break-words">ถัดไป</span>
                     <ArrowRight className="h-4 w-4 shrink-0" />

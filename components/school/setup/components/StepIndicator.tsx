@@ -19,7 +19,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                             <div
                                 className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-bold transition-base ${
                                     i < currentStep
-                                        ? "bg-[var(--brand-primary)] border-[var(--brand-primary)] text-white shadow-sm"
+                                        ? "bg-[var(--brand-primary)] border-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-sm"
                                         : i === currentStep
                                           ? "border-[var(--brand-primary)] text-[var(--brand-primary-hover)] bg-cyan-50"
                                           : "border-gray-200 text-gray-400 bg-white"

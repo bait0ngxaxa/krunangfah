@@ -118,6 +118,19 @@ export const COLOR_STYLES: Record<HealthyEmotionTool["color"], string> = {
     rose: "bg-rose-500",
 };
 
+/** Icon colour on each COLOR_STYLES fill; white is ~2.4:1 on cyan-500. */
+export const ICON_STYLES: Record<HealthyEmotionTool["color"], string> = {
+    pink: "text-white",
+    purple: "text-white",
+    blue: "text-white",
+    green: "text-white",
+    orange: "text-white",
+    cyan: "text-[var(--brand-on-primary)]",
+    indigo: "text-white",
+    teal: "text-white",
+    rose: "text-white",
+};
+
 export const BORDER_STYLES: Record<HealthyEmotionTool["color"], string> = {
     pink: "border-pink-200",
     purple: "border-purple-200",
