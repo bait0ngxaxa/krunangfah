@@ -95,11 +95,11 @@ export function ScreeningSummary({
     const flagNotScreenedThisTerm = !filters?.academicYearId;
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-3 lg:space-y-5">
             <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5">
                 <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-emerald-300/30 to-transparent" />
 
-                <div className="relative z-10 flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative z-10 flex flex-col gap-3 px-3 py-3 sm:flex-row lg:px-5 lg:py-4 sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                         <div className="rounded-xl border border-violet-100 bg-linear-to-br from-violet-50 to-fuchsia-50 p-2.5 text-violet-600 shadow-sm">
                             <ClipboardCheck
@@ -148,23 +148,26 @@ export function ScreeningSummary({
             ))}
 
             {pagination.totalPages > 1 ? (
-                <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:flex-row sm:items-center sm:justify-between">
+                <nav
+                    aria-label="การแบ่งหน้ารายชื่อนักเรียน"
+                    className="flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:flex-row sm:items-center sm:justify-between lg:gap-3 lg:py-4"
+                >
                     <p className="break-words text-sm font-medium text-slate-500">
                         หน้า {formatCount(pagination.page)} จาก{" "}
                         {formatCount(pagination.totalPages)}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-2">
                         {pagination.hasPreviousPage ? (
                             <Link
                                 href={buildStudentListHref(filters, pagination.page - 1)}
                                 scroll={false}
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
                             >
                                 ก่อนหน้า
                             </Link>
                         ) : (
                             <span
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
                                 aria-disabled="true"
                             >
                                 ก่อนหน้า
@@ -175,20 +178,20 @@ export function ScreeningSummary({
                             <Link
                                 href={buildStudentListHref(filters, pagination.page + 1)}
                                 scroll={false}
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                             >
                                 ถัดไป
                             </Link>
                         ) : (
                             <span
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
+                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
                                 aria-disabled="true"
                             >
                                 ถัดไป
                             </span>
                         )}
                     </div>
-                </div>
+                </nav>
             ) : null}
         </div>
     );

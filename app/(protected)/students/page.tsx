@@ -55,6 +55,10 @@ export default async function MyStudentsPage({
                 icon={Users}
                 imageSrc="/image/dashboard/students.webp"
                 imageAlt="รายชื่อนักเรียนและผลคัดกรอง"
+                compactMobile
+                imageDimensions={{ width: 305, height: 204 }}
+                imageSizes="(min-width: 1024px) 460px, (min-width: 640px) 256px, 176px"
+                imageContainerClassName="pointer-events-none relative z-10 mx-auto flex w-44 max-w-full items-end sm:w-64 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-[460px] lg:-translate-x-1/2"
                 actionNode={
                     !isAdmin ? (
                         <Link
@@ -63,7 +67,7 @@ export default async function MyStudentsPage({
                                 variant: "secondary",
                                 size: "md",
                                 className:
-                                    "relative z-30 rounded-2xl break-words",
+                                    "relative z-30 rounded-2xl max-lg:min-h-11 wrap-break-word",
                             })}
                         >
                             <FileUp className="h-4 w-4 shrink-0 stroke-3" />{" "}
@@ -75,7 +79,7 @@ export default async function MyStudentsPage({
                 }
             />
 
-            <div className="max-w-4xl mx-auto relative z-10 px-4 py-8">
+            <div className="max-w-4xl mx-auto relative z-10 px-4 py-4 lg:py-8">
                 <Suspense fallback={<StudentDashboardSkeleton />}>
                     <StudentsContent
                         filters={params}
@@ -196,7 +200,7 @@ async function StudentsContent({
     if (shouldShowImportEmptyState) {
         return (
             <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm md:p-12">
-                <div className="relative py-8">
+                <div className="relative py-3 sm:py-8">
                     <div className="relative mx-auto mb-6 h-24 w-24">
                         <div className="relative flex h-full w-full items-center justify-center rounded-full bg-gray-100 shadow-sm ring-1 ring-gray-200/70">
                             <ClipboardList className="h-10 w-10 text-gray-400" />

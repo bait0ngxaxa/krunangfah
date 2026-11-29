@@ -86,14 +86,14 @@ export function RiskGroupSection({
             className={`group overflow-hidden rounded-2xl border shadow-lg ring-1 ${config.cardBorder} ${config.cardRing}`}
         >
             <summary
-                className={`flex cursor-pointer list-none flex-col gap-2 px-5 py-3.5 outline-none transition-base hover:brightness-[0.99] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:flex-row sm:items-center sm:justify-between [&::-webkit-details-marker]:hidden ${config.headerGradient} ${config.headerTextColor}`}
+                className={`flex cursor-pointer list-none items-center justify-between gap-2 px-3 max-lg:flex-wrap py-3 lg:px-5 lg:py-3.5 outline-none transition-base hover:brightness-[0.99] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:flex-row sm:items-center sm:justify-between [&::-webkit-details-marker]:hidden ${config.headerGradient} ${config.headerTextColor}`}
             >
                 <div className="flex min-w-0 items-center gap-2.5">
                     <span className="text-lg leading-none" aria-hidden="true">
                         {config.emoji}
                     </span>
                     <h3
-                        className={`ui-heading min-w-0 break-words text-[15px] font-bold tracking-wide ${config.headerTextColor}`}
+                        className={`ui-heading min-w-0 wrap-anywhere text-[15px] font-bold tracking-wide ${config.headerTextColor}`}
                     >
                         {config.label}
                     </h3>
@@ -105,7 +105,7 @@ export function RiskGroupSection({
                         {formatCount(resolvedTotalCount)} คน
                     </span>
                     <ChevronDown
-                        className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+                        className="h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
                         aria-hidden="true"
                     />
                 </div>
@@ -121,12 +121,12 @@ export function RiskGroupSection({
                         {visibleStudents.map((student, index) => (
                             <div
                                 key={student.id}
-                                className={`group flex flex-col gap-3 px-4 py-3 transition-base duration-200 sm:flex-row sm:items-center sm:justify-between sm:px-5 ${config.hoverBg}`}
+                                className={`group flex flex-col gap-2 px-3 py-2 sm:gap-3 sm:py-3 transition-base duration-200 sm:flex-row sm:items-center sm:justify-between sm:px-5 ${config.hoverBg}`}
                                 role="listitem"
                             >
                                 <Link
                                     href={`/students/${student.id}${studentDetailQuery}`}
-                                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                                    className="flex min-w-0 flex-1 items-center gap-2 rounded-xl max-lg:min-h-11 sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                                 >
                                     <span
                                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${config.badgeBg} ${config.badgeText}`}
@@ -135,7 +135,7 @@ export function RiskGroupSection({
                                     </span>
                                     <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                                         <span
-                                            className={`min-w-0 break-words text-sm font-medium text-gray-700 transition-colors ${config.hoverText}`}
+                                            className={`min-w-0 wrap-anywhere text-sm font-medium text-gray-700 transition-colors ${config.hoverText}`}
                                         >
                                             {`${student.firstName} ${student.lastName}`.trim() ||
                                                 "ไม่ระบุชื่อ"}
@@ -156,7 +156,7 @@ export function RiskGroupSection({
                                 {!readOnly ? (
                                     <Link
                                         href={`/students/${student.id}/help`}
-                                        className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm transition-base duration-200 motion-safe:hover:-translate-y-px active:translate-y-0 sm:whitespace-nowrap ${config.btnBase} ${config.btnHover} hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300`}
+                                        className={`inline-flex min-h-11 shrink-0 max-lg:self-end lg:min-h-9 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm transition-base duration-200 motion-safe:hover:-translate-y-px active:translate-y-0 sm:whitespace-nowrap ${config.btnBase} ${config.btnHover} hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300`}
                                     >
                                         <span className="min-w-0 break-words">
                                             {actionLabel}
@@ -184,7 +184,7 @@ export function RiskGroupSection({
                                 onClick={() => setShowAllStudents(true)}
                                 aria-expanded={showAllStudents}
                                 aria-controls={`risk-group-${level}-students`}
-                                className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 ${config.btnBase} ${config.btnHover}`}
+                                className={`inline-flex min-h-11 w-full lg:min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 ${config.btnBase} ${config.btnHover}`}
                             >
                                 ดูทั้งหมด {formatCount(resolvedTotalCount)} คน
                                 <ChevronDown
@@ -195,7 +195,7 @@ export function RiskGroupSection({
                         ) : viewAllHref ? (
                             <Link
                                 href={viewAllHref}
-                                className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 ${config.btnBase} ${config.btnHover}`}
+                                className={`inline-flex min-h-11 w-full lg:min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 ${config.btnBase} ${config.btnHover}`}
                             >
                                 ดูทั้งหมด {formatCount(resolvedTotalCount)} คน
                                 <ChevronRight

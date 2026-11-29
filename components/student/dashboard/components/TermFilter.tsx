@@ -59,6 +59,7 @@ export function TermFilter({
     return (
         <>
             <FilterSelect
+                compactOnMobile
                 icon={CalendarDays}
                 label="เลือกเทอม:"
                 id="student-term-filter"
@@ -74,6 +75,7 @@ export function TermFilter({
             </FilterSelect>
             {selectedTermId ? (
                 <FilterSelect
+                    compactOnMobile
                     icon={ListOrdered}
                     label="เลือกรอบ:"
                     id="student-round-filter"

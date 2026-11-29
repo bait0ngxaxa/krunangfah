@@ -13,11 +13,11 @@ export function EmptyPrompt({
     description,
 }: EmptyPromptProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-6 text-center shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5 sm:p-10">
+        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-4 text-center shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5 sm:p-10">
             <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-indigo-300/30 to-transparent" />
 
             <div className="relative">
-                <div className="relative mx-auto mb-5 h-18 w-18">
+                <div className="relative mx-auto mb-3 h-14 w-14 sm:mb-5 sm:h-18 sm:w-18">
                     <div className="relative flex h-full w-full items-center justify-center rounded-2xl border border-indigo-100/50 bg-linear-to-br from-indigo-50/80 to-blue-50/80 shadow-sm">
                         <Icon
                             className="h-9 w-9 text-indigo-500"

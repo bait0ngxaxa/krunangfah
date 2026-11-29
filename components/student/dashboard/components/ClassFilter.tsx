@@ -23,6 +23,7 @@ export function ClassFilter({
 
     return (
         <FilterSelect
+            compactOnMobile
             icon={Filter}
             label="เลือกห้องเรียน:"
             id="student-class-filter"
