@@ -66,6 +66,7 @@ const systemOverview: SystemAnalyticsOverview = {
     studentsWithAssessment: 80,
     screeningCoveragePercent: 80,
     schoolsWithCountMismatch: 0,
+    schoolsWithoutPlannedCounts: 0,
     academicYearLabel: "ปีการศึกษา 2569 เทอม 2",
     availableAcademicTerms: [
         { id: "term-2568-1", year: 2568, semester: 1 },

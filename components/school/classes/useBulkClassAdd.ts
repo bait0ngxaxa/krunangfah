@@ -7,6 +7,7 @@ import type { SchoolClassItem } from "@/types/school-setup.types";
 import {
     partitionBulkResponses,
     planBulkAdd,
+    splitRestoredNames,
     type BulkBatchOutcome,
 } from "./bulk-class-plan";
 import { settleClassAction } from "./class-action-client";
@@ -14,12 +15,24 @@ import type { BulkAddResult, BulkClassAddState } from "./types";
 
 interface UseBulkClassAddParams {
     classes: ReadonlyArray<SchoolClassItem>;
+    /** Names archived school-wide, as the preview shows them. */
+    archivedNames: ReadonlySet<string>;
     academicYearId?: string;
     onAdded: (added: SchoolClassItem[]) => void;
 }
 
+interface BatchContext {
+    studentCount: number;
+    /**
+     * Taken at click time: a restore marks the name active, so the live set
+     * no longer knows it was archived when the result (or a retry) is shown.
+     */
+    archivedAtClick: ReadonlySet<string>;
+}
+
 export function useBulkClassAdd({
     classes,
+    archivedNames,
     academicYearId,
     onAdded,
 }: UseBulkClassAddParams): BulkClassAddState {
@@ -30,8 +43,8 @@ export function useBulkClassAdd({
     const [error, setError] = useState<string | null>(null);
     const [result, setResult] = useState<BulkAddResult | null>(null);
     const inFlightRef = useRef(false);
-    // The retry reuses the count of the batch that failed, not today's input.
-    const lastStudentCountRef = useRef<number | null>(null);
+    // The retry reuses the batch that failed, not today's input.
+    const lastBatchRef = useRef<BatchContext | null>(null);
 
     function editInput(setter: (value: string) => void) {
         return (value: string): void => {
@@ -93,12 +106,19 @@ export function useBulkClassAdd({
             return;
         }
         setError(null);
-        lastStudentCountRef.current = plan.studentCount;
+        const batch: BatchContext = {
+            studentCount: plan.studentCount,
+            archivedAtClick: new Set(archivedNames),
+        };
+        lastBatchRef.current = batch;
 
         await withInFlight(async () => {
-            const outcome = await runBatch(plan.toAdd, plan.studentCount);
+            const outcome = await runBatch(plan.toAdd, batch.studentCount);
             finish({
-                added: outcome.added.map((c) => c.name),
+                ...splitRestoredNames(
+                    outcome.added.map((c) => c.name),
+                    batch.archivedAtClick,
+                ),
                 existing: plan.existing,
                 failed: outcome.failed,
             });
@@ -107,15 +127,20 @@ export function useBulkClassAdd({
 
     async function handleRetryFailed(): Promise<void> {
         const previous = result;
-        const studentCount = lastStudentCountRef.current;
-        if (inFlightRef.current || !previous || studentCount === null) return;
+        const batch = lastBatchRef.current;
+        if (inFlightRef.current || !previous || batch === null) return;
         const names = previous.failed.map((failure) => failure.name);
         if (names.length === 0) return;
 
         await withInFlight(async () => {
-            const outcome = await runBatch(names, studentCount);
+            const outcome = await runBatch(names, batch.studentCount);
+            const succeeded = splitRestoredNames(
+                outcome.added.map((c) => c.name),
+                batch.archivedAtClick,
+            );
             finish({
-                added: [...previous.added, ...outcome.added.map((c) => c.name)],
+                added: [...previous.added, ...succeeded.added],
+                restored: [...previous.restored, ...succeeded.restored],
                 existing: previous.existing,
                 failed: outcome.failed,
             });
@@ -137,15 +162,28 @@ export function useBulkClassAdd({
     };
 }
 
-function toastBulkSummary({ added, existing, failed }: BulkAddResult): void {
-    if (failed.length === 0 && added.length > 0) {
-        toast.success(`สร้างห้องเรียนสำเร็จ ${added.length} ห้อง`);
+function describeSucceeded(added: number, restored: number): string {
+    const parts = [
+        added > 0 ? `${added} ห้อง` : null,
+        restored > 0 ? `กู้คืน ${restored} ห้อง` : null,
+    ];
+    return parts.filter((part) => part !== null).join(" ");
+}
+
+function toastBulkSummary({
+    added,
+    restored,
+    existing,
+    failed,
+}: BulkAddResult): void {
+    const hasSucceeded = added.length + restored.length > 0;
+    const succeeded = describeSucceeded(added.length, restored.length);
+    if (failed.length === 0 && hasSucceeded) {
+        toast.success(`สร้างห้องเรียนสำเร็จ ${succeeded}`);
         return;
     }
-    if (failed.length > 0 && added.length > 0) {
-        toast.warning(
-            `สร้างสำเร็จ ${added.length} ห้อง ไม่สำเร็จ ${failed.length} ห้อง`,
-        );
+    if (failed.length > 0 && hasSucceeded) {
+        toast.warning(`สร้างสำเร็จ ${succeeded} ไม่สำเร็จ ${failed.length} ห้อง`);
         return;
     }
     if (failed.length > 0) {

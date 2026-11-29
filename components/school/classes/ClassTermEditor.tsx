@@ -42,6 +42,7 @@ export function ClassTermEditor({
     } = useClassList({
         initialClasses: termClasses,
         academicYearId,
+        archivedNames: archived.names,
         onUpdate,
         onClassesActivated: archived.markActive,
         onClassArchived: archived.markArchived,

@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/database/prisma";
-import { calculateScreeningCoverage, mergeClassCoverageCounts } from "./coverage";
+import {
+    calculateScreeningCoverage,
+    mergeClassCoverageCounts,
+    summarizeSchoolPlannedCounts,
+} from "./coverage";
 import { getExpectedClassCounts } from "./expected-counts";
 import { getCombinedAnalytics } from "./queries";
 import type { AcademicTermOption, SystemAnalyticsOverview } from "./types";
@@ -54,6 +58,7 @@ export async function fetchSystemAnalyticsOverview(
             studentsWithAssessment: 0,
             screeningCoveragePercent: null,
             schoolsWithCountMismatch: 0,
+            schoolsWithoutPlannedCounts: 0,
             academicYearLabel: "ยังไม่มีข้อมูลปีการศึกษา",
             ...overviewOptions,
         };
@@ -73,9 +78,11 @@ export async function fetchSystemAnalyticsOverview(
             resolvedAcademicYear.isCurrent,
         ),
     ]);
-    const coverage = calculateScreeningCoverage(
-        mergeClassCoverageCounts(expectedClassCounts, combined.assessedByClass),
+    const classes = mergeClassCoverageCounts(
+        expectedClassCounts,
+        combined.assessedByClass,
     );
+    const coverage = calculateScreeningCoverage(classes);
     const studentsWithAssessment = combined.riskLevelCounts.reduce(
         (sum, row) => sum + Number(row.count),
         0,
@@ -86,7 +93,7 @@ export async function fetchSystemAnalyticsOverview(
         totalStudents: coverage.expectedTotal,
         studentsWithAssessment,
         screeningCoveragePercent: coverage.coveragePercent,
-        schoolsWithCountMismatch: coverage.schoolsWithMismatch,
+        ...summarizeSchoolPlannedCounts(classes),
         academicYearLabel: `ปีการศึกษา ${resolvedAcademicYear.year} เทอม ${resolvedAcademicYear.semester}`,
         availableAcademicTerms: overviewOptions.availableAcademicTerms,
         currentAcademicYear: resolvedAcademicYear.year,

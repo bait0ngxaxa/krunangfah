@@ -329,7 +329,11 @@ export function AnalyticsSummaryCards({
                     {coveragePercent === null ? null : (
                         <PercentageBar value={coveragePercent} />
                     )}
-                    {missingPlannedCount ? <MissingPlannedCountNotice /> : null}
+                    {missingPlannedCount ? (
+                        <MissingPlannedCountNotice
+                            canEditPlannedCounts={canEditPlannedCounts}
+                        />
+                    ) : null}
                     <CoverageCountMismatchNotice
                         mismatches={coverageCountMismatches}
                         uncountedStudents={toSafeCount(coverageUncountedStudents)}

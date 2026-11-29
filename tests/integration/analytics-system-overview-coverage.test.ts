@@ -92,6 +92,7 @@ describe("Integration: system overview coverage capped per class", () => {
             studentsWithAssessment: 22,
             screeningCoveragePercent: 67,
             schoolsWithCountMismatch: 1,
+            schoolsWithoutPlannedCounts: 0,
             academicYearLabel: `ปีการศึกษา ${YEAR} เทอม 1`,
         });
     });
@@ -103,7 +104,9 @@ describe("Integration: system overview coverage capped per class", () => {
             totalStudents: 0,
             studentsWithAssessment: 3,
             screeningCoveragePercent: null,
-            schoolsWithCountMismatch: 1,
+            // Never set is not "set too low".
+            schoolsWithCountMismatch: 0,
+            schoolsWithoutPlannedCounts: 1,
         });
     });
 });

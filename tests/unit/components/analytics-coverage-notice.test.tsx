@@ -83,6 +83,23 @@ describe("coverage count mismatch notice", () => {
         expect(readOnly).toContain(ASK_ADMIN);
     });
 
+    it("says a class at 0 is not set, instead of 'set to 0'", () => {
+        const html = renderSummary({
+            mismatches: [
+                { className: "ม.1/3", expected: 0, assessed: 5 },
+                { className: "ม.1/1", expected: 30, assessed: 32 },
+            ],
+            uncounted: 7,
+        });
+
+        expect(html).toContain(
+            "จำนวนนักเรียนที่ตั้งไว้ของ 2 ห้องน้อยกว่าที่คัดกรองจริง (7 คนไม่ถูกนับในความครอบคลุม)",
+        );
+        expect(html).toContain("ม.1/3: ยังไม่ได้ตั้งจำนวนในเทอมนี้ · คัดกรองแล้ว 5 คน");
+        expect(html).toContain("ม.1/1: ตั้งไว้ 30 คน · คัดกรองแล้ว 32 คน");
+        expect(html).not.toContain("ตั้งไว้ 0 คน");
+    });
+
     it("renders nothing without mismatches", () => {
         const html = renderSummary({ canEditPlannedCounts: true });
 
@@ -101,6 +118,22 @@ describe("missing planned count notice", () => {
         expect(html).not.toContain('role="progressbar"');
     });
 
+    it("is the only notice for a term without planned counts", () => {
+        for (const canEditPlannedCounts of [true, false]) {
+            const html = renderSummary({
+                coverage: null,
+                assessed: 4,
+                canEditPlannedCounts,
+            });
+
+            expect(html.match(/role="note"/g)).toHaveLength(1);
+            expect(html).toContain(MISSING_PLANNED);
+            expect(html).not.toContain("ห้องน้อยกว่าที่คัดกรองจริง");
+            expect(html.includes('href="/school/classes"')).toBe(canEditPlannedCounts);
+            expect(html.includes(ASK_ADMIN)).toBe(!canEditPlannedCounts);
+        }
+    });
+
     it("keeps the plain unavailable state for a multi-term view or without results", () => {
         expect(renderSummary({ coverage: null, assessed: 4, isSingleTerm: false })).not.toContain(MISSING_PLANNED);
         expect(renderSummary({ coverage: null, assessed: 0 })).not.toContain(MISSING_PLANNED);
@@ -114,6 +147,7 @@ describe("system overview count mismatch note", () => {
         studentsWithAssessment: 22,
         screeningCoveragePercent: 67,
         schoolsWithCountMismatch: 1,
+        schoolsWithoutPlannedCounts: 0,
         academicYearLabel: "ปีการศึกษา 2569 เทอม 1",
         availableAcademicTerms: [],
     };
@@ -135,5 +169,33 @@ describe("system overview count mismatch note", () => {
 
         expect(html).not.toContain("โรงเรียนมีจำนวนนักเรียนที่ตั้งไว้น้อยกว่า");
         expect(html).toContain("คำนวณไม่ได้");
+    });
+
+    it("says schools without planned counts were never set, not set too low", () => {
+        const html = renderToStaticMarkup(
+            <SystemOverviewCards
+                overview={{
+                    ...overview,
+                    schoolsWithCountMismatch: 0,
+                    schoolsWithoutPlannedCounts: 2,
+                }}
+            />,
+        );
+
+        expect(html).toContain(
+            "2 โรงเรียนมีห้องที่คัดกรองแล้วแต่ยังไม่ได้กำหนดจำนวนนักเรียน จึงไม่ถูกนับในความครอบคลุม",
+        );
+        expect(html).not.toContain("โรงเรียนมีจำนวนนักเรียนที่ตั้งไว้น้อยกว่า");
+    });
+
+    it("renders one line per non-zero count", () => {
+        const html = renderToStaticMarkup(
+            <SystemOverviewCards
+                overview={{ ...overview, schoolsWithoutPlannedCounts: 2 }}
+            />,
+        );
+
+        expect(html).toContain("1 โรงเรียนมีจำนวนนักเรียนที่ตั้งไว้น้อยกว่าที่คัดกรองจริง");
+        expect(html).toContain("2 โรงเรียนมีห้องที่คัดกรองแล้วแต่ยังไม่ได้กำหนดจำนวนนักเรียน");
     });
 });

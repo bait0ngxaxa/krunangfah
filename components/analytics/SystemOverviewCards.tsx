@@ -95,6 +95,7 @@ export function SystemOverviewCards({
             </div>
             <SystemCountMismatchNote
                 schoolsWithCountMismatch={overview.schoolsWithCountMismatch}
+                schoolsWithoutPlannedCounts={overview.schoolsWithoutPlannedCounts}
             />
         </div>
     );

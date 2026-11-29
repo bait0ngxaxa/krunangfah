@@ -134,7 +134,9 @@ describe("fetchSystemAnalyticsOverview", () => {
             totalStudents: 0,
             studentsWithAssessment: 40,
             screeningCoveragePercent: null,
-            schoolsWithCountMismatch: 1,
+            // Never set is not "set too low".
+            schoolsWithCountMismatch: 0,
+            schoolsWithoutPlannedCounts: 1,
         });
     });
 
@@ -147,6 +149,7 @@ describe("fetchSystemAnalyticsOverview", () => {
             totalStudents: 0,
             screeningCoveragePercent: null,
             schoolsWithCountMismatch: 0,
+            schoolsWithoutPlannedCounts: 0,
         });
         expect(mocks.getCombinedAnalytics).not.toHaveBeenCalled();
     });

@@ -8,13 +8,13 @@ interface BulkAddResultBlockProps {
     onRetryFailed: () => Promise<void>;
 }
 
-/** The post-action truth: what was added, skipped and rejected, per name. */
+/** The post-action truth: what was added, restored, skipped and rejected, per name. */
 export function BulkAddResultBlock({
     result,
     isRetrying,
     onRetryFailed,
 }: BulkAddResultBlockProps) {
-    const { added, existing, failed } = result;
+    const { added, restored, existing, failed } = result;
 
     return (
         <div
@@ -24,6 +24,11 @@ export function BulkAddResultBlock({
             {added.length > 0 && (
                 <p className="text-emerald-700">
                     เพิ่มแล้ว {added.length} ห้อง: {added.join(", ")}
+                </p>
+            )}
+            {restored.length > 0 && (
+                <p className="text-amber-800">
+                    กู้คืนแล้ว {restored.length} ห้อง: {restored.join(", ")}
                 </p>
             )}
             {existing.length > 0 && (

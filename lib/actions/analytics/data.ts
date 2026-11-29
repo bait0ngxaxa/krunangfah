@@ -19,62 +19,15 @@ import {
     transformActivityProgress,
     transformHospitalReferrals,
 } from "./transforms";
-import {
-    calculateScreeningCoverage,
-    mergeClassCoverageCounts,
-    type ExpectedClassCount,
-} from "./coverage";
+import { buildCoverageFields } from "./coverage";
 import { getExpectedClassCounts } from "./expected-counts";
 import { ensureSchoolClassTermsForAcademicYear } from "@/lib/services/school-class-term-service";
 import { canGenerateActivitiesForAssessmentRound } from "@/lib/actions/activity/constants";
 import { ACTIVITY_ANALYTICS_ROUND } from "./constants";
 
 import type { AcademicTermOption, AnalyticsData } from "./types";
-import type { CombinedAnalyticsResult } from "./queries";
 
 export { getExpectedStudentCount } from "./expected-counts";
-
-interface CoverageFields {
-    totalStudents: number | null;
-    studentsWithoutAssessment: number | null;
-    screeningCoveragePercent: number | null;
-    coverageCountMismatches: AnalyticsData["coverageCountMismatches"];
-    coverageUncountedStudents: number;
-}
-
-/**
- * Coverage needs one term's planned counts; a multi-term scope (no rows)
- * keeps every coverage figure null. A single term without any term row also
- * has no planned total, but its screened classes still show as mismatches.
- */
-function buildCoverageFields(
-    expectedRows: readonly ExpectedClassCount[],
-    assessedByClass: CombinedAnalyticsResult["assessedByClass"],
-    isSingleTerm: boolean,
-): CoverageFields {
-    if (!isSingleTerm) {
-        return {
-            totalStudents: null,
-            studentsWithoutAssessment: null,
-            screeningCoveragePercent: null,
-            coverageCountMismatches: [],
-            coverageUncountedStudents: 0,
-        };
-    }
-    const coverage = calculateScreeningCoverage(
-        mergeClassCoverageCounts(expectedRows, assessedByClass),
-    );
-    const hasTermRows = expectedRows.length > 0;
-    return {
-        totalStudents: hasTermRows ? coverage.expectedTotal : null,
-        studentsWithoutAssessment: hasTermRows
-            ? coverage.studentsWithoutAssessment
-            : null,
-        screeningCoveragePercent: coverage.coveragePercent,
-        coverageCountMismatches: coverage.mismatches,
-        coverageUncountedStudents: coverage.uncountedStudents,
-    };
-}
 
 function mergeAcademicTermOptions(
     terms: readonly AcademicTermOption[],

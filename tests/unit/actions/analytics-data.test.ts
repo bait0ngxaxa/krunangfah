@@ -322,7 +322,7 @@ describe("fetchAnalyticsData coverage", () => {
         });
     });
 
-    it("reports no planned total but still lists screened classes for a term without term rows", async () => {
+    it("reports no planned total and no false mismatch for a term without term rows", async () => {
         mocks.schoolClassTermFindMany.mockResolvedValue([]);
         mockCombined({ "ม.1/1": 3 });
 
@@ -333,8 +333,8 @@ describe("fetchAnalyticsData coverage", () => {
             studentsWithAssessment: 3,
             screeningCoveragePercent: null,
             studentsWithoutAssessment: null,
-            coverageCountMismatches: [{ className: "ม.1/1", expected: 0, assessed: 3 }],
-            coverageUncountedStudents: 3,
+            coverageCountMismatches: [],
+            coverageUncountedStudents: 0,
         });
     });
 
