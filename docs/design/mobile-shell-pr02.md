@@ -23,7 +23,7 @@ Detail และ focused ใช้ส่วนบนร่วมกับปุ�
 - ใช้ Tailwind `lg` ที่ 64rem กับแถบเดสก์ท็อป 80px และ offset เดิมของ Analytics แถบบนมือถือใช้ 64 CSS px เพื่อให้โลโก้เดิมยังอ่านได้และมีพื้นที่กดบัญชีอย่างน้อย 44 CSS px แถบล่างใช้ 4.75rem หรือ 76 CSS px ที่ค่าเริ่มต้น เพื่อให้ไอคอนและป้ายไทยเต็มมีพื้นที่สองบรรทัด
 - Protected shell แบ่งพื้นที่ด้านบนตามความสูงแถบและ top safe area พื้นที่ล่างเท่ากับ bottom safe area บวกความสูงแถบเฉพาะ root ทั้ง placeholder และแถบจริงใช้เรขาคณิตเดียวกัน Document เป็นตัวเลื่อนหลัก และ `scroll-padding` ให้พื้นที่สำหรับเลื่อนมาที่จุด focus ไม่ต้องเปลี่ยน viewport metadata เดิม
 - ปุ่มบัญชีและ `LogoutButton` ชุดเดียวใช้ได้ทุกขนาดจอ เมนูปิดด้วย Escape, pointer ภายนอก, focus ที่ออกนอกเมนู และเมื่อเปลี่ยน pathname หรือข้าม `lg` เมื่อปิดด้วย Escape จะคืน focus ไปที่ปุ่มบัญชี
-- บนมือถือ แถบล่างอยู่ที่ชั้น 30 และแถบบนอยู่ที่ชั้น 40 กล่อง modal ที่ประกาศ `aria-modal` หรืออยู่ใน native modal top layer ทำให้ซ่อนการโต้ตอบกับ shell ชั่วคราว รวมถึงกรณีที่ modal อยู่ใน stacking context ของหน้า เช่น หน้านำเข้า Toast ใช้ตัวจัดชั้นเดิมของ Sonner ลำดับชั้นเดสก์ท็อปคงตามเดิม
+- บนมือถือ แถบล่างอยู่ที่ชั้น 30 และแถบบนอยู่ที่ชั้น 40 กล่อง modal ที่ประกาศ `aria-modal` หรืออยู่ใน native modal top layer ทำให้ shell พ้นจากลำดับ focus ชั่วคราว ทั้งกรณีที่ modal อยู่ในเนื้อหาหน้าและกรณีที่อยู่ใน portal ใต้ `body` เช่น Import Error Toast ใช้ตัวจัดชั้นเดิมของ Sonner ลำดับชั้นเดสก์ท็อปคงตามเดิม
 - กล่องยืนยันบางตัวเดิมไม่มี focus trap หรือการคืน focus ครบ และ preview บางตัวไม่มี modal semantics การปรับ dialog และฟอร์มทั้งชุดอยู่ใน PR ถัดไป
 
 ## การถ่ายภาพ
@@ -57,4 +57,6 @@ node scripts/mobile-shell-pr02/capture.cjs
 
 การถ่ายภาพด้วย Chromium emulation ตรวจขนาดและการจัดวาง ส่วนข้อยืนยันบนเครื่องจริงสำหรับ iOS Safari และ Android Chrome ยังต้องตรวจ safe area ที่มีค่าจริง คีย์บอร์ด แถบเบราว์เซอร์ และการแตะบนอุปกรณ์
 
-ทดสอบ Browser Back/Forward แยกจากลิงก์ย้อนกลับในหน้า และตรวจการคงค่าแบบฟอร์มเมื่อข้าม `lg` เมื่อเปิดรายละเอียดนักเรียนด้วยปีการศึกษาและรอบหลายครั้งหลัง cache อุ่น พบ `date.getTime is not a function` ใน `resolveAcademicTermScope` ทั้งบน baseline และ candidate เทสต์ของ Student Detail ยืนยันปลายทาง `/students` เมื่อเปิดตรงและการคง `school`, `class`, `year`, `round` ใน href ข้อผิดพลาดเกี่ยวกับวันที่จำกัดการตรวจเบราว์เซอร์ของกรณี cache อุ่น
+Chrome ยืนยัน Browser Back/Forward ของ URL ตัวกรองแยกจากลิงก์ย้อนกลับในหน้า การคง query ของแท็บและ pagination และการคงค่าแบบฟอร์มเมื่อข้าม `lg` การกด Escape คืน focus ให้ปุ่มบัญชี ส่วน Import Error ที่อยู่ใน portal กันปุ่ม shell จากทั้ง focus และ pointer เมื่อออกจากระบบจากหน้านำเข้า เบราว์เซอร์ส่งคำขอ sign-out ครั้งเดียวและกลับหน้าแรก Analytics บนเดสก์ท็อปคงตำแหน่ง sticky ที่ 96px ขณะเลื่อน
+
+เมื่อเปิดรายละเอียดนักเรียนด้วยปีการศึกษาและรอบหลายครั้งหลัง cache อุ่น พบ `date.getTime is not a function` ใน `resolveAcademicTermScope` ทั้งบน baseline และ candidate เทสต์ของ Student Detail ยืนยันปลายทาง `/students` เมื่อเปิดตรงและการคง `school`, `class`, `year`, `round` ใน href ข้อผิดพลาดเกี่ยวกับวันที่จำกัดการตรวจเบราว์เซอร์ของกรณี cache อุ่น

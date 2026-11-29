@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -177,6 +177,22 @@ describe("Navbar responsive navigation", () => {
         expect(trigger.getAttribute("aria-expanded")).toBe("false");
         expect(screen.getByText("นำเข้าข้อมูลนักเรียน")).toBeTruthy();
         expect(screen.queryByRole("navigation", { name: "เมนูนำทางด้านล่าง" })).toBeNull();
+    });
+
+    it("dismisses the account popup when browser history changes only the query", async () => {
+        const user = userEvent.setup();
+        renderNavbar("/students");
+        const trigger = screen.getByRole("button", { name: "เปิดเมนูบัญชี" });
+        await user.click(trigger);
+        await user.tab();
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "ออกจากระบบ" }));
+
+        act(() => {
+            window.dispatchEvent(new PopStateEvent("popstate"));
+        });
+
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(trigger);
     });
 
     it("uses the existing sign-out endpoint once while the same request is pending", async () => {
