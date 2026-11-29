@@ -213,6 +213,30 @@ describe("Student detail care presentation", () => {
         expect(html).toContain("กลับหน้านักเรียน");
     });
 
+    it("returns to the original list page and filters after detail controls change", async () => {
+        const list = new URLSearchParams({
+            class: "ม.1/1",
+            risk: "green",
+            year: "cmaaaaa000000000000000001",
+            round: "1",
+            page: "3",
+        });
+        const html = await renderStudentDetail({
+            list: list.toString(),
+            year: academicYear.id,
+            round: "2",
+            phqPage: "2",
+            counselingPage: "3",
+            homeVisitPage: "4",
+            tab: "home-visits",
+        });
+
+        const href = html.match(/href="([^"]+)"[^>]*>.*?กลับหน้านักเรียน/u)?.[1];
+        const back = new URL(href?.replaceAll("&amp;", "&") ?? "/", "http://localhost");
+        expect(back.pathname).toBe("/students");
+        expect(Object.fromEntries(back.searchParams)).toEqual(Object.fromEntries(list));
+    });
+
     it("preserves school, class, academic year and round in the explicit list link", async () => {
         const html = await renderStudentDetail({
             school: "school-1",
@@ -249,6 +273,20 @@ describe("Student detail care presentation", () => {
         })).rejects.toThrow("/students/student-1?school=school-1&tab=activities&counselingPage=2");
         expect(mocks.getCounselingSessions).not.toHaveBeenCalled();
         expect(mocks.getHomeVisits).not.toHaveBeenCalled();
+    });
+
+    it("keeps the list snapshot through an invalid detail year redirect", async () => {
+        const list = "class=1%2F1&unscreened=year&page=2";
+        await expect(renderStudentDetail({
+            list,
+            year: "unknown",
+            round: "2",
+            tab: "activities",
+        })).rejects.toThrow(
+            "/students/student-1?" + new URLSearchParams({ list, tab: "activities" }),
+        );
+        const html = await renderStudentDetail({ list, tab: "activities" });
+        expect(html).toContain('href="/students?class=1%2F1&amp;unscreened=year&amp;page=2"');
     });
 
     it.each([

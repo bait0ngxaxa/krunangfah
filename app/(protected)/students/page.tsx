@@ -10,14 +10,15 @@ import { StudentDashboardSkeleton } from "@/components/student/dashboard/Student
 import { shouldShowStudentsImportEmptyState } from "@/components/student/dashboard/page-state";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { buttonVariants } from "@/components/ui/Button";
-import { isRiskLevel } from "@/lib/constants/risk-levels";
-import { UNSCREENED_THIS_YEAR_PARAM } from "@/lib/constants/student-filters";
-import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import { buildStudentFilterUrl } from "@/lib/utils/student-filter-url";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { z } from "zod";
+import {
+    normalizeStudentsFilters,
+    type NormalizedStudentFilters,
+    type StudentListSearchParams,
+} from "@/lib/utils/student-list-filters";
 
 export const metadata: Metadata = {
     title: "นักเรียนทั้งหมด | โครงการครูนางฟ้า",
@@ -25,100 +26,7 @@ export const metadata: Metadata = {
 };
 
 interface StudentsPageProps {
-    searchParams: Promise<{
-        class?: string;
-        page?: string;
-        referred?: string;
-        risk?: string;
-        school?: string;
-        year?: string;
-        round?: string;
-        unscreened?: string;
-    }>;
-}
-
-interface NormalizedStudentFilters {
-    class?: string;
-    page: number;
-    pageParam?: string;
-    referred?: "true";
-    risk?: string;
-    school?: string;
-    academicYearId?: string;
-    assessmentRound?: number;
-    unscreened?: "year";
-}
-
-function normalizeOptionalParam(value: string | undefined): string | undefined {
-    const trimmed = typeof value === "string" ? value.trim() : undefined;
-    if (!trimmed || trimmed.length > 100) {
-        return undefined;
-    }
-
-    return trimmed;
-}
-
-function normalizePageParam(value: string | undefined): {
-    page: number;
-    pageParam?: string;
-} {
-    const page = Number(value);
-    if (!Number.isSafeInteger(page) || page < 1) {
-        return { page: 1 };
-    }
-
-    return page > 1 ? { page, pageParam: String(page) } : { page: 1 };
-}
-
-function normalizeAcademicYearId(value: string | undefined): string | undefined {
-    const trimmed = typeof value === "string" ? value.trim() : undefined;
-    if (!trimmed) {
-        return undefined;
-    }
-
-    const parsed = z.string().cuid().safeParse(trimmed);
-    return parsed.success ? parsed.data : undefined;
-}
-
-function normalizeAssessmentRound(value: string | undefined): number | undefined {
-    if (value !== "1" && value !== "2") {
-        return undefined;
-    }
-
-    return Number(value);
-}
-
-function normalizeStudentsFilters(filters: {
-    class?: string;
-    page?: string;
-    referred?: string;
-    risk?: string;
-    school?: string;
-    year?: string;
-    round?: string;
-    unscreened?: string;
-}): NormalizedStudentFilters {
-    const page = normalizePageParam(filters.page);
-    const classFilter = normalizeOptionalParam(filters.class);
-    const risk = isRiskLevel(filters.risk) ? filters.risk : undefined;
-    const academicYearId = normalizeAcademicYearId(filters.year);
-    // A selected term wins over `unscreened`, which is a default-view filter.
-    const unscreened =
-        !academicYearId && filters.unscreened === UNSCREENED_THIS_YEAR_PARAM
-            ? UNSCREENED_THIS_YEAR_PARAM
-            : undefined;
-
-    return {
-        class: classFilter ? normalizeClassName(classFilter) : undefined,
-        page: page.page,
-        pageParam: page.pageParam,
-        referred: filters.referred === "true" ? "true" : undefined,
-        risk,
-        school: normalizeOptionalParam(filters.school),
-        academicYearId,
-        assessmentRound: normalizeAssessmentRound(filters.round),
-        unscreened,
-    };
+    searchParams: Promise<StudentListSearchParams>;
 }
 
 export default async function MyStudentsPage({

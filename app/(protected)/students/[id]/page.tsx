@@ -48,6 +48,7 @@ import {
     toCareRecordAcademicTermFilter,
 } from "@/lib/utils/student-detail-filters";
 import { buildStudentFilterUrl } from "@/lib/utils/student-filter-url";
+import { buildStudentListReturnHref } from "@/lib/utils/student-list-return";
 import { getLatestPhqResult } from "@/lib/utils/phq-result-selection";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { getStudentActionBlockedMessage } from "@/lib/constants/student-status";
@@ -88,6 +89,7 @@ interface StudentDetailPageProps {
         round?: string;
         class?: string;
         school?: string;
+        list?: string | string[];
         phqPage?: string;
         counselingPage?: string;
         homeVisitPage?: string;
@@ -103,28 +105,12 @@ export default async function StudentDetailPage({
     const {
         year,
         round,
-        class: selectedClass,
-        school: selectedSchoolId,
         phqPage,
         counselingPage,
         homeVisitPage,
     } = rawFilters;
     const selectedYearId = typeof year === "string" ? year : undefined;
     const selectedRound = round === "1" || round === "2" ? round : undefined;
-    const backParams = new URLSearchParams();
-    if (selectedSchoolId) {
-        backParams.set("school", selectedSchoolId);
-    }
-    if (selectedClass) {
-        backParams.set("class", selectedClass);
-    }
-    if (selectedYearId) {
-        backParams.set("year", selectedYearId);
-    }
-    if (selectedRound) {
-        backParams.set("round", selectedRound);
-    }
-    const backQuery = backParams.toString();
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-50 via-white to-emerald-50/40 py-6 px-4">
@@ -136,7 +122,7 @@ export default async function StudentDetailPage({
 
             <div className="relative z-10 mx-auto max-w-7xl">
                 <BackButton
-                    href={backQuery ? `/students?${backQuery}` : "/students"}
+                    href={buildStudentListReturnHref(rawFilters)}
                     label="กลับหน้านักเรียน"
                 />
                 <StudentDetailScrollTop key={id} />

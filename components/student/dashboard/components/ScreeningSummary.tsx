@@ -1,15 +1,14 @@
 import Link from "next/link";
+import { buildStudentDetailListQuery, buildStudentListHref } from "@/lib/utils/student-list-return";
 import { ClipboardCheck } from "lucide-react";
-import {
-    UNSCREENED_THIS_YEAR_HINT,
-    UNSCREENED_THIS_YEAR_PARAM,
-} from "@/lib/constants/student-filters";
+import { UNSCREENED_THIS_YEAR_HINT } from "@/lib/constants/student-filters";
 import { RiskGroupSection } from "../../phq/RiskGroupSection";
 import type {
     Student,
     GroupedStudents,
     RiskLevel,
     StudentGroupCounts,
+    StudentDashboardFilters,
 } from "../types";
 
 function getStudentsByLevel(
@@ -53,15 +52,7 @@ interface ScreeningSummaryProps {
     classes: string[];
     riskLevels: readonly RiskLevel[];
     riskCounts: StudentGroupCounts;
-    filters?: {
-        schoolId?: string;
-        className?: string;
-        riskLevel?: string;
-        referredOnly?: string;
-        academicYearId?: string;
-        assessmentRound?: number;
-        unscreened?: string;
-    };
+    filters?: StudentDashboardFilters;
     pagination: {
         page: number;
         totalPages: number;
@@ -74,81 +65,6 @@ interface ScreeningSummaryProps {
     scopeLabel?: string;
     /** While the unscreened filter is on, explain what the group may mean. */
     showUnscreenedHint?: boolean;
-}
-
-function buildPageHref(
-    filters: ScreeningSummaryProps["filters"],
-    page: number,
-): string {
-    const searchParams = new URLSearchParams();
-
-    if (filters?.schoolId) {
-        searchParams.set("school", filters.schoolId);
-    }
-
-    if (filters?.className && filters.className !== "all") {
-        searchParams.set("class", filters.className);
-    }
-
-    if (filters?.riskLevel && filters.riskLevel !== "all") {
-        searchParams.set("risk", filters.riskLevel);
-    }
-
-    if (filters?.referredOnly === "true") {
-        searchParams.set("referred", "true");
-    }
-
-    if (filters?.academicYearId) {
-        searchParams.set("year", filters.academicYearId);
-    }
-
-    if (filters?.assessmentRound) {
-        searchParams.set("round", String(filters.assessmentRound));
-    }
-
-    // Mutually exclusive with a term: never emit both.
-    if (filters?.unscreened && !filters.academicYearId) {
-        searchParams.set("unscreened", UNSCREENED_THIS_YEAR_PARAM);
-    }
-
-    if (page > 1) {
-        searchParams.set("page", String(page));
-    }
-
-    const queryString = searchParams.toString();
-    return queryString ? `/students?${queryString}` : "/students";
-}
-
-function buildRiskGroupHref(
-    filters: ScreeningSummaryProps["filters"],
-    level: RiskLevel,
-): string {
-    return buildPageHref({ ...filters, riskLevel: level }, 1);
-}
-
-function buildStudentDetailQuery(
-    filters: ScreeningSummaryProps["filters"],
-): string {
-    const searchParams = new URLSearchParams();
-
-    if (filters?.schoolId) {
-        searchParams.set("school", filters.schoolId);
-    }
-
-    if (filters?.className && filters.className !== "all") {
-        searchParams.set("class", filters.className);
-    }
-
-    if (filters?.academicYearId) {
-        searchParams.set("year", filters.academicYearId);
-    }
-
-    if (filters?.assessmentRound) {
-        searchParams.set("round", String(filters.assessmentRound));
-    }
-
-    const queryString = searchParams.toString();
-    return queryString ? `?${queryString}` : "";
 }
 
 function formatCount(count: number): string {
@@ -174,7 +90,7 @@ export function ScreeningSummary({
     scopeLabel,
     showUnscreenedHint = false,
 }: ScreeningSummaryProps) {
-    const studentDetailQuery = buildStudentDetailQuery(filters);
+    const studentDetailQuery = buildStudentDetailListQuery(filters, pagination.page);
     // A selected term already scopes every result; only "latest" can be stale.
     const flagNotScreenedThisTerm = !filters?.academicYearId;
 
@@ -223,7 +139,7 @@ export function ScreeningSummary({
                     level={level}
                     students={getStudentsByLevel(groupedStudents, level)}
                     totalCount={getRiskCount(riskCounts, level)}
-                    viewAllHref={buildRiskGroupHref(filters, level)}
+                    viewAllHref={buildStudentListHref({ ...filters, riskLevel: level }, 1)}
                     readOnly={readOnly}
                     studentDetailQuery={studentDetailQuery}
                     currentAcademicYearId={currentAcademicYearId}
@@ -240,7 +156,7 @@ export function ScreeningSummary({
                     <div className="flex flex-wrap items-center gap-2">
                         {pagination.hasPreviousPage ? (
                             <Link
-                                href={buildPageHref(filters, pagination.page - 1)}
+                                href={buildStudentListHref(filters, pagination.page - 1)}
                                 scroll={false}
                                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
                             >
@@ -257,7 +173,7 @@ export function ScreeningSummary({
 
                         {pagination.hasNextPage ? (
                             <Link
-                                href={buildPageHref(filters, pagination.page + 1)}
+                                href={buildStudentListHref(filters, pagination.page + 1)}
                                 scroll={false}
                                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                             >
