@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import type { SchoolClassItem } from "@/types/school-setup.types";
+import { classifyClassName, previewBulkAdd } from "./bulk-class-plan";
+import type { ArchivedClassNames } from "./useArchivedClassNames";
 import { BulkClassAdder, ClassGroupList, SingleClassAdder } from "./components";
 import { useClassList } from "./useClassList";
 
@@ -10,6 +13,8 @@ interface ClassTermEditorProps {
     classes: SchoolClassItem[];
     academicYearId?: string;
     readOnly: boolean;
+    archived: ArchivedClassNames;
+    targetTermLabel?: string;
     onUpdate: (classes: SchoolClassItem[]) => void;
 }
 
@@ -21,6 +26,8 @@ export function ClassTermEditor({
     classes: termClasses,
     academicYearId,
     readOnly,
+    archived,
+    targetTermLabel,
     onUpdate,
 }: ClassTermEditorProps) {
     const {
@@ -36,7 +43,27 @@ export function ClassTermEditor({
         initialClasses: termClasses,
         academicYearId,
         onUpdate,
+        onClassesActivated: archived.markActive,
+        onClassArchived: archived.markArchived,
     });
+    const existingNames = useMemo(
+        () => new Set(classes.map((schoolClass) => schoolClass.name)),
+        [classes],
+    );
+    const typedName = single.inputValue.trim();
+    const singleNameStatus = typedName
+        ? classifyClassName(
+              normalizeClassName(typedName),
+              existingNames,
+              archived.names,
+          )
+        : null;
+    const bulkPreview = previewBulkAdd(
+        bulk.bulkGrade,
+        bulk.bulkCount,
+        existingNames,
+        archived.names,
+    );
 
     const [pendingDelete, setPendingDelete] = useState<{
         id: string;
@@ -54,9 +81,18 @@ export function ClassTermEditor({
 
     return (
         <>
-            {!readOnly && <SingleClassAdder {...single} />}
+            {!readOnly && (
+                <SingleClassAdder {...single} nameStatus={singleNameStatus} />
+            )}
 
-            {!readOnly && <BulkClassAdder {...bulk} />}
+            {!readOnly && (
+                <BulkClassAdder
+                    {...bulk}
+                    preview={bulkPreview}
+                    archiveCheck={archived.status}
+                    targetTermLabel={targetTermLabel}
+                />
+            )}
 
             <div className="space-y-2">
                 {errorMsg && (

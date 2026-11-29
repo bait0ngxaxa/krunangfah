@@ -5,6 +5,7 @@ import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { getSchoolClasses } from "@/lib/actions/school-setup.actions";
 import type { SchoolClassItem } from "@/types/school-setup.types";
 import { ClassTermEditor } from "./ClassTermEditor";
+import { useArchivedClassNames } from "./useArchivedClassNames";
 import type { ClassListEditorProps } from "./types";
 
 export function ClassListEditor({
@@ -34,6 +35,10 @@ export function ClassListEditor({
             null,
         [academicYears, selectedAcademicYearId],
     );
+    const archived = useArchivedClassNames(!readOnly);
+    const targetTermLabel = selectedAcademicYear
+        ? `ปีการศึกษา ${selectedAcademicYear.year} เทอม ${selectedAcademicYear.semester}`
+        : undefined;
     // A save that resolves after a term switch must not overwrite the new
     // term's list with the old term's classes.
     const activeYearIdRef = useRef(selectedAcademicYearId);
@@ -124,9 +129,7 @@ export function ClassListEditor({
                     </select>
                     <p className="mt-2 text-xs leading-5 text-gray-500">
                         การเพิ่ม/แก้จำนวนนักเรียนจะบันทึกกับ
-                        {selectedAcademicYear
-                            ? ` ปีการศึกษา ${selectedAcademicYear.year} เทอม ${selectedAcademicYear.semester}`
-                            : " เทอมที่เลือก"}
+                        {` ${targetTermLabel ?? "เทอมที่เลือก"}`}
                     </p>
                 </div>
             )}
@@ -136,6 +139,8 @@ export function ClassListEditor({
                 classes={termClasses}
                 academicYearId={selectedAcademicYearId || undefined}
                 readOnly={readOnly}
+                archived={archived}
+                targetTermLabel={targetTermLabel}
                 onUpdate={(updated) =>
                     handleTermClassesUpdate(selectedAcademicYearId, updated)
                 }

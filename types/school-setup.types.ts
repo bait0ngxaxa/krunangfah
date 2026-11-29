@@ -27,10 +27,14 @@ export interface SchoolSetupResponse {
     data?: { schoolId: string };
 }
 
+export type ClassRemovalOutcome = "deleted" | "archived";
+
 export interface ClassActionResponse {
     success: boolean;
     message: string;
     data?: SchoolClassItem;
+    /** Set by a successful remove: archived classes can be restored by name. */
+    outcome?: ClassRemovalOutcome;
 }
 
 export interface TeacherRosterItem {

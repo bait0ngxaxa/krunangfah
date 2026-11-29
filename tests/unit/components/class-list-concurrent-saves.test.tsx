@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     removeSchoolClass: vi.fn(),
     updateSchoolClassStudentCount: vi.fn(),
     getSchoolClasses: vi.fn(),
+    getArchivedSchoolClassNames: vi.fn(),
 }));
 
 vi.mock("@/lib/actions/school-setup.actions", () => mocks);
@@ -79,6 +80,10 @@ function renderEditor() {
 
 beforeEach(() => {
     vi.clearAllMocks();
+    mocks.getArchivedSchoolClassNames.mockResolvedValue({
+        status: "empty",
+        data: [],
+    });
     Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -137,7 +142,7 @@ describe("ClassListEditor concurrent count saves", () => {
             await user.type(screen.getByLabelText("ระดับชั้น"), "ม.2");
             await user.type(screen.getByLabelText("จำนวนทับ"), "1");
             await user.type(screen.getByLabelText("นร./ห้อง *"), "30");
-            await user.click(screen.getByRole("button", { name: "สร้างห้อง" }));
+            await user.click(screen.getByRole("button", { name: "สร้าง 1 ห้อง" }));
 
             const resolveCount = () =>
                 countPending.get("row-a")?.(countSaved("row-a", "ม.1/1", 35));

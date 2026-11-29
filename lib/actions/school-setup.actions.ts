@@ -346,6 +346,7 @@ export async function removeSchoolClass(
 
         return {
             success: true,
+            outcome: removal.kind,
             message:
                 removal.kind === "archived"
                     ? `เก็บห้อง "${removal.name}" เข้าคลังแล้ว ข้อมูลเทอมก่อนหน้ายังอยู่ครบ`
@@ -414,5 +415,37 @@ export async function getSchoolClasses(
             : querySuccess(schoolClasses);
     } catch (error) {
         return handleQueryError("Get school classes error:", error);
+    }
+}
+
+/**
+ * ชื่อห้องที่เก็บเข้าคลังแล้วของโรงเรียนตัวเอง เพิ่มชื่อเดิมซ้ำจะกู้คืนห้องนั้น
+ * Read-only: lets the editor say "will restore" before anything is written.
+ */
+export async function getArchivedSchoolClassNames(): Promise<
+    QueryResult<string[]>
+> {
+    try {
+        const session = await requireAuth();
+        if (!canManageSchoolClasses(session.user)) {
+            return queryForbidden("ไม่มีสิทธิ์จัดการห้องเรียน");
+        }
+
+        const schoolId = await resolveSchoolId(
+            session.user.id,
+            session.user.schoolId,
+        );
+        if (!schoolId) return queryEmpty([]);
+
+        const archived = await prisma.schoolClass.findMany({
+            where: { schoolId, archivedAt: { not: null } },
+            select: { name: true },
+            orderBy: { name: "asc" },
+        });
+        const names = archived.map((schoolClass) => schoolClass.name);
+
+        return names.length === 0 ? queryEmpty(names) : querySuccess(names);
+    } catch (error) {
+        return handleQueryError("Get archived school class names error:", error);
     }
 }
