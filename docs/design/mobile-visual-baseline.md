@@ -52,9 +52,9 @@
 | บันทึกการดูแลและส่งต่อ | CT `/students/[id]` เปิดจากปุ่มในหน้า ตัวอย่างสีเหลืองสำหรับ counseling, home visit และส่งต่อให้ครู ตัวอย่างสีแดงสำหรับส่งต่อโรงพยาบาล | `counseling-*`, `home-visit-*`, `teacher-referral-*`, `hospital-referral-*` ที่ 320, 390, 1440px |
 | Analytics | CT `/analytics` | `analytics-*` ที่ 320, 390, 768, 1440px |
 | Import | CT `/students/import` workbook สังเคราะห์และไฟล์นามสกุลที่ไม่รองรับ | `import-preview-*`, `import-error-*` ก่อนยืนยันนำเข้า |
-| จัดการโรงเรียนและครู | SA หลัก `/school/classes`, `/teachers/add`; SA รอง `/school/classes` | `school-management-*`, `teacher-management-*`, `secondary-school-390x844.png` |
+| จัดการโรงเรียนและครู | SA หลัก `/school/classes`, `/teachers/add` และ SA รอง `/school/classes` | `school-management-*`, `teacher-management-*`, `secondary-school-390x844.png` |
 | ศูนย์ดูแลระบบและคำเชิญ | SYS `/admin/system`, `/admin/invites` และปลายทางของ `/admin/users`, `/admin/data-management` | `system-center-*`, `system-invites-*`, `system-legacy-users-390x844.png`, `system-legacy-data-390x844.png` |
-| ทักษะครู บัญชี และเริ่ม onboarding | CT `/teachers/skill`, `/settings`; CT ที่ยังไม่มีโปรไฟล์ `/teacher-profile` | `teacher-skill-390x844.png`, `settings-*`, `onboarding-profile-390x844.png` |
+| ทักษะครู บัญชี และเริ่ม onboarding | CT `/teachers/skill`, `/settings` และ CT ที่ยังไม่มีโปรไฟล์ `/teacher-profile` | `teacher-skill-390x844.png`, `settings-*`, `onboarding-profile-390x844.png` |
 
 ### สิ่งที่พบจากภาพและการวัด
 
@@ -64,6 +64,6 @@
 
 ### ขอบเขตหลักฐานและงานตรวจถัดไป
 
-- PR 01 มีภาพ baseline ของมือถือและเดสก์ท็อป ไม่มี diff ในซอร์สที่ใช้ render จึงใช้การเปรียบเทียบ Git ยืนยันว่า PR นี้แก้เฉพาะเอกสาร ภาพเป็นการตรวจตัวแทนของ baseline ไม่ใช่ pixel diff แบบก่อน–หลัง
+- PR 01 มีภาพ baseline ของมือถือและเดสก์ท็อป ไม่มี diff ในซอร์สที่ใช้ render จึงใช้การเปรียบเทียบ Git ยืนยันว่า PR นี้แก้เฉพาะเอกสาร ภาพเป็นหลักฐานการตรวจตัวแทนของ baseline ส่วน pixel diff ก่อน–หลังใช้กับ PR ที่แก้ UI
 - ภาพยังไม่ครอบคลุม wizard ตั้งค่าโรงเรียน, บทสนทนา/คำแนะนำและขั้นประเมิน/ให้กำลังใจ, ลิงก์ reset หรือคำเชิญที่ใช้ได้, query failure จากฐานข้อมูล, ทุก role ในทุก route และการเปลี่ยนสถานะหลัง mutation ให้จับภาพเพิ่มเติมก่อนเปลี่ยนส่วนนั้น
 - Chrome emulation ยืนยัน layout ใน engine เดียว การทดสอบคีย์บอร์ดจริงบน iOS/Android, notch, browser chrome, gesture, screen reader, zoom และสถานะ reduced motion ต้องตรวจใน PR ที่กระทบพฤติกรรมเหล่านั้น ก่อนเริ่ม PR 02 ให้ทบทวนขอบ `lg` และภาพ UI เดิมร่วมกับเงื่อนไขของ navigation ตาม [สัญญา](mobile-experience.md#4-สัญญา-mobile-app-shell-สำหรับ-pr-02)
