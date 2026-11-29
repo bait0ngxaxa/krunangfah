@@ -84,6 +84,7 @@ export interface UseClassListReturn {
 export interface SingleClassAdderProps extends SingleClassAddState {
     /** Status of the typed name; null while the name is empty. */
     nameStatus: ClassNameStatus | null;
+    archiveCheck: ArchiveCheckStatus;
 }
 
 export interface BulkClassAdderProps extends BulkClassAddState {

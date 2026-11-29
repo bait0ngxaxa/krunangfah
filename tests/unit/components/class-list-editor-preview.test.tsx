@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ClassListEditor } from "@/components/school/classes";
@@ -146,6 +146,58 @@ describe("ClassListEditor bulk-add preview", () => {
                 .disabled,
         ).toBe(false);
     });
+});
+
+describe("ClassListEditor while the archive check is loading", () => {
+    it("says it is still checking in the bulk preview and the single hint", async () => {
+        // Never resolves: the editor stays in its loading window.
+        mocks.getArchivedSchoolClassNames.mockReturnValue(new Promise(() => {}));
+        await renderEditor();
+
+        await fillBulk("ม.3", "2");
+        expect(chips("ใหม่")).toEqual(["ม.3/1", "ม.3/2"]);
+        const bulkCard = screen
+            .getByText("เพิ่มแบบทีเดียวหลายห้อง")
+            .closest(".rounded-2xl") as HTMLElement;
+        expect(within(bulkCard).getByText("กำลังตรวจห้องในคลัง…")).toBeTruthy();
+        // Adding is not blocked while checking.
+        expect(
+            (screen.getByRole("button", { name: "สร้าง 2 ห้อง" }) as HTMLButtonElement)
+                .disabled,
+        ).toBe(false);
+
+        await typeSingleName("ม.4/1");
+        const singleCard = screen
+            .getByText("เพิ่มแบบกำหนดเอง")
+            .closest(".rounded-2xl") as HTMLElement;
+        expect(within(singleCard).getByText("กำลังตรวจห้องในคลัง…")).toBeTruthy();
+        expect(
+            (screen.getByRole("button", { name: "เพิ่ม" }) as HTMLButtonElement)
+                .disabled,
+        ).toBe(false);
+    });
+});
+
+describe("ClassListEditor bulk room count", () => {
+    it.each(["25", "2.5", "0"])(
+        "shows the range message instead of a preview for %s",
+        async (rooms) => {
+            await renderEditor();
+            const user = userEvent.setup();
+            await user.type(screen.getByLabelText("ระดับชั้น"), "ม.3");
+
+            fireEvent.change(screen.getByLabelText("จำนวนทับ"), {
+                target: { value: rooms },
+            });
+
+            expect(screen.getByText("จำนวนทับต้องเป็น 1–20")).toBeTruthy();
+            expect(screen.queryByRole("list", { name: "ใหม่" })).toBeNull();
+            expect(screen.queryByText(/จะบันทึกลงใน/)).toBeNull();
+            const button = screen.getByRole("button", { name: "สร้างห้อง" });
+            expect((button as HTMLButtonElement).disabled).toBe(true);
+            expect(mocks.addSchoolClass).not.toHaveBeenCalled();
+        },
+    );
 });
 
 describe("ClassListEditor single-add hints", () => {

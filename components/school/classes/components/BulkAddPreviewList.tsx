@@ -1,6 +1,9 @@
 "use client";
 
-import type { BulkAddPreview } from "../bulk-class-plan";
+import {
+    ROOM_COUNT_RANGE_MESSAGE,
+    type BulkAddPreview,
+} from "../bulk-class-plan";
 import type { ArchiveCheckStatus } from "../useArchivedClassNames";
 
 interface BulkAddPreviewListProps {
@@ -17,7 +20,14 @@ export function BulkAddPreviewList({
     archiveCheck,
     targetTermLabel,
 }: BulkAddPreviewListProps) {
-    const { newNames, existing, restore } = preview;
+    const { newNames, existing, restore, roomCountInvalid } = preview;
+    if (roomCountInvalid) {
+        return (
+            <p role="alert" className="mt-2 pl-1 text-xs text-red-600">
+                {ROOM_COUNT_RANGE_MESSAGE}
+            </p>
+        );
+    }
     if (newNames.length + existing.length + restore.length === 0) return null;
 
     return (
@@ -40,6 +50,9 @@ export function BulkAddPreviewList({
                 names={restore}
                 chipClassName="bg-amber-50 text-amber-800 border-amber-200"
             />
+            {archiveCheck === "loading" && (
+                <p className="text-gray-500">กำลังตรวจห้องในคลัง…</p>
+            )}
             {archiveCheck === "unavailable" && (
                 <p className="text-gray-500">
                     ตรวจห้องในคลังไม่ได้ ห้องที่เคยลบอาจถูกกู้คืน

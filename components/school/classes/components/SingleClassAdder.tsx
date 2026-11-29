@@ -9,6 +9,7 @@ const FIELD_LABEL = "text-xs font-semibold text-slate-600";
 
 function nameHint(
     status: SingleClassAdderProps["nameStatus"],
+    archiveCheck: SingleClassAdderProps["archiveCheck"],
 ): { text: string; className: string } | null {
     if (status === "existing") {
         return { text: "มีห้องนี้อยู่แล้ว", className: "text-gray-500" };
@@ -19,6 +20,10 @@ function nameHint(
             className: "text-amber-800",
         };
     }
+    // Until the archive check lands, "new" may really be a restore.
+    if (status === "new" && archiveCheck === "loading") {
+        return { text: "กำลังตรวจห้องในคลัง…", className: "text-gray-500" };
+    }
     return null;
 }
 
@@ -28,12 +33,13 @@ export function SingleClassAdder({
     isAdding,
     error,
     nameStatus,
+    archiveCheck,
     setInputValue,
     setStudentCountValue,
     handleAdd,
 }: SingleClassAdderProps) {
     const isBlocked = isAdding || nameStatus === "existing";
-    const hint = nameHint(nameStatus);
+    const hint = nameHint(nameStatus, archiveCheck);
 
     function submitOnEnter(event: KeyboardEvent<HTMLInputElement>): void {
         if (event.key !== "Enter") return;

@@ -37,7 +37,11 @@ export interface BulkAddPreview {
     newNames: string[];
     existing: string[];
     restore: string[];
+    /** A room count was typed but is not 1..MAX_BULK_ROOMS; nothing previews. */
+    roomCountInvalid: boolean;
 }
+
+export const ROOM_COUNT_RANGE_MESSAGE = `จำนวนทับต้องเป็น 1–${MAX_BULK_ROOMS}`;
 
 export interface BulkBatchOutcome {
     added: SchoolClassItem[];
@@ -62,18 +66,28 @@ export function classifyClassName(
     return archivedNames.has(normalizedName) ? "restore" : "new";
 }
 
-/** Names from incomplete input preview nothing; the cap matches the plan. */
+/**
+ * Parses the room count exactly like planBulkAdd, so the preview never
+ * promises rooms that the click would then reject.
+ */
 export function previewBulkAdd(
     grade: string,
     roomCount: string,
     existingNames: ReadonlySet<string>,
     archivedNames: ReadonlySet<string>,
 ): BulkAddPreview {
-    const preview: BulkAddPreview = { newNames: [], existing: [], restore: [] };
-    const parsed = parseInt(roomCount, 10);
-    if (!grade.trim() || isNaN(parsed) || parsed < 1) return preview;
+    const preview: BulkAddPreview = {
+        newNames: [],
+        existing: [],
+        restore: [],
+        roomCountInvalid: false,
+    };
+    if (roomCount.trim() === "") return preview;
+    const rooms = parseStudentCount(roomCount, MAX_BULK_ROOMS);
+    if (rooms === null) return { ...preview, roomCountInvalid: true };
+    if (!grade.trim()) return preview;
 
-    const names = buildBulkClassNames(grade, Math.min(parsed, MAX_BULK_ROOMS));
+    const names = buildBulkClassNames(grade, rooms);
     for (const name of names) {
         const status = classifyClassName(name, existingNames, archivedNames);
         if (status === "existing") preview.existing.push(name);

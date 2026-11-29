@@ -82,7 +82,11 @@ export function ClassTermEditor({
     return (
         <>
             {!readOnly && (
-                <SingleClassAdder {...single} nameStatus={singleNameStatus} />
+                <SingleClassAdder
+                    {...single}
+                    nameStatus={singleNameStatus}
+                    archiveCheck={archived.status}
+                />
             )}
 
             {!readOnly && (
