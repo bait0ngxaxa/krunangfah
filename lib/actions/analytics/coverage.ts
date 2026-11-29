@@ -119,36 +119,33 @@ export function calculateScreeningCoverage(
 export interface SchoolPlannedCountSummary {
     /** Schools with a class whose planned count (> 0) is below its screened count. */
     schoolsWithCountMismatch: number;
-    /** Schools with results in the term but no planned total (no rows, or only 0). */
+    /**
+     * Schools with at least one screened class at expected 0 (no row, or a 0
+     * row): the whole school unplanned, or only some classes. Those students
+     * are outside coverage. A school can be in both counts.
+     */
     schoolsWithoutPlannedCounts: number;
 }
 
 /**
- * Keeps "set too low" apart from "never set": a school without any planned
- * count did not set anything lower than it screened.
+ * Keeps "set too low" apart from "not set": a class without a planned count
+ * was not set lower than it screened, but its students still drop out of
+ * coverage, so the school is reported either way.
  */
 export function summarizeSchoolPlannedCounts(
     classes: readonly ClassCoverageCount[],
 ): SchoolPlannedCountSummary {
-    const totals = new Map<string, { expected: number; assessed: number }>();
     const withMismatch = new Set<string>();
+    const withUnplanned = new Set<string>();
 
     for (const { schoolId, expected, assessed } of classes) {
-        const total = totals.get(schoolId) ?? { expected: 0, assessed: 0 };
-        totals.set(schoolId, {
-            expected: total.expected + expected,
-            assessed: total.assessed + assessed,
-        });
-        if (expected > 0 && assessed > expected) withMismatch.add(schoolId);
-    }
-
-    let schoolsWithoutPlannedCounts = 0;
-    for (const { expected, assessed } of totals.values()) {
-        if (expected === 0 && assessed > 0) schoolsWithoutPlannedCounts += 1;
+        if (assessed === 0) continue;
+        if (expected === 0) withUnplanned.add(schoolId);
+        else if (assessed > expected) withMismatch.add(schoolId);
     }
     return {
         schoolsWithCountMismatch: withMismatch.size,
-        schoolsWithoutPlannedCounts,
+        schoolsWithoutPlannedCounts: withUnplanned.size,
     };
 }
 

@@ -110,11 +110,29 @@ describe("summarizeSchoolPlannedCounts", () => {
         });
     });
 
-    it("counts a partly planned school in neither group for its unplanned class", () => {
+    it("counts a partly planned school with a screened unplanned class", () => {
         expect(
             summarizeSchoolPlannedCounts([
                 classCount("ม.1/1", 20, 18, "partial"),
                 classCount("ม.1/2", 0, 5, "partial"),
+            ]),
+        ).toEqual({ schoolsWithCountMismatch: 0, schoolsWithoutPlannedCounts: 1 });
+    });
+
+    it("counts a school that is over-counted and partly planned in both", () => {
+        expect(
+            summarizeSchoolPlannedCounts([
+                classCount("ม.1/1", 10, 12, "both"),
+                classCount("ม.1/2", 0, 2, "both"),
+            ]),
+        ).toEqual({ schoolsWithCountMismatch: 1, schoolsWithoutPlannedCounts: 1 });
+    });
+
+    it("ignores an unplanned class without results", () => {
+        expect(
+            summarizeSchoolPlannedCounts([
+                classCount("ม.1/1", 20, 18, "planned"),
+                classCount("ม.1/2", 0, 0, "planned"),
             ]),
         ).toEqual({ schoolsWithCountMismatch: 0, schoolsWithoutPlannedCounts: 0 });
     });

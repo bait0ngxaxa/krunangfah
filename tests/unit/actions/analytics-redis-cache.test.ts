@@ -321,7 +321,7 @@ describe("analytics Redis cache", () => {
             .mockResolvedValueOnce("0")
             .mockResolvedValueOnce(JSON.stringify(preCoverageOverview));
 
-        expect(keyParts).toContain("coverage:per-class-v2");
+        expect(keyParts).toContain("coverage:per-class-v3");
         await expect(getRedisCachedSystemOverview(keyParts)).resolves.toBeNull();
     });
 

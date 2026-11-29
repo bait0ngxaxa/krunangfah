@@ -305,7 +305,8 @@ export function createSystemOverviewRedisKeyParts(input: {
         "analytics-system-overview",
         // Coverage is capped per class; null without a planned count.
         // v2: schools that never set a count are apart from "set too low".
-        "coverage:per-class-v2",
+        // v3: that count includes partly planned schools.
+        "coverage:per-class-v3",
         `year:${input.academicYear ?? "current"}`,
         `semester:${input.semester ?? "current"}`,
     ];

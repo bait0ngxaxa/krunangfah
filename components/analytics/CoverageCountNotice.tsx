@@ -121,7 +121,7 @@ export function SystemCountMismatchNote({
             ) : null}
             {schoolsWithoutPlannedCounts > 0 ? (
                 <p>
-                    {`${schoolsWithoutPlannedCounts} โรงเรียนมีผลคัดกรองแต่ยังไม่ได้กำหนดจำนวนนักเรียน จึงไม่ถูกนับในความครอบคลุม`}
+                    {`${schoolsWithoutPlannedCounts} โรงเรียนมีห้องที่คัดกรองแล้วแต่ยังไม่ได้กำหนดจำนวนนักเรียน จึงไม่ถูกนับในความครอบคลุม`}
                 </p>
             ) : null}
         </div>
