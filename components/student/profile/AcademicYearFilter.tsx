@@ -73,6 +73,7 @@ export function AcademicYearFilter({
     }
     return (
         <FilterSelect
+            compactOnMobile
             icon={CalendarDays}
             label="ปีการศึกษา:"
             id="year-filter-profile"
