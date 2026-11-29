@@ -19,6 +19,7 @@ import {
     getStudentDetailQuery,
 } from "./queries";
 import { transformRiskCounts } from "./transforms";
+import { restoreStudentDetailDates, type StudentDetailCacheRead } from "./detail-cache-dates";
 import {
     filterClassesForViewer,
     isClassFilterAllowedForViewer,
@@ -326,7 +327,7 @@ async function getCachedStudentDetail(
         studentId,
     });
 
-    const cachedFetcher = unstable_cache(
+    const cachedFetcher: () => Promise<StudentDetailCacheRead | null> = unstable_cache(
         async () =>
             getStudentDetailQuery(
                 schoolId,
@@ -342,7 +343,8 @@ async function getCachedStudentDetail(
         },
     );
 
-    return cachedFetcher();
+    const student = await cachedFetcher();
+    return student === null ? null : restoreStudentDetailDates(student);
 }
 
 export async function getStudentDetail(
