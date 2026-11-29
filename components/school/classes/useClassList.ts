@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
     removeSchoolClass,
@@ -48,8 +48,17 @@ export function useClassList({
     >(() => new Set());
     const [reveal, setReveal] = useState<ClassReveal | null>(null);
     const [, startTransition] = useTransition();
+    // Rows save on blur, so several requests can be in flight at once. Each
+    // result must patch the latest list, not the snapshot from when its
+    // request started, or one save silently reverts another. The editor
+    // remounts per term, so only this hook changes the list within a term.
+    const latestClassesRef = useRef(initialClasses);
 
-    function syncUpdate(updated: SchoolClassItem[]): void {
+    function syncUpdate(
+        derive: (latest: SchoolClassItem[]) => SchoolClassItem[],
+    ): void {
+        const updated = derive(latestClassesRef.current);
+        latestClassesRef.current = updated;
         startTransition(() => {
             setClasses(updated);
             onUpdate?.(updated);
@@ -59,7 +68,7 @@ export function useClassList({
     function handleClassesAdded(added: SchoolClassItem[]): void {
         if (added.length === 0) return;
         const ids = added.map((schoolClass) => schoolClass.id);
-        syncUpdate(mergeAddedClasses(classes, added));
+        syncUpdate((latest) => mergeAddedClasses(latest, added));
         setRecentlyAddedIds((previous) => new Set([...previous, ...ids]));
         setReveal((previous) => ({ ids, token: (previous?.token ?? 0) + 1 }));
     }
@@ -82,7 +91,7 @@ export function useClassList({
             toast.error(result.message || "ลบห้องเรียนไม่สำเร็จ");
             return;
         }
-        syncUpdate(classes.filter((c) => c.id !== id));
+        syncUpdate((latest) => latest.filter((c) => c.id !== id));
         // The server says whether the class was deleted or archived.
         toast.success(result.message || `ลบห้อง "${name}" สำเร็จ`);
     }
@@ -107,8 +116,8 @@ export function useClassList({
 
         const savedCount =
             result.data.expectedStudentCount ?? expectedStudentCount;
-        syncUpdate(
-            classes.map((c) =>
+        syncUpdate((latest) =>
+            latest.map((c) =>
                 c.id === id ? { ...c, expectedStudentCount: savedCount } : c,
             ),
         );
