@@ -1,5 +1,7 @@
 // Analytics-related type definitions
 
+import type { RiskLevel } from "@/lib/constants/risk-levels";
+
 export interface RiskLevelSummary {
     riskLevel: string;
     count: number;
@@ -19,6 +21,28 @@ export interface TrendDataPoint {
     yellow: number;
     orange: number;
     red: number;
+}
+
+/** `history` is the cross-term trend view (`?trend=history`). */
+export type TrendMode = "selected-year" | "history";
+
+/**
+ * One term of the history trend. Risk-level keys hold the unrounded share of
+ * the term's screened students (null without results, so the line breaks).
+ */
+export type TrendHistoryPoint = {
+    period: string; // "{semester}/{year}"
+    academicYear: number;
+    semester: number;
+    /** Students screened in this term and round. */
+    n: number;
+    counts: Record<RiskLevel, number>;
+} & Record<RiskLevel, number | null>;
+
+export interface TrendHistory {
+    round: 1 | 2;
+    /** Oldest first; one point per academic term, with or without results. */
+    points: TrendHistoryPoint[];
 }
 
 export interface ActivityProgressByRisk {
@@ -90,6 +114,8 @@ export interface AnalyticsData {
     currentSemester?: number;
     currentRound?: number;
     trendData: TrendDataPoint[];
+    /** Only in history mode; null in the default trend view. */
+    trendHistory: TrendHistory | null;
     activityAnalyticsApplicable: boolean;
     activityAnalyticsRound: 1 | null;
     activityProgressByRisk: ActivityProgressByRisk[] | null;

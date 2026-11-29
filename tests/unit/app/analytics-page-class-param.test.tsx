@@ -40,6 +40,7 @@ const DATA: AnalyticsData = {
     selectableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
     availableRounds: [1],
     trendData: [],
+    trendHistory: null,
     activityAnalyticsApplicable: false,
     activityAnalyticsRound: null,
     activityProgressByRisk: null,
@@ -82,6 +83,7 @@ describe("Analytics page class URL value", () => {
             undefined,
             undefined,
             undefined,
+            "selected-year",
         );
         expect(props.selectedClass).toBe("all");
         expect(props.filterWarnings).toEqual([TOO_LONG_WARNING]);

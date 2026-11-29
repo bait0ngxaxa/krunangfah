@@ -13,6 +13,7 @@ import {
 import type {
     AnalyticsData,
     SystemAnalyticsOverview,
+    TrendMode,
 } from "@/lib/actions/analytics/types";
 import type { UserRole } from "@/types/auth.types";
 
@@ -36,6 +37,8 @@ interface AnalyticsContentProps {
     systemOverview?: SystemAnalyticsOverview | null;
     /** Decided server-side: primary school admin, term in the current year. */
     canEditPlannedCounts?: boolean;
+    /** From `?trend=history`; only the trend chart reacts to it. */
+    trendMode?: TrendMode;
 }
 
 type AnalyticsFiltersProps = ComponentProps<typeof AnalyticsFilters>;
@@ -88,6 +91,7 @@ export function AnalyticsContent({
     requireSchoolSelection = false,
     systemOverview,
     canEditPlannedCounts = false,
+    trendMode = "selected-year",
 }: AnalyticsContentProps) {
     const isSystemAdmin = userRole === "system_admin" && !!schools?.length;
     const showClassFilter =
@@ -158,6 +162,7 @@ export function AnalyticsContent({
         showAdminTables: userRole === "school_admin" || isSystemAdmin,
         userRole,
         selectedClass,
+        trendMode,
     });
 
     return (
@@ -175,6 +180,7 @@ export function AnalyticsContent({
                 isSystemAdmin={isSystemAdmin}
                 showClassFilter={showClassFilter}
                 showLegacyClassNote={data.legacyClassAttribution}
+                trendMode={trendMode}
                 canExportNamedSubmission={canExportNamedSubmission(
                     userRole,
                     isPrimaryAdmin,

@@ -45,6 +45,7 @@ function createAnalyticsData(): AnalyticsData {
         coverageCountMismatches: [{ className: "ม.1/2", expected: 3, assessed: 4 }],
         coverageUncountedStudents: 1,
         selectedAcademicTermExists: true,
+        trendHistory: null,
         availableClasses: ["ม.1/1"],
         availableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
         selectableAcademicTerms: [{ id: "term-2569-1", year: 2569, semester: 1 }],
@@ -156,6 +157,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -182,6 +184,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -202,6 +205,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2568",
             semesterStr: "2",
             roundStr: "",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -224,6 +228,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -245,6 +250,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("0")
@@ -277,6 +283,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
 
         await setRedisCachedAnalyticsData(keyParts, data, "school-1");
@@ -373,6 +380,7 @@ describe("analytics Redis cache", () => {
             academicYearStr: "2569",
             semesterStr: "1",
             roundStr: "1",
+            trendMode: "selected-year",
         });
         mocks.get
             .mockResolvedValueOnce("4")

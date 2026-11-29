@@ -43,6 +43,7 @@ function analyticsData(year: number): AnalyticsData {
         selectableAcademicTerms: [{ id: `term-${year}-1`, year, semester: 1 }],
         availableRounds: [1],
         trendData: [],
+        trendHistory: null,
         activityAnalyticsApplicable: false,
         activityAnalyticsRound: null,
         activityProgressByRisk: null,

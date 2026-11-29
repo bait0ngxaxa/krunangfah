@@ -13,6 +13,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { canManageSchoolClasses } from "@/lib/auth/teacher-management-policy";
 import { getCurrentAcademicYear } from "@/lib/utils/academic-year";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
+import { parseTrendMode } from "@/lib/actions/analytics/trend-history";
 import type { Metadata } from "next";
 import type { AcademicTermOption } from "@/lib/actions/analytics/types";
 
@@ -28,6 +29,7 @@ interface AnalyticsPageProps {
         year?: string;
         semester?: string;
         round?: string;
+        trend?: string;
     }>;
 }
 
@@ -160,6 +162,7 @@ export default async function AnalyticsPage({
     let selectedAcademicYear = parsedYear === undefined ? "all" : params.year ?? "all";
     let selectedSemester = parsedSemester === undefined ? "all" : params.semester ?? "all";
     const selectedRound = parsedRound === undefined ? "all" : params.round ?? "all";
+    const trendMode = parseTrendMode(params.trend);
 
     // ── Phase 2: Validate schoolId against DB before main fetch ──
     // Fetch schools first (lightweight) to validate schoolId before the heavy analytics query
@@ -275,6 +278,7 @@ export default async function AnalyticsPage({
         parsedYear,
         parsedSemester,
         parsedRound,
+        trendMode,
     );
 
     if (analyticsResult.status === "transient_error") {
@@ -407,6 +411,7 @@ export default async function AnalyticsPage({
                     filterWarnings={warnings}
                     systemOverview={null}
                     canEditPlannedCounts={canEditPlannedCounts}
+                    trendMode={trendMode}
                 />
             </div>
         </div>

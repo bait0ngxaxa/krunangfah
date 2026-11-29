@@ -33,6 +33,7 @@ const baseData: AnalyticsData = {
     currentSemester: 1,
     currentRound: 1,
     trendData: [],
+    trendHistory: null,
     activityAnalyticsApplicable: true,
     activityAnalyticsRound: 1,
     activityProgressByRisk: [

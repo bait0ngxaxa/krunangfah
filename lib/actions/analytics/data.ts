@@ -21,11 +21,12 @@ import {
 } from "./transforms";
 import { buildCoverageFields } from "./coverage";
 import { getExpectedClassCounts } from "./expected-counts";
+import { fetchTrendHistory } from "./trend-history-queries";
 import { ensureSchoolClassTermsForAcademicYear } from "@/lib/services/school-class-term-service";
 import { canGenerateActivitiesForAssessmentRound } from "@/lib/actions/activity/constants";
 import { ACTIVITY_ANALYTICS_ROUND } from "./constants";
 
-import type { AcademicTermOption, AnalyticsData } from "./types";
+import type { AcademicTermOption, AnalyticsData, TrendMode } from "./types";
 
 export { getExpectedStudentCount } from "./expected-counts";
 
@@ -47,6 +48,7 @@ export async function fetchAnalyticsData(
     academicYearStr: string,
     semesterStr: string,
     roundStr: string,
+    trendMode: TrendMode = "selected-year",
 ): Promise<AnalyticsData> {
     const selectedClass = targetClass || undefined;
     // A class teacher's class is visibility (current class), never a report
@@ -132,6 +134,7 @@ export async function fetchAnalyticsData(
         availableRounds,
         legacyClassAttribution,
         currentAcademicTerm,
+        trendHistory,
     ] = await Promise.all([
         getExpectedClassCounts(schoolId, selectedClass, academicYearIds),
         showClassFilter
@@ -165,6 +168,10 @@ export async function fetchAnalyticsData(
                 where: { isCurrent: true },
                 select: { id: true, year: true, semester: true },
             }),
+        // The cross-term query runs only for the history view.
+        trendMode === "history"
+            ? fetchTrendHistory(schoolId, classes, academicYear, assessmentRound)
+            : Promise.resolve(null),
     ]);
 
     const availableAcademicTerms = availableAcademicTermsRaw.map((term) => ({
@@ -239,6 +246,7 @@ export async function fetchAnalyticsData(
         currentSemester: semester,
         currentRound: assessmentRound,
         trendData,
+        trendHistory,
         activityAnalyticsApplicable,
         activityAnalyticsRound,
         activityProgressByRisk,

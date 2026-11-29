@@ -18,7 +18,8 @@ import {
 } from "./redis-cache";
 import { ensureCurrentAcademicYearLifecycle } from "@/lib/services/academic-year-lifecycle";
 
-import type { AnalyticsData, SystemAnalyticsOverview } from "./types";
+import { parseTrendMode } from "./trend-history";
+import type { AnalyticsData, SystemAnalyticsOverview, TrendMode } from "./types";
 import { handleQueryError } from "@/lib/actions/error-handler";
 import {
     querySuccess,
@@ -67,6 +68,7 @@ function buildAnalyticsCacheKey(input: {
     academicYearStr: string;
     semesterStr: string;
     roundStr: string;
+    trendMode: TrendMode;
 }): string[] {
     return createAnalyticsRedisKeyParts(input);
 }
@@ -78,6 +80,7 @@ async function getCachedAnalyticsData(
     academicYearStr: string,
     semesterStr: string,
     roundStr: string,
+    trendMode: TrendMode,
 ): Promise<AnalyticsData> {
     const cacheKey = buildAnalyticsCacheKey({
         role,
@@ -86,6 +89,7 @@ async function getCachedAnalyticsData(
         academicYearStr,
         semesterStr,
         roundStr,
+        trendMode,
     });
     const redisCached = await readRedisCachedAnalyticsData(cacheKey, schoolId);
     if (redisCached.data) {
@@ -101,6 +105,7 @@ async function getCachedAnalyticsData(
                 academicYearStr,
                 semesterStr,
                 roundStr,
+                trendMode,
             ),
         cacheKey,
         { revalidate: 300, tags: getAnalyticsCacheTags(schoolId) },
@@ -122,6 +127,7 @@ export async function getAnalyticsSummary(
     academicYear?: number,
     semester?: number,
     assessmentRound?: number,
+    trend?: string,
 ): Promise<QueryResult<AnalyticsData>> {
     try {
         const viewer = await getViewerContext();
@@ -159,6 +165,8 @@ export async function getAnalyticsSummary(
                 term.academicYear?.toString() ?? "",
                 term.semester?.toString() ?? "",
                 assessmentRound?.toString() ?? "",
+                // Client-callable: anything but "history" is the default view.
+                parseTrendMode(trend),
             ),
         );
     } catch (error) {

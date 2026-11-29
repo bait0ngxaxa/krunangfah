@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
     getActivityCompletionSummary: vi.fn(),
     ensureCurrentAcademicYearLifecycle: vi.fn(),
     ensureSchoolClassTermsForAcademicYear: vi.fn(),
+    fetchTrendHistory: vi.fn(),
 }));
 
 vi.mock("@/lib/database/prisma", () => ({
@@ -35,6 +36,9 @@ vi.mock("@/lib/actions/analytics/queries", () => ({
     getActivityCompletionSummary: mocks.getActivityCompletionSummary,
 }));
 
+vi.mock("@/lib/actions/analytics/trend-history-queries", () => ({
+    fetchTrendHistory: mocks.fetchTrendHistory,
+}));
 vi.mock("@/lib/services/academic-year-lifecycle", () => ({
     ensureCurrentAcademicYearLifecycle:
         mocks.ensureCurrentAcademicYearLifecycle,
@@ -347,5 +351,36 @@ describe("fetchAnalyticsData coverage", () => {
                 schoolClass: { schoolId: "school-1", name: "ม.1/1" },
             },
         });
+    });
+});
+
+describe("fetchAnalyticsData trend mode", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        configureMocks();
+    });
+
+    it("runs no cross-term query in the default view", async () => {
+        const data = await fetchAnalyticsData("school-1", "", "school_admin", "2569", "1", "");
+
+        expect(mocks.fetchTrendHistory).not.toHaveBeenCalled();
+        expect(data.trendHistory).toBeNull();
+    });
+
+    it("fetches the history with the page's scope, year and round in history mode", async () => {
+        const history = { round: 2, points: [] };
+        mocks.fetchTrendHistory.mockResolvedValue(history);
+
+        const data = await fetchAnalyticsData(
+            "school-1", "ม.1/1", "class_teacher", "2569", "1", "2", "history",
+        );
+
+        expect(mocks.fetchTrendHistory).toHaveBeenCalledWith(
+            "school-1",
+            { scopeClass: "ม.1/1" },
+            2569,
+            2,
+        );
+        expect(data.trendHistory).toBe(history);
     });
 });

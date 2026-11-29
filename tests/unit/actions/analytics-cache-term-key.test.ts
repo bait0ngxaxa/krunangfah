@@ -156,6 +156,7 @@ describe("analytics cache keys use the resolved current term", () => {
             "",
             "1",
             "",
+            "selected-year",
         );
     });
 });
