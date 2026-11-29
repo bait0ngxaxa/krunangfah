@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 export interface PageBannerProps {
     title: string;
@@ -11,6 +11,9 @@ export interface PageBannerProps {
     imageSrc?: string;
     imageAlt?: string;
     imageContainerClassName?: string;
+    compactMobile?: boolean;
+    imageSizes?: string;
+    imageDimensions?: { width: number; height: number };
 
     // Theme options
     bgClassName?: string;
@@ -31,6 +34,9 @@ export function PageBanner({
     imageSrc,
     imageAlt = "Banner Illustration",
     imageContainerClassName,
+    compactMobile = false,
+    imageDimensions = { width: 600, height: 500 },
+    imageSizes = "(min-width: 1024px) 680px, (min-width: 640px) 560px, 280px",
     bgClassName = "bg-emerald-50",
     borderClassName = "border-[#008F5D]",
     bgImage = "/image/login_bg.webp",
@@ -38,10 +44,10 @@ export function PageBanner({
     showBackButton = true,
     backUrl = "/dashboard",
     backLabel = "กลับหน้าหลัก",
-}: PageBannerProps) {
+}: PageBannerProps): ReactElement {
     return (
         <div
-            className={`relative w-full overflow-hidden shadow-md min-h-[260px] sm:min-h-[320px] md:min-h-[360px] border-b-[3px] ${bgClassName} ${borderClassName}`}
+            className={`relative w-full overflow-hidden shadow-md border-b-[3px] ${compactMobile ? "sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:items-center lg:min-h-[360px]" : "min-h-[260px] sm:min-h-[320px] md:min-h-[360px]"} ${bgClassName} ${borderClassName}`}
         >
             {bgImage && (
                 <Image
@@ -56,7 +62,7 @@ export function PageBanner({
 
             <div className="relative z-20 max-w-7xl mx-auto w-full h-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start gap-4">
                 {/* Content Layer */}
-                <div className="text-gray-900 relative z-20">
+                <div className={`text-gray-900 relative z-20 ${compactMobile ? "max-lg:min-w-0 max-lg:w-full max-lg:wrap-anywhere" : ""}`}>
                     {Icon && (
                         <Icon
                             className="w-10 h-10 sm:w-16 sm:h-16 mb-2 sm:mb-4 text-gray-900"
@@ -74,7 +80,7 @@ export function PageBanner({
                     )}
 
                     {actionNode && (
-                        <div className="mt-5 sm:mt-8">{actionNode}</div>
+                        <div className={compactMobile ? "mt-3 lg:mt-8" : "mt-5 sm:mt-8"}>{actionNode}</div>
                     )}
                 </div>
 
@@ -106,10 +112,10 @@ export function PageBanner({
                     <Image
                         src={imageSrc}
                         alt={imageAlt}
-                        width={600}
-                        height={500}
-                        sizes="(min-width: 1024px) 680px, (min-width: 640px) 560px, 280px"
-                        className="page-banner-illustration w-full h-auto object-contain object-bottom drop-shadow-lg -mb-2"
+                        width={imageDimensions.width}
+                        height={imageDimensions.height}
+                        sizes={imageSizes}
+                        className={`page-banner-illustration w-full h-auto object-contain object-bottom drop-shadow-lg ${compactMobile ? "lg:-mb-2" : "-mb-2"}`}
                         priority
                     />
                 </div>

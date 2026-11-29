@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { ChevronRight } from "lucide-react";
 import type { RiskLevel } from "@/lib/constants/risk-levels";
 import { RISK_CONFIG } from "./constants";
@@ -13,7 +14,7 @@ export function StudentResultItem({
     student,
     onClick,
     canViewNationalId = false,
-}: StudentResultItemProps) {
+}: StudentResultItemProps): ReactElement {
     const latestResult = student.phqResults[0];
     const risk = latestResult
         ? RISK_CONFIG[latestResult.riskLevel as RiskLevel]
@@ -29,7 +30,7 @@ export function StudentResultItem({
         <button
             type="button"
             onClick={() => onClick(student.id)}
-            className="group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-base hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:px-5"
+            className="group flex w-full max-lg:scroll-mb-2 items-center justify-between gap-2 px-3 py-3.5 sm:gap-3 text-left transition-base hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:px-5"
         >
             {/* Student Info */}
             <div className="flex min-w-0 items-center gap-3">
@@ -74,7 +75,7 @@ export function StudentResultItem({
                         <span className="text-[10px] leading-none">
                             {risk.emoji}
                         </span>
-                        <span className="hidden min-w-0 break-words sm:inline">
+                        <span className="sr-only min-w-0 break-words sm:not-sr-only">
                             {risk.label}
                         </span>
                     </span>

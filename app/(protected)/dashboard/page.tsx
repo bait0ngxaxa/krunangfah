@@ -23,6 +23,7 @@ import { DashboardContentSkeleton } from "@/components/dashboard/DashboardConten
 import { PageBanner } from "@/components/ui/PageBanner";
 import type { StatItem } from "@/components/dashboard/DashboardHeader";
 
+import type { ReactElement } from "react";
 import type { Metadata } from "next";
 import type { Session } from "next-auth";
 
@@ -112,15 +113,15 @@ function buildTeacherStats(
     return stats;
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage(): Promise<ReactElement> {
     const session = await requireAuth();
 
     return (
-        <DashboardShell>
+        <div className="lg:min-h-screen">
             <Suspense fallback={<DashboardContentSkeleton />}>
                 <DashboardContent session={session} />
             </Suspense>
-        </DashboardShell>
+        </div>
     );
 }
 
@@ -239,7 +240,10 @@ async function DashboardContent({ session }: { session: Session }) {
                 }
                 imageSrc="/image/dashboard/main.webp"
                 imageAlt="หน้าหลักระบบดูแลช่วยเหลือนักเรียน"
-                imageContainerClassName="relative z-10 mx-auto mt-2 flex w-[280px] items-end pointer-events-none sm:w-[420px] md:absolute md:bottom-0 md:left-1/2 md:mt-0 md:w-[560px] md:-translate-x-1/2 lg:w-[680px]"
+                compactMobile
+                imageDimensions={{ width: 1920, height: 1080 }}
+                imageSizes="(min-width: 1024px) 680px, (min-width: 640px) 288px, 208px"
+                imageContainerClassName="relative z-10 mx-auto flex w-52 max-w-full items-end pointer-events-none sm:w-72 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-[680px] lg:-translate-x-1/2"
                 showBackButton={false}
                 actionNode={
                     <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-emerald-300 bg-emerald-400 px-4 py-2 text-sm font-bold text-white shadow-md">
@@ -274,8 +278,4 @@ async function DashboardContent({ session }: { session: Session }) {
             </div>
         </>
     );
-}
-
-function DashboardShell({ children }: { children: React.ReactNode }) {
-    return <div className="min-h-screen">{children}</div>;
 }

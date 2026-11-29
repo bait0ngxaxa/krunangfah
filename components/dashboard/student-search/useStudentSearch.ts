@@ -101,9 +101,8 @@ export function useScrollFade(resultCount: number): ScrollFadeState {
     const checkScroll = useCallback(() => {
         const el = scrollRef.current;
         if (!el) return;
-        const distanceFromBottom =
-            el.scrollHeight - el.scrollTop - el.clientHeight;
-        setScrolledToBottom(distanceFromBottom <= 8);
+        const scrollRange = el.scrollHeight - el.clientHeight;
+        setScrolledToBottom(scrollRange > 0 && scrollRange - el.scrollTop <= 8);
     }, []);
 
     useEffect(() => {

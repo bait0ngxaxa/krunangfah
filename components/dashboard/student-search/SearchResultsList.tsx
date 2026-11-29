@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { CSSProperties, ReactElement, RefObject } from "react";
 import { AlertTriangle } from "lucide-react";
 import { MAX_LIST_HEIGHT } from "./constants";
 import { StudentResultItem } from "./StudentResultItem";
@@ -20,7 +20,7 @@ export function SearchResultsList({
     showFade,
     onStudentClick,
     canViewNationalId = false,
-}: SearchResultsListProps) {
+}: SearchResultsListProps): ReactElement | null {
     if (results.length === 0) return null;
 
     return (
@@ -45,7 +45,7 @@ export function SearchResultsList({
 
             {/* Results Header */}
             <div
-                className="flex items-center justify-between px-1"
+                className="flex flex-wrap items-center justify-between gap-x-2 px-1"
                 role="status"
                 aria-live="polite"
                 aria-atomic="true"
@@ -63,10 +63,10 @@ export function SearchResultsList({
                 <div className="relative">
                     <div
                         ref={scrollRef}
-                        className={isScrollable ? "overflow-y-auto" : ""}
+                        className={isScrollable ? "lg:max-h-(--search-results-height) lg:overflow-y-auto" : undefined}
                         style={
                             isScrollable
-                                ? { maxHeight: MAX_LIST_HEIGHT }
+                                ? ({ "--search-results-height": `${MAX_LIST_HEIGHT}px` } as CSSProperties)
                                 : undefined
                         }
                     >
@@ -89,7 +89,7 @@ export function SearchResultsList({
                     {/* Scroll fade indicator */}
                     {isScrollable && showFade && (
                         <div
-                            className="absolute bottom-0 left-0 right-0 h-12 bg-linear-to-b from-transparent to-white pointer-events-none"
+                            className="absolute bottom-0 left-0 right-0 hidden h-12 lg:block bg-linear-to-b from-transparent to-white pointer-events-none"
                             aria-hidden="true"
                         />
                     )}
