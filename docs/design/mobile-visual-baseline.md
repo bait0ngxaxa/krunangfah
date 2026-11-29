@@ -7,7 +7,7 @@
 - Chrome `158.0.8127.38` แบบ headless บน Windows ผ่าน Chrome DevTools Protocol, DPR 1, browser locale/UA ปกติ ใช้ mobile layout และ touch emulation ที่ 320–768px ใช้ desktop metrics ที่ 1023px ขึ้นไป ไม่มี device preset
 - แอปรัน `npm run dev` ของ Next.js 16.4.5 บน loopback เมื่อถ่ายภาพซ่อนเฉพาะ dev toolbar ของ Next.js ผ่าน DevTools แอปใช้ asset และโค้ด UI จาก baseline
 - PostgreSQL 16 และ Redis 7 ชั่วคราวบน loopback, ใช้ migrations เดิมและ `prisma/seed.ts` สำหรับปี/เทอมปัจจุบัน (2/2569) กับผู้ดูแลระบบ เพิ่ม school/class/user/student/PHQ-A แบบสังเคราะห์ในฐานชั่วคราวเดียวกัน รหัสบัตรประชาชนทุกแถวว่าง ไม่มีไฟล์หรือ session จาก production
-- ชุดภาพและ manifest เก็บนอก Git ที่ `%USERPROFILE%/Desktop/Krunangfah-mobile-baseline-03a9597/` ในเครื่องที่จับภาพ `manifest.json` ระบุชื่อภาพ รายการที่ตรวจไม่สำเร็จ บทบาท เส้นทางแบบตัด ID และค่าที่วัดได้ เช่น document width และขนาด navbar ส่วน `seed.cjs` และ `capture.cjs` เป็นสคริปต์ในชุดหลักฐาน ใช้ dependencies เดิมกับ Chrome ที่ติดตั้งแล้ว
+- [Manifest ต้นฉบับ](mobile-baseline-03a9597/manifest.json) บันทึก 113 ภาพพร้อม SHA-256, viewport, บทบาท, เส้นทางแบบตัด ID และผลการวัด โดยตัดข้อความจาก DOM ออก [ภาพ sign-in ที่ 390px](mobile-baseline-03a9597/sign-in-390x844.png) และ [ภาพ counseling ที่ 320px](mobile-baseline-03a9597/counseling-320x568.png) เป็น PNG ต้นฉบับใน Git ผู้รีวิวตรวจ hash ได้โดยตรง ภาพต้นฉบับอีก 111 ภาพอยู่ในชุด local ของรอบแรกและไม่มีที่เก็บ artifact ร่วมสำหรับชุดเต็ม จึงยังตรวจพิกเซลของภาพต้นฉบับเหล่านั้นจากเครื่องอื่นไม่ได้ Manifest และขั้นตอนด้านล่างใช้สร้างชุดตรวจซ้ำได้
 
 ## Viewport matrix
 
@@ -22,11 +22,72 @@
 
 ## วิธีสร้างภาพซ้ำ
 
-1. ใช้ checkout ของ baseline ที่สะอาดและ dependency จาก lockfile เดิม สร้าง PostgreSQL ทิ้งได้ในเครื่องบน loopback ให้ `DATABASE_URL` กับ `DIRECT_URL` ชี้ฐานชื่อเฉพาะสำหรับจับภาพ เช่น `krunangfah_mobile_baseline` และให้ `REDIS_URL` ชี้ Redis ชั่วคราวของงานนี้ ใช้ค่า auth, app URL และ session สำหรับ local เท่านั้น ตั้งเขตเวลา `Asia/Bangkok` และงดการส่งอีเมลจริง
-2. รัน `npm exec -- prisma migrate deploy --schema prisma/schema.prisma` และ `npm exec -- tsx prisma/seed.ts` ด้วยบัญชี fixture โดเมน `example.invalid` เตรียม CT ที่มองเห็นห้อง ม.1/1, CT ห้องว่าง, SA หลักและรอง, SYS และผู้ใช้ที่ยังอยู่ใน onboarding เติมโรงเรียนหนึ่งแห่ง ห้องและ class term นักเรียนสังเคราะห์อย่างน้อยสามคน (ผลคัดกรองปัจจุบันรอบ 1 ระดับเหลืองและแดงอย่างละคน กับนักเรียนที่ยังไม่มีผล) โดยใช้รหัสทดสอบและเว้นเลขบัตรประชาชน สร้าง workbook จากคอลัมน์ template ปัจจุบันพร้อมหนึ่งแถวสังเคราะห์ในห้องที่ CT ดูแล
-3. รันแอปบน loopback และเปิด Chrome โปรไฟล์แยกจากการใช้งานปกติ ใช้ Device Mode หรือ CDP ตั้ง viewport ตามตารางและบันทึก browser version, DPR, engine และ touch settings หากใช้ชุดสคริปต์ local ให้ตั้ง `MOBILE_BASELINE_PASSWORD` ใน process environment, รัน `node <evidence-dir>/seed.cjs` จาก repo ก่อนเริ่มจับภาพ แล้วรัน `node <evidence-dir>/capture.cjs` โดยใช้แอปที่ 48317 และ CDP ที่ 48318 ชื่อเคสต่อท้ายคำสั่งใช้จับซ้ำเฉพาะเคสได้
-4. ถ่ายภาพ landing/auth ก่อนกรอกข้อมูลเข้าสู่ระบบ จากนั้น sign in ด้วย fixture ทีละบทบาทแล้วจับหน้าตามรายการด้านล่าง เปิด care dialog จากปุ่มจริงโดยไม่ส่งแบบฟอร์ม สำหรับ import ให้เลือก workbook เพื่อดู preview โดยไม่ยืนยันนำเข้า สำหรับภาพ loading ให้ลดความเร็วเครือข่ายและเริ่มจากการเปิดลิงก์ในแอป ถ้ามองไม่เห็นสถานะให้บันทึกว่าไม่มีหลักฐาน แยกภาพ empty, invalid input, 404 และ transient query errors ออกจากกัน
-5. ตรวจว่าไฟล์ภาพและ manifest ปราศจากตัวตนจริง เลขประจำตัว ข้อมูลจากระบบจริง รหัสผ่าน session token และ URL คำเชิญที่ใช้ได้ เก็บชุดต้นฉบับนอก Git โดยใช้ชื่อ `<case>-<width>x<height>.png` ตรวจทั้งเฟรมแรก พื้นที่ด้านล่างของหน้า และภาพที่เปิด overlay ตามเคส
+ใช้ [seed.cjs](../../scripts/mobile-baseline-03a9597/seed.cjs), [capture.cjs](../../scripts/mobile-baseline-03a9597/capture.cjs) และ [config.cjs](../../scripts/mobile-baseline-03a9597/config.cjs) จาก PR โดยไม่เพิ่ม dependencies
+
+ใช้ PowerShell 7 จาก checkout ของ PR ที่มีสคริปต์ด้านล่าง ต้องมี Node.js 24.22.1, Docker และ Chrome/Chromium ที่รองรับ headless CDP ใช้ PostgreSQL กับ Redis ที่สร้างใหม่สำหรับรอบนี้ คำสั่งสร้าง path เองจากตำแหน่ง checkout และ temporary directory ของเครื่อง
+
+```powershell
+$tools = (Resolve-Path 'scripts/mobile-baseline-03a9597').Path
+$run = Join-Path ([System.IO.Path]::GetTempPath()) ("mobile-baseline-" + [guid]::NewGuid().ToString('N'))
+$baseline = Join-Path $run 'baseline'
+$env:MOBILE_BASELINE_OUTPUT = Join-Path $run 'evidence'
+New-Item -ItemType Directory -Path $run | Out-Null
+git worktree add --detach $baseline 03a95971e324ff3aeb055b210647141ec054a9bb
+
+$env:POSTGRES_PASSWORD = [guid]::NewGuid().ToString('N')
+$pg = docker run -d --rm --tmpfs /var/lib/postgresql/data -e POSTGRES_USER=mobile_baseline -e POSTGRES_PASSWORD -e POSTGRES_DB=krunangfah_mobile_baseline -p 127.0.0.1:56571:5432 postgres:16-alpine
+$redis = docker run -d --rm -p 127.0.0.1:56572:6379 redis:7-alpine redis-server --save '' --appendonly no
+docker exec $pg pg_isready -U mobile_baseline -d krunangfah_mobile_baseline
+docker exec $redis redis-cli ping
+```
+
+หลังจาก PostgreSQL ตอบ accepting connections และ Redis ตอบ PONG ให้รันต่อใน shell เดิม หยุดขั้นตอนเมื่อคำสั่งใดล้มเหลว ใช้ worktree ใหม่ที่ไม่มีไฟล์ .env จากระบบจริง หากมี port ที่ระบุถูกใช้อยู่ ให้ใช้เครื่องหรือสภาพแวดล้อมทดสอบที่เปิด port สำหรับรอบนี้ได้
+
+```powershell
+$env:DATABASE_URL = "postgresql://mobile_baseline:${env:POSTGRES_PASSWORD}@127.0.0.1:56571/krunangfah_mobile_baseline"
+$env:DIRECT_URL = $env:DATABASE_URL
+$env:REDIS_URL = 'redis://127.0.0.1:56572'
+$env:RATE_LIMIT_DRIVER = 'redis'
+$env:NEXTAUTH_URL = 'http://127.0.0.1:48317'
+$env:NEXT_PUBLIC_APP_URL = $env:NEXTAUTH_URL
+$env:TZ = 'Asia/Bangkok'
+$env:MOBILE_BASELINE_PASSWORD = 'Aa1!' + [guid]::NewGuid().ToString('N')
+$env:ADMIN_EMAIL = 'system@example.invalid'
+$env:ADMIN_PASSWORD = $env:MOBILE_BASELINE_PASSWORD
+Remove-Item Env:RESEND_API_KEY -ErrorAction SilentlyContinue
+
+Set-Location $baseline
+npm ci
+npm run prisma:generate
+npm exec -- prisma migrate deploy --schema prisma/schema.prisma
+npm exec -- tsx prisma/seed.ts
+node (Join-Path $tools 'seed.cjs')
+$app = Start-Job -ArgumentList $baseline -ScriptBlock {
+    param($source)
+    Set-Location $source
+    npm run dev -- --hostname 127.0.0.1 --port 48317
+}
+```
+
+เมื่อ `Receive-Job $app -Keep` แสดงว่า Next.js พร้อม ให้กำหนด `$chrome` เป็น executable ของ Chrome/Chromium ที่ติดตั้งบนเครื่อง แล้วเปิดโปรไฟล์ใหม่แยกจากการใช้งานปกติที่ port 48318
+
+```powershell
+$profile = Join-Path $run 'chrome-profile'
+$browser = Start-Process -FilePath $chrome -ArgumentList @(
+    '--headless=new',
+    '--remote-debugging-address=127.0.0.1',
+    '--remote-debugging-port=48318',
+    ('--user-data-dir="' + $profile + '"'),
+    '--no-first-run',
+    'about:blank'
+) -PassThru
+Invoke-RestMethod 'http://127.0.0.1:48318/json/version' | Select-Object Browser
+node (Join-Path $tools 'capture.cjs')
+```
+
+ผลอยู่ที่ `$env:MOBILE_BASELINE_OUTPUT` พร้อม manifest และ SHA-256 ของภาพ ภาพ rerun อาจต่างจากต้นฉบับตาม browser, OS, แถบ scrollbar, วัน/เทอมที่ seed และการโหลด ใช้คำสั่ง capture เดิมต่อท้ายด้วยชื่อเคส เช่น `sign-in counseling` เพื่อจับซ้ำเฉพาะเคส หาก route loading จับไม่ได้ ให้ตรวจรายการ failures ใน manifest และรันซ้ำด้วยชื่อ `students-loading` สคริปต์เปิด dialog และ import preview โดยใช้ข้อมูลสังเคราะห์และหยุดก่อนยืนยัน ส่วนการเข้าหน้าเริ่มกิจกรรมใช้ฐานชั่วคราวตาม behavior เดิม
+
+เมื่อเสร็จ ให้หยุด `$browser` และ `$app` ที่สร้างข้างต้น และรัน `docker stop $pg $redis` เก็บหลักฐานที่ตรวจแล้วเท่านั้น และนำ worktree ชั่วคราวออกเมื่อใช้งานเสร็จ
 
 ## การเปรียบเทียบใน PR ที่ปรับ UI
 
