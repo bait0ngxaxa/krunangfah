@@ -1,3 +1,4 @@
+import type { CareReturnContext } from "@/lib/constants/student-routes";
 import type { Activity } from "./constants";
 
 /**
@@ -26,6 +27,7 @@ export interface ActivityWorkspaceProps {
     riskLevel: "orange" | "yellow" | "green";
     activityProgress: ActivityProgressData[];
     phqResultId?: string;
+    returnContext?: CareReturnContext;
 }
 
 /**
@@ -48,6 +50,7 @@ export interface UseActivityWorkspaceReturn {
     teacherNotes: string;
     setTeacherNotes: (notes: string) => void;
     savingNotes: boolean;
+    confirmingComplete: boolean;
 
     // Computed values
     config: {
@@ -68,7 +71,7 @@ export interface UseActivityWorkspaceReturn {
     // Handlers
     handleFileSelect: (progressId: string) => void;
     handleRetryUpload: () => Promise<void>;
-    handleDeleteUpload: (uploadId: string) => Promise<void>;
+    handleDeleteUpload: (uploadId: string) => Promise<string | null>;
     handleConfirmComplete: () => Promise<void>;
     handleSaveNotes: () => Promise<void>;
 }

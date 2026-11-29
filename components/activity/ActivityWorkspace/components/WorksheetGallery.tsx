@@ -14,16 +14,16 @@ export function WorksheetGallery({
     worksheets,
 }: WorksheetGalleryProps) {
     return (
-        <div className="mb-10">
+        <div className="mb-6 sm:mb-10">
             <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
                 <ImageIcon className="w-6 h-6 text-gray-700" />
                 <span className="text-gray-900">ใบงาน{activityTitle}</span>
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8 mb-6">
                 {worksheets.map((worksheet, wIndex) => (
                     <div key={wIndex} className="relative group">
-                        <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-base transform group-hover:scale-[1.02] group-hover:shadow-md group-hover:rotate-1">
+                        <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-base transform motion-safe:group-hover:scale-[1.02] group-hover:shadow-md motion-safe:group-hover:rotate-1">
                             <Image
                                 src={worksheet}
                                 alt={`${activityTitle} ใบงาน ${wIndex + 1}`}

@@ -59,8 +59,8 @@ export function ProgressIndicator({
     const activeCircleStyle = getRiskLevelConfig(riskLevel).circleActive;
 
     return (
-        <div className="mb-10 rounded-3xl border border-gray-200/80 bg-white/90 p-6 shadow-sm sm:p-8">
-            <h3 className="text-xl font-bold mb-8 sm:mb-10 flex items-center gap-2">
+        <div className="mb-6 sm:mb-10 rounded-3xl border border-gray-200/80 bg-white/90 p-3 sm:p-6 shadow-sm sm:p-8">
+            <h3 className="text-xl font-bold mb-5 sm:mb-10 flex items-center gap-2">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm">
                     <BarChart3 className="w-6 h-6" />
                 </div>

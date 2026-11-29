@@ -60,7 +60,10 @@ export function ReferralButton({
                 </div>
                 <Button
                     type="button"
-                    onClick={() => setShowModal(true)}
+                    onClick={(event) => {
+                            event.currentTarget.focus();
+                            setShowModal(true);
+                        }}
                     variant="primary"
                     size="md"
                     className="active:scale-95"
@@ -102,7 +105,10 @@ export function ReferralButton({
         <>
             <Button
                 type="button"
-                onClick={() => setShowModal(true)}
+                onClick={(event) => {
+                            event.currentTarget.focus();
+                            setShowModal(true);
+                        }}
                 variant="primary"
                 size="lg"
                 className="active:scale-95"

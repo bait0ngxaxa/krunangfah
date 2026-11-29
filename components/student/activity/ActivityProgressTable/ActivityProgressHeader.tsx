@@ -1,5 +1,7 @@
 "use client";
 
+import type { CareReturnContext } from "@/lib/constants/student-routes";
+
 import { FileText, Rocket, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { getRiskLevelLabel } from "./utils";
@@ -15,6 +17,7 @@ import { studentHelpStartRoute } from "@/lib/constants/student-routes";
 interface ActivityProgressHeaderProps {
     studentId: string;
     phqResultId: string;
+    returnContext?: CareReturnContext;
     riskLevel: RiskLevel;
     completedCount: number;
     totalCount: number;
@@ -27,6 +30,7 @@ interface ActivityProgressHeaderProps {
 export function ActivityProgressHeader({
     studentId,
     phqResultId,
+    returnContext,
     riskLevel,
     completedCount,
     totalCount,
@@ -90,7 +94,8 @@ export function ActivityProgressHeader({
             ) : null}
             {!isComplete && !effectiveReadOnly && !effectiveLockedMessage && (
                 <Link
-                    href={studentHelpStartRoute(studentId, phqResultId)}
+                    href={studentHelpStartRoute(studentId, phqResultId, returnContext)}
+                    prefetch={false}
                     className={buttonVariants({
                         variant: "primary",
                         size: "lg",

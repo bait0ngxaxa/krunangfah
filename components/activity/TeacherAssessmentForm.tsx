@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import {
     ClipboardCheck,
+    Check,
     Loader2,
     ArrowRight,
     Brain,
@@ -20,6 +21,7 @@ import {
 import {
     studentHelpEncouragementRoute,
     studentRoute,
+    type CareReturnContext,
 } from "@/lib/constants/student-routes";
 
 interface TeacherAssessmentFormProps {
@@ -30,6 +32,7 @@ interface TeacherAssessmentFormProps {
     activityTitle: string;
     riskLevel: "orange" | "yellow" | "green";
     phqResultId?: string;
+    returnContext?: CareReturnContext;
 }
 
 export function TeacherAssessmentForm({
@@ -40,7 +43,8 @@ export function TeacherAssessmentForm({
     activityTitle,
     riskLevel,
     phqResultId,
-}: TeacherAssessmentFormProps) {
+    returnContext,
+}: TeacherAssessmentFormProps): ReactElement {
     const router = useRouter();
     const config = getWorkspaceColorConfig(riskLevel);
     const assessmentColors = getAssessmentColors(riskLevel);
@@ -52,15 +56,21 @@ export function TeacherAssessmentForm({
     >(null);
     const [submitting, setSubmitting] = useState(false);
     const submitLockRef = useRef(false);
+    const mounted = useRef(false);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
 
     const canSubmit =
         internalProblems.trim() && externalProblems.trim() && problemType;
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (): Promise<void> => {
         if (!canSubmit || submitLockRef.current) return;
 
         submitLockRef.current = true;
         setSubmitting(true);
+        let navigated = false;
         try {
             const result = await submitTeacherAssessment(activityProgressId, {
                 internalProblems,
@@ -68,6 +78,7 @@ export function TeacherAssessmentForm({
                 problemType,
             });
 
+            if (!mounted.current) return;
             if (result.success) {
                 // Redirect to encouragement page with problem type and activity number
                 const phqParam = phqResultId
@@ -77,37 +88,40 @@ export function TeacherAssessmentForm({
                     studentHelpEncouragementRoute(studentId, activityNumber, {
                         type: problemType,
                         phqResultId: phqParam,
-                    }),
+                    }, returnContext),
                 );
+                navigated = true;
             } else {
                 toast.error(result.error || "เกิดข้อผิดพลาด");
             }
         } catch {
             toast.error("เกิดข้อผิดพลาดในการบันทึก");
         } finally {
-            setSubmitting(false);
-            submitLockRef.current = false;
+            if (!navigated) {
+                setSubmitting(false);
+                submitLockRef.current = false;
+            }
         }
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 py-10 px-4">
+        <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-4 sm:py-10">
             <div className="max-w-4xl mx-auto">
                 <BackButton
-                    href={studentRoute(studentId)}
+                    href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
-                <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-8 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-12">
+                <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-3 sm:p-8 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-12">
                     <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
                     <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-cyan-200/25 glow-blob-k162" />
                     {/* Header */}
-                    <div className="relative z-10 mb-12 text-center">
+                    <div className="relative z-10 mb-6 text-center sm:mb-12">
                         <div className="relative inline-block mb-6">
                             <div
-                                className={`w-24 h-24 ${config.bg} rounded-3xl rotate-3 flex items-center justify-center text-white text-4xl shadow-xl relative z-10 transition-transform hover:rotate-6 hover:scale-110`}
+                                className={`h-16 w-16 sm:h-24 sm:w-24 ${config.bg} rounded-3xl rotate-3 flex items-center justify-center text-white text-4xl shadow-xl relative z-10 transition-transform hover:rotate-6 hover:scale-110`}
                             >
-                                <ClipboardCheck className="w-12 h-12" aria-hidden="true" />
+                                <ClipboardCheck className="h-9 w-9 sm:h-12 sm:w-12" aria-hidden="true" />
                             </div>
                         </div>
                         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
@@ -135,7 +149,7 @@ export function TeacherAssessmentForm({
                             </span>
                         </h2>
 
-                        <div className="grid md:grid-cols-2 gap-8">
+                        <div className="grid md:grid-cols-2 gap-4 md:gap-8">
                             {/* Internal Problems */}
                             <div>
                                 <div className="mb-4 bg-white p-4 rounded-xl border-2 border-gray-100">
@@ -168,7 +182,7 @@ export function TeacherAssessmentForm({
                                     }
                                     aria-label="ปัญหาภายใน"
                                     placeholder="ระบุปัญหาภายในที่พบ..."
-                                    className={`w-full h-40 p-5 border-2 ${assessmentColors.border} bg-white rounded-2xl ${assessmentColors.borderFocus} focus:ring-4 ${assessmentColors.ringFocus} focus:ring-opacity-20 focus:outline-none resize-none transition-base shadow-sm`}
+                                    className={`w-full min-h-32 p-3 sm:h-40 sm:p-5 border-2 ${assessmentColors.border} bg-white rounded-2xl ${assessmentColors.borderFocus} focus:ring-4 ${assessmentColors.ringFocus} focus:ring-opacity-20 focus:outline-none resize-none transition-base shadow-sm`}
                                 />
                             </div>
 
@@ -203,14 +217,14 @@ export function TeacherAssessmentForm({
                                     }
                                     aria-label="ปัญหาภายนอก"
                                     placeholder="ระบุปัญหาภายนอกที่พบ..."
-                                    className={`w-full h-40 p-5 border-2 ${assessmentColors.border} bg-white rounded-2xl ${assessmentColors.borderFocus} focus:ring-4 ${assessmentColors.ringFocus} focus:ring-opacity-20 focus:outline-none resize-none transition-base shadow-sm`}
+                                    className={`w-full min-h-32 p-3 sm:h-40 sm:p-5 border-2 ${assessmentColors.border} bg-white rounded-2xl ${assessmentColors.borderFocus} focus:ring-4 ${assessmentColors.ringFocus} focus:ring-opacity-20 focus:outline-none resize-none transition-base shadow-sm`}
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Part 2: Problem Type Selection */}
-                    <div className="mb-10 rounded-3xl border border-gray-200/80 bg-white/85 p-8 text-center shadow-sm md:p-10">
+                    <div className="mb-10 rounded-3xl border border-gray-200/80 bg-white/85 p-4 sm:p-8 text-center shadow-sm md:p-10">
                         <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-8 leading-relaxed">
                             จากการดูใบงานแล้ว คุณครูคิดว่าเด็กคนนี้
                             <br className="hidden md:block" />
@@ -221,18 +235,19 @@ export function TeacherAssessmentForm({
                             เป็นด้านใดมากกว่ากัน?
                         </h2>
 
-                        <div className="flex flex-col sm:flex-row gap-6 justify-center max-w-2xl mx-auto">
+                        <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center max-w-2xl mx-auto">
                             <button
                                 type="button"
                                 onClick={() => setProblemType("internal")}
                                 aria-pressed={problemType === "internal"}
-                                className={`flex-1 py-6 px-8 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
+                                className={`flex-1 px-4 py-3 sm:px-8 sm:py-6 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
                                     problemType === "internal"
                                         ? `${assessmentColors.button} text-white shadow-xl scale-105 ring-4 ring-offset-2 ring-transparent`
                                         : "bg-white text-gray-600 hover:bg-gray-50 shadow-md hover:shadow-lg border border-gray-100"
                                 }`}
                             >
                                 <div className="relative z-10 flex flex-col items-center gap-2">
+                                    {problemType === "internal" && <Check className="absolute right-0 top-0 h-5 w-5" aria-hidden="true" />}
                                     <Brain className="w-8 h-8" aria-hidden="true" />
                                     <span>ปัญหาภายใน</span>
                                 </div>
@@ -242,13 +257,14 @@ export function TeacherAssessmentForm({
                                 type="button"
                                 onClick={() => setProblemType("external")}
                                 aria-pressed={problemType === "external"}
-                                className={`flex-1 py-6 px-8 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
+                                className={`flex-1 px-4 py-3 sm:px-8 sm:py-6 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
                                     problemType === "external"
                                         ? `${assessmentColors.button} text-white shadow-xl scale-105 ring-4 ring-offset-2 ring-transparent`
                                         : "bg-white text-gray-600 hover:bg-gray-50 shadow-md hover:shadow-lg border border-gray-100"
                                 }`}
                             >
                                 <div className="relative z-10 flex flex-col items-center gap-2">
+                                    {problemType === "external" && <Check className="absolute right-0 top-0 h-5 w-5" aria-hidden="true" />}
                                     <Globe className="w-8 h-8" aria-hidden="true" />
                                     <span>ปัญหาภายนอก</span>
                                 </div>

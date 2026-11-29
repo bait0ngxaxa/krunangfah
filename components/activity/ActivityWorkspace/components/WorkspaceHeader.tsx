@@ -1,9 +1,11 @@
+import type { CareReturnContext } from "@/lib/constants/student-routes";
 import { BookOpen } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import { studentRoute } from "@/lib/constants/student-routes";
 
 interface WorkspaceHeaderProps {
     studentId: string;
+    returnContext?: CareReturnContext;
     studentName: string;
     activityTitle: string;
     config: {
@@ -22,6 +24,7 @@ interface WorkspaceHeaderProps {
  */
 export function WorkspaceHeader({
     studentId,
+    returnContext,
     studentName,
     activityTitle,
     config,
@@ -29,7 +32,7 @@ export function WorkspaceHeader({
     return (
         <>
             <BackButton
-                href={studentRoute(studentId)}
+                href={studentRoute(studentId, returnContext)}
                 label="กลับหน้าข้อมูลนักเรียน"
             />
 

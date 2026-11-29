@@ -32,7 +32,7 @@ export function HelpPageHeader({
                 <div
                     className={`inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border bg-white/90 px-3 py-2 shadow-sm sm:rounded-full sm:px-4 ${config.borderColor}`}
                 >
-                    <span className="min-w-0 max-w-full break-words font-bold text-gray-700">
+                    <span className="min-w-0 max-w-full wrap-anywhere font-bold text-gray-700">
                         {studentName}
                     </span>
                     <span className={config.separatorColor} aria-hidden="true">•</span>

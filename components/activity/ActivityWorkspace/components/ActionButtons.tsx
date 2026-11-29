@@ -1,5 +1,7 @@
 "use client";
 
+import type { CareReturnContext } from "@/lib/constants/student-routes";
+
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { BookOpen, Download, ChevronDown, FileText } from "lucide-react";
@@ -12,6 +14,7 @@ interface ActionButtonsProps {
     activityNumber: number;
     downloadUrls: string[];
     phqResultId?: string;
+    returnContext?: CareReturnContext;
 }
 
 /**
@@ -23,6 +26,7 @@ export function ActionButtons({
     activityNumber,
     downloadUrls,
     phqResultId,
+    returnContext,
 }: ActionButtonsProps) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -62,7 +66,7 @@ export function ActionButtons({
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             <Link
-                href={studentHelpGuidelinesRoute(studentId, phqResultId)}
+                href={studentHelpGuidelinesRoute(studentId, phqResultId, returnContext)}
                 className="group flex items-center justify-center gap-3 rounded-2xl bg-emerald-500 px-6 py-4 font-bold text-white shadow-md transition-base hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-lg"
             >
                 <BookOpen className="w-6 h-6 group-hover:scale-110 transition-transform" />

@@ -1,3 +1,4 @@
+import { readCareReturnContext, STUDENT_DETAIL_TABS } from "@/lib/constants/student-routes";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -339,6 +340,7 @@ async function StudentDetailContent({
                 <ActivityProgressTable
                     studentId={studentId}
                     phqResultId={latestResult.id}
+                    returnContext={readCareReturnContext(rawFilters)}
                     riskLevel={latestResult.riskLevel as RiskLevel}
                     assessmentPeriod={{
                         academicYear: latestResult.academicYear.year,
@@ -380,7 +382,7 @@ async function StudentDetailContent({
 
     const tabs = [
         {
-            id: "phq-results",
+            id: STUDENT_DETAIL_TABS.phq,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
                     <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
@@ -392,7 +394,7 @@ async function StudentDetailContent({
             content: phqResultsTab,
         },
         {
-            id: "activities",
+            id: STUDENT_DETAIL_TABS.activities,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
                     <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
@@ -413,7 +415,7 @@ async function StudentDetailContent({
             content: activitiesTab,
         },
         {
-            id: "home-visits",
+            id: STUDENT_DETAIL_TABS.homeVisits,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
                     <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">

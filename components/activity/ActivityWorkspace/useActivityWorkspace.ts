@@ -1,4 +1,4 @@
-import { useState, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -54,13 +54,22 @@ export function useActivityWorkspace({
     riskLevel,
     activityProgress,
     phqResultId,
+    returnContext,
 }: Pick<
     ActivityWorkspaceProps,
-    "studentId" | "riskLevel" | "activityProgress" | "phqResultId"
+    "studentId" | "riskLevel" | "activityProgress" | "phqResultId" | "returnContext"
 >): UseActivityWorkspaceReturn {
     const router = useRouter();
 
     // State
+    const worksheetLock = useRef(false);
+    const notesLock = useRef(false);
+    const mounted = useRef(false);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
     const [uploading, setUploading] = useState<string | null>(null);
     const [pendingUpload, setPendingUpload] =
         useState<PendingWorksheetUpload | null>(null);
@@ -111,7 +120,7 @@ export function useActivityWorkspace({
         file: File,
         requestId = crypto.randomUUID(),
     ): Promise<void> => {
-        if (uploading) return;
+        if (worksheetLock.current) return;
 
         if (file.size > MAX_IMAGE_UPLOAD_INPUT_SIZE) {
             toast.error(
@@ -120,6 +129,7 @@ export function useActivityWorkspace({
             return;
         }
 
+        worksheetLock.current = true;
         setUploading(progressId);
         try {
             const processedFile = await compressImage(file);
@@ -155,6 +165,7 @@ export function useActivityWorkspace({
             setPendingUpload({ progressId, file, requestId });
             toast.error(getErrorMessage(error));
         } finally {
+            worksheetLock.current = false;
             setUploading(null);
         }
     };
@@ -172,11 +183,14 @@ export function useActivityWorkspace({
     };
 
     const handleConfirmComplete = async (): Promise<void> => {
-        if (!currentProgress || confirmingComplete) return;
+        if (!currentProgress || worksheetLock.current) return;
+        worksheetLock.current = true;
 
         setConfirmingComplete(true);
+        let navigated = false;
         try {
             const result = await confirmActivityComplete(currentProgress.id);
+            if (!mounted.current) return;
             if (result.success && result.activityNumber) {
                 if (result.activityNumber === 1) {
                     router.push(
@@ -184,6 +198,7 @@ export function useActivityWorkspace({
                             studentId,
                             result.activityNumber,
                             phqResultId,
+                            returnContext,
                         ),
                     );
                 } else {
@@ -192,9 +207,11 @@ export function useActivityWorkspace({
                             studentId,
                             result.activityNumber,
                             { phqResultId },
+                            returnContext,
                         ),
                     );
                 }
+                navigated = true;
             } else {
                 toast.error(result.error || "เกิดข้อผิดพลาด");
                 if (result.refreshRequired) router.refresh();
@@ -202,19 +219,22 @@ export function useActivityWorkspace({
         } catch {
             toast.error("เกิดข้อผิดพลาด");
         } finally {
-            setConfirmingComplete(false);
+            if (!navigated) {
+                worksheetLock.current = false;
+                setConfirmingComplete(false);
+            }
         }
     };
 
     const handleFileSelect = (progressId: string): void => {
-        if (uploading) return;
+        if (worksheetLock.current) return;
 
         const input = document.createElement("input");
         input.type = "file";
         input.accept = IMAGE_FILE_INPUT_ACCEPT;
         input.onchange = (e) => {
             const file = (e.target as HTMLInputElement).files?.[0];
-            if (file) {
+            if (file && !worksheetLock.current && mounted.current) {
                 setPendingUpload(null);
                 handleUpload(progressId, file);
             }
@@ -222,22 +242,29 @@ export function useActivityWorkspace({
         input.click();
     };
 
-    const handleDeleteUpload = async (uploadId: string): Promise<void> => {
+    const handleDeleteUpload = async (uploadId: string): Promise<string | null> => {
+        if (worksheetLock.current) return "กรุณารอให้การทำรายการเสร็จสิ้น";
+        worksheetLock.current = true;
         try {
             const result = await deleteWorksheetUpload(uploadId);
             if (result.success) {
                 toast.success(result.message);
                 router.refresh();
-            } else {
-                toast.error(result.message);
+                return null;
             }
+            toast.error(result.message);
+            return result.message;
         } catch {
             toast.error("เกิดข้อผิดพลาดในการลบไฟล์");
+            return "เกิดข้อผิดพลาดในการลบไฟล์";
+        } finally {
+            worksheetLock.current = false;
         }
     };
 
     const handleSaveNotes = async (): Promise<void> => {
-        if (!currentProgress || savingNotes) return;
+        if (!currentProgress || notesLock.current) return;
+        notesLock.current = true;
 
         setSavingNotes(true);
         try {
@@ -255,6 +282,7 @@ export function useActivityWorkspace({
         } catch {
             toast.error("เกิดข้อผิดพลาดในการบันทึก");
         } finally {
+            notesLock.current = false;
             setSavingNotes(false);
         }
     };
@@ -268,6 +296,7 @@ export function useActivityWorkspace({
         teacherNotes,
         setTeacherNotes,
         savingNotes,
+        confirmingComplete,
 
         // Computed values
         config,

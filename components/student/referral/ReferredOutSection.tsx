@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRightLeft, Undo2, Loader2 } from "lucide-react";
 import { revokeStudentReferral } from "@/lib/actions/referral.actions";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ interface ReferredOutSectionProps {
 }
 
 export function ReferredOutSection({ students }: ReferredOutSectionProps) {
+    const revokeLock = useRef(false);
     const [revokingId, setRevokingId] = useState<string | null>(null);
     const router = useRouter();
 
@@ -21,6 +22,8 @@ export function ReferredOutSection({ students }: ReferredOutSectionProps) {
     }
 
     const handleRevoke = async (referralId: string): Promise<void> => {
+        if (revokeLock.current) return;
+        revokeLock.current = true;
         setRevokingId(referralId);
         try {
             const result = await revokeStudentReferral({ referralId });
@@ -33,6 +36,7 @@ export function ReferredOutSection({ students }: ReferredOutSectionProps) {
         } catch {
             toast.error("เกิดข้อผิดพลาดในการเรียกคืน");
         } finally {
+            revokeLock.current = false;
             setRevokingId(null);
         }
     };
@@ -89,7 +93,7 @@ export function ReferredOutSection({ students }: ReferredOutSectionProps) {
                         <Button
                             type="button"
                             onClick={() => handleRevoke(student.referralId)}
-                            disabled={revokingId === student.referralId}
+                            disabled={revokingId !== null}
                             variant="secondary"
                             size="sm"
                             className="shrink-0 rounded-full max-lg:ml-auto max-lg:min-h-11 px-3.5 py-1.5 text-xs text-violet-600 border-violet-200 hover:bg-violet-100"
