@@ -36,6 +36,7 @@ export function Navbar({
     const accountMenuRef = useRef<HTMLDivElement>(null);
     const accountMenuButtonRef = useRef<HTMLButtonElement>(null);
     const desktopLinksRef = useRef<HTMLDivElement>(null);
+    const mobileNavRef = useRef<HTMLElement>(null);
 
     const navLinks = primaryNavLinks.filter(
         (link) => !link.requiresStudents || hasStudents,
@@ -44,6 +45,23 @@ export function Navbar({
     const NavigationContextIcon = navigationContext?.icon;
     const isActive = (link: NavigationLink): boolean =>
         matchesPath(pathname, link.href);
+
+    useEffect(() => {
+        const nav = mobileNavRef.current;
+        if (!nav || typeof ResizeObserver === "undefined") return;
+
+        const rootStyle = document.documentElement.style;
+        const updateInset = (): void => {
+            rootStyle.setProperty("--mobile-nav-measured-height", `${nav.getBoundingClientRect().height}px`);
+        };
+        const observer = new ResizeObserver(updateInset);
+        observer.observe(nav, { box: "border-box" });
+        updateInset();
+        return () => {
+            observer.disconnect();
+            rootStyle.removeProperty("--mobile-nav-measured-height");
+        };
+    }, [route.mode]);
 
     useEffect(() => {
         const desktopLinks = desktopLinksRef.current;
@@ -214,14 +232,14 @@ export function Navbar({
                 </p>
             )}
             {route.mode === "root" && (
-                <nav aria-label="เมนูนำทางด้านล่าง" className="mobile-bottom-nav flex items-stretch lg:hidden">
+                <nav ref={mobileNavRef} aria-label="เมนูนำทางด้านล่าง" className="mobile-bottom-nav flex items-stretch lg:hidden">
                     {navLinks.map((link) => (
                         <Link
                             key={link.href}
                             href={link.href}
                             prefetch={false}
                             aria-current={isActive(link) ? "page" : undefined}
-                            className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-0.5 pt-1.5 pb-1 text-center text-[0.8125rem] leading-4 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 ${
+                            className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-0.5 pt-1.5 pb-1 text-center text-[0.8125rem] leading-[1.25] [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 ${
                                 isActive(link)
                                     ? "bg-emerald-100 font-bold text-emerald-900"
                                     : "font-medium text-emerald-800 hover:bg-emerald-50"

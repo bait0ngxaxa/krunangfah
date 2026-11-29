@@ -162,6 +162,7 @@ export function StudentProfileEditModal({
 
     return createPortal(
         <div
+            data-mobile-shell-overlay
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-4"
             onClick={handleClose}
         >

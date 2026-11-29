@@ -52,14 +52,14 @@ nav.protected-shell-header {
 @variant max-lg {
     html:has(.protected-shell) {
         --mobile-navbar-height: 64px;
-        --mobile-nav-height: 4.75rem;
+        --mobile-nav-min-height: calc(4.75rem + env(safe-area-inset-bottom, 0px));
         --shell-top-inset: calc(var(--mobile-navbar-height) + env(safe-area-inset-top, 0px));
         --shell-bottom-inset: env(safe-area-inset-bottom, 0px);
         scroll-padding-top: var(--shell-top-inset);
         scroll-padding-bottom: var(--shell-bottom-inset);
 
         &:has(.protected-shell > .mobile-bottom-nav) {
-            --shell-bottom-inset: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px));
+            --shell-bottom-inset: max(var(--mobile-nav-min-height), var(--mobile-nav-measured-height, 0px));
         }
     }
 
@@ -88,7 +88,7 @@ nav.protected-shell-header {
         position: fixed;
         inset: auto 0 0;
         z-index: 30;
-        height: var(--shell-bottom-inset);
+        min-height: var(--mobile-nav-min-height);
         padding: 0.25rem max(0.25rem, env(safe-area-inset-right, 0px))
             calc(0.25rem + env(safe-area-inset-bottom, 0px))
             max(0.25rem, env(safe-area-inset-left, 0px));
@@ -97,13 +97,21 @@ nav.protected-shell-header {
     }
 
     /* A modal can live inside an existing page stacking context, such as import. */
-    .protected-shell > main:has([aria-modal="true"], dialog:modal) {
+    .protected-shell > main:has(
+        :is([aria-modal="true"], [data-mobile-shell-overlay], dialog:modal):not(
+            [hidden], [aria-hidden="true"], [hidden] *, [aria-hidden="true"] *
+        )
+    ) {
         position: relative;
         z-index: 50;
     }
 
     /* Some dialogs render in a portal under body. */
-    body:has([aria-modal="true"], dialog:modal)
+    body:has(
+        :is([aria-modal="true"], [data-mobile-shell-overlay], dialog:modal):not(
+            [hidden], [aria-hidden="true"], [hidden] *, [aria-hidden="true"] *
+        )
+    )
         .protected-shell > :is(.protected-shell-header, .mobile-bottom-nav) {
         visibility: hidden;
     }

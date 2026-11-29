@@ -55,6 +55,38 @@ describe("Navbar responsive navigation", () => {
         navigation.hasStudents.mockReset();
     });
 
+    it("updates the reserved height as the bottom navigation resizes and clears it on detail routes", () => {
+        navigation.pathname = "/dashboard";
+        const getBounds = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
+            .mockReturnValue(new DOMRect(0, 0, 320, 76));
+        let resize: (() => void) | undefined;
+        const disconnect = vi.fn();
+        vi.stubGlobal("ResizeObserver", class {
+            constructor(callback: () => void) { resize = callback; }
+            observe = vi.fn();
+            disconnect = disconnect;
+        });
+
+        const property = "--mobile-nav-measured-height";
+        const style = document.documentElement.style;
+        try {
+            const { rerender } = render(<Navbar hasStudents />);
+            expect(style.getPropertyValue(property)).toBe("76px");
+            getBounds.mockReturnValue(new DOMRect(0, 0, 320, 140));
+            resize?.();
+            expect(style.getPropertyValue(property)).toBe("140px");
+
+            navigation.pathname = "/students/student-1";
+            rerender(<Navbar hasStudents />);
+            expect(disconnect).toHaveBeenCalledOnce();
+            expect(style.getPropertyValue(property)).toBe("");
+        } finally {
+            cleanup();
+            getBounds.mockRestore();
+            vi.unstubAllGlobals();
+        }
+    });
+
     it.each([
         [{ status: "success", data: true }, ["หน้าหลัก", "นักเรียนของฉัน", "สรุปข้อมูล", "ตั้งค่าบัญชี"], false],
         [{ status: "empty", data: false }, ["หน้าหลัก", "ตั้งค่าบัญชี"], false],
