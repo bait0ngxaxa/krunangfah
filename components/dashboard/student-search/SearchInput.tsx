@@ -22,11 +22,9 @@ export function SearchInput({
 
     return (
         <div className="mb-5">
-            {canSearchNationalId && (
-                <label htmlFor={inputId} className="mb-2 block break-words text-sm text-gray-600 lg:sr-only">
-                    {placeholder}
-                </label>
-            )}
+            <label htmlFor={inputId} className="mb-2 block break-words text-sm text-gray-600 lg:sr-only">
+                {placeholder}
+            </label>
             <div className="group relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
                     <Search
@@ -40,11 +38,10 @@ export function SearchInput({
                     type="text"
                     value={query}
                     onChange={(e) => onQueryChange(e.target.value)}
-                    aria-label={canSearchNationalId ? undefined : placeholder}
                     placeholder={placeholder}
                     maxLength={100}
                     autoComplete="off"
-                    className={`min-h-12 w-full min-w-0 rounded-xl border border-emerald-100 bg-white/60 py-3.5 pl-12 pr-14 text-base lg:text-sm text-gray-800 shadow-sm outline-none transition-base hover:border-emerald-200 hover:shadow-md focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200 placeholder:text-gray-500 ${canSearchNationalId ? "max-lg:placeholder:text-transparent!" : ""}`}
+                    className="min-h-12 w-full min-w-0 rounded-xl border border-emerald-100 bg-white/60 py-3.5 pl-12 pr-14 text-base lg:text-sm text-gray-800 shadow-sm outline-none transition-base hover:border-emerald-200 hover:shadow-md focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200 placeholder:text-gray-500 max-lg:placeholder:text-transparent!"
                 />
                 {isSearching ? (
                     <div

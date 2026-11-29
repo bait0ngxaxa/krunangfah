@@ -7,6 +7,7 @@ import { SWRConfig } from "swr";
 import { afterEach, expect, it, vi } from "vitest";
 import { DashboardActionList } from "@/components/dashboard/DashboardActionList";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { StudentResultItem } from "@/components/dashboard/student-search/StudentResultItem";
 import { StudentSearch } from "@/components/dashboard/student-search/StudentSearch";
 import { PageBanner } from "@/components/ui/PageBanner";
 
@@ -83,6 +84,9 @@ it.each([
         name: userRole === "system_admin" ? /เลขบัตรประชาชน/ : "พิมพ์ชื่อ, นามสกุล หรือรหัสนักเรียน...",
     });
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
+    expect(screen.getByText(userRole === "system_admin"
+        ? "พิมพ์ชื่อ, นามสกุล, รหัสนักเรียน หรือเลขบัตรประชาชน..."
+        : "พิมพ์ชื่อ, นามสกุล หรือรหัสนักเรียน...").tagName).toBe("LABEL");
     const lastLink = links[links.length - 1];
     expect(lastLink.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
@@ -121,6 +125,40 @@ it("keeps the shared banner's default back link and allows an opt-in dashboard i
     const illustration = screen.getByRole("img", { name: "Banner Illustration" });
     expect(illustration.getAttribute("src")).toContain("dashboard%2Fmain.webp");
     expect(illustration.getAttribute("sizes")).toBe("208px");
+});
+
+it.each([
+    ["red", "เสี่ยงสูงมาก", "🔴"],
+    ["orange", "เสี่ยงสูง", "🟠"],
+    ["yellow", "เสี่ยงปานกลาง", "🟡"],
+    ["green", "เสี่ยงต่ำ", "🟢"],
+    ["blue", "ปกติ", "🔵"],
+    [null, null, null],
+] as const)("preserves the public result row for %s", async (level, label, emoji) => {
+    const onClick = vi.fn();
+    const student = {
+        id: "synthetic-student",
+        firstName: "นักเรียนสังเคราะห์ชื่อยาวสำหรับทดสอบ",
+        lastName: "นามสกุลตัวอย่าง",
+        class: "ม.1/1",
+        studentId: "MOB-01",
+        nationalId: "XXXXXXXXXX123",
+        school: { name: "โรงเรียนตัวอย่างเพื่อทดสอบการตัดบรรทัดภาษาไทย" },
+        phqResults: level ? [{ riskLevel: level, totalScore: 0 }] : [],
+    };
+    render(<StudentResultItem student={student} onClick={onClick} canViewNationalId />);
+    const row = screen.getByRole("button", { name: /นักเรียนสังเคราะห์ชื่อยาวสำหรับทดสอบ/ });
+    expect(within(row).getByText(student.school.name)).toBeTruthy();
+    expect(within(row).getByText("เลขบัตร XXXXXXXXXX123")).toBeTruthy();
+    expect(within(row).getByText("#MOB-01")).toBeTruthy();
+    if (label && emoji) {
+        expect(within(row).getByText(label)).toBeTruthy();
+        expect(within(row).getByText(emoji)).toBeTruthy();
+    } else {
+        expect(within(row).queryByText(/^(เสี่ยงสูงมาก|เสี่ยงสูง|เสี่ยงปานกลาง|เสี่ยงต่ำ|ปกติ)$/)).toBeNull();
+    }
+    await userEvent.setup().click(row);
+    expect(onClick).toHaveBeenCalledExactlyOnceWith(student.id);
 });
 
 it("keeps one live search through loading, results, navigation, and clearing", async () => {

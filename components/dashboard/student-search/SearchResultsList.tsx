@@ -1,26 +1,48 @@
-import type { CSSProperties, ReactElement, RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { AlertTriangle } from "lucide-react";
-import { MAX_LIST_HEIGHT } from "./constants";
+import { MAX_LIST_HEIGHT, MAX_VISIBLE_RESULTS } from "./constants";
 import { StudentResultItem } from "./StudentResultItem";
 import type { Student } from "./types";
 
 interface SearchResultsListProps {
     results: Student[];
-    scrollRef: RefObject<HTMLDivElement | null>;
-    isScrollable: boolean;
-    showFade: boolean;
     onStudentClick: (id: string) => void;
     canViewNationalId?: boolean;
 }
 
 export function SearchResultsList({
     results,
-    scrollRef,
-    isScrollable,
-    showFade,
     onStudentClick,
     canViewNationalId = false,
 }: SearchResultsListProps): ReactElement | null {
+    const panelRef = useRef<HTMLDivElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+    const [showFade, setShowFade] = useState(false);
+    const isScrollable = results.length > MAX_VISIBLE_RESULTS;
+
+    useEffect(() => {
+        const panel = panelRef.current;
+        const list = listRef.current;
+        if (!isScrollable || !panel || !list) return;
+
+        const updateFade = (): void => {
+            setShowFade(panel.scrollHeight - panel.clientHeight - panel.scrollTop > 8);
+        };
+        const frame = requestAnimationFrame(updateFade);
+        panel.addEventListener("scroll", updateFade, { passive: true });
+
+        // The list can grow while the bounded panel keeps the same size.
+        const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updateFade);
+        observer?.observe(panel);
+        observer?.observe(list);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            observer?.disconnect();
+            panel.removeEventListener("scroll", updateFade);
+        };
+    }, [isScrollable]);
+
     if (results.length === 0) return null;
 
     return (
@@ -62,7 +84,7 @@ export function SearchResultsList({
             <div className="bg-white/60 rounded-2xl border border-emerald-100/60 ring-1 ring-emerald-50 overflow-hidden shadow-sm">
                 <div className="relative">
                     <div
-                        ref={scrollRef}
+                        ref={panelRef}
                         className={isScrollable ? "lg:max-h-(--search-results-height) lg:overflow-y-auto" : undefined}
                         style={
                             isScrollable
@@ -71,6 +93,7 @@ export function SearchResultsList({
                         }
                     >
                         <div
+                            ref={listRef}
                             className="divide-y divide-gray-100/80"
                             role="list"
                         >
