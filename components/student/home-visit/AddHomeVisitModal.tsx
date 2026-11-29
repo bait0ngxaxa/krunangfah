@@ -80,7 +80,7 @@ export function AddHomeVisitModal({
                 setError(result.message || "เกิดข้อผิดพลาด");
             }
         } catch {
-            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
         } finally {
             if (!created) submitLock.current = false;
             setIsSubmitting(false);

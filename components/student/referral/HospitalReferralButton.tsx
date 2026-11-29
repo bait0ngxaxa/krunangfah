@@ -27,7 +27,10 @@ export function HospitalReferralButton({
                 variant="danger"
                 size="lg"
                 className="active:scale-95"
-                onClick={() => setIsOpen(true)}
+                onClick={(event) => {
+                    event.currentTarget.focus();
+                    setIsOpen(true);
+                }}
             >
                 <Hospital className="h-5 w-5" aria-hidden="true" />
                 ส่งต่อโรงพยาบาล

@@ -1,6 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactElement } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactElement } from "react";
+
+const openDialogs: HTMLDialogElement[] = [];
 
 type CareDialogProps = Pick<
     ComponentPropsWithoutRef<"dialog">,
@@ -20,13 +22,30 @@ export function CareDialog({
 }: CareDialogProps): ReactElement {
     const dialog = useRef<HTMLDialogElement>(null);
     const backdropPointerDown = useRef(false);
+    const dismissFromKeyboard = useEffectEvent(() => {
+        if (dismissOnEscape) onDismiss();
+    });
 
     useLayoutEffect(() => {
         const element = dialog.current;
         if (!element) return;
         const parent = element.parentElement?.closest<HTMLDialogElement>("dialog:modal");
+        // A second native close request can be non-cancelable without user activation.
+        // Handle Escape before that default action, including when disabled fields lose focus.
+        element.setAttribute("closedby", "none");
         element.showModal();
+        openDialogs.push(element);
+        const owner = element.ownerDocument;
+        const handleEscape = (event: KeyboardEvent): void => {
+            if (event.key !== "Escape" || event.isComposing || openDialogs.at(-1) !== element) return;
+            event.preventDefault();
+            event.stopPropagation();
+            dismissFromKeyboard();
+        };
+        owner.addEventListener("keydown", handleEscape, true);
         return () => {
+            owner.removeEventListener("keydown", handleEscape, true);
+            openDialogs.splice(openDialogs.indexOf(element), 1);
             element.close();
             if (parent) {
                 queueMicrotask(() => {

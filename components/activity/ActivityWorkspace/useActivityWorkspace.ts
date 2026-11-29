@@ -133,6 +133,7 @@ export function useActivityWorkspace({
         setUploading(progressId);
         try {
             const processedFile = await compressImage(file);
+            if (!mounted.current) return;
 
             const formData = new FormData();
             formData.append("file", processedFile);
@@ -150,6 +151,7 @@ export function useActivityWorkspace({
                 },
             );
 
+            if (!mounted.current) return;
             if (result.success) {
                 setPendingUpload(null);
                 toast.success("อัปโหลดใบงานสำเร็จ");
@@ -162,6 +164,7 @@ export function useActivityWorkspace({
                 if (result.refreshRequired) router.refresh();
             }
         } catch (error) {
+            if (!mounted.current) return;
             setPendingUpload({ progressId, file, requestId });
             toast.error(getErrorMessage(error));
         } finally {
@@ -273,6 +276,7 @@ export function useActivityWorkspace({
                 teacherNotes,
             );
 
+            if (!mounted.current) return;
             if (result.success) {
                 toast.success("บันทึกโน๊ตสำเร็จ");
                 router.refresh();

@@ -69,7 +69,7 @@ export function AddCounselingModal({
                 setError(result.message || "เกิดข้อผิดพลาด");
             }
         } catch (_err) {
-            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
         } finally {
             submitLock.current = false;
             setIsSubmitting(false);

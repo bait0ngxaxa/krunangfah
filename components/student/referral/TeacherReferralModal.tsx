@@ -138,7 +138,7 @@ export function TeacherReferralModal({
                 setError(result.message);
             }
         } catch {
-            setError("เกิดข้อผิดพลาดในการส่งต่อนักเรียน");
+            setError("เกิดข้อผิดพลาดในการส่งต่อนักเรียน กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
         } finally {
             submitLock.current = false;
             setIsSubmitting(false);

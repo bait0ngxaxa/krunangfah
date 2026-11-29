@@ -96,6 +96,7 @@ export function HomeVisitPhotoUploader({
         try {
             // Compress before upload to cap payload size and improve UX.
             const compressed = await compressImage(file);
+            if (!fileInputRef.current?.isConnected) return;
 
             const formData = new FormData();
             formData.append("file", compressed);
@@ -115,6 +116,7 @@ export function HomeVisitPhotoUploader({
                 },
             );
 
+            if (!fileInputRef.current?.isConnected) return;
             if (result.success && result.photo) {
                 setPendingUpload(null);
                 if (!photos.some((photo) => photo.id === result.photo?.id)) {
@@ -138,6 +140,7 @@ export function HomeVisitPhotoUploader({
                 reportUploadError(result.message);
             }
         } catch (error) {
+            if (!fileInputRef.current?.isConnected) return;
             setPendingUpload({ file, requestId });
             reportUploadError(getErrorMessage(error));
         } finally {
@@ -178,6 +181,7 @@ export function HomeVisitPhotoUploader({
         setDeletingPhoto(true);
         try {
             const result = await deleteHomeVisitPhoto(deleteDialogPhotoId);
+            if (!fileInputRef.current?.isConnected) return;
             if (result.success) {
                 onPhotosChange(photos.filter((p) => p.id !== deleteDialogPhotoId));
                 toast.success("ลบรูปภาพสำเร็จ");

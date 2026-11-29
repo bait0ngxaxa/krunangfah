@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AddCounselingModal } from "@/components/student/counseling/AddCounselingModal";
 import { createCounselingSession } from "@/lib/actions/counseling.actions";
@@ -9,6 +9,19 @@ import { createHomeVisit } from "@/lib/actions/home-visit.actions";
 import { uploadHomeVisitPhoto } from "@/lib/actions/home-visit-photo.actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CareDialog } from "@/components/ui/CareDialog";
+import { TeacherReferralModal } from "@/components/student/referral/TeacherReferralModal";
+import { createStudentReferral, getTeachersForReferral } from "@/lib/actions/referral.actions";
+import { TeacherAssessmentForm } from "@/components/activity/TeacherAssessmentForm";
+import { submitTeacherAssessment } from "@/lib/actions/activity";
+
+const { push, toastError } = vi.hoisted(() => ({ push: vi.fn(), toastError: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn(), error: toastError } }));
+vi.mock("@/lib/actions/referral.actions", () => ({
+    createStudentReferral: vi.fn(),
+    getTeachersForReferral: vi.fn(),
+}));
+vi.mock("@/lib/actions/activity", () => ({ submitTeacherAssessment: vi.fn() }));
 
 vi.mock("@/lib/actions/counseling.actions", () => ({
     createCounselingSession: vi.fn(),
@@ -57,10 +70,14 @@ it("keeps the counseling dialog open while saving and preserves the draft after 
     expect(createCounselingSession).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "ปิดหน้าต่าง" }));
     fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(0);
     expect(rejectSave).toBeDefined();
     rejectSave?.(new Error("test failure"));
-    expect((await screen.findByRole("alert")).textContent).toContain("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+    const failure = await screen.findByRole("alert");
+    expect(failure.textContent).toContain("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+    expect(failure.textContent).toContain("กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
     expect((name as HTMLInputElement).value).toBe("ครูทดสอบ");
     fireEvent.click(screen.getByRole("button", { name: "ปิดหน้าต่าง" }));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -110,23 +127,65 @@ it("routes nested Escape to the confirmation and blocks cancellation while delet
     const closeForm = vi.fn();
     const cancelDelete = vi.fn();
     const confirmDelete = vi.fn();
-    const renderDialogs = (isLoading: boolean) => (
+    const renderDialogs = (isOpen: boolean, isLoading: boolean) => (
         <CareDialog aria-label="เพิ่มรูปภาพ" onDismiss={closeForm}>
             <ConfirmDialog
-                care isOpen={true} isLoading={isLoading}
+                care isOpen={isOpen} isLoading={isLoading}
                 title="ยืนยันการลบรูปภาพ" message="ต้องการลบรูปภาพนี้หรือไม่?"
                 onConfirm={confirmDelete} onCancel={cancelDelete}
             />
         </CareDialog>
     );
-    const { rerender } = render(renderDialogs(true));
+    const { rerender } = render(renderDialogs(false, false));
+    rerender(renderDialogs(true, true));
     const confirm = screen.getByRole("alertdialog", { name: "ยืนยันการลบรูปภาพ" });
     fireEvent(within(confirm).getByRole("button", { name: "ยกเลิก" }), new MouseEvent("click", { bubbles: true }));
     fireEvent(confirm, new Event("cancel", { cancelable: true, bubbles: true }));
     expect(cancelDelete).not.toHaveBeenCalled();
     expect(closeForm).not.toHaveBeenCalled();
-    rerender(renderDialogs(false));
-    fireEvent(confirm, new Event("cancel", { cancelable: true, bubbles: true }));
+    rerender(renderDialogs(true, false));
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(cancelDelete).toHaveBeenCalledTimes(1);
     expect(closeForm).not.toHaveBeenCalled();
+});
+
+it("offers a retry after a failed teacher query and submits the selected recipient once", async () => {
+    vi.mocked(getTeachersForReferral).mockRejectedValueOnce(new Error("network"));
+    vi.mocked(getTeachersForReferral).mockResolvedValue({
+        status: "success",
+        data: [{ userId: "recipient", name: "ครูทดสอบ", advisoryClass: "ม.1/1" }],
+    });
+    vi.mocked(createStudentReferral).mockResolvedValue({ success: true, message: "ส่งต่อสำเร็จ" });
+    const onSuccess = vi.fn();
+    render(<TeacherReferralModal studentId="student" studentName="นักเรียนทดสอบ" onClose={vi.fn()} onSuccess={onSuccess} />);
+    expect((await screen.findByRole("alert")).textContent).toContain("ไม่สามารถโหลดรายชื่อครูได้");
+    expect(screen.queryByText("ไม่พบครูในโรงเรียน")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+    fireEvent.click(await screen.findByRole("radio", { name: /ครูทดสอบ/ }));
+    const form = screen.getByRole("button", { name: "ส่งต่อ" }).closest("form");
+    if (!form) throw new Error("Referral form missing");
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(createStudentReferral).toHaveBeenCalledExactlyOnceWith({ studentId: "student", toTeacherUserId: "recipient" });
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+});
+
+it("preserves assessment inputs and stays on the form when the action rejects a save", async () => {
+    vi.mocked(submitTeacherAssessment).mockResolvedValue({ success: false, error: "ไม่สามารถบันทึกข้อมูลได้" });
+    render(
+        <TeacherAssessmentForm studentId="student" studentName="นักเรียนทดสอบ"
+            activityProgressId="progress" activityNumber={1} activityTitle="กิจกรรมทดสอบ" riskLevel="yellow" />,
+    );
+    const internal = screen.getByRole("textbox", { name: "ปัญหาภายใน" });
+    fireEvent.change(internal, { target: { value: "ข้อมูลภายในทดสอบ" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "ปัญหาภายนอก" }), { target: { value: "ข้อมูลภายนอกทดสอบ" } });
+    fireEvent.click(screen.getByRole("button", { name: "ปัญหาภายใน" }));
+    const save = screen.getByRole("button", { name: "บันทึกผลการประเมิน" });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("ไม่สามารถบันทึกข้อมูลได้"));
+    expect(submitTeacherAssessment).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
+    expect((internal as HTMLTextAreaElement).value).toBe("ข้อมูลภายในทดสอบ");
+    expect(screen.getByRole("button", { name: "ปัญหาภายใน" }).getAttribute("aria-pressed")).toBe("true");
 });
