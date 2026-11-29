@@ -86,10 +86,11 @@ interface StudentDetailPageProps {
     params: Promise<{ id: string }>;
     searchParams: Promise<{
         year?: string | string[];
-        round?: string;
-        class?: string;
-        school?: string;
+        round?: string | string[];
+        class?: string | string[];
+        school?: string | string[];
         list?: string | string[];
+        tab?: string | string[];
         phqPage?: string;
         counselingPage?: string;
         homeVisitPage?: string;

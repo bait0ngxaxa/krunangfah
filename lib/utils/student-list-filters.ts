@@ -64,7 +64,10 @@ function normalizeAssessmentRound(value: string | string[] | undefined): number 
 export function normalizeStudentsFilters(filters: StudentListSearchParams): NormalizedStudentFilters {
     const page = normalizePageParam(filters.page);
     const classFilter = normalizeOptionalParam(filters.class);
-    const risk = isRiskLevel(filters.risk) ? filters.risk : undefined;
+    const risk =
+        typeof filters.risk === "string" && isRiskLevel(filters.risk)
+            ? filters.risk
+            : undefined;
     const academicYearId = normalizeAcademicYearId(filters.year);
     // A selected term wins over `unscreened`, which is a default-view filter.
     const unscreened =

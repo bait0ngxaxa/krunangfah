@@ -1,14 +1,15 @@
 import { UNSCREENED_THIS_YEAR_PARAM } from "@/lib/constants/student-filters";
+import { buildStudentFilterUrl } from "./student-filter-url";
 import {
     normalizeStudentsFilters,
     STUDENT_LIST_KEYS,
-    type StudentListParam,
     type StudentListSearchParams,
 } from "./student-list-filters";
 
 const LIST_ROUTE = "/students";
 const LEGACY_KEYS = ["school", "class", "year", "round"] as const;
 const invalidText = /[\p{Cc}\uFFFD]/u;
+const listKeys: ReadonlySet<string> = new Set(STUDENT_LIST_KEYS);
 
 export interface StudentListLinkFilters {
     schoolId?: string;
@@ -72,34 +73,34 @@ type DetailReturnParams = Pick<StudentListSearchParams, (typeof LEGACY_KEYS)[num
     list?: string | string[];
 };
 
+function legacyValue(value: string | string[] | undefined): string | undefined {
+    return typeof value === "string" && !invalidText.test(value) ? value || undefined : undefined;
+}
+
 export function buildStudentListReturnHref(filters: DetailReturnParams): string {
     if (filters.list === undefined) {
-        const legacy = new URLSearchParams();
-        for (const key of LEGACY_KEYS) {
-            const value = filters[key];
-            if (typeof value !== "string" || !value || invalidText.test(value)) continue;
-            if (key === "round" && value !== "1" && value !== "2") continue;
-            legacy.set(key, value);
-        }
-        return listHref(legacy);
+        return buildStudentFilterUrl(LIST_ROUTE, {
+            school: legacyValue(filters.school),
+            class: legacyValue(filters.class),
+            year: legacyValue(filters.year),
+            round: filters.round === "1" || filters.round === "2" ? filters.round : undefined,
+        }, []);
     }
 
     if (typeof filters.list !== "string" || /%(?![\da-f]{2})/iu.test(filters.list)) {
         return LIST_ROUTE;
     }
     const snapshot = new URLSearchParams(filters.list);
-    const seen = new Set<StudentListParam>();
-    const raw: StudentListSearchParams = {};
-    for (const [name, value] of snapshot) {
-        const key = STUDENT_LIST_KEYS.find((allowed) => allowed === name);
-        if (key === undefined || seen.has(key) || invalidText.test(value)) {
+    const seen = new Set<string>();
+    for (const [key, value] of snapshot) {
+        if (!listKeys.has(key) || seen.has(key) || invalidText.test(value)) {
             return LIST_ROUTE;
         }
         seen.add(key);
-        raw[key] = value;
     }
 
-    const list = normalizeStudentsFilters(raw);
+    const list = normalizeStudentsFilters(Object.fromEntries(snapshot));
+    const hasRoundWithoutTerm = snapshot.has("round") && !list.academicYearId;
     return buildStudentListHref({
         schoolId: list.school,
         className: list.class,
@@ -108,5 +109,5 @@ export function buildStudentListReturnHref(filters: DetailReturnParams): string 
         academicYearId: list.academicYearId,
         assessmentRound: list.academicYearId ? list.assessmentRound : undefined,
         unscreened: list.unscreened,
-    }, list.page);
+    }, hasRoundWithoutTerm ? 1 : list.page);
 }

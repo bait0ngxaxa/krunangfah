@@ -27,5 +27,8 @@ describe("student list return URL", () => {
         expect(buildStudentListReturnHref({
             list: "page=02&risk=blue&year=cmaaaaa000000000000000001&unscreened=year",
         })).toBe("/students?risk=blue&year=cmaaaaa000000000000000001&page=2");
+        expect(buildStudentListReturnHref({
+            list: "round=2&page=3",
+        })).toBe("/students");
     });
 });

@@ -81,4 +81,20 @@ describe("RiskGroupSection", () => {
         expect(markup).toContain("รายชื่อกลุ่มนี้อยู่ในหน้าอื่น");
         expect(markup).toContain("ดูทั้งหมด 8 คน");
     });
+
+    it.each([
+        ["red", "หลักการพูดคุย"],
+        ["orange", "เข้าสู่ระบบใบงาน"],
+    ] as const)("keeps the %s help link separate and hides it in read-only mode", (level, label) => {
+        const group = (readOnly: boolean) => renderToStaticMarkup(
+            <RiskGroupSection level={level} students={[createStudent(1)]} totalCount={1} readOnly={readOnly} />,
+        );
+        const parse = (readOnly: boolean) => new DOMParser().parseFromString(group(readOnly), "text/html");
+        const [detail, help] = parse(false).querySelectorAll("a");
+        expect(detail.getAttribute("href")).toBe("/students/student-1");
+        expect(help.getAttribute("href")).toBe("/students/student-1/help");
+        expect(help.textContent).toBe(label);
+        expect(detail.contains(help)).toBe(false);
+        expect(parse(true).querySelectorAll("a")).toHaveLength(1);
+    });
 });
