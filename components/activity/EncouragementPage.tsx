@@ -135,22 +135,22 @@ export function EncouragementPage({
 
     return (
         <div
-            className={`min-h-screen ${config.bgLight} flex items-center justify-center px-4 py-12`}
+            className={`min-h-screen ${config.bgLight} flex items-center justify-center px-3 py-6 sm:px-4 sm:py-12`}
         >
             <div className="max-w-2xl mx-auto text-center w-full">
                 {/* Decorative icon */}
                 <div
-                    className={`mx-auto mb-10 flex h-28 w-28 items-center justify-center rounded-full ${config.bg} text-white shadow-sm`}
+                    className={`mx-auto mb-5 flex h-20 w-20 sm:mb-10 sm:h-28 sm:w-28 items-center justify-center rounded-full ${config.bg} text-white shadow-sm`}
                 >
                     <Heart className="w-14 h-14" aria-hidden="true" />
                 </div>
 
                 {/* Main Messages */}
-                <div className="space-y-6 mb-16 px-4">
+                <div className="mb-8 space-y-4 px-1 sm:mb-16 sm:space-y-6 sm:px-4">
                     {mainMessages.map((message, index) => (
                         <p
                             key={index}
-                            className={`text-2xl md:text-4xl font-bold text-gray-800 transition-base duration-1000 leading-normal ${
+                            className={`text-2xl md:text-4xl font-bold text-gray-800 transition-base duration-1000 motion-reduce:transition-none leading-normal ${
                                 visibleLines.includes(index)
                                     ? "opacity-100 translate-y-0 blur-0"
                                     : "opacity-0 translate-y-8 blur-sm"
@@ -163,7 +163,7 @@ export function EncouragementPage({
 
                 {/* Tips Section */}
                 <div
-                    className={`mx-4 mb-12 transform rounded-3xl border border-gray-200/80 bg-white/90 p-8 shadow-sm transition-base duration-1000 hover:scale-[1.02] md:p-10 ${
+                    className={`mx-1 mb-6 sm:mx-4 sm:mb-12 transform rounded-3xl border border-gray-200/80 bg-white/90 p-4 sm:p-8 shadow-sm transition-base duration-1000 motion-reduce:transition-none hover:scale-[1.02] md:p-10 ${
                         showTips
                             ? "opacity-100 translate-y-0"
                             : "opacity-0 translate-y-8"
@@ -192,7 +192,7 @@ export function EncouragementPage({
                         {tipMessages.map((message, index) => (
                             <div
                                 key={index}
-                                className={`flex gap-4 items-start transition-base duration-1000 ${
+                                className={`flex gap-4 items-start transition-base duration-1000 motion-reduce:transition-none ${
                                     visibleLines.includes(
                                         mainMessages.length + index,
                                     )

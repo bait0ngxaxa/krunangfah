@@ -16,6 +16,8 @@ import type { RiskLevel } from "@/lib/utils/phq-scoring";
 import { HelpPageHeader } from "@/components/student/help/HelpPageHeader";
 import { requireAuth } from "@/lib/auth/session";
 import {
+    readCareReturnContext,
+    type CareSearchParams,
     studentHelpRoute,
     studentHelpStartRoute,
     studentRoute,
@@ -27,7 +29,7 @@ import {
 
 interface PageProps {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ phqResultId?: string }>;
+    searchParams: Promise<CareSearchParams>;
 }
 
 export default async function ConversationGuidelinesPage({
@@ -35,12 +37,17 @@ export default async function ConversationGuidelinesPage({
     searchParams,
 }: PageProps) {
     const { id: studentId } = await params;
-    const { phqResultId } = await searchParams;
+    const raw = await searchParams;
+    const context = readCareReturnContext(raw);
+    const { phqResultId } = raw;
 
     // Conversation help flow is teacher-facing; system_admin is read-only.
     const session = await requireAuth();
+    if (Array.isArray(phqResultId)) {
+        redirect(studentRoute(studentId, context));
+    }
     if (session.user.role === "system_admin") {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const student = await getStudentDetail(studentId);
@@ -50,7 +57,7 @@ export default async function ConversationGuidelinesPage({
 
     const latestResult = student.phqResults[0];
     if (!latestResult) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const activePhqResult = getLatestPhqResult(student.phqResults);
@@ -63,15 +70,15 @@ export default async function ConversationGuidelinesPage({
         activePhqResult?.id !== undefined &&
         selectedPhqResult?.id !== undefined &&
         activePhqResult.id === selectedPhqResult.id
-            ? studentHelpStartRoute(studentId, phqResultId)
-            : studentHelpRoute(studentId);
+            ? studentHelpStartRoute(studentId, phqResultId, context)
+            : studentHelpRoute(studentId, context);
 
     const riskLevel = latestResult.riskLevel as RiskLevel;
     const config = getColorConfig(riskLevel);
     const studentName = `${student.firstName} ${student.lastName}`;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-6">
+        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-6">
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-10 right-10 w-64 h-64 bg-emerald-100 rounded-full glow-blob-k200 opacity-40" />
                 <div className="absolute bottom-10 left-10 w-64 h-64 bg-teal-100 rounded-full glow-blob-k200 opacity-40" />
@@ -81,6 +88,7 @@ export default async function ConversationGuidelinesPage({
             <div className="max-w-4xl mx-auto relative z-10">
                 <BackButton
                     href={backHref}
+                    prefetch={false}
                     label="กลับหน้าขั้นตอนการช่วยเหลือ"
                 />
 
@@ -136,6 +144,7 @@ export default async function ConversationGuidelinesPage({
 
                     <Link
                         href={backHref}
+                        prefetch={false}
                         className={`group flex w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r py-4 text-center text-lg font-bold text-white shadow-md transition-base hover:-translate-y-0.5 hover:shadow-lg ${config.gradient}`}
                     >
                         <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />

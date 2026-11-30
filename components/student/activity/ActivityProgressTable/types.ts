@@ -1,3 +1,4 @@
+import type { CareReturnContext } from "@/lib/constants/student-routes";
 // components/student/activity/ActivityProgressTable/types.ts
 
 import type { RiskLevel } from "@/lib/constants/risk-levels";
@@ -49,6 +50,7 @@ export interface ActivityProgressTableProps {
     phqResultId: string;
     riskLevel: RiskLevel;
     assessmentPeriod: AssessmentPeriod;
+    returnContext?: CareReturnContext;
     readOnly?: boolean;
     actionLockedMessage?: string;
 }

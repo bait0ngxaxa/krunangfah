@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
     endOfBangkokDay,
     generateAcademicYearData,
@@ -57,21 +58,36 @@ export function getUniqueAcademicYears<T extends AcademicYearFilterOption>(
     });
 }
 
+const ENTIRE_YEAR_PREFIX = "year:";
+const termIdSchema = z.string().cuid();
+
+function parseEntireAcademicYear(value: string): number | undefined {
+    const digits = value.slice(ENTIRE_YEAR_PREFIX.length);
+    const year = Number(digits);
+    return /^\d+$/.test(digits) && Number.isSafeInteger(year) ? year : undefined;
+}
+
+// Care routes can validate the URL shape before Student Detail checks record scope.
+export function normalizeStudentDetailYearSelection(
+    value: string | string[] | undefined,
+): string | undefined {
+    if (typeof value !== "string") return undefined;
+    if (value.startsWith(ENTIRE_YEAR_PREFIX)) {
+        const year = parseEntireAcademicYear(value);
+        return year === undefined ? undefined : `${ENTIRE_YEAR_PREFIX}${year}`;
+    }
+    return termIdSchema.safeParse(value).success ? value : undefined;
+}
+
 export function resolveAcademicTermScope(
     academicYears: readonly AcademicYearFilterOption[],
     selectedYearId?: string,
 ): AcademicTermScope {
     if (!selectedYearId) return { kind: "all" };
 
-    if (selectedYearId.startsWith("year:")) {
-        const yearValue = selectedYearId.slice("year:".length);
-        const year = Number(yearValue);
-        const isKnownYear = academicYears.some((item) => item.year === year);
-        if (
-            !/^\d+$/.test(yearValue) ||
-            !Number.isSafeInteger(year) ||
-            !isKnownYear
-        ) {
+    if (selectedYearId.startsWith(ENTIRE_YEAR_PREFIX)) {
+        const year = parseEntireAcademicYear(selectedYearId);
+        if (year === undefined || !academicYears.some((item) => item.year === year)) {
             return { kind: "invalid", value: selectedYearId };
         }
 

@@ -8,6 +8,8 @@ import { ActivityWorkspace } from "@/components/activity/ActivityWorkspace/Activ
 import { ActivitySequenceComplete } from "@/components/activity/ActivitySequenceComplete";
 import { requireAuth } from "@/lib/auth/session";
 import {
+    readCareReturnContext,
+    type CareSearchParams,
     studentHelpRoute,
     studentRoute,
 } from "@/lib/constants/student-routes";
@@ -25,7 +27,7 @@ import { QueryErrorState } from "@/components/ui/QueryErrorState";
 
 interface PageProps {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ phqResultId?: string }>;
+    searchParams: Promise<CareSearchParams>;
 }
 
 export default async function ActivityStartPage({
@@ -33,12 +35,17 @@ export default async function ActivityStartPage({
     searchParams,
 }: PageProps) {
     const { id: studentId } = await params;
-    const { phqResultId } = await searchParams;
+    const raw = await searchParams;
+    const context = readCareReturnContext(raw);
+    const { phqResultId } = raw;
 
     // Activity workspace is teacher-facing; system_admin is read-only.
     const session = await requireAuth();
+    if (Array.isArray(phqResultId)) {
+        redirect(studentRoute(studentId, context));
+    }
     if (session.user.role === "system_admin") {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const student = await getStudentDetail(studentId);
@@ -55,17 +62,17 @@ export default async function ActivityStartPage({
     );
 
     if (!latestResult) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     if (activePhqResult?.id !== latestResult.id) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     if (session.user.role === "class_teacher" && Boolean(student.referral)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     if (!canStudentPerformActions(student.status)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     // Round 2 is the terminal assessment and has no activity workflow.
@@ -74,14 +81,14 @@ export default async function ActivityStartPage({
             latestResult.assessmentRound,
         )
     ) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     const riskLevel = latestResult.riskLevel;
 
     // Activity flow exists only for orange/yellow/green.
     if (!["orange", "yellow", "green"].includes(riskLevel)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     let progressResult = await getActivityProgress(
@@ -101,7 +108,7 @@ export default async function ActivityStartPage({
         progressResult.status === "forbidden" ||
         progressResult.status === "not_found"
     ) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     // First access initializes sequence records for this PHQ result.
@@ -120,7 +127,7 @@ export default async function ActivityStartPage({
             progressResult.status === "forbidden" ||
             progressResult.status === "not_found"
         ) {
-            redirect(studentHelpRoute(studentId));
+            redirect(studentHelpRoute(studentId, context));
         }
     }
 
@@ -133,6 +140,7 @@ export default async function ActivityStartPage({
     if (activitySummary.isComplete) {
         return (
             <ActivitySequenceComplete
+                returnContext={context}
                 studentId={studentId}
                 studentName={`${student.firstName} ${student.lastName}`}
                 assessmentPeriodLabel={formatAcademicYear(
@@ -147,6 +155,7 @@ export default async function ActivityStartPage({
 
     return (
         <ActivityWorkspace
+            returnContext={context}
             studentId={studentId}
             studentName={`${student.firstName} ${student.lastName}`}
             riskLevel={riskLevel as "orange" | "yellow" | "green"}

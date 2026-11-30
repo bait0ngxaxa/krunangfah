@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ReactElement } from "react";
+import { readCareReturnContext, studentHelpRoute } from "@/lib/constants/student-routes";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import {
@@ -60,6 +61,7 @@ export function RiskGroupSection({
     currentAcademicYearId = null,
     flagNotScreenedThisTerm = false,
 }: RiskGroupSectionProps): ReactElement | null {
+    const returnContext = readCareReturnContext(Object.fromEntries(new URLSearchParams(studentDetailQuery)));
     const config = getRiskLevelConfig(level);
     const [showAllStudents, setShowAllStudents] = useState(false);
     const resolvedTotalCount = Math.max(totalCount, students.length);
@@ -155,7 +157,7 @@ export function RiskGroupSection({
 
                                 {!readOnly ? (
                                     <Link
-                                        href={`/students/${student.id}/help`}
+                                        href={studentHelpRoute(student.id, returnContext)}
                                         className={`inline-flex min-h-11 shrink-0 max-lg:self-end lg:min-h-9 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm transition-base duration-200 motion-safe:hover:-translate-y-px active:translate-y-0 sm:whitespace-nowrap ${config.btnBase} ${config.btnHover} hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300`}
                                     >
                                         <span className="min-w-0 break-words">

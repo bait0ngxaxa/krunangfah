@@ -1,5 +1,7 @@
 "use client";
 
+import type { CareReturnContext } from "@/lib/constants/student-routes";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,6 +28,8 @@ interface ConversationViewProps {
     riskLevel: RiskLevel;
     config: ColorTheme;
     phqResultId?: string;
+    guidanceResultId?: string;
+    returnContext?: CareReturnContext;
     initialReferralStatus?: boolean;
     initialHospitalName?: string;
     canRecordActions?: boolean;
@@ -85,7 +89,10 @@ function StepCard({
                     ) : (
                         <button
                             type="button"
-                            onClick={onClick}
+                            onClick={(event) => {
+                                event.currentTarget.focus();
+                                onClick?.();
+                            }}
                             className={buttonClasses}
                         >
                             {buttonLabel}
@@ -107,6 +114,8 @@ export function ConversationView({
     riskLevel,
     config,
     phqResultId,
+    guidanceResultId,
+    returnContext,
     initialReferralStatus,
     initialHospitalName,
     canRecordActions = true,
@@ -121,7 +130,7 @@ export function ConversationView({
         <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-8">
             <div className="max-w-4xl mx-auto relative z-10">
                 <BackButton
-                    href={studentRoute(studentId)}
+                    href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
@@ -146,7 +155,7 @@ export function ConversationView({
                                 <MessageCircle className={`w-5 h-5 ${config.textColor}`} aria-hidden="true" />
                             }
                             buttonLabel="หลักการพูดคุย"
-                            href={studentHelpConversationRoute(studentId)}
+                            href={studentHelpConversationRoute(studentId, guidanceResultId, returnContext)}
                             bgClass={config.bg}
                         />
 

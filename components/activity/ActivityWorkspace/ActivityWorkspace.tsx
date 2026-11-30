@@ -27,6 +27,7 @@ export function ActivityWorkspace({
     riskLevel,
     activityProgress,
     phqResultId,
+    returnContext,
 }: ActivityWorkspaceProps) {
     const {
         uploading,
@@ -36,6 +37,7 @@ export function ActivityWorkspace({
         teacherNotes,
         setTeacherNotes,
         savingNotes,
+        confirmingComplete,
         config,
         activityNumbers,
         activities,
@@ -52,6 +54,7 @@ export function ActivityWorkspace({
         riskLevel,
         activityProgress,
         phqResultId,
+        returnContext,
     });
 
     // Get download URLs for current activity
@@ -71,16 +74,17 @@ export function ActivityWorkspace({
                 onClose={() => setPreviewFile(null)}
             />
 
-            <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-8">
+            <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
                 <div className="max-w-4xl mx-auto relative z-10">
                     <WorkspaceHeader
                         studentId={studentId}
                         studentName={studentName}
+                        returnContext={returnContext}
                         activityTitle={currentActivity.title}
                         config={config}
                     />
 
-                    <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-8">
+                    <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-3 sm:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-8">
                         <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
                         <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-cyan-200/25 glow-blob-k162" />
                         {/* Action Buttons */}
@@ -90,6 +94,7 @@ export function ActivityWorkspace({
                             activityNumber={currentActivityNumber}
                             downloadUrls={downloadUrls}
                             phqResultId={phqResultId}
+                            returnContext={returnContext}
                         />
 
                         {/* Worksheets */}
@@ -118,7 +123,7 @@ export function ActivityWorkspace({
 
                         {/* Upload & Teacher Notes — side by side */}
                         {currentProgress ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                                 {/* Upload Section — preview, delete, confirm all in one */}
                                 <div className="order-2 md:order-1">
                                     <UploadSection
@@ -129,6 +134,7 @@ export function ActivityWorkspace({
                                         riskLevel={riskLevel}
                                         uploading={uploading}
                                         canRetryUpload={canRetryUpload}
+                                        confirmingComplete={confirmingComplete}
                                         onFileSelect={handleFileSelect}
                                         onRetryUpload={handleRetryUpload}
                                         onRemove={handleDeleteUpload}
@@ -161,6 +167,7 @@ export function ActivityWorkspace({
                                 href={studentHelpConversationRoute(
                                     studentId,
                                     phqResultId,
+                                    returnContext,
                                 )}
                                 className={`group flex w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r py-4 text-center text-lg font-bold text-white shadow-md transition-base hover:-translate-y-0.5 hover:shadow-lg ${config.gradient}`}
                             >

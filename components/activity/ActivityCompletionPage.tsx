@@ -90,29 +90,29 @@ export function ActivityCompletionPage({
 
     return (
         <div
-            className={`min-h-screen ${config.bgLight} flex items-center justify-center py-12 px-4`}
+            className={`min-h-screen ${config.bgLight} flex items-center justify-center px-3 py-6 sm:px-4 sm:py-12`}
         >
             <div className="max-w-2xl mx-auto text-center relative pointer-events-none">
                 {/* Thank You Section */}
                 <div
-                    className={`transition-base duration-1000 ease-out pointer-events-auto ${
+                    className={`transition-base duration-1000 motion-reduce:transition-none ease-out pointer-events-auto ${
                         thankYouVisible
                             ? "opacity-100 translate-y-0 scale-100"
                             : "opacity-0 translate-y-8 scale-95"
                     }`}
                 >
-                    <div className="relative inline-block mb-8 group">
+                    <div className="relative inline-block mb-4 sm:mb-8 group">
                         <div
-                            className={`w-32 h-32 ${config.bg} rounded-3xl rotate-6 flex items-center justify-center text-white mx-auto shadow-sm relative z-10 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-500`}
+                            className={`h-24 w-24 sm:h-32 sm:w-32 ${config.bg} rounded-3xl rotate-6 flex items-center justify-center text-white mx-auto shadow-sm relative z-10 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-500`}
                         >
                             <PartyPopper
-                                className="w-16 h-16 animate-bounce-slow"
+                                className="w-16 h-16 motion-safe:animate-bounce-slow"
                                 aria-hidden="true"
                             />
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-3xl p-8 border-2 border-gray-100 shadow-sm mb-8">
+                    <div className="bg-white rounded-3xl p-4 sm:p-8 border-2 border-gray-100 shadow-sm mb-8">
                         <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4 tracking-tight">
                             ขอบคุณที่ชวนเด็กทำ
                         </h1>
@@ -127,7 +127,7 @@ export function ActivityCompletionPage({
                 {/* Schedule Section - Only show if there's a next activity */}
                 {hasNextActivity && nextActivityName && (
                     <div
-                        className={`mt-8 bg-white rounded-3xl p-8 shadow-sm border-2 border-gray-100 pointer-events-auto hover:shadow-md transition-base duration-1000 ${
+                        className={`mt-8 bg-white rounded-3xl p-4 sm:p-8 shadow-sm border-2 border-gray-100 pointer-events-auto hover:shadow-md transition-base duration-1000 motion-reduce:transition-none ${
                             scheduleVisible
                                 ? "opacity-100 translate-y-0"
                                 : "opacity-0 translate-y-8"
@@ -162,13 +162,13 @@ export function ActivityCompletionPage({
                 {/* All activities completed message */}
                 {!hasNextActivity && (
                     <div
-                        className={`mt-8 bg-white rounded-3xl p-8 shadow-sm border-2 border-gray-100 pointer-events-auto transition-base duration-1000 ${
+                        className={`mt-8 bg-white rounded-3xl p-4 sm:p-8 shadow-sm border-2 border-gray-100 pointer-events-auto transition-base duration-1000 motion-reduce:transition-none ${
                             scheduleVisible
                                 ? "opacity-100 translate-y-0"
                                 : "opacity-0 translate-y-8"
                         }`}
                     >
-                        <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ${config.bgLight} animate-bounce`}>
+                        <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ${config.bgLight} motion-safe:animate-bounce`}>
                             <PartyPopper
                                 className={`h-8 w-8 ${config.textColor}`}
                                 aria-hidden="true"
@@ -208,7 +208,7 @@ export function ActivityCompletionPage({
 
                 {/* Student name */}
                 <p
-                    className={`mt-8 text-gray-500 font-medium transition-base duration-1000 ${
+                    className={`mt-8 text-gray-500 font-medium transition-base duration-1000 motion-reduce:transition-none ${
                         finalButtonVisible ? "opacity-100" : "opacity-0"
                     }`}
                 >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import {
     Calendar,
     User,
@@ -36,6 +36,10 @@ export function HomeVisitCard({
     readOnly = false,
     onDeleted,
 }: HomeVisitCardProps) {
+    const deleteLock = useRef(false);
+    const photoPending = useRef(false);
+    const [photosPending, setPhotosPending] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [photos, setPhotos] = useOptimistic(
         visit.photos,
@@ -46,7 +50,10 @@ export function HomeVisitCard({
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
 
-    const handleDeleteConfirm = async () => {
+    const handleDeleteConfirm = async (): Promise<void> => {
+        if (deleteLock.current || photoPending.current || readOnly) return;
+        deleteLock.current = true;
+        setDeleteError(null);
         setDeleting(true);
         try {
             const result = await deleteHomeVisit(visit.id);
@@ -56,10 +63,13 @@ export function HomeVisitCard({
                 onDeleted();
                 return;
             }
+            setDeleteError(result.message || "เกิดข้อผิดพลาด");
             toast.error(result.message || "เกิดข้อผิดพลาด");
         } catch {
+            setDeleteError("เกิดข้อผิดพลาด");
             toast.error("เกิดข้อผิดพลาด");
         } finally {
+            deleteLock.current = false;
             setDeleting(false);
         }
     };
@@ -72,7 +82,7 @@ export function HomeVisitCard({
     return (
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-base hover:shadow-md">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-gray-200 bg-slate-50/90 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-slate-50/90 px-3 py-3 lg:px-5">
                 <div className="flex items-center gap-3">
                     <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">
                         ครั้งที่ {visit.visitNumber}
@@ -88,23 +98,29 @@ export function HomeVisitCard({
                 {!readOnly && (
                     <div className="flex items-center gap-2">
                         <Button
-                            onClick={() =>
-                                setIsPhotoEditorOpen((current) => !current)
-                            }
+                            disabled={photosPending}
+                            onClick={() => {
+                                if (!photoPending.current) setIsPhotoEditorOpen((current) => !current);
+                            }}
                             variant="secondary"
                             size="sm"
-                            className="h-8 px-3"
+                            className="min-h-11 lg:min-h-0 lg:h-8 px-3"
                             title="เพิ่ม/จัดการรูปภาพ"
                         >
                             <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {isPhotoEditorOpen ? "ปิดรูปภาพ" : "เพิ่มรูปภาพ"}
                         </Button>
                         <Button
-                            onClick={() => setIsDeleteDialogOpen(true)}
-                            disabled={deleting}
+                            onClick={(event) => {
+                                if (photoPending.current || deleteLock.current) return;
+                                event.currentTarget.focus();
+                                setDeleteError(null);
+                                setIsDeleteDialogOpen(true);
+                            }}
+                            disabled={photosPending || deleting}
                             variant="danger"
                             size="sm"
-                            className="h-8 w-8 !p-0 rounded-lg bg-white"
+                            className="h-11 w-11 lg:h-8 lg:w-8 !p-0 rounded-lg bg-white"
                             title="ลบบันทึก"
                         >
                             <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -141,7 +157,10 @@ export function HomeVisitCard({
                                 role="button"
                                 tabIndex={0}
                                 aria-label={photo.fileName}
-                                onClick={() => setViewerIndex(index)}
+                                onClick={(event) => {
+                                    event.currentTarget.focus();
+                                    setViewerIndex(index);
+                                }}
                                 onKeyDown={(event) => {
                                     if (
                                         event.key === "Enter" ||
@@ -178,6 +197,10 @@ export function HomeVisitCard({
                             homeVisitId={visit.id}
                             photos={photos}
                             onPhotosChange={handlePhotosChange}
+                            onPendingChange={(pending) => {
+                                photoPending.current = pending;
+                                setPhotosPending(pending);
+                            }}
                         />
                     </div>
                 )}
@@ -205,14 +228,16 @@ export function HomeVisitCard({
             )}
 
             <ConfirmDialog
+                care
                 isOpen={isDeleteDialogOpen}
                 title="ยืนยันการลบบันทึก"
                 message="ต้องการลบบันทึกการเยี่ยมบ้านนี้หรือไม่? รูปภาพทั้งหมดจะถูกลบด้วย"
                 confirmLabel="ลบบันทึก"
                 cancelLabel="ยกเลิก"
                 isLoading={deleting}
+                error={deleteError}
                 onCancel={() => {
-                    if (!deleting) {
+                    if (!deleteLock.current) {
                         setIsDeleteDialogOpen(false);
                     }
                 }}

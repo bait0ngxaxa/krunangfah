@@ -8,6 +8,8 @@ import { getWorksheetActivityIndices } from "@/components/activity/ActivityWorks
 import { canGenerateActivitiesForAssessmentRound } from "@/lib/actions/activity/constants";
 import {
     studentHelpEncouragementRoute,
+    readCareReturnContext,
+    type CareSearchParams,
     studentHelpRoute,
     studentHelpStartRoute,
     studentRoute,
@@ -21,7 +23,7 @@ import { QueryErrorState } from "@/components/ui/QueryErrorState";
 
 interface PageProps {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ activity?: string; phqResultId?: string }>;
+    searchParams: Promise<CareSearchParams>;
 }
 
 function parseActivityNumber(activityValue?: string): number | null {
@@ -35,12 +37,17 @@ export default async function TeacherAssessmentPage({
     searchParams,
 }: PageProps) {
     const { id: studentId } = await params;
-    const { activity: activityParam, phqResultId } = await searchParams;
+    const raw = await searchParams;
+    const context = readCareReturnContext(raw);
+    const { activity: activityParam, phqResultId } = raw;
 
     // Assessment flow is teacher-facing; system_admin is read-only.
     const session = await requireAuth();
+    if (Array.isArray(phqResultId) || Array.isArray(activityParam)) {
+        redirect(studentRoute(studentId, context));
+    }
     if (session.user.role === "system_admin") {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const student = await getStudentDetail(studentId);
@@ -56,17 +63,17 @@ export default async function TeacherAssessmentPage({
     );
 
     if (!latestResult) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     if (activePhqResult?.id !== latestResult.id) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     if (session.user.role === "class_teacher" && Boolean(student.referral)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     if (!canStudentPerformActions(student.status)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     // Round 2 is the terminal assessment and has no activity workflow.
@@ -75,14 +82,14 @@ export default async function TeacherAssessmentPage({
             latestResult.assessmentRound,
         )
     ) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     const riskLevel = latestResult.riskLevel;
 
     // Assessment flow exists only for orange/yellow/green.
     if (!["orange", "yellow", "green"].includes(riskLevel)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     // Load progress for selected PHQ result.
@@ -103,7 +110,7 @@ export default async function TeacherAssessmentPage({
         progressResult.status === "not_found" ||
         progressResult.status === "empty"
     ) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     const activityProgress = progressResult.data;
 
@@ -113,7 +120,7 @@ export default async function TeacherAssessmentPage({
         riskLevel as "orange" | "yellow" | "green",
     );
     if (activityNumber && !allowedActivities.includes(activityNumber)) {
-        redirect(studentHelpStartRoute(studentId, phqResultId));
+        redirect(studentHelpStartRoute(studentId, phqResultId, context));
     }
     const currentProgress = activityNumber
         ? activityProgress.find((p) => p.activityNumber === activityNumber)
@@ -125,7 +132,7 @@ export default async function TeacherAssessmentPage({
           );
 
     if (!currentProgress) {
-        redirect(studentHelpStartRoute(studentId, phqResultId));
+        redirect(studentHelpStartRoute(studentId, phqResultId, context));
     }
 
     // Only activity 1 uses this form; later activities go directly to encouragement.
@@ -135,6 +142,7 @@ export default async function TeacherAssessmentPage({
                 studentId,
                 currentProgress.activityNumber,
                 { phqResultId },
+                context,
             ),
         );
     }
@@ -145,6 +153,7 @@ export default async function TeacherAssessmentPage({
 
     return (
         <TeacherAssessmentForm
+            returnContext={context}
             studentId={studentId}
             studentName={`${student.firstName} ${student.lastName}`}
             activityProgressId={currentProgress.id}

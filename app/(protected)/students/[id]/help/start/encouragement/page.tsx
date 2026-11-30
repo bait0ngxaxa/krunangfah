@@ -2,7 +2,7 @@ import { getStudentDetail } from "@/lib/actions/student/main";
 import { redirect, notFound } from "next/navigation";
 import { EncouragementPage } from "@/components/activity/EncouragementPage";
 import { requireAuth } from "@/lib/auth/session";
-import { studentHelpRoute, studentRoute } from "@/lib/constants/student-routes";
+import { readCareReturnContext, type CareSearchParams, studentHelpRoute, studentRoute } from "@/lib/constants/student-routes";
 import {
     getLatestPhqResult,
     getRequestedOrLatestPhqResult,
@@ -13,11 +13,7 @@ import { canGenerateActivitiesForAssessmentRound } from "@/lib/actions/activity/
 
 interface PageProps {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{
-        type?: string;
-        activity?: string;
-        phqResultId?: string;
-    }>;
+    searchParams: Promise<CareSearchParams>;
 }
 
 function parseActivityNumber(activityValue?: string): number {
@@ -30,16 +26,21 @@ export default async function EncouragementRoute({
     searchParams,
 }: PageProps) {
     const { id: studentId } = await params;
+    const raw = await searchParams;
+    const context = readCareReturnContext(raw);
     const {
         type: problemType,
         activity: activityParam,
         phqResultId,
-    } = await searchParams;
+    } = raw;
 
     // Encouragement flow is teacher-facing; system_admin is read-only.
     const session = await requireAuth();
+    if (Array.isArray(phqResultId) || Array.isArray(activityParam) || Array.isArray(problemType)) {
+        redirect(studentRoute(studentId, context));
+    }
     if (session.user.role === "system_admin") {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const student = await getStudentDetail(studentId);
@@ -55,17 +56,17 @@ export default async function EncouragementRoute({
     );
 
     if (!latestResult) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     if (activePhqResult?.id !== latestResult.id) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     if (session.user.role === "class_teacher" && Boolean(student.referral)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
     if (!canStudentPerformActions(student.status)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     if (
@@ -73,14 +74,14 @@ export default async function EncouragementRoute({
             latestResult.assessmentRound,
         )
     ) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const riskLevel = latestResult.riskLevel;
 
     // Encouragement step exists only for orange/yellow/green.
     if (!["orange", "yellow", "green"].includes(riskLevel)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     // Fallback to internal when query is missing/invalid.
@@ -93,7 +94,7 @@ export default async function EncouragementRoute({
         riskLevel as "orange" | "yellow" | "green",
     );
     if (!allowedActivities.includes(activityNumber)) {
-        redirect(studentHelpRoute(studentId));
+        redirect(studentHelpRoute(studentId, context));
     }
 
     // Include period label for completion summary card.

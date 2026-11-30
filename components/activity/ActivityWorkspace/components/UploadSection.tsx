@@ -7,7 +7,7 @@ import {
     X,
     ArrowRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { getUploadColors, getWorksheetNames } from "../constants";
 import type { ActivityProgressData, PreviewFile } from "../types";
@@ -18,9 +18,10 @@ interface UploadSectionProps {
     riskLevel: "orange" | "yellow" | "green";
     uploading: string | null;
     canRetryUpload: boolean;
+    confirmingComplete: boolean;
     onFileSelect: (progressId: string) => void;
     onRetryUpload: () => Promise<void>;
-    onRemove: (uploadId: string) => Promise<void>;
+    onRemove: (uploadId: string) => Promise<string | null>;
     onConfirmComplete: () => Promise<void>;
     onPreview: (file: PreviewFile) => void;
 }
@@ -35,6 +36,7 @@ export function UploadSection({
     riskLevel,
     uploading,
     canRetryUpload,
+    confirmingComplete,
     onFileSelect,
     onRetryUpload,
     onRemove,
@@ -44,6 +46,8 @@ export function UploadSection({
     const [deleteDialogUploadId, setDeleteDialogUploadId] = useState<
         string | null
     >(null);
+    const removeLock = useRef(false);
+    const [removeError, setRemoveError] = useState<string | null>(null);
     const [removing, setRemoving] = useState(false);
 
     const requiredCount = currentActivityNumber === 5 ? 1 : 2;
@@ -66,15 +70,19 @@ export function UploadSection({
     const nextWorksheetName = worksheetNames[nextSlot - 1];
 
     const handleDeleteConfirm = async (): Promise<void> => {
-        if (!deleteDialogUploadId) {
+        if (!deleteDialogUploadId || removeLock.current || uploading || confirmingComplete) {
             return;
         }
 
+        removeLock.current = true;
+        setRemoveError(null);
         setRemoving(true);
         try {
-            await onRemove(deleteDialogUploadId);
-            setDeleteDialogUploadId(null);
+            const message = await onRemove(deleteDialogUploadId);
+            if (message) setRemoveError(message);
+            else setDeleteDialogUploadId(null);
         } finally {
+            removeLock.current = false;
             setRemoving(false);
         }
     };
@@ -82,7 +90,7 @@ export function UploadSection({
     return (
         <>
             <div
-                className={`h-full flex flex-col rounded-2xl border ${uploadColors.border} ${uploadColors.bgLight} p-5 shadow-sm transition-shadow hover:shadow-md`}
+                className={`h-full min-w-0 flex flex-col rounded-2xl border ${uploadColors.border} ${uploadColors.bgLight} p-3 sm:p-5 shadow-sm transition-shadow hover:shadow-md`}
             >
                 <div className="flex items-center justify-between mb-4">
                     <h3
@@ -110,32 +118,36 @@ export function UploadSection({
                         {currentProgress.worksheetUploads.map((upload) => (
                             <div
                                 key={upload.id}
-                                className={`flex items-center justify-between bg-white p-3 rounded-xl border-2 ${uploadColors.itemBorder} hover:shadow-md transition-base group`}
+                                className={`flex max-sm:flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border-2 ${uploadColors.itemBorder} hover:shadow-md transition-base group`}
                             >
                                 <div className="flex items-center gap-3 overflow-hidden">
                                     <FileText className="w-6 h-6 text-gray-500" />
-                                    <span className="text-gray-700 font-bold truncate group-hover:text-gray-900 transition-colors">
+                                    <span className="text-gray-700 font-bold wrap-anywhere sm:truncate group-hover:text-gray-900 transition-colors">
                                         {upload.fileName}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
                                     <button
-                                        onClick={() =>
+                                        onClick={(event) => {
+                                            event.currentTarget.focus();
                                             onPreview({
                                                 url: upload.fileUrl,
                                                 name: upload.fileName,
-                                            })
-                                        }
-                                        className={`inline-flex items-center gap-2 px-4 py-2 ${uploadColors.button} text-white rounded-lg text-xs font-bold ${uploadColors.buttonHover} transition-base shadow-sm hover:shadow-md`}
+                                            });
+                                        }}
+                                        className={`inline-flex min-h-11 lg:min-h-0 items-center gap-2 px-4 py-2 ${uploadColors.button} text-white rounded-lg text-xs font-bold ${uploadColors.buttonHover} transition-base shadow-sm hover:shadow-md`}
                                     >
                                         <Eye className="w-4 h-4" />
                                         พรีวิว
                                     </button>
                                     <button
-                                        onClick={() =>
-                                            setDeleteDialogUploadId(upload.id)
-                                        }
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-red-500 transition-base hover:bg-red-200 hover:text-red-600"
+                                        disabled={Boolean(uploading) || confirmingComplete}
+                                        onClick={(event) => {
+                                            event.currentTarget.focus();
+                                            setRemoveError(null);
+                                            setDeleteDialogUploadId(upload.id);
+                                        }}
+                                        className="inline-flex h-11 w-11 lg:h-8 lg:w-8 items-center justify-center rounded-lg bg-red-100 text-red-500 transition-base hover:bg-red-200 hover:text-red-600"
                                         title="ลบไฟล์"
                                     >
                                         <X className="w-4 h-4" />
@@ -186,7 +198,7 @@ export function UploadSection({
                             <button
                                 onClick={onRetryUpload}
                                 disabled={uploading === currentProgress.id}
-                                className="mt-2 w-full rounded-xl border border-amber-300 bg-amber-50 py-2 text-sm font-bold text-amber-800 transition-base hover:bg-amber-100 disabled:opacity-50"
+                                className="mt-2 min-h-11 lg:min-h-0 w-full rounded-xl border border-amber-300 bg-amber-50 py-2 text-sm font-bold text-amber-800 transition-base hover:bg-amber-100 disabled:opacity-50"
                             >
                                 ลองอัปโหลดไฟล์เดิมอีกครั้ง
                             </button>
@@ -206,24 +218,30 @@ export function UploadSection({
                         </p>
                         <button
                             onClick={onConfirmComplete}
-                            className={`flex w-full items-center justify-center gap-2 rounded-xl ${uploadColors.button} px-6 py-3 text-lg font-bold text-white transition-base hover:-translate-y-0.5 ${uploadColors.buttonHover} hover:shadow-md`}
+                            disabled={confirmingComplete || Boolean(uploading)}
+                            className={`flex w-full items-center justify-center gap-2 rounded-xl ${uploadColors.button} px-6 py-3 text-lg font-bold text-white transition-base hover:-translate-y-0.5 ${uploadColors.buttonHover} hover:shadow-md disabled:opacity-60`}
                         >
-                            ยืนยันจบกิจกรรม
-                            <ArrowRight className="w-5 h-5" />
+                            {confirmingComplete ? (
+                                <><Loader2 className="w-5 h-5 motion-safe:animate-spin" /> กำลังบันทึก…</>
+                            ) : (
+                                <>ยืนยันจบกิจกรรม <ArrowRight className="w-5 h-5" /></>
+                            )}
                         </button>
                     </div>
                 )}
             </div>
 
             <ConfirmDialog
+                care
                 isOpen={deleteDialogUploadId !== null}
                 title="ยืนยันการลบไฟล์"
                 message="ต้องการลบไฟล์นี้เพื่ออัปโหลดใหม่หรือไม่?"
                 confirmLabel="ลบไฟล์"
                 cancelLabel="ยกเลิก"
                 isLoading={removing}
+                error={removeError}
                 onCancel={() => {
-                    if (!removing) {
+                    if (!removeLock.current) {
                         setDeleteDialogUploadId(null);
                     }
                 }}

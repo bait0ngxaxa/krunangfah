@@ -15,6 +15,7 @@ import { QueryErrorState } from "@/components/ui/QueryErrorState";
 export async function ActivityProgressTable({
     studentId,
     phqResultId,
+    returnContext,
     riskLevel,
     assessmentPeriod,
     readOnly = false,
@@ -86,6 +87,7 @@ export async function ActivityProgressTable({
             <ActivityProgressHeader
                 studentId={studentId}
                 phqResultId={phqResultId}
+                returnContext={returnContext}
                 riskLevel={riskLevel}
                 completedCount={activitySummary.completedCount}
                 totalCount={activityNumbers.length}

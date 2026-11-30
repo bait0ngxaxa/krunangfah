@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "./Button";
 
 interface QueryErrorStateProps {
-    requestId: string;
+    requestId?: string;
     title?: string;
     message?: string;
     onRetry?: () => void;
@@ -32,9 +32,11 @@ export function QueryErrorState({
                         <p className="mt-1 text-sm text-red-800">
                             {message}
                         </p>
-                        <p className="mt-2 break-all text-xs text-red-700">
-                            รหัสอ้างอิง: {requestId}
-                        </p>
+                        {requestId && (
+                            <p className="mt-2 break-all text-xs text-red-700">
+                                รหัสอ้างอิง: {requestId}
+                            </p>
+                        )}
                     </div>
                     <Button
                         type="button"

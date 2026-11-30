@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import { Camera, Loader2, X, ImageIcon } from "lucide-react";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
@@ -28,7 +28,7 @@ interface HomeVisitPhotoUploaderProps {
     photos: HomeVisitPhotoData[];
     onPhotosChange: (photos: HomeVisitPhotoData[]) => void;
     readOnly?: boolean;
-    onUploadingChange?: (isUploading: boolean) => void;
+    onPendingChange?: (isPending: boolean) => void;
 }
 
 const MAX_PHOTOS = 5;
@@ -50,8 +50,11 @@ export function HomeVisitPhotoUploader({
     photos,
     onPhotosChange,
     readOnly = false,
-    onUploadingChange,
-}: HomeVisitPhotoUploaderProps) {
+    onPendingChange,
+}: HomeVisitPhotoUploaderProps): ReactElement {
+    const mutationLock = useRef(false);
+    const [uploadFeedback, setUploadFeedback] = useState<{ message: string; error: boolean } | null>(null);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
     const [pendingUpload, setPendingUpload] =
         useState<PendingHomeVisitPhotoUpload | null>(null);
@@ -62,29 +65,38 @@ export function HomeVisitPhotoUploader({
     const [deletingPhoto, setDeletingPhoto] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        onUploadingChange?.(uploading);
-    }, [onUploadingChange, uploading]);
+    const setMutationPending = (pending: boolean): void => {
+        mutationLock.current = pending;
+        onPendingChange?.(pending);
+    };
+
+    const reportUploadError = (message: string): void => {
+        setUploadFeedback({ message, error: true });
+        toast.error(message);
+    };
 
     const uploadPhoto = async (
         file: File,
         requestId = crypto.randomUUID(),
     ): Promise<void> => {
-        if (uploading) {
+        if (mutationLock.current || readOnly || photos.length >= MAX_PHOTOS) {
             return;
         }
 
         if (file.size > MAX_IMAGE_UPLOAD_INPUT_SIZE) {
-            toast.error(
+            reportUploadError(
                 `ไฟล์ต้นฉบับใหญ่เกินไป (สูงสุด ${MAX_IMAGE_UPLOAD_INPUT_SIZE_MB}MB)`,
             );
             return;
         }
 
+        setMutationPending(true);
+        setUploadFeedback(null);
         setUploading(true);
         try {
             // Compress before upload to cap payload size and improve UX.
             const compressed = await compressImage(file);
+            if (!fileInputRef.current?.isConnected) return;
 
             const formData = new FormData();
             formData.append("file", compressed);
@@ -98,10 +110,13 @@ export function HomeVisitPhotoUploader({
                         "กำลังตรวจสอบสถานะการอัปโหลด",
                     ),
                 ({ attempt, maxAttempts }) => {
-                    toast.info(`กำลังลองอัปโหลดอีกครั้ง (${attempt}/${maxAttempts})`);
+                    const message = `กำลังลองอัปโหลดอีกครั้ง (${attempt}/${maxAttempts})`;
+                    setUploadFeedback({ message, error: false });
+                    toast.info(message);
                 },
             );
 
+            if (!fileInputRef.current?.isConnected) return;
             if (result.success && result.photo) {
                 setPendingUpload(null);
                 if (!photos.some((photo) => photo.id === result.photo?.id)) {
@@ -116,18 +131,21 @@ export function HomeVisitPhotoUploader({
                         },
                     ]);
                 }
+                setUploadFeedback({ message: "อัปโหลดรูปภาพสำเร็จ", error: false });
                 toast.success("อัปโหลดรูปภาพสำเร็จ");
             } else {
                 setPendingUpload(
                     result.retryable ? { file, requestId } : null,
                 );
-                toast.error(result.message);
+                reportUploadError(result.message);
             }
         } catch (error) {
+            if (!fileInputRef.current?.isConnected) return;
             setPendingUpload({ file, requestId });
-            toast.error(getErrorMessage(error));
+            reportUploadError(getErrorMessage(error));
         } finally {
             setUploading(false);
+            setMutationPending(false);
         }
     };
 
@@ -135,7 +153,7 @@ export function HomeVisitPhotoUploader({
         e: React.ChangeEvent<HTMLInputElement>,
     ): Promise<void> => {
         const file = e.target.files?.[0];
-        if (!file) return;
+        if (!file || mutationLock.current || readOnly || photos.length >= MAX_PHOTOS) return;
 
         // Reset value so selecting the same file triggers onChange again.
         if (fileInputRef.current) {
@@ -153,55 +171,75 @@ export function HomeVisitPhotoUploader({
         await uploadPhoto(pendingUpload.file, pendingUpload.requestId);
     };
 
-    const handleDeleteConfirm = async () => {
-        if (!deleteDialogPhotoId) {
+    const handleDeleteConfirm = async (): Promise<void> => {
+        if (!deleteDialogPhotoId || mutationLock.current || readOnly) {
             return;
         }
 
+        setMutationPending(true);
+        setDeleteError(null);
         setDeletingPhoto(true);
         try {
             const result = await deleteHomeVisitPhoto(deleteDialogPhotoId);
+            if (!fileInputRef.current?.isConnected) return;
             if (result.success) {
                 onPhotosChange(photos.filter((p) => p.id !== deleteDialogPhotoId));
                 toast.success("ลบรูปภาพสำเร็จ");
                 setDeleteDialogPhotoId(null);
             } else {
+                setDeleteError(result.message);
                 toast.error(result.message);
             }
+        } catch {
+            setDeleteError("เกิดข้อผิดพลาดในการลบรูปภาพ");
+            toast.error("เกิดข้อผิดพลาดในการลบรูปภาพ");
         } finally {
             setDeletingPhoto(false);
+            setMutationPending(false);
         }
     };
 
     return (
         <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">
+            <p className="block text-sm font-bold text-gray-700 mb-2">
                 รูปภาพ ({photos.length}/{MAX_PHOTOS})
-            </label>
+            </p>
 
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
                 {photos.map((photo, index) => (
                     <div
                         key={photo.id}
-                        className="relative aspect-square rounded-xl overflow-hidden border-2 border-emerald-200 group cursor-pointer"
-                        onClick={() => setViewerIndex(index)}
+                        className="relative aspect-square rounded-xl border-2 border-emerald-200 group"
                     >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={photo.fileUrl}
-                            alt={photo.fileName}
-                            className="w-full h-full object-cover"
-                        />
+                        <button
+                            type="button"
+                            className="block h-full w-full overflow-hidden rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                            onClick={(event) => {
+                                event.currentTarget.focus();
+                                setViewerIndex(index);
+                            }}
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={photo.fileUrl}
+                                alt={photo.fileName}
+                                className="w-full h-full object-cover"
+                            />
+                        </button>
                         {!readOnly && (
                             <Button
-                                onClick={(e) => {
-                                    e.stopPropagation();
+                                type="button"
+                                disabled={uploading || deletingPhoto}
+                                onClick={(event) => {
+                                    if (mutationLock.current) return;
+                                    event.currentTarget.focus();
+                                    setDeleteError(null);
                                     setDeleteDialogPhotoId(photo.id);
                                 }}
                                 aria-label="ลบรูปภาพ"
                                 variant="danger"
                                 size="sm"
-                                className="absolute top-1 right-1 h-6 w-6 p-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+                                className="absolute top-1 right-1 h-11 w-11 p-0 rounded-full lg:h-6 lg:w-6 lg:opacity-0 lg:focus-visible:opacity-100 lg:group-hover:opacity-100 transition-opacity shadow-md"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </Button>
@@ -212,8 +250,10 @@ export function HomeVisitPhotoUploader({
                 {!readOnly && photos.length < MAX_PHOTOS && (
                     <Button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploading}
+                        onClick={() => {
+                            if (!mutationLock.current) fileInputRef.current?.click();
+                        }}
+                        disabled={uploading || deletingPhoto}
                         variant="secondary"
                         size="md"
                         className="aspect-square h-auto border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-100/50 flex flex-col gap-1"
@@ -239,11 +279,18 @@ export function HomeVisitPhotoUploader({
                 )}
             </div>
 
+            {uploading && !uploadFeedback && <p role="status" className="mt-3 text-sm">กำลังอัปโหลดรูปภาพ</p>}
+            {uploadFeedback && (
+                <p role={uploadFeedback.error ? "alert" : "status"} className={`mt-3 text-sm wrap-anywhere ${uploadFeedback.error ? "text-red-700" : "text-emerald-800"}`}>
+                    {uploadFeedback.message}
+                </p>
+            )}
+
             {pendingUpload && (
                 <Button
                     type="button"
                     onClick={handleRetryUpload}
-                    disabled={uploading}
+                    disabled={uploading || deletingPhoto}
                     variant="secondary"
                     size="sm"
                     className="mt-3 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
@@ -269,14 +316,16 @@ export function HomeVisitPhotoUploader({
             )}
 
             <ConfirmDialog
+                care
                 isOpen={deleteDialogPhotoId !== null}
                 title="ยืนยันการลบรูปภาพ"
                 message="ต้องการลบรูปภาพนี้หรือไม่?"
                 confirmLabel="ลบรูปภาพ"
                 cancelLabel="ยกเลิก"
                 isLoading={deletingPhoto}
+                error={deleteError}
                 onCancel={() => {
-                    if (!deletingPhoto) {
+                    if (!mutationLock.current) {
                         setDeleteDialogPhotoId(null);
                     }
                 }}

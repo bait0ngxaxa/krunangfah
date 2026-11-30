@@ -5,7 +5,7 @@ import { getColorConfig, getActivities } from "@/lib/config/help-page-config";
 import { ConversationView } from "@/components/student/help/ConversationView";
 import { ActivityView } from "@/components/student/help/ActivityView";
 import { requireAuth } from "@/lib/auth/session";
-import { studentRoute } from "@/lib/constants/student-routes";
+import { readCareReturnContext, type CareSearchParams, studentRoute } from "@/lib/constants/student-routes";
 import {
     getLatestPhqResult,
     getRequestedOrLatestPhqResult,
@@ -16,7 +16,7 @@ import { canGenerateActivitiesForAssessmentRound } from "@/lib/actions/activity/
 
 interface PageProps {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ phqResultId?: string }>;
+    searchParams: Promise<CareSearchParams>;
 }
 
 export default async function StudentHelpPage({
@@ -24,12 +24,17 @@ export default async function StudentHelpPage({
     searchParams,
 }: PageProps) {
     const { id: studentId } = await params;
-    const { phqResultId } = await searchParams;
+    const raw = await searchParams;
+    const context = readCareReturnContext(raw);
+    const { phqResultId } = raw;
 
     // Help workflow is teacher-facing; system_admin stays on detail page.
     const session = await requireAuth();
+    if (Array.isArray(phqResultId)) {
+        redirect(studentRoute(studentId, context));
+    }
     if (session.user.role === "system_admin") {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const student = await getStudentDetail(studentId);
@@ -44,7 +49,7 @@ export default async function StudentHelpPage({
         phqResultId,
     );
     if (!selectedResult) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     if (
@@ -52,7 +57,7 @@ export default async function StudentHelpPage({
             selectedResult.assessmentRound,
         )
     ) {
-        redirect(studentRoute(studentId));
+        redirect(studentRoute(studentId, context));
     }
 
     const canManageActivities =
@@ -73,6 +78,8 @@ export default async function StudentHelpPage({
     if (riskLevel === "red" || riskLevel === "blue") {
         return (
             <ConversationView
+                returnContext={context}
+                guidanceResultId={phqResultId}
                 studentName={studentName}
                 studentId={studentId}
                 riskLevel={riskLevel}
@@ -96,6 +103,7 @@ export default async function StudentHelpPage({
 
     return (
         <ActivityView
+            returnContext={context}
             studentName={studentName}
             studentId={studentId}
             config={config}

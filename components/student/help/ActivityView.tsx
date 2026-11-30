@@ -1,3 +1,4 @@
+import type { CareReturnContext } from "@/lib/constants/student-routes";
 import Link from "next/link";
 import { AlertCircle, ClipboardCheck, FileText, Rocket, Target } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
@@ -15,6 +16,7 @@ interface ActivityViewProps {
     config: ColorTheme;
     activities: Activity[];
     phqResultId: string;
+    returnContext?: CareReturnContext;
     canStartActivities?: boolean;
     actionLockedMessage?: string;
 }
@@ -22,6 +24,7 @@ interface ActivityViewProps {
 interface StartActivityActionProps {
     studentId: string;
     phqResultId: string;
+    returnContext?: CareReturnContext;
     config: ColorTheme;
     canStartActivities: boolean;
     actionLockedMessage?: string;
@@ -139,6 +142,7 @@ function ActivityList({
 function StartActivityAction({
     studentId,
     phqResultId,
+    returnContext,
     config,
     canStartActivities,
     actionLockedMessage,
@@ -162,7 +166,8 @@ function StartActivityAction({
 
     return (
         <Link
-            href={studentHelpStartRoute(studentId, phqResultId)}
+            href={studentHelpStartRoute(studentId, phqResultId, returnContext)}
+            prefetch={false}
             className={`group flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl px-6 py-4 text-base font-bold shadow-md transition-base hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 sm:w-auto sm:px-10 sm:text-xl ${config.bg} ${config.foreground}`}
         >
             <Rocket
@@ -180,6 +185,7 @@ export function ActivityView({
     config,
     activities,
     phqResultId,
+    returnContext,
     canStartActivities = true,
     actionLockedMessage,
 }: ActivityViewProps) {
@@ -189,7 +195,7 @@ export function ActivityView({
         <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
             <div className="relative z-10 mx-auto max-w-5xl">
                 <BackButton
-                    href={studentRoute(studentId)}
+                    href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
@@ -207,6 +213,7 @@ export function ActivityView({
                         <StartActivityAction
                             studentId={studentId}
                             phqResultId={phqResultId}
+                            returnContext={returnContext}
                             config={config}
                             canStartActivities={canStartActivities}
                             actionLockedMessage={actionLockedMessage}

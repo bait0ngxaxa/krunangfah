@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createPortal } from "react-dom";
+import { CareDialog } from "@/components/ui/CareDialog";
 import Image from "next/image";
 import { Eye, X, Check, ImageIcon } from "lucide-react";
 import { getWorksheetNames } from "@/components/activity/ActivityWorkspace/constants";
@@ -52,53 +52,44 @@ export function WorksheetPreviewButton({
 
     return (
         <>
-            {previewFile &&
-                typeof document !== "undefined" &&
-                createPortal(
-                    <div
-                        className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-slate-950/55 p-4 backdrop-blur-sm animate-fade-in"
-                        onClick={() => setPreviewFile(null)}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={previewFile.name}
-                    >
-                        <div
-                            className="my-4 flex max-h-[92vh] w-full max-w-5xl animate-zoom-in flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] sm:my-8"
-                            onClick={(e) => e.stopPropagation()}
+            {previewFile && (
+                <CareDialog
+                    className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] motion-safe:animate-zoom-in"
+                    onDismiss={() => setPreviewFile(null)}
+                    dismissOnBackdrop
+                    aria-label={previewFile.name}
+                >
+                    <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-4 sm:px-8 sm:py-5">
+                        <h3 className="min-w-0 wrap-anywhere font-bold text-gray-800 flex items-center gap-3 text-lg">
+                            <span className="p-2 rounded-lg bg-white border border-emerald-200 text-emerald-600 shadow-sm">
+                                <ImageIcon className="w-5 h-5" aria-hidden="true" />
+                            </span>
+                            {previewFile.name}
+                        </h3>
+                        <button
+                            onClick={() => setPreviewFile(null)}
+                            aria-label="ปิดหน้าต่างพรีวิวไฟล์"
+                            className="inline-flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-gray-700"
                         >
-                            <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-4 sm:px-8 sm:py-5">
-                                <h3 className="font-bold text-gray-800 truncate flex items-center gap-3 text-lg">
-                                    <span className="p-2 rounded-lg bg-white border border-emerald-200 text-emerald-600 shadow-sm">
-                                        <ImageIcon className="w-5 h-5" aria-hidden="true" />
-                                    </span>
-                                    {previewFile.name}
-                                </h3>
-                                <button
-                                    onClick={() => setPreviewFile(null)}
-                                    aria-label="ปิดหน้าต่างพรีวิวไฟล์"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-gray-700"
-                                >
-                                    <X className="w-5 h-5" aria-hidden="true" />
-                                </button>
-                            </div>
-                            <div className="min-h-0 flex-1 overflow-auto bg-gray-50/50 p-6">
-                                <div className="flex justify-center">
-                                    <Image
-                                        src={previewFile.url}
-                                        alt={previewFile.name}
-                                        width={1200}
-                                        height={900}
-                                        className="w-auto h-auto max-h-[70vh] rounded-xl shadow-lg"
-                                        style={{ objectFit: "contain" }}
-                                        unoptimized
-                                        onError={() => setPreviewFile(null)}
-                                    />
-                                </div>
-                            </div>
+                            <X className="w-5 h-5" aria-hidden="true" />
+                        </button>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-auto bg-gray-50/50 p-3 sm:p-6">
+                        <div className="flex justify-center">
+                            <Image
+                                src={previewFile.url}
+                                alt={previewFile.name}
+                                width={1200}
+                                height={900}
+                                className="w-auto h-auto max-h-[70dvh] rounded-xl shadow-lg"
+                                style={{ objectFit: "contain" }}
+                                unoptimized
+                                onError={() => setPreviewFile(null)}
+                            />
                         </div>
-                    </div>,
-                    document.body,
-                )}
+                    </div>
+                </CareDialog>
+            )}
 
             <div className="flex items-center gap-3 flex-wrap justify-start">
                 <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 shadow-sm">
@@ -114,15 +105,16 @@ export function WorksheetPreviewButton({
                     return (
                         <Button
                             key={upload.id}
-                            onClick={() =>
+                            onClick={(event) => {
+                                event.currentTarget.focus();
                                 setPreviewFile({
                                     url: upload.fileUrl,
                                     name: upload.fileName,
-                                })
-                            }
+                                });
+                            }}
                             variant="secondary"
                             size="sm"
-                            className="rounded-full px-4 py-1.5 text-xs group"
+                            className="rounded-full px-4 py-1.5 text-xs group max-lg:min-h-11"
                         >
                             <Eye
                                 className="w-3.5 h-3.5 group-hover:scale-110 transition-transform"

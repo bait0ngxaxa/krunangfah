@@ -134,7 +134,10 @@ export function CounselingLogTable({
             {!effectiveReadOnly && (
                 <div className="mt-6 flex justify-end">
                     <Button
-                        onClick={() => setShowAddModal(true)}
+                        onClick={(event) => {
+                            event.currentTarget.focus();
+                            setShowAddModal(true);
+                        }}
                         variant="primary"
                         size="lg"
                     >
