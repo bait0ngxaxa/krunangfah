@@ -107,6 +107,15 @@ export function ImportActions({
                                         กรุณาตรวจสอบข้อมูลให้ถูกต้องก่อนกดยืนยัน
                                         เมื่อนำเข้าแล้วจะไม่สามารถยกเลิกได้
                                     </p>
+                                    {(zeroScoreWarning || numericStudentIdCount > 0) && (
+                                        <p className="mt-1 break-words text-xs font-semibold text-amber-800">
+                                            {zeroScoreWarning && (
+                                                <>คะแนนข้อ 1–9 เป็น 0 ({zeroScoreWarning.students.length} คน)</>
+                                            )}
+                                            {zeroScoreWarning && numericStudentIdCount > 0 && " · "}
+                                            {numericStudentIdCount > 0 && <>รหัสนักเรียนเป็นตัวเลข {numericStudentIdCount} รายการ</>}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>

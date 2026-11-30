@@ -159,6 +159,7 @@ describe("ImportPreview import context", () => {
         expect(dialog.getByText("LAST - สมชาย ใจดี (ม.1/1)")).toBeTruthy();
         expect(dialog.queryByText(/NONZERO/)).toBeNull();
         expect(dialog.getByText(/พบนักเรียน 6 คนที่คะแนน/)).toBeTruthy();
+        expect(dialog.getByText("คะแนนข้อ 1–9 เป็น 0 (6 คน)")).toBeTruthy();
         fireEvent.click(dialog.getByRole("button", { name: "กลับไปแก้ไข" }));
 
         const row = screen.getByText("LAST").closest("tr");
@@ -168,6 +169,7 @@ describe("ImportPreview import context", () => {
         fireEvent.click(save);
         const updated = within(screen.getByRole("alertdialog"));
         expect(updated.getByText(/พบนักเรียน 5 คนที่คะแนน/)).toBeTruthy();
+        expect(updated.getByText("คะแนนข้อ 1–9 เป็น 0 (5 คน)")).toBeTruthy();
         expect(updated.getAllByText("DUP - สมชาย ใจดี (ม.1/1)")).toHaveLength(5);
         expect(updated.queryByText(/LAST/)).toBeNull();
         expect(updated.getByRole("button", { name: "ยืนยันนำเข้าข้อมูล" })).toBeTruthy();

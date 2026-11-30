@@ -120,7 +120,7 @@ export function ImportErrorModal({
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                aria-describedby={`${descriptionId} ${messageId}`}
+                aria-describedby={count > 0 ? descriptionId : `${descriptionId} ${messageId}`}
                 tabIndex={-1}
                 onClick={(event) => event.stopPropagation()}
             >
@@ -167,6 +167,8 @@ export function ImportErrorModal({
                 <div className="min-h-0 overflow-hidden px-4 py-4 sm:px-6 sm:py-5">
                     <div
                         id={messageId}
+                        role={count > 0 ? "region" : undefined}
+                        aria-label={count > 0 ? "รายละเอียดที่ต้องแก้ไข" : undefined}
                         tabIndex={0}
                         className={`max-h-full min-h-0 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 rounded-xl border p-4 text-sm leading-6 ${styles.content}`}
                     >
