@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import type { UserRole } from "@/types/auth.types";
 import { prisma } from "@/lib/database/prisma";
 import {
@@ -29,6 +30,7 @@ interface VerifyStudentAccessParams {
 interface StudentAccessResult {
     allowed: boolean;
     error?: string;
+    schoolId?: string;
 }
 
 function getStudentActionStatusResult(
@@ -77,14 +79,12 @@ export function canAccessStudentByRole(
     return true;
 }
 
-export async function verifyStudentAccessForUser({
-    studentId,
-    userId,
-    userRole,
-    mode = "read",
-}: VerifyStudentAccessParams): Promise<StudentAccessResult> {
+export async function verifyStudentAccessForUser(
+    { studentId, userId, userRole, mode = "read" }: VerifyStudentAccessParams,
+    client: Pick<Prisma.TransactionClient, "user" | "student"> = prisma,
+): Promise<StudentAccessResult> {
     if (userRole === "system_admin") {
-        const student = await prisma.student.findUnique({
+        const student = await client.student.findUnique({
             where: { id: studentId },
             select: {
                 id: true,
@@ -107,14 +107,14 @@ export async function verifyStudentAccessForUser({
     }
 
     const [user, student] = await Promise.all([
-        prisma.user.findUnique({
+        client.user.findUnique({
             where: { id: userId },
             select: {
                 schoolId: true,
                 teacher: { select: { advisoryClass: true } },
             },
         }),
-        prisma.student.findUnique({
+        client.student.findUnique({
             where: { id: studentId },
             select: {
                 schoolId: true,
@@ -147,9 +147,10 @@ export async function verifyStudentAccessForUser({
     );
 
     if (allowed) {
-        return mode === "manage"
+        const result = mode === "manage"
             ? getStudentActionStatusResult(student.status)
             : { allowed: true };
+        return result.allowed ? { ...result, schoolId: user.schoolId } : result;
     }
 
     if (userRole === "class_teacher") {

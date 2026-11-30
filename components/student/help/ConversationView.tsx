@@ -204,6 +204,7 @@ export function ConversationView({
                     studentId={studentId}
                     onClose={() => setShowCounselingModal(false)}
                     onSuccess={() => router.refresh()}
+                    onAbandon={() => router.refresh()}
                 />
             )}
 

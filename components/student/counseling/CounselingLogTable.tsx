@@ -40,7 +40,7 @@ export function CounselingLogTable({
         });
     };
 
-    const handleSuccess = () => {
+    const refreshCounseling = (): void => {
         router.refresh();
     };
 
@@ -153,7 +153,8 @@ export function CounselingLogTable({
                     studentId={studentId}
                     academicYearId={academicYearId}
                     onClose={() => setShowAddModal(false)}
-                    onSuccess={handleSuccess}
+                    onSuccess={refreshCounseling}
+                    onAbandon={refreshCounseling}
                 />
             )}
         </div>

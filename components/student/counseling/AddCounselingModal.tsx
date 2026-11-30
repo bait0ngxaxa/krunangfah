@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useRef, useState, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
     MessageCircle,
     AlertTriangle,
@@ -15,6 +16,10 @@ import {
 } from "lucide-react";
 import { createCounselingSession } from "@/lib/actions/counseling.actions";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
+import {
+    COUNSELING_CREATE_UNKNOWN_MESSAGE,
+    type CounselingSessionInput,
+} from "@/lib/validations/counseling.validation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 
@@ -23,6 +28,22 @@ interface AddCounselingModalProps {
     academicYearId?: string;
     onClose: () => void;
     onSuccess: () => void;
+    onAbandon: () => void;
+}
+
+type Submission =
+    | { kind: "draft" }
+    | { kind: "rejected"; message: string }
+    | { kind: "pending"; request: CounselingSessionInput }
+    | { kind: "unresolved" | "replay-rejected" | "consumed"; request: CounselingSessionInput; message: string }
+    | { kind: "finished" };
+
+function isSameContext(
+    request: CounselingSessionInput,
+    studentId: string,
+    academicYearId: string | undefined,
+): boolean {
+    return request.studentId === studentId && request.academicYearId === academicYearId;
 }
 
 export function AddCounselingModal({
@@ -30,12 +51,15 @@ export function AddCounselingModal({
     academicYearId,
     onClose,
     onSuccess,
+    onAbandon,
 }: AddCounselingModalProps): ReactElement {
     const titleId = useId();
     const form = useRef<HTMLFormElement>(null);
-    const submitLock = useRef(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const submitButton = useRef<HTMLButtonElement>(null);
+    const cancelButton = useRef<HTMLButtonElement>(null);
+    const [submission, setSubmission] = useState<Submission>({ kind: "draft" });
+    const currentSubmission = useRef(submission);
+    const [confirmAbandon, setConfirmAbandon] = useState(false);
 
     const [initialDate] = useState(() => new Date().toISOString().split("T")[0]);
     const [formData, setFormData] = useState({
@@ -44,40 +68,92 @@ export function AddCounselingModal({
         summary: "",
     });
 
+    const isSubmitting = submission.kind === "pending";
+    const hasRequest = "request" in submission;
+    const contextChanged = hasRequest && !isSameContext(submission.request, studentId, academicYearId);
+    const blocked = submission.kind === "consumed" || contextChanged;
+    const error = contextChanged && !isSubmitting
+        ? "บริบทของบันทึกเปลี่ยนแล้ว กรุณากลับไปที่บริบทเดิมหรือละทิ้งคำขอ"
+        : "message" in submission ? submission.message : null;
+
+    useEffect(() => {
+        if (hasRequest && !isSubmitting) {
+            (blocked ? cancelButton : submitButton).current?.focus();
+        }
+    }, [blocked, hasRequest, isSubmitting]);
+
+    const transition = (next: Submission): void => {
+        // Lock synchronously before React commits the pending state.
+        currentSubmission.current = next;
+        setSubmission(next);
+    };
+
     const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
-        if (submitLock.current) return;
-        submitLock.current = true;
-        setIsSubmitting(true);
-        setError(null);
+        const current = currentSubmission.current;
+        if (confirmAbandon || current.kind === "pending" ||
+            current.kind === "consumed" || current.kind === "finished") return;
+        const replay = "request" in current;
+        if (replay && !isSameContext(current.request, studentId, academicYearId)) return;
 
+        let request: CounselingSessionInput;
         try {
-            const result = await createCounselingSession({
+            request = replay ? current.request : {
+                idempotencyKey: crypto.randomUUID(),
                 studentId,
                 academicYearId,
                 sessionDate: new Date(formData.sessionDate),
                 counselorName: formData.counselorName,
                 summary: formData.summary,
-            });
-            if (!form.current?.isConnected) return;
+            };
+        } catch {
+            transition({ kind: "rejected", message: "เริ่มบันทึกไม่ได้ กรุณาลองใหม่" });
+            return;
+        }
 
-            if (result.success) {
-                toast.success("บันทึกข้อมูลการพูดคุยเรียบร้อยแล้ว");
-                onSuccess();
-                onClose();
-            } else {
-                setError(result.message || "เกิดข้อผิดพลาด");
+        transition({ kind: "pending", request });
+        let result: Awaited<ReturnType<typeof createCounselingSession>>;
+        try {
+            result = await createCounselingSession(request);
+        } catch {
+            if (form.current?.isConnected) {
+                transition({ kind: "unresolved", request, message: COUNSELING_CREATE_UNKNOWN_MESSAGE });
             }
-        } catch (_err) {
-            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
-        } finally {
-            submitLock.current = false;
-            setIsSubmitting(false);
+            return;
+        }
+        if (!form.current?.isConnected) return;
+
+        if (result.success) {
+            transition({ kind: "finished" });
+            toast.success(result.replayed
+                ? "ยืนยันว่าบันทึกคำปรึกษาเดิมสำเร็จแล้ว"
+                : "บันทึกข้อมูลการพูดคุยเรียบร้อยแล้ว");
+            onSuccess();
+            onClose();
+            return;
+        }
+
+        const { outcome, message } = result;
+        if (outcome === "conflict" || outcome === "unavailable") {
+            transition({ kind: "consumed", request, message });
+        } else if (outcome === "unknown") {
+            transition({ kind: "unresolved", request, message });
+        } else if (replay) {
+            // A rejection of this attempt says nothing about the earlier commit.
+            transition({ kind: "replay-rejected", request, message });
+        } else {
+            transition({ kind: "rejected", message });
         }
     };
 
     const dismiss = (): void => {
-        if (!submitLock.current) onClose();
+        const current = currentSubmission.current;
+        if (current.kind === "pending" || current.kind === "finished") return;
+        if ("request" in current) {
+            setConfirmAbandon(true);
+        } else {
+            onClose();
+        }
     };
 
     return (
@@ -128,6 +204,7 @@ export function AddCounselingModal({
                     </label>
                     <input
                         disabled={isSubmitting}
+                        readOnly={hasRequest}
                         type="date"
                         id={`${titleId}-sessionDate`}
                         name="sessionDate"
@@ -155,6 +232,7 @@ export function AddCounselingModal({
                     </label>
                     <input
                         disabled={isSubmitting}
+                        readOnly={hasRequest}
                         type="text"
                         id={`${titleId}-counselorName`}
                         name="counselorName"
@@ -184,6 +262,7 @@ export function AddCounselingModal({
                     </label>
                     <textarea
                         disabled={isSubmitting}
+                        readOnly={hasRequest}
                         id={`${titleId}-summary`}
                         name="summary"
                         autoComplete="off"
@@ -225,6 +304,7 @@ export function AddCounselingModal({
 
                 <div className="flex gap-4 border-t border-gray-100 pt-4">
                     <Button
+                        ref={cancelButton}
                         type="button"
                         onClick={dismiss}
                         disabled={isSubmitting}
@@ -232,11 +312,12 @@ export function AddCounselingModal({
                         size="lg"
                         className="flex-1"
                     >
-                        ยกเลิก
+                        {blocked ? "ละทิ้งคำขอนี้" : "ยกเลิก"}
                     </Button>
                     <Button
+                        ref={submitButton}
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || blocked || submission.kind === "finished"}
                         variant="primary"
                         size="lg"
                         className="flex-1"
@@ -249,12 +330,26 @@ export function AddCounselingModal({
                         ) : (
                             <>
                                 <Save className="h-5 w-5" />
-                                บันทึกข้อมูล
+                                {hasRequest ? "ลองส่งคำขอเดิม" : "บันทึกข้อมูล"}
                             </>
                         )}
                     </Button>
                 </div>
             </form>
+            <ConfirmDialog
+                care
+                isOpen={confirmAbandon}
+                title="ละทิ้งคำขอนี้หรือไม่"
+                message="คำขอนี้อาจบันทึกสำเร็จแล้ว กรุณาตรวจสอบรายการล่าสุดก่อนสร้างบันทึกใหม่"
+                confirmLabel="ละทิ้งคำขอ"
+                cancelLabel="กลับไปที่ฟอร์ม"
+                onCancel={() => setConfirmAbandon(false)}
+                onConfirm={() => {
+                    transition({ kind: "finished" });
+                    onClose();
+                    onAbandon();
+                }}
+            />
         </CareDialog>
     );
 }

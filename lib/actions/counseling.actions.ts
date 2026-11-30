@@ -9,18 +9,21 @@
 
 "use server";
 
+import { createHash, randomInt } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
 import { logError } from "@/lib/utils/logging";
-import { handleActionError } from "./error-handler";
-import { handleQueryError } from "./error-handler";
+import { handleActionError, handleQueryError } from "./error-handler";
 import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
 import { verifyStudentAccessForUser } from "@/lib/security/student-access";
 import {
     COUNSELING_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
+    COUNSELING_CREATE_UNKNOWN_MESSAGE,
     counselingSessionSchema,
+    type CounselingSessionInput,
 } from "@/lib/validations/counseling.validation";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import type { OffsetPagination } from "@/types/pagination.types";
@@ -40,26 +43,33 @@ export interface CounselingSession {
     createdAt: Date;
 }
 
-interface CreatedCounselingSession {
-    id: string;
-    studentId: string;
-    academicYearId: string | null;
-    sessionNumber: number;
-    sessionDate: Date;
-    counselorName: string;
-    summary: string;
-    createdById: string | null;
-    createdAt: Date;
-    updatedAt: Date;
-}
+const CREATED_COUNSELING_SELECT = {
+    id: true,
+    studentId: true,
+    academicYearId: true,
+    sessionNumber: true,
+    sessionDate: true,
+    counselorName: true,
+    summary: true,
+    createdById: true,
+    createdAt: true,
+    updatedAt: true,
+} satisfies Prisma.CounselingSessionSelect;
 
-interface CreateCounselingSessionResult {
-    success: boolean;
-    message?: string;
-    session?: CreatedCounselingSession;
-}
+type CreatedCounselingSession = Prisma.CounselingSessionGetPayload<{
+    select: typeof CREATED_COUNSELING_SELECT;
+}>;
 
-const MAX_SESSION_NUMBER_RETRIES = 3;
+type CreateCounselingSessionResult =
+    | { success: true; session: CreatedCounselingSession; replayed?: true }
+    | {
+          success: false;
+          message: string;
+          outcome?: "unknown" | "conflict" | "unavailable";
+          session?: never;
+      };
+
+const MAX_CREATE_ATTEMPTS = 5;
 const DEFAULT_COUNSELING_PAGE_SIZE = 10;
 const MAX_COUNSELING_PAGE_SIZE = 50;
 
@@ -87,17 +97,18 @@ interface ResolvedAcademicYear {
 }
 
 async function resolveAcademicYear(
-    academicYearId?: string,
+    tx: Prisma.TransactionClient,
+    academicYearId: string | undefined,
 ): Promise<ResolvedAcademicYear | null> {
     if (academicYearId) {
-        const selectedYear = await prisma.academicYear.findUnique({
+        const selectedYear = await tx.academicYear.findUnique({
             where: { id: academicYearId },
             select: { id: true, startDate: true, endDate: true },
         });
         return selectedYear;
     }
 
-    const currentYear = await prisma.academicYear.findFirst({
+    const currentYear = await tx.academicYear.findFirst({
         where: { isCurrent: true },
         select: { id: true, startDate: true, endDate: true },
     });
@@ -224,134 +235,193 @@ export async function getCounselingSessions(
 }
 
 /**
- * Create a new counseling session
+ * Create or replay a counseling session under current student manage access.
  */
-export async function createCounselingSession(data: {
-    studentId: string;
-    academicYearId?: string;
-    sessionDate: Date;
-    counselorName: string;
-    summary: string;
-}): Promise<CreateCounselingSessionResult> {
+export async function createCounselingSession(
+    data: CounselingSessionInput,
+): Promise<CreateCounselingSessionResult> {
     try {
-        // Validate input
-        const validated = counselingSessionSchema.parse(data);
-
-        const session = await requireAuth();
-
-        // system_admin เป็น readonly — ไม่สามารถเพิ่มบันทึกได้
-        if (session.user.role === "system_admin") {
+        const { user } = await requireAuth();
+        if (user.role === "system_admin") {
             return {
                 success: false,
                 message: ERROR_MESSAGES.role.systemAdminReadonlyActivity,
             };
         }
 
-        const userId = session.user.id;
-
-        // Verify access
-        const { allowed, error } = await verifyStudentAccessForUser({
-            studentId: validated.studentId,
-            userId,
-            userRole: session.user.role,
-            mode: "manage",
-        });
-
-        if (!allowed) {
-            return { success: false, message: error || "ไม่มีสิทธิ์เข้าถึง" };
+        const parsed = counselingSessionSchema.safeParse(data);
+        if (!parsed.success) {
+            return { success: false, message: "ข้อมูลการบันทึกคำปรึกษาไม่ถูกต้อง" };
         }
+        const input = parsed.data;
 
-        const academicYear = await resolveAcademicYear(
-            validated.academicYearId,
-        );
-        if (!academicYear) {
-            return { success: false, message: "ไม่พบปี/เทอมสำหรับบันทึกนี้" };
-        }
-        if (!isDateWithinAcademicYear(validated.sessionDate, academicYear)) {
-            return {
-                success: false,
-                message: COUNSELING_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
-            };
-        }
-
-        let counselingSession: CreatedCounselingSession | undefined;
-
-        for (let attempt = 0; attempt < MAX_SESSION_NUMBER_RETRIES; attempt++) {
+        // Each retry starts a fresh transaction. In particular, PostgreSQL
+        // cannot read a winning receipt inside a transaction aborted by P2002.
+        for (let attempt = 0; ; attempt++) {
+            let result: CreateCounselingSessionResult;
             try {
-                const transactionResult = await prisma.$transaction(
+                result = await prisma.$transaction(
                     async (tx) => {
-                        const isCurrentContext =
-                            await canMutateAcademicYearContext(
-                                validated.studentId,
-                                academicYear.id,
-                                tx,
-                            );
-                        if (!isCurrentContext) {
-                            return { kind: "historical" } as const;
+                        const access = await verifyStudentAccessForUser({
+                            studentId: input.studentId,
+                            userId: user.id,
+                            userRole: user.role,
+                            mode: "manage",
+                        }, tx);
+                        if (!access.allowed || !access.schoolId) {
+                            return {
+                                success: false,
+                                message: access.error || "ไม่มีสิทธิ์เข้าถึง",
+                            };
                         }
-
-                        const sessionNumbers =
-                            await tx.counselingSession.aggregate({
-                                where: { studentId: validated.studentId },
-                                _max: { sessionNumber: true },
-                            });
-
-                        const sessionNumber =
-                            (sessionNumbers._max.sessionNumber ?? 0) + 1;
-
-                        const created = await tx.counselingSession.create({
-                            data: {
-                                studentId: validated.studentId,
-                                academicYearId: academicYear.id,
-                                sessionNumber,
-                                sessionDate: validated.sessionDate,
-                                counselorName: validated.counselorName,
-                                summary: validated.summary,
-                                createdById: userId,
-                            },
-                        });
-                        return { kind: "created", created } as const;
+                        return createOrReplayCounseling(tx, input, user.id, access.schoolId);
                     },
-                    {
-                        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-                    },
+                    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
                 );
-                if (transactionResult.kind === "historical") {
-                    return {
-                        success: false,
-                        message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-                    };
+            } catch (error) {
+                if (attempt >= MAX_CREATE_ATTEMPTS - 1 || !isRetryableCreateError(error)) {
+                    throw error;
                 }
-                counselingSession = transactionResult.created;
-                break;
-            } catch (txError) {
-                if (
-                    txError instanceof Prisma.PrismaClientKnownRequestError &&
-                    (txError.code === "P2002" || txError.code === "P2034") &&
-                    attempt < MAX_SESSION_NUMBER_RETRIES - 1
-                ) {
-                    continue;
-                }
-                throw txError;
+                const backoff = 10 * 2 ** attempt;
+                await delay(backoff + randomInt(backoff));
+                continue;
             }
+
+            // An invalidation failure is outside the transaction. An explicit
+            // replay can repair it without allocating another session number.
+            if (result.success) revalidatePath(`/students/${input.studentId}`);
+            return result;
         }
-
-        if (!counselingSession) {
-            return { success: false, message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" };
-        }
-
-        revalidatePath(`/students/${validated.studentId}`);
-
-        return { success: true, session: counselingSession };
     } catch (error) {
         return handleActionError({
             context: "Error creating counseling session:",
             error,
             fallback: {
                 success: false,
-                message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล",
+                outcome: "unknown",
+                message: COUNSELING_CREATE_UNKNOWN_MESSAGE,
             },
         });
     }
+}
+
+async function createOrReplayCounseling(
+    tx: Prisma.TransactionClient,
+    input: CounselingSessionInput,
+    actorId: string,
+    schoolId: string,
+): Promise<CreateCounselingSessionResult> {
+    const { studentId, idempotencyKey, sessionDate, counselorName, summary } = input;
+    const scopeHash = hashRequest(["counseling-scope-v1", actorId, schoolId, studentId]);
+    const receipt = await tx.counselingCreationReceipt.findUnique({
+        where: { key: idempotencyKey },
+    });
+
+    if (receipt) {
+        // An omitted term on replay uses the committed term, even if the
+        // default or latest screening has changed since the original write.
+        if (
+            receipt.scopeHash !== scopeHash ||
+            (input.academicYearId && input.academicYearId !== receipt.academicYearId)
+        ) {
+            return { success: false, message: "ไม่สามารถใช้คำขอบันทึกนี้ได้" };
+        }
+
+        if (receipt.fingerprint !== fingerprintCreation(input, scopeHash, receipt.academicYearId)) {
+            return {
+                success: false,
+                outcome: "conflict",
+                message: "คำขอนี้ถูกใช้กับข้อมูลอื่นแล้ว กรุณาตรวจสอบรายการล่าสุด",
+            };
+        }
+
+        const session = await tx.counselingSession.findUnique({
+            where: {
+                id: receipt.sessionId,
+                studentId,
+                academicYearId: receipt.academicYearId,
+                createdById: actorId,
+                deletedAt: null,
+            },
+            select: CREATED_COUNSELING_SELECT,
+        });
+        return session
+            ? { success: true, session, replayed: true }
+            : {
+                  success: false,
+                  outcome: "unavailable",
+                  message: "คำขอนี้เคยบันทึกแล้ว แต่รายการไม่พร้อมใช้งาน",
+              };
+    }
+
+    const academicYear = await resolveAcademicYear(tx, input.academicYearId);
+    if (!academicYear) {
+        return { success: false, message: "ไม่พบปี/เทอมสำหรับบันทึกนี้" };
+    }
+    if (!isDateWithinAcademicYear(sessionDate, academicYear)) {
+        return { success: false, message: COUNSELING_ACADEMIC_YEAR_DATE_ERROR_MESSAGE };
+    }
+    if (!(await canMutateAcademicYearContext(studentId, academicYear.id, tx))) {
+        return { success: false, message: LATEST_CARE_RECORD_ONLY_MESSAGE };
+    }
+
+    const sessionNumbers = await tx.counselingSession.aggregate({
+        where: { studentId },
+        _max: { sessionNumber: true },
+    });
+    const session = await tx.counselingSession.create({
+        data: {
+            studentId,
+            academicYearId: academicYear.id,
+            sessionNumber: (sessionNumbers._max.sessionNumber ?? 0) + 1,
+            sessionDate,
+            counselorName,
+            summary,
+            createdById: actorId,
+        },
+        select: CREATED_COUNSELING_SELECT,
+    });
+    await tx.counselingCreationReceipt.create({
+        data: {
+            key: idempotencyKey,
+            scopeHash,
+            academicYearId: academicYear.id,
+            fingerprint: fingerprintCreation(input, scopeHash, academicYear.id),
+            sessionId: session.id,
+        },
+    });
+
+    return { success: true, session };
+}
+
+function hashRequest(parts: string[]): string {
+    return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+}
+
+function fingerprintCreation(
+    input: CounselingSessionInput,
+    scopeHash: string,
+    academicYearId: string,
+): string {
+    return hashRequest([
+        "counseling-create-v1",
+        input.idempotencyKey,
+        scopeHash,
+        academicYearId,
+        input.sessionDate.toISOString(),
+        input.counselorName,
+        input.summary,
+    ]);
+}
+
+function isRetryableCreateError(error: unknown): boolean {
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
+    if (error.code === "P2034") return true;
+    if (error.code !== "P2002") return false;
+    const target = error.meta?.target;
+    return Array.isArray(target) && (
+        (target.length === 1 && target[0] === "key") ||
+        (target.length === 2 && target.includes("studentId") && target.includes("sessionNumber"))
+    );
 }
 

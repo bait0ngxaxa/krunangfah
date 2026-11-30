@@ -55,20 +55,26 @@ afterEach(() => {
 
 it("keeps the counseling dialog open while saving and preserves the draft after failure", async () => {
     let rejectSave: ((reason: Error) => void) | undefined;
-    vi.mocked(createCounselingSession).mockImplementation(() => new Promise((_, reject) => {
+    const create = vi.mocked(createCounselingSession);
+    create.mockImplementationOnce(() => new Promise((_, reject) => {
         rejectSave = reject;
     }));
     const onClose = vi.fn();
-    render(<AddCounselingModal studentId="student" onClose={onClose} onSuccess={vi.fn()} />);
+    const onSuccess = vi.fn();
+    const { unmount } = render(<AddCounselingModal studentId="student" onClose={onClose} onSuccess={onSuccess} onAbandon={vi.fn()} />);
 
     const dialog = screen.getByRole("dialog", { name: "เพิ่มบันทึกการให้คำปรึกษา" });
     const name = screen.getByRole("textbox", { name: /ครูที่พูดคุย/ });
+    const summary = screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ });
     fireEvent.change(name, { target: { value: "ครูทดสอบ" } });
+    fireEvent.change(summary, { target: { value: "บันทึกทดสอบ" } });
     const form = name.closest("form");
     if (!form) throw new Error("Counseling form missing");
     fireEvent.submit(form);
     fireEvent.submit(form);
     expect(createCounselingSession).toHaveBeenCalledTimes(1);
+    const [submitted] = create.mock.calls[0];
+    expect(submitted.idempotencyKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     fireEvent.click(screen.getByRole("button", { name: "ปิดหน้าต่าง" }));
     fireEvent(dialog, new Event("cancel", { cancelable: true }));
     fireEvent.keyDown(document, { key: "Escape" });
@@ -77,11 +83,202 @@ it("keeps the counseling dialog open while saving and preserves the draft after 
     expect(rejectSave).toBeDefined();
     rejectSave?.(new Error("test failure"));
     const failure = await screen.findByRole("alert");
-    expect(failure.textContent).toContain("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-    expect(failure.textContent).toContain("กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
+    expect(failure.textContent).toContain("ยังยืนยันผลการบันทึกไม่ได้");
+    expect(failure.textContent).toContain("กรุณาลองส่งคำขอเดิมอีกครั้ง");
+    await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    });
     expect((name as HTMLInputElement).value).toBe("ครูทดสอบ");
+    expect((summary as HTMLTextAreaElement).value).toBe("บันทึกทดสอบ");
+    expect((name as HTMLInputElement).readOnly).toBe(true);
+    expect((summary as HTMLTextAreaElement).readOnly).toBe(true);
+    await userEvent.type(summary, "ข้อความใหม่");
+    expect((summary as HTMLTextAreaElement).value).toBe("บันทึกทดสอบ");
+
     fireEvent.click(screen.getByRole("button", { name: "ปิดหน้าต่าง" }));
+    expect(screen.getByRole("alertdialog", { name: "ละทิ้งคำขอนี้หรือไม่" })).toBeDefined();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "กลับไปที่ฟอร์ม" }));
+    create.mockResolvedValueOnce({
+        success: true,
+        replayed: true,
+        session: {
+            ...submitted,
+            academicYearId: null,
+            id: "saved",
+            sessionNumber: 1,
+            createdById: "teacher",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+    expect(create).toHaveBeenNthCalledWith(2, submitted);
     expect(onClose).toHaveBeenCalledTimes(1);
+
+    unmount();
+    render(<AddCounselingModal studentId="student" onClose={onClose} onSuccess={onSuccess} onAbandon={vi.fn()} />);
+    fireEvent.change(screen.getByRole("textbox", { name: /ครูที่พูดคุย/ }), { target: { value: submitted.counselorName } });
+    fireEvent.change(screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ }), { target: { value: submitted.summary } });
+    create.mockResolvedValueOnce({ success: false, message: "ทดสอบการบันทึกไม่สำเร็จ" });
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+    await screen.findByText("ทดสอบการบันทึกไม่สำเร็จ");
+    const [intentional] = create.mock.calls[2];
+    expect(intentional).toEqual({ ...submitted, idempotencyKey: expect.any(String) });
+    expect(intentional.idempotencyKey).not.toBe(submitted.idempotencyKey);
+    expect((screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ }) as HTMLTextAreaElement).readOnly).toBe(false);
+});
+
+it("requires explicit abandonment to dismiss a counseling request with an unknown outcome", async () => {
+    const create = vi.mocked(createCounselingSession);
+    create.mockResolvedValueOnce({ success: false, outcome: "unknown", message: "ยังยืนยันผลไม่ได้" });
+    const onClose = vi.fn();
+    const onSuccess = vi.fn();
+    const onAbandon = vi.fn();
+    const modal = <AddCounselingModal studentId="student" onClose={onClose} onSuccess={onSuccess} onAbandon={onAbandon} />;
+    const { unmount } = render(modal);
+    fireEvent.change(screen.getByRole("textbox", { name: /ครูที่พูดคุย/ }), { target: { value: "ครูทดสอบ" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ }), { target: { value: "บันทึกทดสอบ" } });
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+    await screen.findByText("ยังยืนยันผลไม่ได้");
+    const [original] = create.mock.calls[0];
+    fireEvent.click(screen.getByRole("button", { name: "ยกเลิก" }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onAbandon).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "ละทิ้งคำขอ" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onAbandon).toHaveBeenCalledTimes(1);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledTimes(1);
+    unmount();
+
+    render(modal);
+    expect((screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ }) as HTMLTextAreaElement).value).toBe("");
+    fireEvent.change(screen.getByRole("textbox", { name: /ครูที่พูดคุย/ }), { target: { value: original.counselorName } });
+    fireEvent.change(screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ }), { target: { value: original.summary } });
+    create.mockResolvedValueOnce({ success: false, message: "ยืนยันผลของคำขอใหม่" });
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+    await screen.findByText("ยืนยันผลของคำขอใหม่");
+    expect(create).toHaveBeenCalledTimes(2);
+    const [newRequest] = create.mock.calls[1];
+    expect(newRequest).toEqual({ ...original, idempotencyKey: expect.any(String) });
+    expect(newRequest.idempotencyKey).not.toBe(original.idempotencyKey);
+});
+
+it.each(["unavailable", "conflict"] as const)("blocks a fresh submission after a replay returns %s", async (outcome) => {
+    const create = vi.mocked(createCounselingSession);
+    create.mockRejectedValueOnce(new Error("Lost response"))
+        .mockResolvedValueOnce({ success: false, outcome, message: "ใช้คำขอเดิมไม่ได้" })
+        .mockResolvedValue({ success: false, message: "เกิดการส่งซ้ำที่ไม่คาดไว้" });
+    const onClose = vi.fn();
+    const onSuccess = vi.fn();
+    render(<AddCounselingModal studentId="student" onClose={onClose} onSuccess={onSuccess} onAbandon={vi.fn()} />);
+    const name = screen.getByRole("textbox", { name: /ครูที่พูดคุย/ });
+    const summary = screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ });
+    fireEvent.change(name, { target: { value: "ครูทดสอบ" } });
+    fireEvent.change(summary, { target: { value: "บันทึกทดสอบ" } });
+    const form = name.closest("form");
+    if (!form) throw new Error("Counseling form missing");
+    fireEvent.submit(form);
+    fireEvent.click(await screen.findByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await screen.findByText("ใช้คำขอเดิมไม่ได้");
+    expect((screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((summary as HTMLTextAreaElement).readOnly).toBe(true);
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+});
+
+it("preserves the same counseling snapshot through repeated unknown outcomes, permission denial and restored access", async () => {
+    const create = vi.mocked(createCounselingSession);
+    create.mockRejectedValueOnce(new Error("Lost response"))
+        .mockResolvedValueOnce({ success: false, outcome: "unknown", message: "ยังยืนยันไม่ได้อีกครั้ง" })
+        .mockResolvedValueOnce({ success: false, message: "ไม่มีสิทธิ์เข้าถึง" });
+    const onSuccess = vi.fn();
+    const onAbandon = vi.fn();
+    const onClose = vi.fn();
+    render(<AddCounselingModal studentId="student" academicYearId="term" onClose={onClose} onSuccess={onSuccess} onAbandon={onAbandon} />);
+    fireEvent.change(screen.getByRole("textbox", { name: /ครูที่พูดคุย/ }), { target: { value: "ครูทดสอบ" } });
+    const summary = screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ });
+    fireEvent.change(summary, { target: { value: "บันทึกทดสอบ" } });
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+    const retry = await screen.findByRole("button", { name: "ลองส่งคำขอเดิม" });
+    fireEvent.click(retry);
+    await screen.findByText("ยังยืนยันไม่ได้อีกครั้ง");
+    fireEvent.click(retry);
+    await screen.findByText("ไม่มีสิทธิ์เข้าถึง");
+    expect((summary as HTMLTextAreaElement).readOnly).toBe(true);
+    expect(onSuccess).not.toHaveBeenCalled();
+    const [original] = create.mock.calls[0];
+    create.mockResolvedValueOnce({
+        success: true,
+        replayed: true,
+        session: {
+            ...original,
+            academicYearId: "term",
+            id: "saved",
+            sessionNumber: 1,
+            createdById: "teacher",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1));
+    expect(create.mock.calls).toEqual([[original], [original], [original], [original]]);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onAbandon).not.toHaveBeenCalled();
+});
+
+it("allows correction after a definitive first-attempt counseling validation rejection", async () => {
+    const create = vi.mocked(createCounselingSession);
+    create.mockResolvedValueOnce({ success: false, message: "ข้อมูลการบันทึกคำปรึกษาไม่ถูกต้อง" })
+        .mockResolvedValueOnce({ success: false, message: "ตรวจคำขอที่แก้แล้ว" });
+    render(<AddCounselingModal studentId="student" onClose={vi.fn()} onSuccess={vi.fn()} onAbandon={vi.fn()} />);
+    fireEvent.change(screen.getByRole("textbox", { name: /ครูที่พูดคุย/ }), { target: { value: "ครูทดสอบ" } });
+    const summary = screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ });
+    fireEvent.change(summary, { target: { value: "ข้อความเดิม" } });
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+    await screen.findByText("ข้อมูลการบันทึกคำปรึกษาไม่ถูกต้อง");
+    expect((summary as HTMLTextAreaElement).readOnly).toBe(false);
+    fireEvent.change(summary, { target: { value: "ข้อความที่แก้แล้ว" } });
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกข้อมูล" }));
+    await screen.findByText("ตรวจคำขอที่แก้แล้ว");
+    expect(create).toHaveBeenCalledTimes(2);
+    const [original] = create.mock.calls[0];
+    const [corrected] = create.mock.calls[1];
+    expect(corrected).toEqual({ ...original, summary: "ข้อความที่แก้แล้ว", idempotencyKey: expect.any(String) });
+    expect(corrected.idempotencyKey).not.toBe(original.idempotencyKey);
+});
+
+it("blocks a moved counseling context and retries with the original identity when it returns", async () => {
+    const create = vi.mocked(createCounselingSession);
+    create.mockRejectedValueOnce(new Error("Lost response"))
+        .mockResolvedValueOnce({ success: false, outcome: "unknown", message: "ลองใหม่ได้" });
+    const callbacks = { onClose: vi.fn(), onSuccess: vi.fn(), onAbandon: vi.fn() };
+    const { rerender } = render(<AddCounselingModal studentId="student" academicYearId="term" {...callbacks} />);
+    const name = screen.getByRole("textbox", { name: /ครูที่พูดคุย/ });
+    fireEvent.change(name, { target: { value: "ครูทดสอบ" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /สรุปประเด็นที่พูดคุย/ }), { target: { value: "บันทึกทดสอบ" } });
+    const form = name.closest("form");
+    if (!form) throw new Error("Counseling form missing");
+    fireEvent.submit(form);
+    await screen.findByRole("button", { name: "ลองส่งคำขอเดิม" });
+    for (const [student, term] of [["student", "other-term"], ["other-student", "term"]]) {
+        rerender(<AddCounselingModal studentId={student} academicYearId={term} {...callbacks} />);
+        expect(await screen.findByText(/บริบทของบันทึกเปลี่ยนแล้ว/)).toBeDefined();
+        fireEvent.submit(form);
+        expect(create).toHaveBeenCalledTimes(1);
+    }
+    rerender(<AddCounselingModal studentId="student" academicYearId="term" {...callbacks} />);
+    fireEvent.click(screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await screen.findByText("ลองใหม่ได้");
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
 });
 
 it("retains the home visit across a failed photo upload and retries with the same request ID", async () => {

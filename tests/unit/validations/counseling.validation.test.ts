@@ -10,9 +10,29 @@ import {
 } from "@/lib/validations/counseling.validation";
 
 describe("counselingSessionSchema", () => {
+    it("requires a bounded UUID v4 and normalizes its case", () => {
+        const request = {
+            studentId: "clxyz123456789abcdef",
+            sessionDate: new Date("2024-05-15"),
+            counselorName: "ครูสมชาย",
+            summary: "บันทึกการให้คำปรึกษา",
+        };
+        expect(counselingSessionSchema.safeParse(request).success).toBe(false);
+        for (const key of [
+            "00000000-0000-5000-8000-000000000039",
+            "00000000-0000-4000-8000-0000000000390",
+        ]) {
+            expect(counselingSessionSchema.safeParse({ ...request, idempotencyKey: key }).success).toBe(false);
+        }
+        const key = "EC000000-0000-4000-8000-000000000039";
+        expect(counselingSessionSchema.parse({ ...request, idempotencyKey: key }).idempotencyKey)
+            .toBe(key.toLowerCase());
+    });
+
     describe("Valid inputs", () => {
         it("should accept valid counseling session data", () => {
             const data: CounselingSessionInput = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 sessionDate: new Date("2024-05-15"),
                 counselorName: "ครูสมชาย ใจดี",
@@ -24,6 +44,7 @@ describe("counselingSessionSchema", () => {
 
         it("should accept optional academicYearId", () => {
             const result = counselingSessionSchema.safeParse({
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 academicYearId: "clxyz123456789abcdeg",
                 sessionDate: "2024-05-15",
@@ -35,6 +56,7 @@ describe("counselingSessionSchema", () => {
 
         it("should coerce string date to Date object", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 sessionDate: "2024-05-15",
                 counselorName: "ครูสมชาย",
@@ -51,6 +73,7 @@ describe("counselingSessionSchema", () => {
     describe("Invalid studentId", () => {
         it("should reject invalid CUID format", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "invalid-id",
                 sessionDate: new Date(),
                 counselorName: "ครูสมชาย",
@@ -67,6 +90,7 @@ describe("counselingSessionSchema", () => {
 
         it("should reject empty studentId", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "",
                 sessionDate: new Date(),
                 counselorName: "ครูสมชาย",
@@ -80,6 +104,7 @@ describe("counselingSessionSchema", () => {
     describe("Invalid academicYearId", () => {
         it("should reject invalid CUID format", () => {
             const result = counselingSessionSchema.safeParse({
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 academicYearId: "invalid-academic-year-id",
                 sessionDate: new Date(),
@@ -98,6 +123,7 @@ describe("counselingSessionSchema", () => {
     describe("Invalid counselorName", () => {
         it("should reject empty counselorName", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 sessionDate: new Date(),
                 counselorName: "",
@@ -114,6 +140,7 @@ describe("counselingSessionSchema", () => {
 
         it("should reject counselorName longer than configured limit", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 sessionDate: new Date(),
                 counselorName: "ก".repeat(
@@ -129,6 +156,7 @@ describe("counselingSessionSchema", () => {
     describe("Invalid summary", () => {
         it("should reject empty summary", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 sessionDate: new Date(),
                 counselorName: "ครูสมชาย",
@@ -145,6 +173,7 @@ describe("counselingSessionSchema", () => {
 
         it("should reject summary longer than configured limit", () => {
             const data = {
+                idempotencyKey: "00000000-0000-4000-8000-000000000039",
                 studentId: "clxyz123456789abcdef",
                 sessionDate: new Date(),
                 counselorName: "ครูสมชาย",
