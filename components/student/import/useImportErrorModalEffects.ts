@@ -29,6 +29,11 @@ export function useImportErrorModalEffects({
     fallbackFocusRef?: RefObject<HTMLElement | null>;
 }): void {
     const dismiss = useEffectEvent((): void => onClose());
+    const focusFallback = useEffectEvent((): void => {
+        // The preview control may mount after the dialog or disappear on unmount.
+        const target = fallbackFocusRef?.current;
+        if (target?.isConnected) target.focus();
+    });
 
     useLayoutEffect(() => {
         const modal = modalRef.current;
@@ -86,9 +91,9 @@ export function useImportErrorModalEffects({
                 !modal.contains(previousActiveElement) &&
                 !previousActiveElement.matches(":disabled")) {
                 previousActiveElement.focus();
-            } else if (fallbackFocusRef?.current?.isConnected) {
-                fallbackFocusRef.current.focus();
+            } else {
+                focusFallback();
             }
         };
-    }, [isOpen, modalRef, fallbackFocusRef]);
+    }, [isOpen, modalRef]);
 }
