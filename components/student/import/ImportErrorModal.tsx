@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId, useRef } from "react";
+import { type ReactElement, type ReactNode, type RefObject, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ interface ImportErrorModalProps {
     children?: ReactNode;
     tone?: "danger" | "warning";
     open?: boolean;
+    fallbackFocusRef?: RefObject<HTMLElement | null>;
 }
 
 interface StructuredImportError {
@@ -89,14 +90,15 @@ export function ImportErrorModal({
     children,
     tone = "danger",
     open,
-}: ImportErrorModalProps) {
+    fallbackFocusRef,
+}: ImportErrorModalProps): ReactElement | null {
     const isOpen = open ?? !!error;
     const titleId = useId();
     const descriptionId = useId();
     const messageId = useId();
     const modalRef = useRef<HTMLDivElement>(null);
 
-    useImportErrorModalEffects({ isOpen, onClose, modalRef });
+    useImportErrorModalEffects({ isOpen, onClose, modalRef, fallbackFocusRef });
 
     if (!isOpen) {
         return null;

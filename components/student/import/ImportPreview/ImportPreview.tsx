@@ -1,6 +1,7 @@
 "use client";
 
 import { BarChart3 } from "lucide-react";
+import { type ReactElement, useRef } from "react";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { Button } from "@/components/ui/Button";
 import { useImportPreview } from "./useImportPreview";
@@ -25,7 +26,8 @@ export function ImportPreview({
     onCancel,
     onSuccess,
     canViewNationalId,
-}: ImportPreviewProps) {
+}: ImportPreviewProps): ReactElement {
+    const cancelRef = useRef<HTMLButtonElement>(null);
     const {
         isLoading,
         error,
@@ -125,6 +127,8 @@ export function ImportPreview({
 
                 {!hasImportContextError ? (
                     <FilteredStudentsWarning
+                        deferred={Boolean(error)}
+                        fallbackFocusRef={cancelRef}
                         students={filteredOutStudents}
                         advisoryClass={teacherProfile?.advisoryClass ?? null}
                         validClassNames={schoolClassNames}
@@ -147,11 +151,13 @@ export function ImportPreview({
                     title={errorTitle}
                     description={errorDescription}
                     onClose={handleDismissError}
+                    fallbackFocusRef={cancelRef}
                 />
             )}
 
             <ImportActions
                 onCancel={onCancel}
+                cancelRef={cancelRef}
                 onSave={handleSave}
                 isLoading={isLoading}
                 canSave={

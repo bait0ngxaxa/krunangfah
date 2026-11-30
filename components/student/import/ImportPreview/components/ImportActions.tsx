@@ -1,4 +1,4 @@
-import { type ReactElement, useCallback, useRef, useState } from "react";
+import { type ReactElement, type Ref, useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Info } from "lucide-react";
 import type { IncompleteActivityInfo } from "@/lib/actions/student/types";
@@ -9,6 +9,7 @@ import { NumericStudentIdWarning } from "./NumericStudentIdWarning";
 
 interface ImportActionsProps {
     onCancel: () => void;
+    cancelRef?: Ref<HTMLButtonElement>;
     /** Receives the numeric-code count the user saw when confirming */
     onSave: (acknowledgedNumericCount: number) => void;
     isLoading: boolean;
@@ -27,6 +28,7 @@ interface ImportActionsProps {
  */
 export function ImportActions({
     onCancel,
+    cancelRef,
     onSave,
     isLoading,
     canSave,
@@ -233,6 +235,7 @@ export function ImportActions({
             {/* Main Action Buttons */}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <Button
+                    ref={cancelRef}
                     type="button"
                     onClick={onCancel}
                     disabled={isLoading}
