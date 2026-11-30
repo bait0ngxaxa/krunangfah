@@ -110,8 +110,8 @@ export function studentHelpAssessmentRoute(
     context?: CareReturnContext,
 ): string {
     return buildRouteWithQuery(`${studentHelpStartRoute(studentId)}/assessment`, {
-        activity,
         ...context,
+        activity,
         phqResultId: phqResultId || undefined,
     });
 }
@@ -126,8 +126,8 @@ export function studentHelpEncouragementRoute(
     context?: CareReturnContext,
 ): string {
     return buildRouteWithQuery(`${studentHelpStartRoute(studentId)}/encouragement`, {
-        activity,
         ...context,
+        activity,
         phqResultId: options?.phqResultId || undefined,
         type: options?.type,
     });

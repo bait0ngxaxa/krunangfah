@@ -13,17 +13,27 @@ const overlay = "[data-mobile-shell-overlay]";
 
 describe("protected mobile shell overlay registration", () => {
     it("registers the uploaded-file preview only while a file is selected", async () => {
+        // jsdom does not implement the native top layer used by the shell's dialog:modal selector.
+        const showModal = vi.fn(function (this: HTMLDialogElement) { this.open = true; });
+        Object.defineProperties(HTMLDialogElement.prototype, {
+            showModal: { configurable: true, value: showModal },
+            close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+        });
         const onClose = vi.fn();
         const { rerender } = render(<PreviewModal file={null} onClose={onClose} />);
-        expect(document.querySelector(overlay)).toBeNull();
+        expect(screen.queryByRole("dialog")).toBeNull();
+        expect(showModal).not.toHaveBeenCalled();
 
         rerender(<PreviewModal file={{ name: "ใบงาน.png", url: "/fixture.png" }} onClose={onClose} />);
-        expect(screen.getByRole("img", { name: "ใบงาน.png" }).closest(overlay)).toBeTruthy();
-        await userEvent.click(screen.getByRole("button"));
+        expect(showModal).toHaveBeenCalledOnce();
+        expect(screen.getByRole("img", { name: "ใบงาน.png" }).closest("dialog[open]")).toBe(
+            screen.getByRole("dialog", { name: "ใบงาน.png" }),
+        );
+        await userEvent.click(screen.getByRole("button", { name: "ปิดหน้าต่างพรีวิวไฟล์" }));
         expect(onClose).toHaveBeenCalledOnce();
 
         rerender(<PreviewModal file={null} onClose={onClose} />);
-        expect(document.querySelector(overlay)).toBeNull();
+        expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("registers the profile overlay only while the portaled editor is open", async () => {

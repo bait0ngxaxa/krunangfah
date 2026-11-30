@@ -69,7 +69,12 @@ describe("care return context", () => {
             counselingPage: "2",
             phqResultId: "unrelated",
         });
-        const href = studentHelpAssessmentRoute("student", 1, "selected", context);
+        const contextWithSelection = {
+            ...context,
+            activity: "5",
+            phqResultId: "unrelated",
+        };
+        const href = studentHelpAssessmentRoute("student", 1, "selected", contextWithSelection);
         const params = new URL(href, "https://example.test").searchParams;
         expect(Object.fromEntries(params)).toEqual({
             list: "year=clp0000000000000000000001&round=1&page=3",
