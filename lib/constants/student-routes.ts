@@ -1,4 +1,4 @@
-import { normalizeStudentsFilters } from "@/lib/utils/student-list-filters";
+import { normalizeStudentDetailYearSelection } from "@/lib/utils/student-detail-filters";
 import { buildStudentListReturnHref } from "@/lib/utils/student-list-return";
 
 export const STUDENT_DETAIL_TABS = {
@@ -27,7 +27,9 @@ function detailPage(value: string | string[] | undefined): string | undefined {
 }
 
 export function readCareReturnContext(raw: CareSearchParams): CareReturnContext {
-    const { academicYearId, assessmentRound } = normalizeStudentsFilters(raw);
+    const year = normalizeStudentDetailYearSelection(raw.year);
+    // Student Detail clears the round along with an invalid year selection.
+    const invalidYear = raw.year !== undefined && raw.year !== "" && year === undefined;
     const tab = Object.values(STUDENT_DETAIL_TABS).find((value) => value === raw.tab);
     const listReturn = new URLSearchParams(buildStudentListReturnHref(raw).split("?")[1]);
 
@@ -35,8 +37,8 @@ export function readCareReturnContext(raw: CareSearchParams): CareReturnContext 
         list: raw.list === undefined ? undefined : listReturn.toString(),
         school: raw.list === undefined ? listReturn.get("school") ?? undefined : undefined,
         class: raw.list === undefined ? listReturn.get("class") ?? undefined : undefined,
-        year: academicYearId,
-        round: assessmentRound?.toString(),
+        year,
+        round: !invalidYear && (raw.round === "1" || raw.round === "2") ? raw.round : undefined,
         tab,
         phqPage: detailPage(raw.phqPage),
         counselingPage: detailPage(raw.counselingPage),

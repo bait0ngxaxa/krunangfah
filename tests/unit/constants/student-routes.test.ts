@@ -99,4 +99,56 @@ describe("care return context", () => {
         });
         expect(studentRoute("student", context)).toBe("/students/student?list=&phqPage=2");
     });
+
+    it("returns the entire detail year through Help, Guidelines, Workspace and Assessment", () => {
+        const list = "year=clp0000000000000000000001&round=2&page=3";
+        let context = readCareReturnContext({
+            list,
+            year: "year:2569",
+            round: "1",
+            tab: "activities",
+            phqPage: "2",
+            counselingPage: "3",
+            homeVisitPage: "4",
+        });
+        for (const href of [
+            () => studentHelpRoute("student", context),
+            () => studentHelpGuidelinesRoute("student", "selected", context),
+            () => studentHelpStartRoute("student", "selected", context),
+            () => studentHelpAssessmentRoute("student", 1, "selected", context),
+        ]) {
+            context = readCareReturnContext(Object.fromEntries(
+                new URL(href(), "https://example.test").searchParams,
+            ));
+        }
+
+        expect(Object.fromEntries(new URL(studentRoute("student", context), "https://example.test").searchParams)).toEqual({
+            list,
+            year: "year:2569",
+            round: "1",
+            tab: "activities",
+            phqPage: "2",
+            counselingPage: "3",
+            homeVisitPage: "4",
+        });
+    });
+
+    it.each([
+        { year: "year:" },
+        { year: "year:2569.5" },
+        { year: "year:9007199254740992" },
+        { year: "year:2e3" },
+        { year: ["year:2569", "year:2568"] },
+    ])(
+        "drops an invalid or duplicate detail year and its dependent round ($year)",
+        ({ year }) => {
+            const context = readCareReturnContext({ year, round: "2", tab: "activities" });
+            expect(studentRoute("student", context)).toBe("/students/student?tab=activities");
+        },
+    );
+
+    it("passes a well-formed unknown year back for Student Detail to validate against its records", () => {
+        const context = readCareReturnContext({ year: "year:9876", round: "2" });
+        expect(studentRoute("student", context)).toBe("/students/student?year=year%3A9876&round=2");
+    });
 });
