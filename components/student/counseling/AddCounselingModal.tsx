@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
@@ -38,6 +38,7 @@ export function AddCounselingModal({
 }: AddCounselingModalProps): ReactElement {
     const titleId = useId();
     const form = useRef<HTMLFormElement>(null);
+    const submitButton = useRef<HTMLButtonElement>(null);
     const submitLock = useRef(false);
     const request = useRef<CounselingSessionInput | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,6 +52,10 @@ export function AddCounselingModal({
         counselorName: "",
         summary: "",
     });
+
+    useEffect(() => {
+        if (needsRetry && !isSubmitting) submitButton.current?.focus();
+    }, [needsRetry, isSubmitting]);
 
     const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
@@ -277,6 +282,7 @@ export function AddCounselingModal({
                         ยกเลิก
                     </Button>
                     <Button
+                        ref={submitButton}
                         type="submit"
                         disabled={isSubmitting}
                         variant="primary"
