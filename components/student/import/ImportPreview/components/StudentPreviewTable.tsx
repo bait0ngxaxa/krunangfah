@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 import { type ReactElement, useCallback, useMemo, useRef, useState } from "react";
 import { IMPORT_PREVIEW_PAGE_SIZE } from "@/lib/constants/import";
@@ -224,8 +225,8 @@ export function StudentPreviewTable({
                 </div>
             )}
 
-            {studentPendingRemoval && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm lg:absolute lg:z-20 lg:bg-white/70">
+            {studentPendingRemoval && createPortal(
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-4">
                     <div ref={removalDialog} role="alertdialog" aria-modal="true" aria-labelledby="preview-remove-title" tabIndex={-1} className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-red-200 bg-white p-5 shadow-xl">
                         <p id="preview-remove-title" className="text-lg font-bold text-gray-800">
                             ลบนักเรียนออกจากรายการนำเข้า?
@@ -257,7 +258,8 @@ export function StudentPreviewTable({
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body,
             )}
         </div>
     );

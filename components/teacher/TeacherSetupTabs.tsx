@@ -31,11 +31,10 @@ type FlowSectionId = TeacherSetupSectionId;
 const FLOW_SECTIONS: Array<{
     id: FlowSectionId;
     shortLabel: string;
-    mobileLabel: string;
 }> = [
-    { id: "classes", shortLabel: "1 ห้องเรียน", mobileLabel: "1" },
-    { id: "roster", shortLabel: "2 เพิ่มครู", mobileLabel: "2" },
-    { id: "invite", shortLabel: "3 เชิญครู", mobileLabel: "3" },
+    { id: "classes", shortLabel: "1 ห้องเรียน" },
+    { id: "roster", shortLabel: "2 เพิ่มครู" },
+    { id: "invite", shortLabel: "3 เชิญครู" },
 ];
 
 function SectionCard({
@@ -196,12 +195,7 @@ export function TeacherSetupTabs({
                                         "max-lg:min-h-11 max-lg:flex-1 max-lg:whitespace-normal lg:shrink-0 px-3 shadow-none hover:shadow-sm",
                                 })}
                             >
-                                <span className="sm:hidden">
-                                    {section.mobileLabel}
-                                </span>
-                                <span className="hidden sm:inline">
-                                    {section.shortLabel}
-                                </span>
+                                {section.shortLabel}
                             </button>
                         );
                     })}

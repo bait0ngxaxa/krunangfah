@@ -1,4 +1,5 @@
 import { type ReactElement, useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, Info } from "lucide-react";
 import type { IncompleteActivityInfo } from "@/lib/actions/student/types";
 import { Button } from "@/components/ui/Button";
@@ -75,7 +76,7 @@ export function ImportActions({
     return (
         <div className="space-y-4 pt-4">
             {/* Confirmation Modal */}
-            {showConfirm && (
+            {showConfirm && createPortal(
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-4"
                     style={{ overscrollBehavior: "contain" }}
@@ -193,31 +194,31 @@ export function ImportActions({
                                     </div>
                                 </div>
                             )}
-
                         </div>
                         <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
-                                <Button
-                                    type="button"
-                                    onClick={handleCancelConfirm}
-                                    variant="secondary"
-                                    size="sm"
-                                    className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
-                                >
-                                    กลับไปแก้ไข
-                                </Button>
-                                <Button
-                                    type="button"
-                                    onClick={handleConfirm}
-                                    disabled={!canSave || isLoading}
-                                    variant="primary"
-                                    size="sm"
-                                    className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
-                                >
-                                    ยืนยันนำเข้าข้อมูล
-                                </Button>
+                            <Button
+                                type="button"
+                                onClick={handleCancelConfirm}
+                                variant="secondary"
+                                size="sm"
+                                className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
+                            >
+                                กลับไปแก้ไข
+                            </Button>
+                            <Button
+                                type="button"
+                                onClick={handleConfirm}
+                                disabled={!canSave || isLoading}
+                                variant="primary"
+                                size="sm"
+                                className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
+                            >
+                                ยืนยันนำเข้าข้อมูล
+                            </Button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body,
             )}
 
             {/* Main Action Buttons */}
