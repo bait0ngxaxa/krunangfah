@@ -85,7 +85,9 @@ it("keeps the counseling dialog open while saving and preserves the draft after 
     const failure = await screen.findByRole("alert");
     expect(failure.textContent).toContain("ยังยืนยันผลการบันทึกไม่ได้");
     expect(failure.textContent).toContain("กรุณาลองส่งคำขอเดิมอีกครั้ง");
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    });
     expect((name as HTMLInputElement).value).toBe("ครูทดสอบ");
     expect((summary as HTMLTextAreaElement).value).toBe("บันทึกทดสอบ");
     expect((name as HTMLInputElement).readOnly).toBe(true);
