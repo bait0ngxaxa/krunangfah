@@ -68,10 +68,37 @@ Chrome 158.0.8127.38 บนเดสก์ท็อปใช้ DPR 1 และ�
 
 ## กรณี backend ที่ยืนยันแยกจาก PR นี้
 
-เมื่อจำลองการตัด response หลังบันทึกคำปรึกษาสำเร็จ พบ 1 รายการในฐานข้อมูลและฟอร์มแจ้งให้ตรวจรายการล่าสุดก่อนส่งอีกครั้ง แอปไม่ส่งซ้ำอัตโนมัติ หากกดส่งข้อมูลเดียวกันอีกครั้งด้วยตนเอง ฐานข้อมูลมี 2 รายการ เพราะ create action เดิมรับคำขอที่สองเป็นการสร้างใหม่ การเปลี่ยนสัญญานี้ต้องได้รับอนุมัติแยกจาก PR 05
+เมื่อจำลองการตัด response หลังบันทึกคำปรึกษาสำเร็จ พบ 1 รายการในฐานข้อมูลและฟอร์มแจ้งให้ตรวจรายการล่าสุดก่อนส่งอีกครั้ง แอปไม่ส่งซ้ำอัตโนมัติ หากกดส่งข้อมูลเดียวกันอีกครั้งด้วยตนเอง ฐานข้อมูลมี 2 รายการ เพราะ create action เดิมรับคำขอที่สองเป็นการสร้างใหม่ การเปลี่ยนสัญญานี้ต้องได้รับอนุมัติแยกจาก PR 05 [Issue #39 และหลักฐานการทำซ้ำ](https://github.com/bait0ngxaxa/krunangfah/issues/39)
 
 พบข้อความ write conflict ใน log เมื่อเริ่มกิจกรรมพร้อมกันบนข้อมูลใหม่ การอ่าน response จนครบและตรวจ PostgreSQL ยืนยันว่าทั้งสาม requests เปิดห้องทำใบงานได้และมีชุดกิจกรรมเดียว PR นี้คงการจัดการ transaction เดิม
 
 ## ขอบเขตที่เหลือ
 
 การตรวจด้วย Chrome บนเดสก์ท็อปใช้ viewport จำลอง ต้องตรวจแป้นพิมพ์เสมือน การพิมพ์ภาษาไทย วันที่ ตัวเลือกไฟล์และกล้อง รวมถึง safe area บน iOS Safari และ Android Chrome จริงเมื่อมีอุปกรณ์ การปรับ Analytics และ Management อยู่ใน PR 06 งาน accessibility ที่ครอบคลุมพื้นที่อื่นอยู่ใน PR 08
+
+## ผลแก้ไขหลังรีวิว
+
+HEAD ที่ทำซ้ำข้อพบคือ `bacfabeed9b4fa47fda2ea0bef5a0b74d6c9e063` เมื่อเข้าสู่ Workspace จากข้อมูลนักเรียนที่เลือก `year:2569` แล้วกลับมา เมนูปีเปลี่ยนเป็นทุกปีและแสดงบันทึกคำปรึกษาสามรายการรวมปีก่อน ทดสอบใน Chrome กับ development build ของ HEAD นั้น
+
+สาเหตุคือเส้นทาง Care ใช้กติกา CUID ของ Student List กับค่าปีใน Student Detail หลังแก้ ตัวตรวจ URL ของ Student Detail รับ CUID รายเทอมและ `year:<ปี>` ตามรูปแบบเดิม โดยพา `list` ไปแยกต่างหาก รูปแบบผิดหรือค่าซ้ำจะล้างปีและรอบตามกติกาของหน้ารายละเอียด ปีที่รูปแบบถูกต้องแต่ไม่มีในข้อมูลนักเรียนยังผ่าน `resolveAcademicTermScope()` และ redirect ให้เหลือ query ที่ใช้ได้
+
+ฟอร์มประเมินใช้ textarea แบบอ่านอย่างเดียวและปิดปุ่มเลือกภายในหรือภายนอกระหว่างบันทึก พร้อมเก็บ payload ที่ส่งไว้ใช้สร้าง URL หลังสำเร็จ เมื่อล้มเหลวฟอร์มกลับมาแก้ไขได้ และลิงก์กลับข้อมูลนักเรียนยังใช้งานได้ระหว่างรอ
+
+ตัวทดสอบก่อนแก้ยืนยันว่าปีหายจาก URL ข้อความใน textarea เปลี่ยนระหว่างรอ และผลล้มเหลวที่มาช้ายังแจ้งเตือนหลังออกจากหน้า ชุดที่เกี่ยวข้องผ่าน 158 เคสหลังแก้ PostgreSQL integration แบบแยกผ่าน 64 เคส
+
+- Chrome production ตรวจการกลับจาก Help, Guidelines, Workspace และ Assessment บน candidate `635aa341afbb816bec97066299ec94b62e8d91ad` ตัวเลือกยังแสดง `year:2569` มีรอบ 1 และ 2 ให้เลือก รอบที่เลือกยังเป็น 1 และบันทึกคำปรึกษาแสดงสองเทอมของปีที่เลือกโดยตัดปีก่อนออก การกลับด้วย CUID ของเทอมปัจจุบันแสดงเฉพาะบันทึกของเทอมนั้น Snapshot รายชื่อยังชี้ไปอีกเทอมหนึ่งและเก็บรอบกับหน้ารายชื่อเดิมไว้ ทดสอบ context-free, legacy, ปีผิดรูป ปีซ้ำ และปีที่ไม่มีในข้อมูลนักเรียนแล้ว
+- ค้าง POST ของแบบประเมินแล้วลองพิมพ์ในทั้งสองช่อง เปลี่ยนการจำแนก และกดบันทึกซ้ำ พบเพียง 1 POST และค่าที่แสดงคงเดิม เมื่อตัดคำขอก่อนถึงเซิร์ฟเวอร์ ฟอร์มคืนสิทธิ์แก้ไขพร้อมข้อมูลเดิม การกดกลับระหว่างค้าง POST เข้าหน้าข้อมูลนักเรียนได้และผลล้มเหลวที่ตามมาไม่เปลี่ยนหน้า เมื่อส่งการจำแนกภายนอกสำเร็จ PostgreSQL เก็บข้อความและการจำแนกที่ส่งจริง หน้า encouragement คงบริบททั้งสองส่วนและจบที่ Dashboard [ภาพระหว่างบันทึก](mobile-care-pr05/review-production/assessment-pending-390x844.png)
+- ตรวจซ้ำบน candidate ว่ากล่องคำปรึกษาคงโฟกัสและข้อมูลหลัง network failure การเยี่ยมบ้านสร้างหนึ่งรายการแล้วเข้าสู่ขั้นตอนรูปภาพ โฟกัสของตัวดูรูปและกล่องยืนยันซ้อนกลับไปที่ปุ่มเปิด การลองส่งรูปสามครั้งที่ล้มเหลวและครั้งที่บันทึกสำเร็จใช้ request ID เดียวกัน ฐานข้อมูลเก็บรูปหนึ่งรูปบน visit เดิม
+
+### ภาพเปรียบเทียบแบบ production
+
+ทั้งสองฝั่งใช้ Chrome 158.0.8127.38 บน Windows, DPR 1, โหมด reduced motion, Next.js 16.4.5 จาก `next build --webpack` และ `next start` ใน Linux container เดียวกัน ใช้ชุดข้อมูลสังเคราะห์และบัญชีครูเดียวกัน ฐาน PostgreSQL, Redis และที่เก็บไฟล์เป็นของรอบทดสอบ ภาพชุดเดิมด้านบนเก็บไว้เป็นหลักฐานของรอบก่อน
+
+| Viewport | คำปรึกษา baseline `9933d5a` | คำปรึกษา candidate `635aa34` | ประเมิน baseline `9933d5a` | ประเมิน candidate `635aa34` |
+| --- | --- | --- | --- | --- |
+| 320 × 568 | [ก่อน](mobile-care-pr05/review-production/before-counseling-320x568.png) | [หลัง](mobile-care-pr05/review-production/after-counseling-320x568.png) | [ก่อน](mobile-care-pr05/review-production/before-assessment-320x568.png) | [หลัง](mobile-care-pr05/review-production/after-assessment-320x568.png) |
+| 390 × 844 | [ก่อน](mobile-care-pr05/review-production/before-counseling-390x844.png) | [หลัง](mobile-care-pr05/review-production/after-counseling-390x844.png) | [ก่อน](mobile-care-pr05/review-production/before-assessment-390x844.png) | [หลัง](mobile-care-pr05/review-production/after-assessment-390x844.png) |
+| 568 × 320 | [ก่อน](mobile-care-pr05/review-production/before-counseling-568x320.png) | [หลัง](mobile-care-pr05/review-production/after-counseling-568x320.png) | [ก่อน](mobile-care-pr05/review-production/before-assessment-568x320.png) | [หลัง](mobile-care-pr05/review-production/after-assessment-568x320.png) |
+| 1440 × 900 | [ก่อน](mobile-care-pr05/review-production/before-counseling-1440x900.png) | [หลัง](mobile-care-pr05/review-production/after-counseling-1440x900.png) | [ก่อน](mobile-care-pr05/review-production/before-assessment-1440x900.png) | [หลัง](mobile-care-pr05/review-production/after-assessment-1440x900.png) |
+
+เครื่องที่ใช้ตรวจไม่มีอุปกรณ์ iOS Safari หรือ Android Chrome จริงให้ทดสอบ ภาพขนาดมือถือและแนวนอนจึงเป็นหลักฐานจาก viewport จำลองของ Chromium
