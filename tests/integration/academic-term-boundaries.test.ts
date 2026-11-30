@@ -33,6 +33,7 @@ setupAuthMocks();
 
 const USERS = createMockUsers("atb");
 const TERM_YEAR = 2591;
+const COUNSELING_REQUEST_KEY = crypto.randomUUID();
 const MIGRATION_PATH = join(
     process.cwd(),
     "prisma",
@@ -79,6 +80,7 @@ describe("Integration: contiguous Bangkok academic term boundaries", () => {
     });
 
     afterAll(async () => {
+        await prisma.counselingCreationReceipt.deleteMany({ where: { key: COUNSELING_REQUEST_KEY } });
         await prisma.counselingSession.deleteMany({ where: { studentId } }).catch(() => {});
         await prisma.homeVisit.deleteMany({ where: { studentId } }).catch(() => {});
         await cleanupAll();
@@ -88,6 +90,7 @@ describe("Integration: contiguous Bangkok academic term boundaries", () => {
         mockSession(USERS.classTeacher);
 
         const result = await createCounselingSession({
+            idempotencyKey: COUNSELING_REQUEST_KEY,
             studentId,
             academicYearId,
             sessionDate: octoberTwentieth,

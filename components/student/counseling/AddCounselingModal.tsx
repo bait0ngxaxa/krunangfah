@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
     MessageCircle,
     AlertTriangle,
@@ -15,6 +16,10 @@ import {
 } from "lucide-react";
 import { createCounselingSession } from "@/lib/actions/counseling.actions";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
+import {
+    COUNSELING_CREATE_UNKNOWN_MESSAGE,
+    type CounselingSessionInput,
+} from "@/lib/validations/counseling.validation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 
@@ -34,7 +39,10 @@ export function AddCounselingModal({
     const titleId = useId();
     const form = useRef<HTMLFormElement>(null);
     const submitLock = useRef(false);
+    const request = useRef<CounselingSessionInput | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [needsRetry, setNeedsRetry] = useState(false);
+    const [confirmAbandon, setConfirmAbandon] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const [initialDate] = useState(() => new Date().toISOString().split("T")[0]);
@@ -46,38 +54,69 @@ export function AddCounselingModal({
 
     const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
-        if (submitLock.current) return;
+        if (submitLock.current || confirmAbandon) return;
+        if (request.current && (
+            request.current.studentId !== studentId ||
+            request.current.academicYearId !== academicYearId
+        )) {
+            setError("บริบทของบันทึกเปลี่ยนแล้ว กรุณาตรวจสอบรายการเดิมก่อนเริ่มใหม่");
+            return;
+        }
         submitLock.current = true;
         setIsSubmitting(true);
         setError(null);
 
+        let result: Awaited<ReturnType<typeof createCounselingSession>>;
         try {
-            const result = await createCounselingSession({
+            request.current ??= {
+                idempotencyKey: crypto.randomUUID(),
                 studentId,
                 academicYearId,
                 sessionDate: new Date(formData.sessionDate),
                 counselorName: formData.counselorName,
                 summary: formData.summary,
-            });
-            if (!form.current?.isConnected) return;
-
-            if (result.success) {
-                toast.success("บันทึกข้อมูลการพูดคุยเรียบร้อยแล้ว");
-                onSuccess();
-                onClose();
+            };
+            result = await createCounselingSession(request.current);
+        } catch {
+            if (request.current) {
+                setNeedsRetry(true);
+                setError(COUNSELING_CREATE_UNKNOWN_MESSAGE);
             } else {
-                setError(result.message || "เกิดข้อผิดพลาด");
+                setError("เริ่มบันทึกไม่ได้ กรุณาลองใหม่");
             }
-        } catch (_err) {
-            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
+            return;
         } finally {
             submitLock.current = false;
             setIsSubmitting(false);
         }
+
+        if (!form.current?.isConnected) return;
+        if (!result.success && result.outcome === "unknown") {
+            setNeedsRetry(true);
+            setError(result.message);
+            return;
+        }
+
+        request.current = null;
+        setNeedsRetry(false);
+        if (result.success) {
+            toast.success(result.replayed
+                ? "ยืนยันว่าบันทึกคำปรึกษาเดิมสำเร็จแล้ว"
+                : "บันทึกข้อมูลการพูดคุยเรียบร้อยแล้ว");
+            onSuccess();
+            onClose();
+        } else {
+            setError(result.message);
+        }
     };
 
     const dismiss = (): void => {
-        if (!submitLock.current) onClose();
+        if (submitLock.current) return;
+        if (request.current) {
+            setConfirmAbandon(true);
+        } else {
+            onClose();
+        }
     };
 
     return (
@@ -128,6 +167,7 @@ export function AddCounselingModal({
                     </label>
                     <input
                         disabled={isSubmitting}
+                        readOnly={needsRetry}
                         type="date"
                         id={`${titleId}-sessionDate`}
                         name="sessionDate"
@@ -155,6 +195,7 @@ export function AddCounselingModal({
                     </label>
                     <input
                         disabled={isSubmitting}
+                        readOnly={needsRetry}
                         type="text"
                         id={`${titleId}-counselorName`}
                         name="counselorName"
@@ -184,6 +225,7 @@ export function AddCounselingModal({
                     </label>
                     <textarea
                         disabled={isSubmitting}
+                        readOnly={needsRetry}
                         id={`${titleId}-summary`}
                         name="summary"
                         autoComplete="off"
@@ -249,12 +291,25 @@ export function AddCounselingModal({
                         ) : (
                             <>
                                 <Save className="h-5 w-5" />
-                                บันทึกข้อมูล
+                                {needsRetry ? "ลองส่งคำขอเดิม" : "บันทึกข้อมูล"}
                             </>
                         )}
                     </Button>
                 </div>
             </form>
+            <ConfirmDialog
+                care
+                isOpen={confirmAbandon}
+                title="ละทิ้งคำขอนี้หรือไม่"
+                message="คำขอนี้อาจบันทึกสำเร็จแล้ว กรุณาตรวจสอบรายการล่าสุดก่อนสร้างบันทึกใหม่"
+                confirmLabel="ละทิ้งคำขอ"
+                cancelLabel="กลับไปที่ฟอร์ม"
+                onCancel={() => setConfirmAbandon(false)}
+                onConfirm={() => {
+                    request.current = null;
+                    onClose();
+                }}
+            />
         </CareDialog>
     );
 }

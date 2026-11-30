@@ -4,9 +4,13 @@ import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 export const COUNSELING_ACADEMIC_YEAR_DATE_ERROR_MESSAGE =
     "วันที่ให้คำปรึกษาต้องอยู่ในช่วงปี/เทอมที่เลือก";
 
+export const COUNSELING_CREATE_UNKNOWN_MESSAGE =
+    "ยังยืนยันผลการบันทึกไม่ได้ กรุณาลองส่งคำขอเดิมอีกครั้ง";
+
 export const counselingSessionSchema = z.object({
     studentId: z.string().cuid("Invalid student ID"),
     academicYearId: z.string().cuid("Invalid academic year ID").optional(),
+    idempotencyKey: z.uuidv4().transform((key) => key.toLowerCase()),
     sessionDate: z.coerce.date(),
     counselorName: z
         .string()

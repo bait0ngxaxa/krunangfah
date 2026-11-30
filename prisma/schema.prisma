@@ -530,6 +530,17 @@ model CounselingSession {
   @@map("counseling_sessions")
 }
 
+// Kept when the session, student, school, term or account is permanently deleted.
+model CounselingCreationReceipt {
+  key            String @id @db.Uuid
+  scopeHash      String @db.Char(64)
+  fingerprint    String @db.Char(64)
+  academicYearId String
+  sessionId      String
+
+  @@map("counseling_creation_receipts")
+}
+
 // System Admin Whitelist - รายชื่อ email ที่สามารถเป็น system_admin ได้
 model SystemAdminWhitelist {
   id        String   @id @default(cuid())
