@@ -1,10 +1,12 @@
-import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
 import { afterAll } from "vitest";
 import { assertIntegrationDatabaseIdentity, loadIntegrationDatabaseTarget } from "./database-target";
 import { installVerifiedIntegrationClient } from "./database-safety";
 
-const target = loadIntegrationDatabaseTarget(fileURLToPath(new URL("../..", import.meta.url)));
+// The config supplies the same project root to Node and jsdom workers.
+const root = process.env.KRUNANGFAH_INTEGRATION_PROJECT_ROOT;
+if (!root) throw new Error("Integration project root was not configured.");
+const target = loadIntegrationDatabaseTarget(root);
 const client = new PrismaClient({ datasourceUrl: target.url });
 
 try {

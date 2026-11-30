@@ -10,6 +10,7 @@ export default defineConfig({
         environment: "node",
         env: {
             NODE_ENV: "test",
+            KRUNANGFAH_INTEGRATION_PROJECT_ROOT: __dirname,
         },
         setupFiles: ["./tests/integration/setup.ts"],
         // Some suites read or update the database-wide current academic term.
