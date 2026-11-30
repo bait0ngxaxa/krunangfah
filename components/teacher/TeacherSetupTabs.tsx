@@ -54,7 +54,8 @@ function SectionCard({
     return (
         <section
             id={id}
-            className="scroll-mt-32 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
+            tabIndex={-1}
+            className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm focus-visible:outline-2 sm:p-6 lg:scroll-mt-32"
         >
             <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-8 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center shadow-sm text-[var(--brand-on-primary)]">
@@ -134,6 +135,7 @@ export function TeacherSetupTabs({
         ).matches;
 
         setActiveSection(sectionId);
+        if (window.matchMedia("(width < 64rem)").matches) element.focus({ preventScroll: true });
         element.scrollIntoView({
             behavior: prefersReducedMotion ? "auto" : "smooth",
             block: "start",
@@ -176,8 +178,8 @@ export function TeacherSetupTabs({
 
     return (
         <div className="space-y-6">
-            <nav className="sticky top-3 z-30 rounded-2xl border border-gray-100 bg-white/95 px-2 py-2 shadow-sm">
-                <div className="flex items-center gap-2 overflow-x-auto">
+            <nav aria-label="จัดการครู" className="lg:sticky lg:top-3 lg:z-30 rounded-2xl border border-gray-100 bg-white/95 px-2 py-2 shadow-sm">
+                <div className="flex flex-wrap items-stretch gap-2 lg:flex-nowrap lg:items-center lg:overflow-x-auto">
                     {FLOW_SECTIONS.map((section) => {
                         const isActive = activeSection === section.id;
 
@@ -186,11 +188,12 @@ export function TeacherSetupTabs({
                                 key={section.id}
                                 type="button"
                                 onClick={() => handleJumpToSection(section.id)}
+                                aria-current={isActive ? "location" : undefined}
                                 className={buttonVariants({
                                     variant: isActive ? "primary" : "secondary",
                                     size: "sm",
                                     className:
-                                        "shrink-0 px-3 shadow-none hover:shadow-sm",
+                                        "max-lg:min-h-11 max-lg:flex-1 max-lg:whitespace-normal lg:shrink-0 px-3 shadow-none hover:shadow-sm",
                                 })}
                             >
                                 <span className="sm:hidden">

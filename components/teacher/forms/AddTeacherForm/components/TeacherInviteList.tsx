@@ -251,7 +251,7 @@ export function TeacherInviteList({
                 />
             ) : (
                 <>
-                    <div className="mt-4 max-h-[70vh] space-y-3 overflow-y-auto pr-0 sm:max-h-[400px] sm:pr-1">
+                    <div className="mt-4 space-y-3 lg:max-h-[400px] lg:overflow-y-auto lg:pr-1">
                         {paginatedInvites.map((invite) => (
                             <InviteCard
                                 key={invite.id}

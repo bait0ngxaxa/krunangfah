@@ -11,7 +11,7 @@ export default function TeacherSkillPage() {
             label: (
                 <span className="flex min-w-0 items-center gap-1.5">
                     <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">อัพสกิลคุณครู</span>
+                    <span className="min-w-0 text-left sm:truncate">อัพสกิลคุณครู</span>
                 </span>
             ),
             content: <VideoUpskillTab />,
@@ -21,7 +21,7 @@ export default function TeacherSkillPage() {
             label: (
                 <span className="flex min-w-0 items-center gap-1.5">
                     <Package className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">
+                    <span className="min-w-0 text-left sm:truncate">
                         เครื่องมือ Healthy Emotion Box
                     </span>
                 </span>
@@ -42,7 +42,7 @@ export default function TeacherSkillPage() {
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 relative z-10 w-full space-y-6">
                 {/* Tabs Component */}
-                <Tabs tabs={tabs} defaultTab="videos" syncWithUrl />
+                <Tabs tabs={tabs} defaultTab="videos" syncWithUrl wrapOnMobile />
             </div>
         </div>
     );

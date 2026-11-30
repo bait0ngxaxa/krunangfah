@@ -37,8 +37,8 @@ export function SchoolClassesTabs({
         {
             id: "teachers",
             label: (
-                <span className="inline-flex items-center gap-1.5">
-                    <UserCheck className="w-4 h-4" />
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                     ครูในระบบ
                 </span>
             ),
@@ -72,8 +72,8 @@ export function SchoolClassesTabs({
         {
             id: "admin",
             label: (
-                <span className="inline-flex items-center gap-1.5">
-                    <Shield className="w-4 h-4" />
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
                     จัดการสิทธิ์
                 </span>
             ),
@@ -113,7 +113,7 @@ export function SchoolClassesTabs({
                 classCount={classes.length}
                 adminCount={adminCount}
             />
-            <Tabs tabs={tabs} defaultTab="teachers" />
+            <Tabs tabs={tabs} defaultTab="teachers" wrapOnMobile />
         </div>
     );
 }
