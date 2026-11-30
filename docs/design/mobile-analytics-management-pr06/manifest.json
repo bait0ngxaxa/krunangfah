@@ -248,6 +248,20 @@
       "width": 568,
       "height": 320,
       "sha256": "154540b9e4e4665a77229edbde5af8373c001f03136e88e07b0a535d5f476645"
+    },
+    {
+      "file": "review-lifecycle/mixed-last-320x568.png",
+      "revision": "68a3fb788c444d8649e626942b75e375d415ed97",
+      "width": 320,
+      "height": 568,
+      "sha256": "2464c8039b298a13f5aaba79c105e2ca6da9ce6bf70a2f60f1d2226b4f56221e"
+    },
+    {
+      "file": "review-lifecycle/mixed-last-568x320.png",
+      "revision": "68a3fb788c444d8649e626942b75e375d415ed97",
+      "width": 568,
+      "height": 320,
+      "sha256": "29e3ebd2e26557428a86391c181073129bbb8ce1ea6248967d4366be78e3a456"
     }
   ]
 }
