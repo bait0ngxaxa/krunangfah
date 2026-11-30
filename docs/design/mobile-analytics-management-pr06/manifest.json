@@ -1,0 +1,253 @@
+{
+  "browser": "Chrome/158.0.8127.38",
+  "dpr": 1,
+  "productionBuild": "next build --webpack",
+  "fixtures": "synthetic",
+  "entries": [
+    {
+      "file": "before/analytics-filters-320x568.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 320,
+      "height": 568,
+      "sha256": "13bcbc44d395c677d2529a62d27b760959b2d819ae7f1a8b3810e30b0d2fad1c"
+    },
+    {
+      "file": "before/analytics-filters-1440x900.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 1440,
+      "height": 900,
+      "sha256": "22a066afddf388c2ab76f5163cf22068d6138cddf62fd1f40b55001db02144d0"
+    },
+    {
+      "file": "before/analytics-chart-320x568.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 320,
+      "height": 568,
+      "sha256": "87dff818715cdacfcf4f157a4ea4ca9185a2034a01662af373eb4477af6cd8ce"
+    },
+    {
+      "file": "before/analytics-table-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "4d299be5f045164e05e3342c9e631223590eea4bf0190bab3e95413cbe706454"
+    },
+    {
+      "file": "before/import-preview-320x568.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 320,
+      "height": 568,
+      "sha256": "b42783af329fc582b981942077d109c172fcd705a2d471366d04da99a2424e56"
+    },
+    {
+      "file": "before/import-long-errors-320x568.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 320,
+      "height": 568,
+      "sha256": "cfea3cc38e79c7f69721fb101e72afef49e64867a29c3ab5d02e8e561898f2e4"
+    },
+    {
+      "file": "before/import-zero-score-320x568.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 320,
+      "height": 568,
+      "sha256": "cd13028f344e2bf915d06208adeef25847a3acd26b69107e5bd4d4e552f35239"
+    },
+    {
+      "file": "before/import-result-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "70045a949ff8e0bd0b729ee85fa241ef37d27fcb25553223385fd2e5cedb6bf3"
+    },
+    {
+      "file": "before/teacher-management-320x568.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 320,
+      "height": 568,
+      "sha256": "8263961e1c1d073e69eb729e1ddd207eacb30977b4bdf1524572da123e085bfe"
+    },
+    {
+      "file": "before/teacher-skill-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "0f23dad9ffe12e12307a705a29c5267d2ad1f386ae342a7a5c62f76a005fab38"
+    },
+    {
+      "file": "before/school-management-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "f2f611b62cb9a41135fa9db3e145a6e9774317bd5df9fa23e4e1fe3a66e828b5"
+    },
+    {
+      "file": "before/system-results-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "79a8e8c12114ce0f2b671d30ed29224d65ae4482f6f102b2ad8639546cc92255"
+    },
+    {
+      "file": "before/system-detail-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "f6330d876d070e79fc601a42fa87d28cc87a315b9696ff30c0e7083c3fc56929"
+    },
+    {
+      "file": "before/system-detail-1440x900.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 1440,
+      "height": 900,
+      "sha256": "13a064da5b1cc6d64bbc8fbf42a82d90f95d7bd8f345a37aaff9a37594557205"
+    },
+    {
+      "file": "before/system-confirm-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "659cea4f5678b7ae43b2c81d6f1df6e2718a62f83fd7660051e143df9bc17fe8"
+    },
+    {
+      "file": "before/system-invites-390x844.png",
+      "revision": "4b6cfff479ce30cff8eaedadcefaea2a1fecbb60",
+      "width": 390,
+      "height": 844,
+      "sha256": "fb86764cc13cef5a19d33929bde8cef44512bd204163aefb1a04008fd4cb32c9"
+    },
+    {
+      "file": "after-final/analytics-filters-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "b42bdcc77efe6e7d0ab92fbeeae252101d3f3c58acd0b24e7c13ccd88e34af48"
+    },
+    {
+      "file": "after-final/analytics-filters-1440x900.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 1440,
+      "height": 900,
+      "sha256": "22a066afddf388c2ab76f5163cf22068d6138cddf62fd1f40b55001db02144d0"
+    },
+    {
+      "file": "after-final/analytics-chart-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "8e1e8d1e3cbbf3c89b157a7c02bce8a31c74095b2376ee7e2d7ad6bdc4c6f17d"
+    },
+    {
+      "file": "after-final/analytics-table-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "fdc2d9d7542b4036ba4ea188dc591850da9b230809a806223167b7ba40301bf2"
+    },
+    {
+      "file": "after-final/import-preview-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "479af0183ed91fa3dcdd5fdb7a8e40f492c71e4dedd0b19c1b5aa931e009ff57"
+    },
+    {
+      "file": "after-final/import-long-errors-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "acf767120dcc0c9f3faeed5d0834c033376edd3961b593fadc8889ccb60de476"
+    },
+    {
+      "file": "after-final/import-zero-score-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "9cd7862e9020cef9538407a96ab6ae63052ceb3d3ae8180d817fb4e8a708ba28"
+    },
+    {
+      "file": "after-final/import-result-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "1ca93765ee73bc13ddcba6d690b5126752788cc3cee209a32a5a34223d8ded10"
+    },
+    {
+      "file": "after-final/teacher-management-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "f10ccee8a44dbac642013cb56fc231139c1678f539abd93492e80941d0a8e690"
+    },
+    {
+      "file": "after-final/teacher-skill-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "da4dd70c17b46c5c0e4113ba8cead2f29a9d850830ca55ebcbc500a52e2c7f5b"
+    },
+    {
+      "file": "after-final/school-management-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "8a66e63afce1678029fd3c45cc51e4c1dcd1ef578abacf1b8b0e43ffa9074d7a"
+    },
+    {
+      "file": "after-final/system-results-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "0b63a477075c44803da69e32e3693c4c39e051362ea8ab68f2678722f259c05b"
+    },
+    {
+      "file": "after-final/system-detail-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "2d2e959d706f7d9daa8b920f6ef60e034cc2a234b3c1993524ac2077990bddb6"
+    },
+    {
+      "file": "after-final/system-detail-1440x900.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 1440,
+      "height": 900,
+      "sha256": "3331175dc982d8125f4574143e6b5e4071f348465bf47763d0a8016e9f0d0e8d"
+    },
+    {
+      "file": "after-final/system-confirm-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "43ec7c3ce6f6dcc15769592178d3c2b061c62458ff84018c522b764c89d97efc"
+    },
+    {
+      "file": "after-final/system-invites-390x844.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 390,
+      "height": 844,
+      "sha256": "9b670cf0ae40140a6365f721a2087a64ceb90cd16b4025af42f415a2ad52d628"
+    },
+    {
+      "file": "after-final/import-long-errors-end-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "31e04fedf386b09d70afe5de047c7b8edfb69681c06bf3d6422fdf3069d2ab1d"
+    },
+    {
+      "file": "after-final/import-zero-score-end-320x568.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 320,
+      "height": 568,
+      "sha256": "2e2c4d6129da8772ec3e7d4df26275ea8ecc089b93e6ef68cf62773e69307872"
+    },
+    {
+      "file": "after-final/import-zero-score-end-568x320.png",
+      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "width": 568,
+      "height": 320,
+      "sha256": "46208b6893bb21bad6ee541159000acd4bb54e35222f86b01af9572fa26885c6"
+    }
+  ]
+}
