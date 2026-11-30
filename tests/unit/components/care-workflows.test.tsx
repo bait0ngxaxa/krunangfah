@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AddCounselingModal } from "@/components/student/counseling/AddCounselingModal";
 import { createCounselingSession } from "@/lib/actions/counseling.actions";
@@ -188,4 +189,76 @@ it("preserves assessment inputs and stays on the form when the action rejects a 
     expect(push).not.toHaveBeenCalled();
     expect((internal as HTMLTextAreaElement).value).toBe("ข้อมูลภายในทดสอบ");
     expect(screen.getByRole("button", { name: "ปัญหาภายใน" }).getAttribute("aria-pressed")).toBe("true");
+});
+
+function prepareAssessment() {
+    const view = render(
+        <TeacherAssessmentForm studentId="student" studentName="นักเรียนทดสอบ"
+            activityProgressId="progress" activityNumber={1} activityTitle="กิจกรรมทดสอบ"
+            riskLevel="yellow" phqResultId="assessment" returnContext={{ year: "year:2569" }} />,
+    );
+    const internal = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ปัญหาภายใน" });
+    const external = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ปัญหาภายนอก" });
+    fireEvent.change(internal, { target: { value: "ข้อมูลภายในทดสอบ" } });
+    fireEvent.change(external, { target: { value: "ข้อมูลภายนอกทดสอบ" } });
+    const internalOption = screen.getByRole<HTMLButtonElement>("button", { name: "ปัญหาภายใน" });
+    const externalOption = screen.getByRole<HTMLButtonElement>("button", { name: "ปัญหาภายนอก" });
+    fireEvent.click(internalOption);
+    fireEvent.click(screen.getByRole("button", { name: "บันทึกผลการประเมิน" }));
+    return { ...view, internal, external, internalOption, externalOption };
+}
+
+it("locks the assessment draft during a deferred save, restores it after rejection and navigates using the submitted selection", async () => {
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof submitTeacherAssessment>>>();
+    vi.mocked(submitTeacherAssessment).mockReturnValueOnce(pending.promise);
+    const { internal, external, internalOption, externalOption } = prepareAssessment();
+    const user = userEvent.setup();
+
+    await user.type(internal, "แก้ระหว่างรอ");
+    await user.type(external, "แก้ระหว่างรอ");
+    await user.click(externalOption);
+    await user.click(screen.getByRole("button", { name: "กำลังบันทึกข้อมูล…" }));
+    expect(internal.value).toBe("ข้อมูลภายในทดสอบ");
+    expect(external.value).toBe("ข้อมูลภายนอกทดสอบ");
+    expect(internalOption.disabled && externalOption.disabled).toBe(true);
+    expect(internalOption.getAttribute("aria-pressed")).toBe("true");
+    expect(submitTeacherAssessment).toHaveBeenCalledExactlyOnceWith("progress", {
+        internalProblems: internal.value,
+        externalProblems: external.value,
+        problemType: "internal",
+    });
+
+    await act(async () => pending.reject(new Error("network")));
+    expect(toastError).toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+    expect(internal.value).toBe("ข้อมูลภายในทดสอบ");
+    expect(external.value).toBe("ข้อมูลภายนอกทดสอบ");
+    await user.type(internal, " เพิ่มเติม");
+    expect(internal.value).toBe("ข้อมูลภายในทดสอบ เพิ่มเติม");
+    await user.click(externalOption);
+
+    const retry = Promise.withResolvers<Awaited<ReturnType<typeof submitTeacherAssessment>>>();
+    vi.mocked(submitTeacherAssessment).mockReturnValueOnce(retry.promise);
+    await user.click(screen.getByRole("button", { name: "บันทึกผลการประเมิน" }));
+    await user.click(internalOption);
+    expect(externalOption.getAttribute("aria-pressed")).toBe("true");
+    await act(async () => retry.resolve({ success: true }));
+    expect(push).toHaveBeenCalledExactlyOnceWith(
+        "/students/student/help/start/encouragement?year=year%3A2569&activity=1&phqResultId=assessment&type=external",
+    );
+});
+
+it.each(["success", "rejection"] as const)("lets a teacher leave during a pending assessment (%s)", async (outcome) => {
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof submitTeacherAssessment>>>();
+    vi.mocked(submitTeacherAssessment).mockReturnValueOnce(pending.promise);
+    const { unmount } = prepareAssessment();
+    expect(screen.getByRole("link", { name: "กลับหน้าข้อมูลนักเรียน" }).getAttribute("href"))
+        .toBe("/students/student?year=year%3A2569");
+    unmount();
+    await act(async () => {
+        if (outcome === "success") pending.resolve({ success: true });
+        else pending.reject(new Error("network after leaving"));
+    });
+    expect(push).not.toHaveBeenCalled();
+    expect(toastError).not.toHaveBeenCalled();
 });

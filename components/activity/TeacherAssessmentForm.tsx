@@ -68,15 +68,12 @@ export function TeacherAssessmentForm({
     const handleSubmit = async (): Promise<void> => {
         if (!canSubmit || submitLockRef.current) return;
 
+        const submittedAssessment = { internalProblems, externalProblems, problemType };
         submitLockRef.current = true;
         setSubmitting(true);
         let navigated = false;
         try {
-            const result = await submitTeacherAssessment(activityProgressId, {
-                internalProblems,
-                externalProblems,
-                problemType,
-            });
+            const result = await submitTeacherAssessment(activityProgressId, submittedAssessment);
 
             if (!mounted.current) return;
             if (result.success) {
@@ -86,7 +83,7 @@ export function TeacherAssessmentForm({
                     : undefined;
                 router.push(
                     studentHelpEncouragementRoute(studentId, activityNumber, {
-                        type: problemType,
+                        type: submittedAssessment.problemType,
                         phqResultId: phqParam,
                     }, returnContext),
                 );
@@ -95,9 +92,9 @@ export function TeacherAssessmentForm({
                 toast.error(result.error || "เกิดข้อผิดพลาด");
             }
         } catch {
-            toast.error("เกิดข้อผิดพลาดในการบันทึก");
+            if (mounted.current) toast.error("เกิดข้อผิดพลาดในการบันทึก");
         } finally {
-            if (!navigated) {
+            if (mounted.current && !navigated) {
                 setSubmitting(false);
                 submitLockRef.current = false;
             }
@@ -173,6 +170,7 @@ export function TeacherAssessmentForm({
                                     </p>
                                 </div>
                                 <textarea
+                                    readOnly={submitting}
                                     value={internalProblems}
                                     maxLength={
                                         INPUT_LIMITS.activity.internalProblems
@@ -208,6 +206,7 @@ export function TeacherAssessmentForm({
                                     </p>
                                 </div>
                                 <textarea
+                                    readOnly={submitting}
                                     value={externalProblems}
                                     maxLength={
                                         INPUT_LIMITS.activity.externalProblems
@@ -238,6 +237,7 @@ export function TeacherAssessmentForm({
                         <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center max-w-2xl mx-auto">
                             <button
                                 type="button"
+                                disabled={submitting}
                                 onClick={() => setProblemType("internal")}
                                 aria-pressed={problemType === "internal"}
                                 className={`flex-1 px-4 py-3 sm:px-8 sm:py-6 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
@@ -255,6 +255,7 @@ export function TeacherAssessmentForm({
 
                             <button
                                 type="button"
+                                disabled={submitting}
                                 onClick={() => setProblemType("external")}
                                 aria-pressed={problemType === "external"}
                                 className={`flex-1 px-4 py-3 sm:px-8 sm:py-6 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
