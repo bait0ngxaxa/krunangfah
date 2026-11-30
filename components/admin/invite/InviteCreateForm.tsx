@@ -118,7 +118,7 @@ export function InviteCreateForm({ onCreated }: InviteCreateFormProps) {
                 className="flex flex-col gap-3"
             >
                 <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                         <input
                             {...register("email")}
                             type="email"
@@ -157,7 +157,7 @@ export function InviteCreateForm({ onCreated }: InviteCreateFormProps) {
                         disabled={isSubmitting}
                         variant="primary"
                         size="lg"
-                        className="whitespace-nowrap"
+                        className="min-h-11 sm:whitespace-nowrap lg:min-h-0"
                     >
                         {isSubmitting ? "กำลังสร้าง…" : "สร้างลิงก์"}
                     </Button>

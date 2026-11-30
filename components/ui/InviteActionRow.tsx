@@ -64,7 +64,7 @@ export function InviteActionRow({
                         disabled={isRevoking}
                         variant="secondary"
                         size="sm"
-                        className="justify-center px-2.5 py-1.5 text-xs"
+                        className="justify-center px-2.5 py-1.5 text-xs max-lg:min-h-11"
                         title={copyTitle}
                     >
                         {copied ? (
@@ -104,6 +104,7 @@ export function InviteActionRow({
 
             {showRevokeButton && (
                 <ConfirmDialog
+                    care
                     isOpen={showRevokeDialog}
                     title={revokeDialogTitle}
                     message={revokeDialogMessage}

@@ -203,7 +203,7 @@ export function InviteTable({ invites, onRevoked }: InviteTableProps) {
     }
 
     return (
-        <SectionCard className="p-6 md:p-8">
+        <SectionCard className="p-4 sm:p-6 md:p-8">
             <div className="space-y-4">
                 <SectionCardHeader
                     icon={ClipboardList}
@@ -239,7 +239,7 @@ export function InviteTable({ invites, onRevoked }: InviteTableProps) {
                 />
             ) : (
                 <>
-                    <div className="mt-4 max-h-[70vh] space-y-3 overflow-y-auto pr-0 sm:max-h-[400px] sm:pr-1">
+                    <div className="mt-4 space-y-3 lg:max-h-[400px] lg:overflow-y-auto lg:pr-1">
                         {paginatedInvites.map((invite) => (
                             <InviteCard
                                 key={invite.id}

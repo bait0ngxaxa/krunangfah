@@ -34,7 +34,7 @@ export function SystemResultList({
 
     return (
         <div
-            className="max-h-[calc(100vh-360px)] min-h-[320px] space-y-2 overflow-y-auto pr-1"
+            className="space-y-2 xl:max-h-[calc(100dvh-360px)] xl:min-h-[320px] xl:overflow-y-auto xl:pr-1"
             aria-live="polite"
         >
             {results.map((entity) => (
@@ -51,7 +51,7 @@ export function SystemResultList({
                 >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                            <p className="text-sm font-semibold leading-5 text-gray-950">
+                            <p className="wrap-anywhere text-sm font-semibold leading-5 text-gray-950">
                                 {getPrimaryLabel(entity)}
                             </p>
                             <p className="mt-1 break-words text-xs leading-5 text-gray-600">
@@ -69,7 +69,7 @@ export function SystemResultList({
 function ResultSkeleton() {
     return (
         <div
-            className="min-h-[320px] space-y-2"
+            className="space-y-2 xl:min-h-[320px]"
             aria-label="กำลังตรวจรายการที่ตรงกับคำค้น"
             aria-live="polite"
         >
