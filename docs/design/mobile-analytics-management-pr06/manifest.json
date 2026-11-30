@@ -153,17 +153,17 @@
     },
     {
       "file": "after-final/import-long-errors-320x568.png",
-      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "revision": "d778d3c1d38712c9699d3a9a6053d7f839b78760",
       "width": 320,
       "height": 568,
-      "sha256": "acf767120dcc0c9f3faeed5d0834c033376edd3961b593fadc8889ccb60de476"
+      "sha256": "bd28313f6d14582786d9d8834184adc659c4cd4a4bfe0e7562e56b99ebaa1aa1"
     },
     {
       "file": "after-final/import-zero-score-320x568.png",
-      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "revision": "d778d3c1d38712c9699d3a9a6053d7f839b78760",
       "width": 320,
       "height": 568,
-      "sha256": "9cd7862e9020cef9538407a96ab6ae63052ceb3d3ae8180d817fb4e8a708ba28"
+      "sha256": "c85b06d9d664239ced6ac429e6a803e74dfd2b4d05cd3f0965a0590eae27e25d"
     },
     {
       "file": "after-final/import-result-390x844.png",
@@ -230,24 +230,24 @@
     },
     {
       "file": "after-final/import-long-errors-end-320x568.png",
-      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "revision": "d778d3c1d38712c9699d3a9a6053d7f839b78760",
       "width": 320,
       "height": 568,
-      "sha256": "31e04fedf386b09d70afe5de047c7b8edfb69681c06bf3d6422fdf3069d2ab1d"
+      "sha256": "3422f1ff7e1279a35992dc1ce779c6da460858a52641829385e581ca09a3b234"
     },
     {
       "file": "after-final/import-zero-score-end-320x568.png",
-      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "revision": "d778d3c1d38712c9699d3a9a6053d7f839b78760",
       "width": 320,
       "height": 568,
-      "sha256": "2e2c4d6129da8772ec3e7d4df26275ea8ecc089b93e6ef68cf62773e69307872"
+      "sha256": "fc9e5f5f607381f205f8cc5e6c38c1b842d2de1275bedd732773d5b86f33fb77"
     },
     {
       "file": "after-final/import-zero-score-end-568x320.png",
-      "revision": "309455f2402809d5662207254d271ff01ee5cfb5",
+      "revision": "d778d3c1d38712c9699d3a9a6053d7f839b78760",
       "width": 568,
       "height": 320,
-      "sha256": "46208b6893bb21bad6ee541159000acd4bb54e35222f86b01af9572fa26885c6"
+      "sha256": "154540b9e4e4665a77229edbde5af8373c001f03136e88e07b0a535d5f476645"
     }
   ]
 }

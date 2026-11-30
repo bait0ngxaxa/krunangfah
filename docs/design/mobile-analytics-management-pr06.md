@@ -1,6 +1,6 @@
 # การวิเคราะห์และจัดการระบบบนมือถือ PR 06/08
 
-Baseline ที่ตรวจจาก `origin/main` คือ `4b6cfff479ce30cff8eaedadcefaea2a1fecbb60` รวม PR #40 สำหรับ Issue #39 แล้ว Revision ของโค้ดที่ใช้สร้างภาพหลังปรับคือ `309455f2402809d5662207254d271ff01ee5cfb5` ส่วน commit เอกสารเพิ่มภาพและผลตรวจ
+Baseline ที่ตรวจจาก `origin/main` คือ `4b6cfff479ce30cff8eaedadcefaea2a1fecbb60` รวม PR #40 สำหรับ Issue #39 แล้ว ใช้ `309455f2402809d5662207254d271ff01ee5cfb5` สำหรับภาพหลังปรับรอบแรก และ `d778d3c1d38712c9699d3a9a6053d7f839b78760` สำหรับภาพ dialog นำเข้าหลังเพิ่มจำนวนรายการในหัว dialog
 
 ## เส้นทางและสิทธิ์จากซอร์ส
 
@@ -48,7 +48,8 @@ Protected Layout ตรวจ session และสถานะ onboarding ก่
 | `npm run test:ci -- action-dialog system- invite- school- teacher- mobile-shell` | 329 เคส ผ่าน |
 | `npm run test:ci -- import-preview-context import-numeric-student-id import-actions-incomplete-warning teacher-management` | 36 เคส ผ่านหลังแก้การซ้อนชั้นของ dialog |
 | `npm run test:integration -- analytics named-submission-export-route import-students-concurrency import-numeric-student-id import-master-data-guard school-class teacher-invite user-management school-admin-invite-flow counseling-recovery system-admin-phq-consistency` | PostgreSQL 16 แยก 19 ไฟล์ 136 เคส ผ่านโดยใช้ role จำกัดสิทธิ์และตรวจ marker ตามเครื่องมือของ repo |
-| `npm run build -- --webpack` | ผ่านทั้ง baseline และ revision ของโค้ดหลังปรับ |
+| `npm run test:ci -- import-modals import-preview-context import-numeric-student-id` | 32 เคส ผ่านหลังตรึงจำนวนคำเตือนในหัว dialog |
+| `npm run build -- --webpack` | ผ่านทั้ง baseline และ revision ของโค้ดหลังปรับ รวมรอบที่ตรึงจำนวนคำเตือนในหัว dialog |
 
 ชุด integration สำหรับการส่งออกอ่านไฟล์จริงด้วย ExcelJS และตรวจชื่อ sheet, คอลัมน์ข้อมูล, ค่ารายแถว, การจำกัดโรงเรียนของผู้ดูแลหลัก และความแตกต่างของรอบ 1/2 ส่วนผลทดสอบ Analytics ครอบคลุม URL, filter dependency, ปี/เทอมย้อนหลัง, coverage และ active population ชุดนำเข้าตรวจการสร้างซ้ำ, การจับคู่รหัสตัวเลข, guard ข้อมูลหลัก และการแจ้งรายการท้ายสุดที่ 12, 18, 100 และ 1,000 ข้อ
 
@@ -86,11 +87,11 @@ Protected Layout ตรวจ session และสถานะ onboarding ก่
 | --- | --- |
 | คำเตือนและข้อผิดพลาดจำนวนมาก | นำเข้า workbook สังเคราะห์ 1,000 แถวที่อายุไม่ผ่าน ตรวจครบ 1,000 รายการและกด End ถึงแถว Excel 1001 อีก workbook มีคะแนนศูนย์ 105 แถวและรหัสตัวเลข 1 แถวในกลุ่มเดียวกัน กด End ถึงรหัส PR06-0105 ปุ่มยืนยันและปิดอยู่ใน viewport ที่ 320 × 568 และ 568 × 320 [ข้อผิดพลาดแถวสุดท้าย](mobile-analytics-management-pr06/after-final/import-long-errors-end-320x568.png) · [คะแนนศูนย์แถวสุดท้าย](mobile-analytics-management-pr06/after-final/import-zero-score-end-320x568.png) · [แนวนอน](mobile-analytics-management-pr06/after-final/import-zero-score-end-568x320.png) |
 | พรีวิวและผลนำเข้า | Chromium นำเข้า MOB-004 ในห้อง ม.1/1 แล้วพบรายการใน dialog และตรวจ PostgreSQL ว่ามีนักเรียนหนึ่งคนกับผล PHQ รอบ 1 หนึ่งรายการ คะแนนรวม 0 ใช้การล้าง cache เฉพาะ Redis ชั่วคราวระหว่างเปรียบเทียบการนำเข้าไฟล์เดิมทั้งสอง revision เพื่อให้ตรวจการเขียนจริงรอบหลังได้ |
-| Analytics และสิทธิ์ส่งออก | ทดสอบทั้งสี่บทบาท ยืนยันสิทธิ์ปุ่มตามบริบทและ HTTP 403 จากคำขอโดยตรงของครูและผู้ดูแลรอง ลิงก์ระบุเทอม/ห้องยังเลือก ม.1/1 หลัง refresh และค่าปีผิดรูปถูกนำออกจาก URL ชุด PostgreSQL ตรวจเนื้อหา workbook ที่สร้าง |
+| Analytics และสิทธิ์ส่งออก | ทดสอบทั้งสี่บทบาท ยืนยันสิทธิ์ปุ่มตามบริบทและ HTTP 403 จากคำขอโดยตรงของครูและผู้ดูแลรอง ลิงก์ระบุเทอม/ห้องยังเลือก ม.1/1 หลัง refresh และค่าปีผิดรูปถูกนำออกจาก URL ทดลองย้อนกลับจากหน้าทรัพยากรครูและไปข้างหน้าโดยคงบริบทแต่ละหน้า เปิดอ่าน workbook ที่ Chrome สร้างจากปุ่มส่งออกและตรวจตัวกรองปี 2569 เทอม 2 รอบ 1 ห้อง ม.1/1 พร้อมข้อมูลสังเคราะห์ทั้งสามแถว |
 | ครูและโรงเรียน | ทั้งสี่บทบาทเข้าหน้าทรัพยากรได้ หน้าจัดการครูเปิดได้เฉพาะผู้ดูแลหลักและรอง แถบขั้นตอนจัดการขึ้นเฉพาะผู้ดูแลหลัก หน้าจัดการครูในระบบแสดงอ่านอย่างเดียวสำหรับผู้ดูแลรองและครู |
-| ศูนย์ดูแลระบบ | เปิดลิงก์ตรงด้วย q และ entityType เลือกโรงเรียนแล้วโฟกัสไปที่รายละเอียด กลับไปที่แถวเดิมได้ กด Escape ยกเลิกการปิดโรงเรียนและคืนโฟกัส จากนั้นปิดและกู้คืนโรงเรียนสังเคราะห์โดยคงคำค้น ตรวจ PostgreSQL ว่าทั้งสอง audit records ตรงกับโรงเรียนและเหตุผลที่ส่ง และโรงเรียนกลับสู่สถานะใช้งาน |
-| คำเชิญและ legacy redirects | เปิดหน้าคำเชิญจากผู้ดูแลระบบและทดสอบ redirect ของบัญชีอื่น ตรวจ URLs จาก legacy ทั้งสองเส้นทาง รวม q, tab, entityType และ dataState |
+| ศูนย์ดูแลระบบ | เปิดลิงก์ตรงด้วย q และ entityType เลือกโรงเรียนแล้วโฟกัสไปที่รายละเอียด กลับไปที่แถวเดิมได้ กด Escape ยกเลิกการปิดโรงเรียนและคืนโฟกัส จากนั้นปิดและกู้คืนโรงเรียนสังเคราะห์โดยคงคำค้น ตรวจ PostgreSQL ว่าทั้งสอง audit records ตรงกับโรงเรียนและเหตุผลที่ส่ง และโรงเรียนกลับสู่สถานะใช้งาน ทดสอบ preview ลบถาวรที่หมดอายุโดยเปลี่ยนข้อมูลหลังเปิด confirmation และยืนยันว่า UI แจ้งให้ตรวจข้อมูลล่าสุด คง URL และ PostgreSQL ยังมีโรงเรียนโดยไม่มี event ลบถาวร |
+| คำเชิญและ legacy redirects | สร้างคำเชิญสังเคราะห์ ยกเลิก dialog ด้วย Escape และคืนโฟกัส จากนั้นเพิกถอนและตรวจว่าไม่เหลือรายการใน PostgreSQL ทดสอบ redirect ของบัญชีอื่นและตรวจ URLs จาก legacy ทั้งสองเส้นทาง รวม q, tab, entityType และ dataState |
 | Responsive | ตรวจ layout ที่ 320, 375, 390, 430, 568 × 320, 768, 1023, 1024, 1025 และ 1440 px ตามงาน ตัวเลือกห้อง Analytics สูง 44 px ที่ 320–1023 px และ 40 px ที่ 1024–1440 px ตาม layout เดสก์ท็อป กรอบเอกสารไม่กว้างกว่า viewport ในการวัดตัวกรอง แถบเลื่อนเดสก์ท็อปกินพื้นที่ 15 px |
 | Desktop regression | เปรียบเทียบ Analytics, พรีวิว, หน้าครูและโรงเรียน, System Center และคำเชิญที่ 1440 × 900 Layout สองคอลัมน์ยังอยู่ การเปลี่ยนที่เห็นได้บนเดสก์ท็อปอยู่ที่ semantics และการจัดการ overflow/โฟกัสของตารางหรือ dialog |
 
-ข้อจำกัดของภาพและการทดสอบ เบราว์เซอร์เดสก์ท็อปจำลอง viewport และการรองรับ touch หลักฐานการเลื่อนไปท้ายรายการใช้คีย์บอร์ด ยังไม่ได้ทดสอบ gesture จริงบน iOS Safari/Android Chrome, screen reader หรือคีย์บอร์ดเสมือน นอกจากนี้ browser pass ยังไม่ครอบคลุมทุก query failure, invitation lifecycle, stale/write failure, Back/Forward และ pending scenario ของทุกบทบาท ชุดทดสอบใน repo ครอบคลุมส่วนของ server และ state ตามที่ระบุไว้ในตารางคำสั่ง
+ข้อจำกัดของภาพและการทดสอบ เบราว์เซอร์เดสก์ท็อปจำลอง viewport และส่ง touch events ใน Chrome เพื่อเลื่อนคำเตือนบนมือถือ หลักฐานการเลื่อนไปท้ายรายการใช้คีย์บอร์ด ยังไม่ได้ทดสอบ gesture จริงบน iOS Safari/Android Chrome, screen reader หรือคีย์บอร์ดเสมือน การทดสอบ Chrome ใช้เส้นทางและสถานะตามตาราง ตัวอย่างที่ยังไม่ได้ทดสอบใน Chrome ได้แก่ query failure ของทุกบทบาท การยอมรับคำเชิญ และการขาดการตอบกลับระหว่างบันทึก
