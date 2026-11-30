@@ -8,6 +8,7 @@ import {
     renderHook,
     screen,
     waitFor,
+    within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ParsedStudent } from "@/lib/utils/excel-parser";
@@ -135,6 +136,41 @@ describe("ImportPreview import context", () => {
 
         expect(screen.getByText("ยังไม่มีเลขประจำตัว")).toBeTruthy();
         expect(screen.getByText("1234567890123")).toBeTruthy();
+    });
+
+    it("shows every affected row in confirmation and removes deleted rows from the warning", async () => {
+        const affected = [
+            ...Array.from({ length: 5 }, () => createStudent("DUP", "ม.1/1")),
+            createStudent("LAST", "ม.1/1"),
+        ];
+        const other = createStudent("NONZERO", "ม.1/1");
+        render(<ImportPreview
+            data={[...affected, { ...other, scores: { ...other.scores, q1: 1 } }]}
+            onCancel={vi.fn()}
+            onSuccess={vi.fn()}
+            canViewNationalId={false}
+        />);
+
+        const save = await screen.findByRole("button", { name: /ตรวจสอบและนำเข้า/ });
+        await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(false));
+        fireEvent.click(save);
+        const dialog = within(screen.getByRole("alertdialog"));
+        expect(dialog.getAllByText("DUP - สมชาย ใจดี (ม.1/1)")).toHaveLength(5);
+        expect(dialog.getByText("LAST - สมชาย ใจดี (ม.1/1)")).toBeTruthy();
+        expect(dialog.queryByText(/NONZERO/)).toBeNull();
+        expect(dialog.getByText(/พบนักเรียน 6 คนที่คะแนน/)).toBeTruthy();
+        fireEvent.click(dialog.getByRole("button", { name: "กลับไปแก้ไข" }));
+
+        const row = screen.getByText("LAST").closest("tr");
+        if (!row) throw new Error("Student row missing");
+        fireEvent.click(within(row).getByRole("button", { name: /ลบ/ }));
+        fireEvent.click(screen.getByRole("button", { name: "ยืนยันลบ" }));
+        fireEvent.click(save);
+        const updated = within(screen.getByRole("alertdialog"));
+        expect(updated.getByText(/พบนักเรียน 5 คนที่คะแนน/)).toBeTruthy();
+        expect(updated.getAllByText("DUP - สมชาย ใจดี (ม.1/1)")).toHaveLength(5);
+        expect(updated.queryByText(/LAST/)).toBeNull();
+        expect(updated.getByRole("button", { name: "ยืนยันนำเข้าข้อมูล" })).toBeTruthy();
     });
 
     it("uses a class teacher profile to scope the preview to the advisory class", async () => {

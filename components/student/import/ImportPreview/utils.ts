@@ -3,6 +3,7 @@ import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import type { ImportResult } from "@/lib/actions/student/types";
 import type {
     AcademicYear,
+    ImportWarningStudent,
     PreviewStudent,
     RiskCounts,
     TeacherProfile,
@@ -105,23 +106,17 @@ function createRiskCounts(
 export function buildZeroScoreWarning(
     students: PreviewStudent[],
 ): ZeroScoreWarningInfo | null {
-    const examples: ZeroScoreWarningInfo["examples"] = [];
-    let studentCount = 0;
+    const affected = students.filter((student) => hasAllZeroQuestionScores(student.scores));
+    return affected.length ? { students: affected.map(toImportWarningStudent) } : null;
+}
 
-    for (const student of students) {
-        if (!hasAllZeroQuestionScores(student.scores)) continue;
-
-        studentCount++;
-        if (examples.length < 5) {
-            examples.push({
-                studentId: student.studentId,
-                fullName: `${student.firstName} ${student.lastName}`,
-                class: student.class,
-            });
-        }
-    }
-
-    return studentCount > 0 ? { studentCount, examples } : null;
+export function toImportWarningStudent(student: PreviewStudent): ImportWarningStudent {
+    return {
+        rowKey: student._originalIndex,
+        studentId: student.studentId,
+        fullName: `${student.firstName} ${student.lastName}`,
+        class: student.class,
+    };
 }
 
 export function getImportedClasses(students: PreviewStudent[]): string[] {

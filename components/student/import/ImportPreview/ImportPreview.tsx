@@ -53,7 +53,7 @@ export function ImportPreview({
         handleDismissError,
         incompleteWarning,
         zeroScoreWarning,
-        numericStudentIdCount,
+        numericStudentIdRows,
     } = useImportPreview({ data, parseErrors, onSuccess });
 
     return (
@@ -168,7 +168,7 @@ export function ImportPreview({
                 assessmentRound={assessmentRound}
                 incompleteWarning={incompleteWarning}
                 zeroScoreWarning={zeroScoreWarning}
-                numericStudentIdCount={numericStudentIdCount}
+                numericStudentIdRows={numericStudentIdRows}
             />
         </div>
     );

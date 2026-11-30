@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { type ReactElement, useCallback, useRef, useState } from "react";
 import { AlertTriangle, Info } from "lucide-react";
 import type { IncompleteActivityInfo } from "@/lib/actions/student/types";
 import { Button } from "@/components/ui/Button";
-import type { ZeroScoreWarningInfo } from "../types";
+import type { ImportWarningStudent, ZeroScoreWarningInfo } from "../types";
+import { useImportErrorModalEffects } from "../../useImportErrorModalEffects";
 import { NumericStudentIdWarning } from "./NumericStudentIdWarning";
 
 interface ImportActionsProps {
@@ -17,7 +18,7 @@ interface ImportActionsProps {
     assessmentRound: number;
     incompleteWarning: IncompleteActivityInfo | null;
     zeroScoreWarning: ZeroScoreWarningInfo | null;
-    numericStudentIdCount: number;
+    numericStudentIdRows: ImportWarningStudent[];
 }
 
 /**
@@ -33,8 +34,10 @@ export function ImportActions({
     assessmentRound,
     incompleteWarning,
     zeroScoreWarning,
-    numericStudentIdCount,
-}: ImportActionsProps) {
+    numericStudentIdRows,
+}: ImportActionsProps): ReactElement {
+    const numericStudentIdCount = numericStudentIdRows.length;
+    const modalRef = useRef<HTMLDivElement>(null);
     // Snapshot taken when the dialog opens; if the payload's numeric count
     // changes while it is open, the dialog closes and must be reopened.
     const [numericCountAtOpen, setNumericCountAtOpen] = useState<number | null>(null);
@@ -46,23 +49,13 @@ export function ImportActions({
         setNumericCountAtOpen(open ? numericStudentIdCount : null);
     };
 
-    useEffect(() => {
-        if (!showConfirm) {
-            return;
-        }
-
-        const handleEscape = (event: KeyboardEvent): void => {
-            if (event.key === "Escape") {
-                setNumericCountAtOpen(null);
-            }
-        };
-
-        document.addEventListener("keydown", handleEscape);
-        return () => document.removeEventListener("keydown", handleEscape);
-    }, [showConfirm]);
+    const handleCancelConfirm = useCallback((): void => {
+        setNumericCountAtOpen(null);
+    }, []);
+    useImportErrorModalEffects({ isOpen: showConfirm, onClose: handleCancelConfirm, modalRef });
 
     const handleSaveClick = (): void => {
-        if (!canSave || isLoading) {
+        if (!canSave || isLoading || showConfirm) {
             return;
         }
 
@@ -79,27 +72,25 @@ export function ImportActions({
         onSave(numericStudentIdCount);
     };
 
-    const handleCancelConfirm = (): void => {
-        setShowConfirm(false);
-    };
-
     return (
         <div className="space-y-4 pt-4">
             {/* Confirmation Modal */}
             {showConfirm && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-4"
                     style={{ overscrollBehavior: "contain" }}
                     onClick={handleCancelConfirm}
                 >
                     <div
-                        className="w-full max-w-3xl animate-in fade-in zoom-in-95 duration-200 overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.65)]"
+                        ref={modalRef}
+                        tabIndex={-1}
+                        className="grid max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.65)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-2rem)]"
                         role="alertdialog"
                         aria-modal="true"
                         aria-labelledby="import-confirm-title"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <div className="border-b border-amber-100 bg-amber-50 px-5 py-5 sm:px-6">
+                        <div className="border-b border-amber-100 bg-amber-50 px-4 py-3 sm:px-6 sm:py-5">
                             <div className="flex items-start gap-3">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100">
                                     <AlertTriangle className="h-5 w-5 text-amber-600" />
@@ -118,7 +109,7 @@ export function ImportActions({
                                 </div>
                             </div>
                         </div>
-                        <div className="space-y-4 px-5 py-5 sm:px-6">
+                        <div tabIndex={0} role="region" aria-label="รายละเอียดการนำเข้า" className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 sm:py-5">
                             <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                                 <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2">
                                     <span className="block text-xs text-gray-500">
@@ -167,26 +158,26 @@ export function ImportActions({
                             )}
 
                             {numericStudentIdCount > 0 && (
-                                <NumericStudentIdWarning count={numericStudentIdCount} />
+                                <NumericStudentIdWarning students={numericStudentIdRows} />
                             )}
 
                             {zeroScoreWarning && (
                                 <div className="space-y-2 rounded-xl border-2 border-amber-400 bg-amber-100 p-4">
                                     <div className="flex items-start gap-2">
                                         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                                        <div className="space-y-2">
+                                        <div className="min-w-0 space-y-2">
                                             <p className="break-words text-sm font-bold text-amber-800">
                                                 พบนักเรียน{" "}
-                                                {zeroScoreWarning.studentCount}{" "}
+                                                {zeroScoreWarning.students.length}{" "}
                                                 คนที่คะแนนข้อ 1-9 เป็น 0
                                                 ทั้งหมด
                                                 กรุณาตรวจสอบอีกครั้งว่าเด็กตั้งใจทำแบบประเมินแล้ว
                                             </p>
                                             <ul className="space-y-1 text-xs text-amber-800">
-                                                {zeroScoreWarning.examples.map(
+                                                {zeroScoreWarning.students.map(
                                                     (student) => (
                                                         <li
-                                                            key={`${student.studentId}-${student.class}`}
+                                                            key={student.rowKey}
                                                             className="break-words"
                                                         >
                                                             {student.studentId ||
@@ -198,29 +189,19 @@ export function ImportActions({
                                                     ),
                                                 )}
                                             </ul>
-                                            {zeroScoreWarning.studentCount >
-                                                zeroScoreWarning.examples
-                                                    .length && (
-                                                <p className="text-xs text-amber-700">
-                                                    และอีก{" "}
-                                                    {zeroScoreWarning.studentCount -
-                                                        zeroScoreWarning
-                                                            .examples.length}{" "}
-                                                    คน
-                                                </p>
-                                            )}
                                         </div>
                                     </div>
                                 </div>
                             )}
 
-                            <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+                        </div>
+                        <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
                                 <Button
                                     type="button"
                                     onClick={handleCancelConfirm}
                                     variant="secondary"
                                     size="sm"
-                                    className="px-5 py-2"
+                                    className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
                                 >
                                     กลับไปแก้ไข
                                 </Button>
@@ -230,11 +211,10 @@ export function ImportActions({
                                     disabled={!canSave || isLoading}
                                     variant="primary"
                                     size="sm"
-                                    className="px-5 py-2"
+                                    className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
                                 >
                                     ยืนยันนำเข้าข้อมูล
                                 </Button>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -255,7 +235,7 @@ export function ImportActions({
                 <Button
                     type="button"
                     onClick={handleSaveClick}
-                    disabled={!canSave || isLoading || showConfirm}
+                    disabled={!canSave || isLoading}
                     variant="primary"
                     size="lg"
                     className="px-8 active:scale-[0.98]"

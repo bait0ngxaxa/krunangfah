@@ -61,12 +61,14 @@ export interface RiskCounts {
  * Warning for students whose PHQ question scores are all zero.
  */
 export interface ZeroScoreWarningInfo {
-    studentCount: number;
-    examples: Array<{
-        studentId: string;
-        fullName: string;
-        class: string;
-    }>;
+    students: ImportWarningStudent[];
+}
+
+export interface ImportWarningStudent {
+    rowKey: number;
+    studentId: string;
+    fullName: string;
+    class: string;
 }
 
 /**
@@ -96,7 +98,7 @@ export interface UseImportPreviewReturn {
     incompleteWarning: IncompleteActivityInfo | null;
     zeroScoreWarning: ZeroScoreWarningInfo | null;
     /** Numeric-cell codes in the exact payload a save would submit */
-    numericStudentIdCount: number;
+    numericStudentIdRows: ImportWarningStudent[];
 
     // Computed values
     previewData: PreviewStudent[];

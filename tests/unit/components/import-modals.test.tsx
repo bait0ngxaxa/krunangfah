@@ -5,6 +5,7 @@ import { ImportResultDialog } from "@/components/student/import/ImportResultDial
 import { FilteredStudentsWarning } from "@/components/student/import/ImportPreview/components/FilteredStudentsWarning";
 import type { PreviewStudent } from "@/components/student/import/ImportPreview/types";
 import type { ImportCompletionContext } from "@/components/student/import/completion";
+import { MAX_IMPORT_ROW_COUNT } from "@/lib/constants/import";
 
 function createPreviewStudent(
     overrides: Partial<PreviewStudent> = {},
@@ -140,9 +141,15 @@ describe("student import modals", () => {
         expect(html).toContain("กรุณาอัพโหลดไฟล์ Excel (.xlsx) เท่านั้น");
     });
 
-    it("summarizes long import error lists so they stay readable", () => {
+    it("does not open an error dialog with zero diagnostics", () => {
+        expect(renderToStaticMarkup(
+            <ImportErrorModal error="" title="นำเข้า" description="" onClose={() => undefined} />,
+        )).toBe("");
+    });
+
+    it.each([12, 18, 100, MAX_IMPORT_ROW_COUNT])("shows all %i import errors in original order", (count) => {
         const errors = Array.from(
-            { length: 18 },
+            { length: count },
             (_, index) => `แถวที่ ${index + 1}: กรุณาตรวจสอบข้อมูลนักเรียน`,
         );
         const html = renderToStaticMarkup(
@@ -156,16 +163,18 @@ describe("student import modals", () => {
 
         expect(html).toContain("นำเข้านักเรียนไม่สำเร็จ");
         expect(html).toContain("พบรายละเอียดที่ต้องแก้ไข");
-        expect(html).toContain("18 รายการ");
-        expect(html).toContain("แสดง");
-        expect(html).toContain("12");
-        expect(html).toContain("รายการแรก");
-        expect(html).toContain("แถวที่ 12: กรุณาตรวจสอบข้อมูลนักเรียน");
-        expect(html).not.toContain(
-            "แถวที่ 13: กรุณาตรวจสอบข้อมูลนักเรียน",
+        expect(html).toContain(`${count} รายการ`);
+        expect(html.match(/แถวที่ \d+: กรุณาตรวจสอบข้อมูลนักเรียน/g)).toEqual(errors);
+        expect(html).toContain("รับทราบ");
+    });
+
+    it("counts parser messages without treating the first row as a summary", () => {
+        const html = renderToStaticMarkup(
+            <ImportErrorModal error={"แถว 2: ไม่มีชื่อ\nแถว 3: ไม่มีห้อง"} title="นำเข้า" description="" onClose={() => undefined} />,
         );
-        expect(html).toContain("ยังมีอีก");
-        expect(html).toContain("6");
+        expect(html).toContain("2 รายการ");
+        expect(html).toContain("แถว 2: ไม่มีชื่อ");
+        expect(html).toContain("แถว 3: ไม่มีห้อง");
     });
 
     it("renders missing class warnings as an alertdialog modal", () => {

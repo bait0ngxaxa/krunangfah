@@ -33,7 +33,7 @@ export function useImportErrorModalEffects({
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
-        window.requestAnimationFrame(() => {
+        const focusFrame = window.requestAnimationFrame(() => {
             const modal = modalRef.current;
             const firstFocusable = modal ? getFocusableElements(modal)[0] : null;
             (firstFocusable ?? modal)?.focus();
@@ -70,6 +70,7 @@ export function useImportErrorModalEffects({
 
         document.addEventListener("keydown", handleKeyDown);
         return () => {
+            window.cancelAnimationFrame(focusFrame);
             document.body.style.overflow = previousOverflow;
             document.removeEventListener("keydown", handleKeyDown);
             if (previousActiveElement instanceof HTMLElement) {

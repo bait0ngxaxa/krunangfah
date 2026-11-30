@@ -112,7 +112,7 @@ describe("ImportPreview utils", () => {
         ]);
     });
 
-    it("builds zero-score warning examples without changing payload shape", () => {
+    it("builds zero-score warning details without changing payload shape", () => {
         const students = createPreviewStudents([
             createStudent({ studentId: "S001" }),
             createStudent({
@@ -124,8 +124,8 @@ describe("ImportPreview utils", () => {
         const warning = buildZeroScoreWarning(students);
         const payload = buildImportStudentsPayload(students);
 
-        expect(warning?.studentCount).toBe(1);
-        expect(warning?.examples[0]).toMatchObject({
+        expect(warning?.students.length).toBe(1);
+        expect(warning?.students[0]).toMatchObject({
             studentId: "S001",
             fullName: "สมชาย ใจดี",
         });
