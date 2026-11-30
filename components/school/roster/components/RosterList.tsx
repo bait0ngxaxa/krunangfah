@@ -18,7 +18,7 @@ export function RosterList({
                 รายชื่อครูทั้งหมด ({roster.length} คน
                 {pendingCount > 0 && ` • รอตอบรับ ${pendingCount} คน`})
             </p>
-            <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+            <div className="space-y-1.5 lg:max-h-64 lg:overflow-y-auto lg:pr-1">
                 {roster.map((t) => (
                     <RosterItem
                         key={t.id}

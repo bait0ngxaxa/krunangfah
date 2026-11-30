@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { type ReactElement, type RefObject, useMemo, useState } from "react";
 import { ImportErrorModal } from "@/components/student/import/ImportErrorModal";
 import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import type { PreviewStudent } from "../types";
@@ -10,6 +10,8 @@ interface FilteredStudentsWarningProps {
     advisoryClass: string | null;
     validClassNames: string[];
     isClassScoped: boolean;
+    deferred?: boolean;
+    fallbackFocusRef?: RefObject<HTMLElement | null>;
 }
 
 function StudentList({ students }: { students: PreviewStudent[] }) {
@@ -160,7 +162,9 @@ export function FilteredStudentsWarning({
     advisoryClass,
     validClassNames,
     isClassScoped,
-}: FilteredStudentsWarningProps) {
+    deferred = false,
+    fallbackFocusRef,
+}: FilteredStudentsWarningProps): ReactElement | null {
     const [dismissedWarningKey, setDismissedWarningKey] = useState<
         string | null
     >(null);
@@ -171,7 +175,8 @@ export function FilteredStudentsWarning({
                 .join("|"),
         [students],
     );
-    const isOpen = students.length > 0 && dismissedWarningKey !== warningKey;
+    // Let file errors be read first without acknowledging the classroom warning.
+    const isOpen = !deferred && students.length > 0 && dismissedWarningKey !== warningKey;
 
     const validClassSet = useMemo(
         () => new Set(validClassNames.map(normalizeClassName)),
@@ -190,7 +195,7 @@ export function FilteredStudentsWarning({
         outOfScopeCount: outOfScopeStudents.length,
     });
 
-    if (students.length === 0 || !isOpen) {
+    if (!isOpen) {
         return null;
     }
 
@@ -200,6 +205,7 @@ export function FilteredStudentsWarning({
             title={title}
             description="รายการเหล่านี้จะไม่ถูกนำเข้า กรุณาตรวจสอบก่อนดำเนินการต่อ"
             onClose={() => setDismissedWarningKey(warningKey)}
+            fallbackFocusRef={fallbackFocusRef}
             tone="warning"
         >
             <div className="space-y-4">

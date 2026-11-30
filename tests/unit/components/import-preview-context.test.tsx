@@ -8,8 +8,10 @@ import {
     renderHook,
     screen,
     waitFor,
+    within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import type { ParsedStudent } from "@/lib/utils/excel-parser";
 
 const mocks = vi.hoisted(() => ({
@@ -122,6 +124,126 @@ describe("ImportPreview import context", () => {
         cleanup();
     });
 
+    it.each([
+        ["missing classroom", ["ม.9/9"]],
+        ["outside advisory classroom", ["ม.1/2"]],
+        ["both classroom warnings", ["ม.9/9", "ม.1/2"]],
+    ] as const)("reviews parser errors before %s after context loads", async (_case, excludedClasses) => {
+        const user = userEvent.setup();
+        const classes = Promise.withResolvers<{
+            status: "success";
+            data: { id: string; name: string; expectedStudentCount: number }[];
+        }>();
+        mocks.getSchoolClasses.mockReturnValue(classes.promise);
+        mocks.getCurrentTeacherProfile.mockResolvedValue({
+            status: "success",
+            data: { advisoryClass: "ม.1/1", user: { role: "class_teacher" } },
+        });
+        const valid = createStudent("VALID", "ม.1/1");
+        const excluded = excludedClasses.map((name, index) => ({
+            ...createStudent(`EXCLUDED-${index}`, name),
+            firstName: `นักเรียนลำดับ ${index + 1}`,
+        }));
+        const onCancel = vi.fn();
+        const onSuccess = vi.fn();
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "auto";
+        const view = render(<ImportPreview
+            data={[valid, ...excluded]}
+            parseErrors={["แถว 3: อายุไม่ถูกต้อง", "แถว 5: ไม่มีข้อมูลห้อง"]}
+            onCancel={onCancel}
+            onSuccess={onSuccess}
+            canViewNationalId={false}
+        />);
+
+        try {
+            const parser = screen.getByRole("alertdialog");
+            const closeParser = within(parser).getByRole("button", { name: /ปิดหน้าต่าง/ });
+            await waitFor(() => expect(document.activeElement).toBe(closeParser));
+            expect(document.body.style.overflow).toBe("hidden");
+            expect(within(parser).getByText("แถว 5: ไม่มีข้อมูลห้อง")).toBeTruthy();
+            const submit = screen.getByRole<HTMLButtonElement>("button", { name: /ตรวจสอบและนำเข้า/ });
+            expect(submit.disabled).toBe(true);
+
+            await act(async () => classes.resolve({
+                status: "success",
+                data: [
+                    { id: "class-1", name: "ม.1/1", expectedStudentCount: 30 },
+                    { id: "class-2", name: "ม.1/2", expectedStudentCount: 30 },
+                ],
+            }));
+            await waitFor(() => expect(screen.queryByText("EXCLUDED-0")).toBeNull());
+
+            expect(screen.getAllByRole("alertdialog")).toEqual([parser]);
+            expect(document.activeElement).toBe(closeParser);
+            await user.tab({ shift: true });
+            expect(document.activeElement).toBe(within(parser).getByRole("button", { name: "รับทราบ" }));
+            await user.tab();
+            expect(document.activeElement).toBe(closeParser);
+            await user.keyboard("{Escape}");
+
+            const warning = screen.getByRole("alertdialog");
+            expect(warning).not.toBe(parser);
+            expect(parser.isConnected).toBe(false);
+            expect(document.body.style.overflow).toBe("hidden");
+            const closeWarning = within(warning).getByRole("button", { name: /ปิดหน้าต่าง/ });
+            await waitFor(() => expect(document.activeElement).toBe(closeWarning));
+            excluded.forEach((student) => {
+                expect(within(warning).getByText(`${student.firstName} ใจดี - ห้อง ${student.class}`)).toBeTruthy();
+            });
+            await user.tab({ shift: true });
+            expect(document.activeElement).toBe(within(warning).getByRole("button", { name: "รับทราบ" }));
+            await user.tab();
+            expect(document.activeElement).toBe(closeWarning);
+            await user.keyboard("{Escape}");
+
+            expect(screen.queryByRole("alertdialog")).toBeNull();
+            expect(document.body.style.overflow).toBe("auto");
+            expect(document.activeElement).toBe(screen.getByRole("button", { name: "ยกเลิก" }));
+            expect(screen.getByText("VALID")).toBeTruthy();
+            expect(submit.disabled).toBe(false);
+            expect(onCancel).not.toHaveBeenCalled();
+            expect(onSuccess).not.toHaveBeenCalled();
+            expect(mocks.importStudents).not.toHaveBeenCalled();
+        } finally {
+            view.unmount();
+            document.body.style.overflow = previousOverflow;
+        }
+    });
+
+    it("releases the body and restores the opener when the preview unmounts with diagnostics open", async () => {
+        const onCancel = vi.fn();
+        const opener = document.createElement("button");
+        document.body.append(opener);
+        opener.focus();
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "scroll";
+        const view = render(<ImportPreview
+            data={[students[0]]}
+            parseErrors={["แถว 3: อายุไม่ถูกต้อง"]}
+            onCancel={onCancel}
+            onSuccess={vi.fn()}
+            canViewNationalId={false}
+        />);
+
+        try {
+            const dialog = screen.getByRole("alertdialog");
+            expect(dialog.contains(document.activeElement)).toBe(true);
+            expect(document.body.style.overflow).toBe("hidden");
+            view.unmount();
+            expect(dialog.isConnected).toBe(false);
+            expect(document.body.style.overflow).toBe("scroll");
+            expect(document.activeElement).toBe(opener);
+            await userEvent.keyboard("{Escape}");
+            expect(onCancel).not.toHaveBeenCalled();
+            expect(mocks.importStudents).not.toHaveBeenCalled();
+        } finally {
+            view.unmount();
+            opener.remove();
+            document.body.style.overflow = previousOverflow;
+        }
+    });
+
     it("shows missing identifier status only to authorized preview viewers", async () => {
         const data = [students[0], { ...students[1], nationalId: null }];
         const props = { data, onCancel: vi.fn(), onSuccess: vi.fn() };
@@ -135,6 +257,43 @@ describe("ImportPreview import context", () => {
 
         expect(screen.getByText("ยังไม่มีเลขประจำตัว")).toBeTruthy();
         expect(screen.getByText("1234567890123")).toBeTruthy();
+    });
+
+    it("shows every affected row in confirmation and removes deleted rows from the warning", async () => {
+        const affected = [
+            ...Array.from({ length: 5 }, () => createStudent("DUP", "ม.1/1")),
+            createStudent("LAST", "ม.1/1"),
+        ];
+        const other = createStudent("NONZERO", "ม.1/1");
+        render(<ImportPreview
+            data={[...affected, { ...other, scores: { ...other.scores, q1: 1 } }]}
+            onCancel={vi.fn()}
+            onSuccess={vi.fn()}
+            canViewNationalId={false}
+        />);
+
+        const save = await screen.findByRole("button", { name: /ตรวจสอบและนำเข้า/ });
+        await waitFor(() => expect((save as HTMLButtonElement).disabled).toBe(false));
+        fireEvent.click(save);
+        const dialog = within(screen.getByRole("alertdialog"));
+        expect(dialog.getAllByText("DUP - สมชาย ใจดี (ม.1/1)")).toHaveLength(5);
+        expect(dialog.getByText("LAST - สมชาย ใจดี (ม.1/1)")).toBeTruthy();
+        expect(dialog.queryByText(/NONZERO/)).toBeNull();
+        expect(dialog.getByText(/พบนักเรียน 6 คนที่คะแนน/)).toBeTruthy();
+        expect(dialog.getByText("คะแนนข้อ 1–9 เป็น 0 (6 คน)")).toBeTruthy();
+        fireEvent.click(dialog.getByRole("button", { name: "กลับไปแก้ไข" }));
+
+        const row = screen.getByText("LAST").closest("tr");
+        if (!row) throw new Error("Student row missing");
+        fireEvent.click(within(row).getByRole("button", { name: /ลบ/ }));
+        fireEvent.click(screen.getByRole("button", { name: "ยืนยันลบ" }));
+        fireEvent.click(save);
+        const updated = within(screen.getByRole("alertdialog"));
+        expect(updated.getByText(/พบนักเรียน 5 คนที่คะแนน/)).toBeTruthy();
+        expect(updated.getByText("คะแนนข้อ 1–9 เป็น 0 (5 คน)")).toBeTruthy();
+        expect(updated.getAllByText("DUP - สมชาย ใจดี (ม.1/1)")).toHaveLength(5);
+        expect(updated.queryByText(/LAST/)).toBeNull();
+        expect(updated.getByRole("button", { name: "ยืนยันนำเข้าข้อมูล" })).toBeTruthy();
     });
 
     it("uses a class teacher profile to scope the preview to the advisory class", async () => {

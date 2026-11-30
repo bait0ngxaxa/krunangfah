@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { searchSystemAdminEntities } from "@/lib/actions/system-admin.actions";
@@ -9,6 +9,7 @@ import type {
     SystemSearchResult,
 } from "@/lib/actions/system-admin/types";
 import type { QueryResult } from "@/lib/actions/query-result";
+import { Button } from "@/components/ui/Button";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { SystemDetailPanel } from "./SystemDetailPanel";
 import { SystemEventPanel } from "./SystemEventPanel";
@@ -37,6 +38,8 @@ export function SystemOperationsCenter() {
         message?: string;
     } | null>(null);
     const [isPending, startTransition] = useTransition();
+    const resultsSection = useRef<HTMLElement>(null);
+    const detailSection = useRef<HTMLDivElement>(null);
     const flatResults = useMemo(() => flattenSystemResults(results), [results]);
 
     const replaceSearchParams = useCallback(
@@ -136,6 +139,19 @@ export function SystemOperationsCenter() {
         return result.data;
     }, [entityType, query, results, searchWithState]);
 
+    const selectResult = (entity: SystemEntityResult): void => {
+        setSelected(entity);
+        if (window.matchMedia("(width < 80rem)").matches) {
+            window.requestAnimationFrame(() => detailSection.current?.focus());
+        }
+    };
+
+    const returnToResults = (): void => {
+        const section = resultsSection.current;
+        if (!section) return;
+        (section.querySelector<HTMLButtonElement>('button[aria-pressed="true"]') ?? section).focus();
+    };
+
     const handleEntityUpdated = (entity: SystemEntityResult) => {
         setSelected(entity);
         setResults((current) => ({
@@ -208,7 +224,9 @@ export function SystemOperationsCenter() {
             <div className="grid gap-5 xl:grid-cols-[minmax(320px,390px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(340px,420px)_minmax(0,1fr)]">
                 <div className="min-w-0 space-y-5 xl:sticky xl:top-5 xl:self-start">
                     <section
-                        className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm"
+                        ref={resultsSection}
+                        tabIndex={-1}
+                        className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm focus-visible:outline-2"
                         aria-labelledby="system-results-heading"
                     >
                         <div className="mb-4 flex items-center justify-between gap-3">
@@ -220,7 +238,7 @@ export function SystemOperationsCenter() {
                                     ผลการค้นหา
                                 </h2>
                                 <p className="mt-0.5 text-xs leading-5 text-gray-600">
-                                    เลือกรายการเพื่อเปิดรายละเอียดด้านขวา
+                                    เลือกรายการเพื่อเปิดรายละเอียด<span className="hidden xl:inline">ด้านขวา</span>
                                 </p>
                             </div>
                             {hasSearched ? (
@@ -241,18 +259,25 @@ export function SystemOperationsCenter() {
                                 selectedId={selected?.id ?? null}
                                 hasSearched={hasSearched}
                                 isPending={isPending}
-                                onSelect={setSelected}
+                                onSelect={selectResult}
                             />
                         )}
                     </section>
                     <SystemEventPanel />
                 </div>
-                <SystemDetailPanel
-                    entity={selected}
-                    onEntityUpdated={handleEntityUpdated}
-                    onEntityRemoved={handleEntityRemoved}
-                    onRefreshSearch={refreshSearch}
-                />
+                <div ref={detailSection} tabIndex={-1} className="min-w-0 focus-visible:outline-2" role="region" aria-label="รายละเอียดผลการค้นหา">
+                    {selected && (
+                        <Button type="button" variant="secondary" className="mb-3 min-h-11 xl:hidden" onClick={returnToResults}>
+                            กลับไปที่ผลการค้นหา
+                        </Button>
+                    )}
+                    <SystemDetailPanel
+                        entity={selected}
+                        onEntityUpdated={handleEntityUpdated}
+                        onEntityRemoved={handleEntityRemoved}
+                        onRefreshSearch={refreshSearch}
+                    />
+                </div>
             </div>
         </div>
     );

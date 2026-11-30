@@ -17,7 +17,7 @@ describe("ImportActions incomplete-activity warning", () => {
         academicYearLabel: "2569 เทอม 1",
         assessmentRound: 2,
         zeroScoreWarning: null,
-        numericStudentIdCount: 0,
+        numericStudentIdRows: [],
     };
 
     it("shows the amber advisory and still lets the user confirm the import", () => {

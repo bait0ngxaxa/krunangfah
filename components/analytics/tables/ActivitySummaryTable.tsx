@@ -53,30 +53,30 @@ export function ActivitySummaryTable({
     }
 
     return (
-        <div className="relative mt-6 overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-emerald-50/40 p-6 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
+        <div className="relative mt-6 overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-emerald-50/40 p-3 sm:p-6 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
             <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
             <div className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-cyan-200/25 glow-blob-k150" />
             <h2 className="relative mb-6 text-center text-xl font-extrabold tracking-tight text-slate-800">
                 {title}
             </h2>
-            <div className="relative overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm">
+            <div role="region" aria-label={title} tabIndex={0} className="relative overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2">
                 <table
                     className="w-full border-collapse"
                     aria-label={title}
                 >
                     <thead>
                         <tr className="bg-slate-50 text-slate-700">
-                            <th className="min-w-[120px] px-6 py-4 text-center text-sm font-semibold border-r border-slate-200 whitespace-nowrap">
+                            <th scope="col" className="min-w-[120px] px-6 py-4 text-center text-sm font-semibold border-r border-slate-200 whitespace-nowrap">
                                 กลุ่มสี
                             </th>
-                            <th className="px-6 py-4 text-center text-sm font-semibold border-r border-slate-200 whitespace-nowrap">
+                            <th scope="col" className="px-6 py-4 text-center text-sm font-semibold border-r border-slate-200 whitespace-nowrap">
                                 จำนวนนักเรียน
                                 <br />
                                 <span className="text-xs font-normal text-slate-500">
                                     (คน)
                                 </span>
                             </th>
-                            <th className="px-6 py-4 text-center text-sm font-semibold border-r border-slate-200 whitespace-nowrap">
+                            <th scope="col" className="px-6 py-4 text-center text-sm font-semibold border-r border-slate-200 whitespace-nowrap">
                                 ยังไม่ทำกิจกรรม
                             </th>
                             {ACTIVITY_LABELS.map((label, index) => (

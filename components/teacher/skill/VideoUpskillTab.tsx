@@ -55,14 +55,14 @@ export function VideoUpskillTab() {
             </div>
 
             {/* Video List - 2x2 Grid Layout */}
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid min-w-0 gap-6 md:grid-cols-2">
                 {UPSKILL_VIDEOS.map((video) => (
                     <div
                         key={video.id}
                         className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-base duration-300 overflow-hidden border-2 border-gray-100 hover:-translate-y-1 flex flex-col"
                     >
                         {/* Video Embed */}
-                        <div className="aspect-video bg-gray-100 relative shrink-0">
+                        <div className="aspect-video w-full bg-gray-100 relative shrink-0">
                             <iframe
                                 className="w-full h-full relative z-0"
                                 src={video.embedUrl}
@@ -75,8 +75,8 @@ export function VideoUpskillTab() {
                         </div>
 
                         {/* Video Info */}
-                        <div className="p-6 relative overflow-hidden flex-1 flex flex-col">
-                            <div className="relative z-10 mb-3 flex items-start justify-between gap-2">
+                        <div className="p-4 sm:p-6 relative overflow-hidden flex-1 flex flex-col">
+                            <div className="relative z-10 mb-3 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
                                 <h3 className="min-w-0 break-words text-lg font-bold leading-7 text-gray-800 xl:text-xl">
                                     {video.title}
                                 </h3>

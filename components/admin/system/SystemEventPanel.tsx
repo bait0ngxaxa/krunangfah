@@ -176,7 +176,7 @@ function AuditResultList({
 }) {
     return (
         <div className="mt-4 space-y-3" aria-live="polite">
-            <div className="max-h-[34rem] space-y-2 overflow-y-auto pr-1">
+            <div className="space-y-2 xl:max-h-[34rem] xl:overflow-y-auto xl:pr-1">
                 {timeline.map((item) => (
                     <AuditTimelineRow key={`${item.kind}:${item.event.id}`} item={item} />
                 ))}

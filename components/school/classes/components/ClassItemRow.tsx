@@ -50,9 +50,9 @@ export function ClassItemRow({
                 hasProblem ? "border-red-200" : "border-gray-100"
             } ${isRecentlyAdded ? "bg-[var(--brand-primary-soft)]" : "bg-gray-50"}`}
         >
-            <div className="flex min-h-6 items-center justify-between gap-2">
+            <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 lg:flex-nowrap">
                 <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="truncate text-sm font-bold text-gray-700">
+                    <span className="min-w-0 wrap-anywhere text-sm font-bold text-gray-700 lg:truncate">
                         {schoolClass.name}
                     </span>
                     {isRecentlyAdded && (
@@ -81,8 +81,9 @@ export function ClassItemRow({
                             onClick={() =>
                                 onRemove(schoolClass.id, schoolClass.name)
                             }
-                            className="rounded-md p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                            className="inline-flex items-center justify-center rounded-md p-1 text-gray-400 max-lg:size-11 max-lg:focus-visible:ring-2 transition-colors hover:bg-red-50 hover:text-red-500"
                             title="ลบห้อง"
+                            aria-label={`ลบห้อง ${schoolClass.name}`}
                         >
                             <X className="h-3.5 w-3.5" />
                         </button>
@@ -141,7 +142,7 @@ function StudentCountInput({
                     event.preventDefault();
                     event.currentTarget.blur();
                 }}
-                className={`w-14 rounded-lg border ${
+                className={`w-14 rounded-lg border max-lg:min-h-11 ${
                     isInvalid ? "border-red-300" : "border-gray-200"
                 } bg-white px-2 py-1 text-center text-xs font-semibold text-gray-700 outline-none focus:border-[var(--brand-primary)] disabled:bg-gray-100 disabled:text-gray-400`}
             />

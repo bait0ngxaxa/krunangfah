@@ -1,4 +1,6 @@
 import { ArchiveRestore, Loader2, ShieldAlert } from "lucide-react";
+import { type ReactElement } from "react";
+import { CareDialog } from "@/components/ui/CareDialog";
 import { Button } from "@/components/ui/Button";
 
 export type StaffAccountDialogAction =
@@ -20,46 +22,45 @@ interface StaffAccountActionDialogProps {
 
 export function StaffAccountActionDialog(
     props: StaffAccountActionDialogProps,
-) {
+): ReactElement | null {
     if (!props.action) return null;
     const isPermanentDelete = props.action === "permanent-delete";
     const isDisable = props.action === "disable";
     const disabled = isConfirmDisabled(props, isPermanentDelete);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4">
-            <div
-                className="max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
-                role={isPermanentDelete ? "alertdialog" : "dialog"}
-                aria-modal="true"
-                aria-labelledby="staff-account-action-title"
-                aria-describedby="staff-account-action-description"
-            >
-                <DialogHeader
-                    isDisable={isDisable}
-                    isPermanentDelete={isPermanentDelete}
+        <CareDialog
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-5"
+            onDismiss={props.onCancel}
+            dismissOnEscape={!props.isPending}
+            role={isPermanentDelete ? "alertdialog" : "dialog"}
+            aria-labelledby="staff-account-action-title"
+            aria-describedby="staff-account-action-description"
+        >
+            <DialogHeader
+                isDisable={isDisable}
+                isPermanentDelete={isPermanentDelete}
+            />
+            <ReasonField
+                reason={props.reason}
+                onChange={props.onReasonChange}
+            />
+            {isPermanentDelete ? (
+                <ConfirmationField
+                    email={props.email}
+                    confirmation={props.confirmation}
+                    onChange={props.onConfirmationChange}
                 />
-                <ReasonField
-                    reason={props.reason}
-                    onChange={props.onReasonChange}
-                />
-                {isPermanentDelete ? (
-                    <ConfirmationField
-                        email={props.email}
-                        confirmation={props.confirmation}
-                        onChange={props.onConfirmationChange}
-                    />
-                ) : null}
-                <DialogButtons
-                    isDisable={isDisable}
-                    isPermanentDelete={isPermanentDelete}
-                    isPending={props.isPending}
-                    disabled={disabled}
-                    onCancel={props.onCancel}
-                    onConfirm={props.onConfirm}
-                />
-            </div>
-        </div>
+            ) : null}
+            <DialogButtons
+                isDisable={isDisable}
+                isPermanentDelete={isPermanentDelete}
+                isPending={props.isPending}
+                disabled={disabled}
+                onCancel={props.onCancel}
+                onConfirm={props.onConfirm}
+            />
+        </CareDialog>
     );
 }
 
@@ -121,7 +122,7 @@ function ReasonField({
                 value={reason}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder="ระบุเหตุผลเพื่อให้ตรวจสอบย้อนหลังได้"
-                className="mt-2 min-h-28 w-full resize-none rounded-xl border border-emerald-100 p-3 text-sm text-gray-900 outline-none transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
+                className="mt-2 min-h-28 w-full resize-none rounded-xl border border-emerald-100 p-3 text-base text-gray-900 outline-none lg:text-sm transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
             />
         </label>
     );
@@ -168,7 +169,7 @@ function DialogButtons({
     onConfirm: () => void;
 }) {
     return (
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="mt-5 flex flex-wrap justify-end gap-2 max-lg:[&_button]:min-h-11">
             <Button type="button" variant="secondary" disabled={isPending}
                 onClick={onCancel}>
                 ยกเลิก

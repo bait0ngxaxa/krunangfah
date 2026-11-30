@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useImportErrorModalEffects } from "./useImportErrorModalEffects";
 import { createPortal } from "react-dom";
 import {
     AlertTriangle,
@@ -48,7 +49,7 @@ function StudentResultList({
     }
 
     return (
-        <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
+        <ul className="space-y-2 lg:max-h-72 lg:overflow-y-auto lg:pr-1">
             {students.map((student, index) => (
                 <li
                     key={`${student.studentId}-${student.class}-${index}`}
@@ -85,20 +86,8 @@ export function ImportResultDialog({
     onImportMore,
     onGoHome,
 }: ImportResultDialogProps) {
-    useEffect(() => {
-        if (!result) {
-            return;
-        }
-
-        const handleEscape = (event: KeyboardEvent): void => {
-            if (event.key === "Escape") {
-                onClose();
-            }
-        };
-
-        document.addEventListener("keydown", handleEscape);
-        return () => document.removeEventListener("keydown", handleEscape);
-    }, [onClose, result]);
+    const modalRef = useRef<HTMLDivElement>(null);
+    useImportErrorModalEffects({ isOpen: Boolean(result && context), onClose, modalRef });
 
     if (!result || !context) {
         return null;
@@ -126,7 +115,9 @@ export function ImportResultDialog({
             onClick={onClose}
         >
             <div
-                className={`relative grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl animate-in grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border bg-white shadow-xl fade-in zoom-in-95 duration-200 sm:max-h-[calc(100dvh-3rem)] ${isPartial ? "border-amber-100" : "border-emerald-100"}`}
+                ref={modalRef}
+                tabIndex={-1}
+                className={`relative grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl motion-safe:animate-in grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border bg-white shadow-xl motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-3rem)] ${isPartial ? "border-amber-100" : "border-emerald-100"}`}
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="import-result-title"
@@ -170,7 +161,7 @@ export function ImportResultDialog({
                         <X className="h-4 w-4" />
                     </button>
                 </div>
-                <div className="min-h-0 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+                <div role="region" aria-label="รายละเอียดผลการนำเข้า" tabIndex={0} className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 sm:py-5">
                     <div className="grid gap-4">
                         <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm sm:grid-cols-3">
                             <div className="flex min-w-0 items-start gap-2">
@@ -306,7 +297,7 @@ export function ImportResultDialog({
                         onClick={onGoHome}
                         variant="ghost"
                         size="sm"
-                        className="order-3 sm:order-1"
+                        className="order-3 max-lg:min-h-11 sm:order-1"
                     >
                         กลับหน้าหลัก
                     </Button>
@@ -314,6 +305,7 @@ export function ImportResultDialog({
                         <Button
                             type="button"
                             onClick={onImportMore}
+                            className="max-lg:min-h-11"
                             variant="secondary"
                             size="md"
                         >
@@ -324,7 +316,7 @@ export function ImportResultDialog({
                             onClick={onViewStudents}
                             variant="primary"
                             size="md"
-                            autoFocus
+                            className="max-lg:min-h-11"
                         >
                             ดูรายชื่อนักเรียนที่นำเข้า
                         </Button>

@@ -93,6 +93,9 @@ describe("numeric student ID warning in the import confirmation", () => {
         const dialog = confirmDialog();
         expect(within(dialog).getByText(WARNING_TITLE)).toBeTruthy();
         expect(within(dialog).getByText(/ตัวเลขจำนวน 1 รายการ/)).toBeTruthy();
+        const details = within(within(dialog).getByRole("note"));
+        expect(details.getByText("4501 - ชื่อ4501 ทดสอบ (ม.1/1)")).toBeTruthy();
+        expect(details.queryByText(/4502|4503|A-1/)).toBeNull();
 
         fireEvent.click(within(dialog).getByRole("button", { name: "ยืนยันนำเข้าข้อมูล" }));
 
@@ -157,13 +160,14 @@ describe("numeric student ID helpers and result mapping", () => {
             onCancel: vi.fn(), onSave, isLoading: false, canSave: true, studentCount: 2,
             academicYearLabel: "2569 เทอม 1", assessmentRound: 1, incompleteWarning: null, zeroScoreWarning: null,
         };
-        const { rerender } = render(<ImportActions {...props} numericStudentIdCount={2} />);
+        const rows = [1, 2].map((rowKey) => ({ rowKey, studentId: String(rowKey), fullName: "นักเรียน ทดสอบ", class: "ม.1/1" }));
+        const { rerender } = render(<ImportActions {...props} numericStudentIdRows={rows} />);
 
         fireEvent.click(screen.getByRole("button", { name: /ตรวจสอบและนำเข้า/ }));
         expect(screen.getByText(/ตัวเลขจำนวน 2 รายการ/)).toBeTruthy();
-        rerender(<ImportActions {...props} numericStudentIdCount={1} />);
+        rerender(<ImportActions {...props} numericStudentIdRows={rows.slice(0, 1)} />);
         expect(screen.queryByRole("alertdialog")).toBeNull();
-        rerender(<ImportActions {...props} numericStudentIdCount={2} />);
+        rerender(<ImportActions {...props} numericStudentIdRows={rows} />);
         expect(screen.queryByRole("alertdialog")).toBeNull();
 
         fireEvent.click(screen.getByRole("button", { name: /ตรวจสอบและนำเข้า/ }));

@@ -274,7 +274,7 @@ export function NamedSubmissionExportButton({
                 type="button"
                 variant="primary"
                 size="sm"
-                className="w-full whitespace-nowrap sm:w-auto"
+                className="w-full max-lg:min-h-11 sm:w-auto lg:whitespace-nowrap"
                 disabled={disabled || isExporting}
                 aria-busy={isExporting}
                 aria-describedby={describedBy}
@@ -287,7 +287,7 @@ export function NamedSubmissionExportButton({
             >
                 {isExporting ? (
                     <Loader2
-                        className="h-3.5 w-3.5 animate-spin"
+                        className="h-3.5 w-3.5 motion-safe:animate-spin"
                         aria-hidden="true"
                     />
                 ) : (
@@ -301,7 +301,7 @@ export function NamedSubmissionExportButton({
             {disabled && !errorMessage ? (
                 <p
                     id={disabledReasonId}
-                    className="max-w-64 text-right text-xs text-gray-600"
+                    className="text-left text-xs sm:max-w-64 sm:text-right text-gray-600"
                 >
                     ไม่มีข้อมูลสำหรับส่งออกตามตัวกรองนี้
                 </p>
@@ -309,7 +309,7 @@ export function NamedSubmissionExportButton({
             {errorMessage ? (
                 <p
                     id={errorMessageId}
-                    className="max-w-64 text-right text-xs text-red-600"
+                    className="text-left text-xs sm:max-w-64 sm:text-right text-red-600"
                     role="alert"
                 >
                     {errorMessage}

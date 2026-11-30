@@ -188,7 +188,7 @@ export function AnalyticsFilters({
             aria-busy={isPending}
             aria-live="polite"
         >
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 max-[360px]:grid-cols-1 max-[360px]:[&>*]:col-span-1 lg:grid-cols-4 max-lg:[&_select]:min-h-11 max-lg:[&_select]:text-base">
                 {isSystemAdmin && schools ? (
                     <div className="col-span-2">
                         <SchoolFilter
@@ -270,6 +270,7 @@ export function AnalyticsFilters({
                             type="button"
                             variant="secondary"
                             size="sm"
+                            className="max-sm:w-full max-lg:min-h-11"
                             disabled={isPending}
                             onClick={() =>
                                 updateParams({

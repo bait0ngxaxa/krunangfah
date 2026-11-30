@@ -1,6 +1,6 @@
 "use client";
 
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useEffectEvent, useLayoutEffect } from "react";
 
 const FOCUSABLE_SELECTOR = [
     "a[href]",
@@ -21,38 +21,51 @@ export function useImportErrorModalEffects({
     isOpen,
     onClose,
     modalRef,
+    fallbackFocusRef,
 }: {
     isOpen: boolean;
     onClose: () => void;
     modalRef: RefObject<HTMLDivElement | null>;
+    fallbackFocusRef?: RefObject<HTMLElement | null>;
 }): void {
-    useEffect(() => {
-        if (!isOpen) return;
+    const dismiss = useEffectEvent((): void => onClose());
+    const focusFallback = useEffectEvent((): void => {
+        // The preview control may mount after the dialog or disappear on unmount.
+        const target = fallbackFocusRef?.current;
+        if (target?.isConnected) target.focus();
+    });
+
+    useLayoutEffect(() => {
+        const modal = modalRef.current;
+        if (!isOpen || !modal) return;
 
         const previousActiveElement = document.activeElement;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
-        window.requestAnimationFrame(() => {
-            const modal = modalRef.current;
-            const firstFocusable = modal ? getFocusableElements(modal)[0] : null;
-            (firstFocusable ?? modal)?.focus();
-        });
+        (getFocusableElements(modal)[0] ?? modal).focus();
 
         const handleKeyDown = (event: KeyboardEvent): void => {
             if (event.key === "Escape") {
-                onClose();
+                event.preventDefault();
+                if (!event.repeat) dismiss();
                 return;
             }
 
-            if (event.key !== "Tab" || !modalRef.current) return;
+            if (event.key !== "Tab") return;
 
-            const focusableElements = getFocusableElements(modalRef.current);
+            const focusableElements = getFocusableElements(modal);
             const firstElement = focusableElements[0];
             const lastElement = focusableElements.at(-1);
             if (!firstElement || !lastElement) {
                 event.preventDefault();
-                modalRef.current.focus();
+                modal.focus();
+                return;
+            }
+
+            if (!modal.contains(document.activeElement) || document.activeElement === modal) {
+                event.preventDefault();
+                (event.shiftKey ? lastElement : firstElement).focus();
                 return;
             }
 
@@ -72,9 +85,15 @@ export function useImportErrorModalEffects({
         return () => {
             document.body.style.overflow = previousOverflow;
             document.removeEventListener("keydown", handleKeyDown);
-            if (previousActiveElement instanceof HTMLElement) {
+            if (previousActiveElement instanceof HTMLElement &&
+                previousActiveElement !== document.body &&
+                previousActiveElement.isConnected &&
+                !modal.contains(previousActiveElement) &&
+                !previousActiveElement.matches(":disabled")) {
                 previousActiveElement.focus();
+            } else {
+                focusFallback();
             }
         };
-    }, [isOpen, modalRef, onClose]);
+    }, [isOpen, modalRef]);
 }

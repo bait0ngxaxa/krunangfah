@@ -28,6 +28,7 @@ import {
     createPreviewStudents,
     filterPreviewStudents,
     formatParseImportErrors,
+    toImportWarningStudent,
     formatImportIssues,
     getAcademicYearLabel,
     getImportedClasses,
@@ -110,8 +111,8 @@ export function useImportPreview({
         [previewData],
     );
 
-    const numericStudentIdCount = useMemo(
-        () => countNumericStudentIds(buildImportStudentsPayload(previewData)),
+    const numericStudentIdRows = useMemo(
+        () => previewData.filter((student) => student.numericStudentId === true).map(toImportWarningStudent),
         [previewData],
     );
 
@@ -487,7 +488,7 @@ export function useImportPreview({
         incompleteCheckFailed,
         incompleteWarning,
         zeroScoreWarning,
-        numericStudentIdCount,
+        numericStudentIdRows,
 
         // Computed values
         previewData,
