@@ -210,7 +210,7 @@ export function AnalyticsContent({
                 }
                 canEditPlannedCounts={canEditPlannedCounts}
             />
-            <Tabs tabs={tabs} defaultTab="summary" />
+            <Tabs tabs={tabs} defaultTab="summary" wrapOnMobile />
         </>
     );
 }

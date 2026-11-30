@@ -35,7 +35,7 @@ export function TrendModeToggle({ mode }: { mode: TrendMode }) {
 
     return (
         <div
-            className="relative flex flex-wrap justify-center gap-2"
+            className="relative flex flex-wrap justify-center gap-2 max-lg:[&_button]:min-h-11"
             role="group"
             aria-label="ช่วงเวลาของกราฟแนวโน้ม"
         >
