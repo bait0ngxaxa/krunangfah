@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactElement } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { searchSystemAdminEntities } from "@/lib/actions/system-admin.actions";
@@ -21,12 +21,13 @@ import {
     type SystemEntityFilter,
 } from "./types";
 
-export function SystemOperationsCenter() {
+export function SystemOperationsCenter(): ReactElement {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const initialQuery = searchParams.get("q") ?? "";
     const initialEntityType = getEntityFilter(searchParams.get("entityType"));
+    const [previousSearch, setPreviousSearch] = useState({ query: initialQuery, entityType: initialEntityType });
     const [query, setQuery] = useState(initialQuery);
     const [entityType, setEntityType] =
         useState<SystemEntityFilter>(initialEntityType);
@@ -41,6 +42,23 @@ export function SystemOperationsCenter() {
     const resultsSection = useRef<HTMLElement>(null);
     const detailSection = useRef<HTMLDivElement>(null);
     const flatResults = useMemo(() => flattenSystemResults(results), [results]);
+
+    if (previousSearch.query !== initialQuery || previousSearch.entityType !== initialEntityType) {
+        setPreviousSearch({ query: initialQuery, entityType: initialEntityType });
+        setQuery(initialQuery);
+        setEntityType(initialEntityType);
+        setSelected(null);
+        setResults(EMPTY_SYSTEM_RESULTS);
+        setHasSearched(false);
+        setSearchError(null);
+    }
+
+    const isCurrentSearch = useCallback((): boolean => {
+        const url = new URL(window.location.href);
+        return url.pathname === pathname &&
+            (url.searchParams.get("q") ?? "") === initialQuery &&
+            getEntityFilter(url.searchParams.get("entityType")) === initialEntityType;
+    }, [initialEntityType, initialQuery, pathname]);
 
     const replaceSearchParams = useCallback(
         (nextQuery: string, nextEntityType: SystemEntityFilter) => {
@@ -81,44 +99,45 @@ export function SystemOperationsCenter() {
         [],
     );
 
-    const runSearch = useCallback(() => {
+    const loadCommittedResults = useCallback(async (isCurrent: () => boolean): Promise<void> => {
+        const result = await searchWithState(initialQuery, initialEntityType);
+        if (!isCurrent() || !isCurrentSearch()) return;
+        setSelected(null);
+        if (result.status === "transient_error") {
+            setSearchError({ requestId: result.requestId, message: result.message });
+            setHasSearched(true);
+            return;
+        }
+        setSearchError(null);
+        if (result.status === "forbidden" || result.status === "not_found") {
+            setResults(EMPTY_SYSTEM_RESULTS);
+            setHasSearched(false);
+            toast.error(result.message ?? "ไม่มีสิทธิ์ค้นหาข้อมูลระบบ");
+            return;
+        }
+        setResults(result.data);
+        setHasSearched(true);
+    }, [initialEntityType, initialQuery, isCurrentSearch, searchWithState]);
+
+    const runSearch = (): void => {
         const trimmedQuery = query.trim();
         if (trimmedQuery.length < 2) {
             toast.info("พิมพ์คำค้นอย่างน้อย 2 ตัวอักษร");
             return;
         }
 
-        replaceSearchParams(trimmedQuery, entityType);
-        startTransition(async () => {
-            const result = await searchWithState(trimmedQuery, entityType);
-            if (result.status === "transient_error") {
-                setSearchError({
-                    requestId: result.requestId,
-                    message: result.message,
-                });
-                setSelected(null);
-                setHasSearched(true);
+        startTransition(() => {
+            if (trimmedQuery !== initialQuery || entityType !== initialEntityType) {
+                replaceSearchParams(trimmedQuery, entityType);
                 return;
             }
-            if (
-                result.status === "forbidden" ||
-                result.status === "not_found"
-            ) {
-                setResults(EMPTY_SYSTEM_RESULTS);
-                setSelected(null);
-                setHasSearched(false);
-                toast.error(result.message ?? "ไม่มีสิทธิ์ค้นหาข้อมูลระบบ");
-                return;
-            }
-            setSearchError(null);
-            setResults(result.data);
-            setSelected(null);
-            setHasSearched(true);
+            return loadCommittedResults(() => true);
         });
-    }, [entityType, query, replaceSearchParams, searchWithState]);
+    };
 
     const refreshSearch = useCallback(async () => {
-        const result = await searchWithState(query, entityType);
+        const result = await searchWithState(initialQuery, initialEntityType);
+        if (!isCurrentSearch()) return EMPTY_SYSTEM_RESULTS;
         if (result.status === "transient_error") {
             setSearchError({
                 requestId: result.requestId,
@@ -135,9 +154,9 @@ export function SystemOperationsCenter() {
         }
         setSearchError(null);
         setResults(result.data);
-        setHasSearched(query.trim().length >= 2);
+        setHasSearched(initialQuery.trim().length >= 2);
         return result.data;
-    }, [entityType, query, results, searchWithState]);
+    }, [initialEntityType, initialQuery, isCurrentSearch, results, searchWithState]);
 
     const selectResult = (entity: SystemEntityResult): void => {
         setSelected(entity);
@@ -184,31 +203,10 @@ export function SystemOperationsCenter() {
 
     useEffect(() => {
         if (initialQuery.trim().length < 2) return;
-        startTransition(async () => {
-            const result = await searchWithState(
-                initialQuery,
-                initialEntityType,
-            );
-            if (result.status === "transient_error") {
-                setSearchError({
-                    requestId: result.requestId,
-                    message: result.message,
-                });
-                setHasSearched(true);
-                return;
-            }
-            if (
-                result.status === "forbidden" ||
-                result.status === "not_found"
-            ) {
-                toast.error(result.message ?? "ไม่มีสิทธิ์ค้นหาข้อมูลระบบ");
-                return;
-            }
-            setSearchError(null);
-            setResults(result.data);
-            setHasSearched(true);
-        });
-    }, [initialEntityType, initialQuery, searchWithState]);
+        let current = true;
+        startTransition(() => loadCommittedResults(() => current));
+        return () => { current = false; };
+    }, [initialQuery, loadCommittedResults]);
 
     return (
         <div className="space-y-5">
