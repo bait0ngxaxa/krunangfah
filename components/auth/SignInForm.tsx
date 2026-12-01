@@ -128,7 +128,7 @@ export function SignInForm({
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} className="space-y-5">
             <div>
                 <label
                     htmlFor="email"
