@@ -21,11 +21,8 @@ export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProp
         requestPending.current = true;
         setIsLoggingOut(true);
         try {
-            const response = await fetch("/api/auth/signout", {
-                method: "POST",
-                redirect: "error",
-            });
-            const result: unknown = response.ok ? await response.json() : null;
+            const response = await fetch("/api/auth/signout", { method: "POST" });
+            const result: unknown = response.ok && !response.redirected ? await response.json() : null;
             if (typeof result !== "object" || result === null ||
                 !("success" in result) || result.success !== true) {
                 throw new Error("Signout was not confirmed");

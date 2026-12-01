@@ -73,7 +73,7 @@ describe("LogoutButton", () => {
             button.click();
         });
 
-        expect(fetchSignout).toHaveBeenCalledExactlyOnceWith("/api/auth/signout", { method: "POST", redirect: "error" });
+        expect(fetchSignout).toHaveBeenCalledExactlyOnceWith("/api/auth/signout", { method: "POST" });
         expect(button).toHaveProperty("disabled", true);
         expect(button.getAttribute("aria-busy")).toBe("true");
         expect(navigate).not.toHaveBeenCalled();
