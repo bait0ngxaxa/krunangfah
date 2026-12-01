@@ -107,7 +107,27 @@ Vitest แสดงคำเตือนเดิมเรื่อง ESM synta
 
 - ขนาด viewport และการลดพื้นที่จอเป็นการทดสอบบน Chrome ผ่าน Playwright/CDP การแสดงคีย์บอร์ดจริงของ iOS Safari และ Android รวมถึง screen reader บนอุปกรณ์จริงยังไม่ได้ตรวจ
 - พื้นหลังเขียวกับข้อความขาวของปุ่ม auth บางจุดยังมี contrast ต่ำกว่าเป้า WCAG AA ตามการตรวจคู่สีจากซอร์ส PR นี้รักษารูปลักษณ์สีของ auth และคู่สี brand cyan กับข้อความเข้มตามสัญญาเดิม
-- พบความเสี่ยง open redirect จากการอ่านโค้ดเดิมของ getSafeCallbackUrl ระดับปานกลางที่ต้องยืนยันแยก เงื่อนไขตรวจ origin ของ URL ที่ parse แล้ว แต่ส่งเฉพาะ pathname, query และ hash ให้ router.push ทำให้ผล normalization ที่เริ่มด้วยตัวคั่น path ซ้ำอาจถูก router ตีความเป็น network-path reference การเกิดผลขึ้นกับ crafted callback และผู้ใช้เข้าสู่ระบบสำเร็จ ความเสี่ยงคือผู้ใช้อาจออกไปยังเว็บไซต์ภายนอกหลังเข้าสู่ระบบ ควรตรวจ origin ของปลายทางที่ router จะใช้จริงในงานแยก การตรวจ PR นี้ครอบคลุมค่า external, protocol-relative และ malformed ตาม contract ปกติ โดยไม่ได้สร้างกรณีโจมตี
+- ผลแก้ callback normalization ที่พบในรีวิว PR #42 อยู่ในหัวข้อด้านล่าง
 - การเพิ่มและตรวจสิทธิ์ roster ใช้ PostgreSQL integration เงื่อนไขโรงเรียนถูกปิดและความเป็นเจ้าของ session ข้ามบัญชีอ้างอิง server guards และนโยบายเดิม รอบ browser นี้ไม่ได้จำลองทุกการเปลี่ยนสิทธิ์และทุก failure ของระบบฐานข้อมูล
 - การแสดง IP แบบเต็มใน metadata เดิมยังพบได้ตาม unit test เวิร์กโฟลว์นี้รักษาข้อมูลใน ManagedSession และยังไม่เปลี่ยนนโยบาย masking
 - เทสต์และหลักฐานนี้เป็นของ PR07 ส่วน workflow นำเข้าและคำปรึกษาใช้โค้ดเดิมจาก baseline ไม่มีการแตะ shared dialog หรือ primitive ของ PR01–PR06
+
+## ผลแก้ callback จากรีวิว PR #42
+
+ผู้รีวิวยืนยันความคลาดเคลื่อนของการ normalize URL ใน Node.js ด้วย origin สังเคราะห์บน HEAD `e04921a0c3c3bb7b6ba36989b436b752dfc7a603` โค้ดเดิมตรวจ origin ของ URL ที่ parse ครั้งแรก แล้วส่งค่าที่ประกอบจาก pathname, search และ hash ให้ router.push ค่าที่ประกอบใหม่อาจถูกตีความเป็น network-path reference เมื่อนำไป parse อีกครั้ง ซอร์สของ Next.js ที่ติดตั้งจริงรุ่น 16.4.5 แสดงว่า App Router parse ค่า href จาก router.push ด้วย URL API แล้วจำแนก external navigation จาก origin ของผลลัพธ์
+
+แก้ใน `getSafeCallbackUrl` โดยตรวจทั้งรูปแบบนำเข้าและปลายทางที่ serialize แล้ว ค่าปลายทางต้องเป็น root-relative, ต้องไม่เป็น network-path reference และเมื่อนำไป parse อีกครั้งต้องมี origin เดียวกับแอป ค่าไม่ปลอดภัยหรือรูปแบบกำกวม เช่น percent escape ไม่ครบหรือ backslash ดิบใน path ใช้ fallback `/dashboard` เดิม ส่วน path ภายในที่ผ่านการ normalize รวมถึง query และ fragment ยังส่งต่อได้ตามเดิม
+
+| การตรวจ | ผลจริง |
+| --- | --- |
+| Regression บน HEAD เดิม | 5 จาก 18 เคสล้มเหลวตามคาด รวม 4 เคสของอักขระกำกวมและ 1 เคสที่จำลอง origin ต่างกันจากการอ่านปลายทางรอบสุดท้าย |
+| Vitest หลังแก้ | 85 เคสผ่านใน 9 ไฟล์ รวม callback 18 เคส และเทสต์ mobile-auth ที่ตรวจ duplicate submission และ error feedback |
+| Git, ESLint และ TypeScript | `git diff --check`, ESLint สำหรับ SignInForm และ `npm run typecheck` ผ่าน การระบุไฟล์เทสต์ในคำสั่ง ESLint แจ้งว่า config ของ repo ข้ามไฟล์นั้น |
+| Production build | `npm run build` ผ่านด้วย Next.js 16.4.5 |
+| Chrome production | Chrome 158.0.8127.38, PostgreSQL 16 และ Redis 7 ชั่วคราว ใช้บัญชีสังเคราะห์และ browser context ใหม่ในแต่ละเคส ตรวจ POST sign-in ตอบ 200 และตรวจ URL จริงทั้งหลังนำทางและหลัง reload ทั้ง 8 เคสผ่าน |
+
+Chrome เก็บ query ที่ encode แล้วและ fragment สำหรับ callback ภายใน และเปิด `/settings` ได้หลัง normalize dot segments ทั้งแบบปกติและแบบ encode ค่า absolute ภายนอก, protocol-relative, percent escape ไม่ครบ, backslash กำกวม และค่าที่หายไปไปยัง `/dashboard` บน origin ของแอป เบราว์เซอร์บล็อก request ที่ออกนอก origin และไม่พยายามนำทางข้าม origin ในชุดทดสอบนี้ หลักฐานของ bypass มาจากการทดสอบ Node.js ของผู้รีวิวและการอ่านซอร์ส การตรวจ browser รอบนี้ยืนยันพฤติกรรมหลังแก้ในกรณีควบคุมและกรณี fallback ตามตาราง
+
+### งาน release-hardening สำหรับ logout
+
+`components/auth/LogoutButton.tsx` นำทางใน `finally` โดยไม่ได้ตรวจสถานะตอบกลับของ signout การตรวจ production เดิมโดยจำลอง request ล้มเหลวยืนยันว่า session ยังใช้งานได้ งานแก้ควรแยกจาก callback remediation และต้องได้รับอนุมัติจากเจ้าของ repository ก่อนเปลี่ยนพฤติกรรม logout

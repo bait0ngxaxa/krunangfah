@@ -53,21 +53,38 @@ async function readSignInResponse(
     }
 }
 
+const CALLBACK_FALLBACK = "/dashboard";
+
 export function getSafeCallbackUrl(callbackUrl?: string): string {
-    if (!callbackUrl) return "/dashboard";
+    if (
+        typeof callbackUrl !== "string" ||
+        !callbackUrl.startsWith("/") ||
+        callbackUrl.startsWith("//") ||
+        callbackUrl.trim() !== callbackUrl ||
+        /[\t\n\r]|%(?![0-9a-f]{2})/i.test(callbackUrl) ||
+        /^[^?#]*\\/.test(callbackUrl)
+    ) {
+        return CALLBACK_FALLBACK;
+    }
 
     try {
-        const parsedUrl = new URL(callbackUrl, window.location.origin);
-        const isInternalPath =
-            callbackUrl.startsWith("/") &&
-            !callbackUrl.startsWith("//") &&
-            parsedUrl.origin === window.location.origin;
+        const { origin } = window.location;
+        const parsedUrl = new URL(callbackUrl, origin);
+        if (parsedUrl.origin !== origin) return CALLBACK_FALLBACK;
 
-        if (!isInternalPath) return "/dashboard";
+        const destination = `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+        // Validate the reference that the router will interpret after URL normalization.
+        if (
+            !destination.startsWith("/") ||
+            destination.startsWith("//") ||
+            new URL(destination, origin).origin !== origin
+        ) {
+            return CALLBACK_FALLBACK;
+        }
 
-        return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+        return destination;
     } catch {
-        return "/dashboard";
+        return CALLBACK_FALLBACK;
     }
 }
 
