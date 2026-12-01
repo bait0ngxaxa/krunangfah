@@ -71,22 +71,30 @@ export function AddHomeVisitModal({
             });
             if (!form.current?.isConnected) return;
 
-            if (!result.success) {
+            if (result?.status === "rejected" && typeof result.message === "string") {
                 submitLock.current = false;
                 setError(result.message || "เกิดข้อผิดพลาด");
                 return;
             }
 
-            if (!result.visitId) throw new Error("Home visit result is missing the visit ID");
+            if (result?.status !== "success" ||
+                typeof result.visitId !== "string" || !result.visitId.trim()) {
+                showUnconfirmedResult();
+                return;
+            }
             setCreatedVisitId(result.visitId);
             setStep("photos");
             toast.success("บันทึกข้อมูลการเยี่ยมบ้านเรียบร้อยแล้ว");
         } catch {
-            setIsResultUnconfirmed(true);
-            setError("ยังยืนยันผลไม่ได้ ระบบอาจบันทึกแล้ว กรุณาตรวจสอบรายการล่าสุดในปี/เทอมเดิมก่อนสร้างรายการใหม่");
+            if (form.current?.isConnected) showUnconfirmedResult();
         } finally {
             setIsSubmitting(false);
         }
+    };
+
+    const showUnconfirmedResult = (): void => {
+        setIsResultUnconfirmed(true);
+        setError("ยังยืนยันผลไม่ได้ ระบบอาจบันทึกแล้ว กรุณาตรวจสอบรายการล่าสุดในปี/เทอมเดิมก่อนสร้างรายการใหม่");
     };
 
     const handleDone = () => {

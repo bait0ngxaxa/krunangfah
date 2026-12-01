@@ -112,7 +112,7 @@ describe("Integration: contiguous Bangkok academic term boundaries", () => {
             description: "เยี่ยมบ้านปลายเดือนตุลาคม",
         });
 
-        expect(result.success).toBe(true);
+        expect(result.status).toBe("success");
         await expect(
             prisma.homeVisit.count({ where: { studentId, academicYearId } }),
         ).resolves.toBe(1);

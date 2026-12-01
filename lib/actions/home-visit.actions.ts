@@ -281,23 +281,28 @@ export async function getHomeVisits(
     }
 }
 
-/**
- * Create a new home visit record
- */
+export type CreateHomeVisitResult =
+    | { status: "success"; visitId: string }
+    | { status: "rejected"; message: string }
+    | { status: "unconfirmed" };
+
+/** Create a new home visit record. */
 export async function createHomeVisit(data: {
     studentId: string;
     academicYearId?: string;
     visitDate: Date;
     description: string;
     nextScheduledDate?: Date;
-}): Promise<{ success: boolean; message?: string; visitId?: string }> {
+}): Promise<CreateHomeVisitResult> {
+    let commitMayHaveStarted = false;
+    let committed: { visitId: string; studentId: string };
     try {
         const validated = createHomeVisitSchema.parse(data);
         const session = await requireAuth();
 
         if (session.user.role === "system_admin") {
             return {
-                success: false,
+                status: "rejected",
                 message: ERROR_MESSAGES.role.systemAdminReadonly("แก้ไขข้อมูล"),
             };
         }
@@ -312,18 +317,18 @@ export async function createHomeVisit(data: {
         });
 
         if (!allowed) {
-            return { success: false, message: error || "ไม่มีสิทธิ์เข้าถึง" };
+            return { status: "rejected", message: error || "ไม่มีสิทธิ์เข้าถึง" };
         }
 
         const academicYear = await resolveAcademicYear(
             validated.academicYearId,
         );
         if (!academicYear) {
-            return { success: false, message: "ไม่พบปี/เทอมสำหรับบันทึกนี้" };
+            return { status: "rejected", message: "ไม่พบปี/เทอมสำหรับบันทึกนี้" };
         }
         if (!isDateWithinAcademicYear(validated.visitDate, academicYear)) {
             return {
-                success: false,
+                status: "rejected",
                 message: HOME_VISIT_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
             };
         }
@@ -357,6 +362,7 @@ export async function createHomeVisit(data: {
             | undefined;
 
         for (let attempt = 0; attempt < MAX_VISIT_NUMBER_RETRIES; attempt++) {
+            commitMayHaveStarted = false;
             try {
                 const transactionResult = await prisma.$transaction(
                     async (tx) => {
@@ -392,6 +398,8 @@ export async function createHomeVisit(data: {
                             },
                             select: { id: true },
                         });
+                        // Prisma commits only after the interactive callback returns.
+                        commitMayHaveStarted = true;
                         return { kind: "created", created } as const;
                     },
                     {
@@ -400,7 +408,7 @@ export async function createHomeVisit(data: {
                 );
                 if (transactionResult.kind === "historical") {
                     return {
-                        success: false,
+                        status: "rejected",
                         message: LATEST_CARE_RECORD_ONLY_MESSAGE,
                     };
                 }
@@ -409,32 +417,42 @@ export async function createHomeVisit(data: {
             } catch (txError) {
                 if (
                     txError instanceof Prisma.PrismaClientKnownRequestError &&
-                    (txError.code === "P2002" || txError.code === "P2034") &&
-                    attempt < MAX_VISIT_NUMBER_RETRIES - 1
+                    (txError.code === "P2002" || txError.code === "P2034")
                 ) {
-                    continue;
+                    // A constraint or serialization rejection confirms no commit.
+                    commitMayHaveStarted = false;
+                    if (attempt < MAX_VISIT_NUMBER_RETRIES - 1) continue;
                 }
                 throw txError;
             }
         }
 
         if (!visit) {
-            return { success: false, message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" };
+            return { status: "rejected", message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" };
         }
 
-        revalidatePath(`/students/${validated.studentId}`);
-
-        return { success: true, visitId: visit.id };
+        committed = { visitId: visit.id, studentId: validated.studentId };
     } catch (error) {
-        return handleActionError({
+        return handleActionError<CreateHomeVisitResult>({
             context: "Error creating home visit:",
             error,
-            fallback: {
-                success: false,
-                message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล",
-            },
+            fallback: commitMayHaveStarted
+                ? { status: "unconfirmed" }
+                : { status: "rejected", message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" },
         });
     }
+
+    const success = { status: "success", visitId: committed.visitId } as const;
+    try {
+        revalidatePath(`/students/${committed.studentId}`);
+    } catch (error) {
+        return handleActionError({
+            context: "Error revalidating committed home visit:",
+            error,
+            fallback: success,
+        });
+    }
+    return success;
 }
 
 /**

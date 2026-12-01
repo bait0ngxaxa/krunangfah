@@ -281,8 +281,14 @@ it("blocks a moved counseling context and retries with the original identity whe
     expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
 });
 
-it("returns to the visit list before another submission when creation is unconfirmed", async () => {
-    vi.mocked(createHomeVisit).mockRejectedValueOnce(new TypeError("Response lost"));
+it.each([
+    ["lost response", () => Promise.reject(new TypeError("Response lost"))],
+    ["structured unconfirmed result", () => Promise.resolve({ status: "unconfirmed" })],
+    ["missing visit ID", () => Promise.resolve({ status: "success" })],
+    ["malformed visit ID", () => Promise.resolve({ status: "success", visitId: 123 })],
+] as const)("returns to the visit list before another submission after %s", async (_, respond) => {
+    // Exercise the runtime boundary even when the transport violates the TypeScript contract.
+    vi.mocked(createHomeVisit).mockImplementationOnce(respond as typeof createHomeVisit);
     const onRefresh = vi.fn();
     const onClose = vi.fn();
     render(<AddHomeVisitModal studentId="student" onRefresh={onRefresh} onClose={onClose} />);
@@ -305,8 +311,29 @@ it("returns to the visit list before another submission when creation is unconfi
     expect(onClose).toHaveBeenCalledTimes(1);
 });
 
+it("preserves the home visit draft after a confirmed rejection and accepts corrected input", async () => {
+    vi.mocked(createHomeVisit)
+        .mockResolvedValueOnce({ status: "rejected", message: "โปรดแก้ไขข้อมูล" })
+        .mockResolvedValueOnce({ status: "success", visitId: "saved-visit" });
+    render(<AddHomeVisitModal studentId="student" onClose={vi.fn()} onRefresh={vi.fn()} />);
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    const form = description.closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.change(description, { target: { value: "บันทึกทดสอบ" } });
+    fireEvent.submit(form);
+    expect((await screen.findByRole("alert")).textContent).toContain("โปรดแก้ไขข้อมูล");
+    expect(description).toHaveProperty("value", "บันทึกทดสอบ");
+    expect(description).toHaveProperty("disabled", false);
+    fireEvent.change(description, { target: { value: "บันทึกทดสอบที่แก้ไข" } });
+    fireEvent.submit(form);
+    expect(await screen.findByRole("dialog", { name: "เพิ่มรูปภาพ" })).toBeDefined();
+    expect(createHomeVisit).toHaveBeenLastCalledWith(expect.objectContaining({
+        description: "บันทึกทดสอบที่แก้ไข",
+    }));
+});
+
 it("retains the home visit across a failed photo upload and retries with the same request ID", async () => {
-    vi.mocked(createHomeVisit).mockResolvedValue({ success: true, visitId: "saved-visit" });
+    vi.mocked(createHomeVisit).mockResolvedValue({ status: "success", visitId: "saved-visit" });
     vi.mocked(uploadHomeVisitPhoto).mockResolvedValue({
         success: false,
         message: "ลองอีกครั้ง",
