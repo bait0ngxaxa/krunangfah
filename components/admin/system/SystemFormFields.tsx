@@ -1,6 +1,6 @@
 "use client";
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ClipboardEventHandler, HTMLAttributes, ReactNode } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -53,6 +53,7 @@ export function TextField({
     inputMode,
     maxLength,
     placeholder,
+    invalid,
     type = "text",
     onChange,
     onPaste,
@@ -63,8 +64,9 @@ export function TextField({
     inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
     maxLength?: number;
     placeholder?: string;
+    invalid?: boolean;
     onChange: (value: string) => void;
-    onPaste?: (value: string) => void;
+    onPaste?: ClipboardEventHandler<HTMLInputElement>;
 }) {
     return (
         <label className="block">
@@ -77,12 +79,9 @@ export function TextField({
                 inputMode={inputMode}
                 maxLength={maxLength}
                 placeholder={placeholder}
+                aria-invalid={invalid}
                 onChange={(event) => onChange(event.target.value)}
-                onPaste={(event) => {
-                    if (!onPaste) return;
-                    event.preventDefault();
-                    onPaste(event.clipboardData.getData("text"));
-                }}
+                onPaste={onPaste}
                 className="w-full rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition-base focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
             />
         </label>

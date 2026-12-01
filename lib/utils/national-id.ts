@@ -36,6 +36,16 @@ export function normalizeNationalIdInput(value: string): string | null {
         ? normalized : null;
 }
 
+export function isValidNationalIdPaste(
+    input: Pick<HTMLInputElement, "value" | "selectionStart" | "selectionEnd">,
+    text: string,
+): boolean {
+    const { value, selectionStart, selectionEnd } = input;
+    const start = selectionStart ?? value.length;
+    const end = selectionEnd ?? start;
+    return normalizeNationalIdInput(value.slice(0, start) + text + value.slice(end)) !== null;
+}
+
 export function maskNationalId(nationalId: string | null): string | null {
     if (nationalId === null) return null;
     if (!isValidNationalId(nationalId) && !LEGACY_G_CODE_PATTERN.test(nationalId)) return REDACTED_IDENTIFIER;

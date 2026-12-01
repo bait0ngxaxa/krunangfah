@@ -66,9 +66,9 @@ describe("studentIdentifierUpdateSchema", () => {
     const reason = "ISSUED";
 
     it.each([
-        ["G1234567890123", "G1234567890123"],
-        ["g1234567890123", "G1234567890123"],
-        ["G123-4567-89012-3", "G1234567890123"],
+        ["G123456789012", "G123456789012"],
+        ["g123456789012", "G123456789012"],
+        ["G123-4567-89012", "G123456789012"],
     ])("accepts and normalizes national ID %s", (nationalId, expected) => {
         const result = studentIdentifierUpdateSchema.safeParse({ nationalId, expectedUpdatedAt, reason });
 
@@ -78,7 +78,8 @@ describe("studentIdentifierUpdateSchema", () => {
 
     it.each([
         "A1234567890123",
-        "G123456789012",
+        "G12345678901",
+        "G1234567890123",
         "123G4567890123",
         "GG1234567890123",
         "12345",
@@ -94,7 +95,7 @@ describe("studentIdentifierUpdateSchema", () => {
         expect(studentIdentifierUpdateSchema.parse(removal)).toMatchObject({ nationalId: null, reason: "VERIFIED_REMOVAL" });
         expect(studentIdentifierUpdateSchema.safeParse({ expectedUpdatedAt, reason: removal.reason }).success).toBe(false);
         expect(studentIdentifierUpdateSchema.safeParse({ ...removal, reason }).success).toBe(false);
-        expect(studentIdentifierUpdateSchema.safeParse({ ...removal, nationalId: "G1234567890123" }).success).toBe(false);
+        expect(studentIdentifierUpdateSchema.safeParse({ ...removal, nationalId: "G123456789012" }).success).toBe(false);
     });
 
     it.each([undefined, "  ", "AB", " ISSUED ", "ได้รับเลขแล้ว", "a".repeat(1001), ...IDENTIFIER_TEXT_REASONS])(
@@ -105,7 +106,7 @@ describe("studentIdentifierUpdateSchema", () => {
 
     it("rejects a free-text note even with an allowed reason", () => {
         expect(studentIdentifierUpdateSchema.safeParse({
-            nationalId: "G1234567890123", expectedUpdatedAt, reason: "CORRECTION", note: IDENTIFIER_TEXT_REASONS[0],
+            nationalId: "G123456789012", expectedUpdatedAt, reason: "CORRECTION", note: IDENTIFIER_TEXT_REASONS[0],
         }).success).toBe(false);
     });
 });

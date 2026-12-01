@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     StudentProfileFields,
     type StudentProfileFormState,
 } from "@/components/student/profile/StudentProfileEditFields";
 import { SystemEditForm } from "@/components/admin/system/SystemEditForm";
-import { getSystemAdminStudentIdentifier } from "@/lib/actions/system-admin.actions";
+import { getSystemAdminStudentIdentifier, updateSystemAdminStudent } from "@/lib/actions/system-admin.actions";
 import { StudentIdentifierEditor } from "@/components/student/profile/StudentIdentifierEditor";
 import { getStudentIdentifierForEdit, updateStudentIdentifier } from "@/lib/actions/student/mutations";
 import type { StudentEntityResult } from "@/lib/actions/system-admin/types";
@@ -78,15 +78,17 @@ function createStudentEntity(): StudentEntityResult {
 }
 
 function getNationalIdInput(): HTMLInputElement {
-    return screen.getByLabelText("เลขบัตรประชาชน") as HTMLInputElement;
+    return screen.getByLabelText("เลขประจำตัวประชาชน / G-Code") as HTMLInputElement;
 }
 
 describe("national ID input interactions", () => {
+    beforeEach(() => vi.clearAllMocks());
+
     async function openIdentifierEditor(user: ReturnType<typeof userEvent.setup>): Promise<HTMLInputElement> {
         vi.mocked(getStudentIdentifierForEdit).mockResolvedValue({ success: true, masked: "G*********0123", updatedAt: "2026-01-01T00:00:00.000Z" });
         render(<StudentIdentifierEditor studentId="student-1" activePhqResultId="phq-1" />);
         await user.click(screen.getByRole("button", { name: "จัดการเลขประจำตัว" }));
-        return await screen.findByLabelText("เลขประจำตัวใหม่") as HTMLInputElement;
+        return await screen.findByLabelText("เลขประจำตัวประชาชน / G-Code") as HTMLInputElement;
     }
 
     it("keeps the identifier field out of the general profile form", () => {
@@ -94,26 +96,41 @@ describe("national ID input interactions", () => {
         expect(screen.queryByLabelText(/เลขบัตรประชาชน|เลขประจำตัว/)).toBeNull();
     });
 
-    it("uppercases g and rejects unsupported letters while typing", async () => {
+    it("keeps the entire invalid typed value and submits only a corrected G-Code", async () => {
+        vi.mocked(updateStudentIdentifier).mockResolvedValue({ success: true, message: "บันทึกแล้ว" });
         const user = userEvent.setup();
         const input = await openIdentifierEditor(user);
         expect(input.value).toBe("");
-        expect(input.maxLength).toBe(14);
+        expect(input.hasAttribute("maxlength")).toBe(false);
         expect(screen.getByText("เลขปัจจุบัน G*********0123")).toBeTruthy();
 
-        await user.type(input, "g123A4");
+        await user.selectOptions(screen.getByRole("combobox"), "CORRECTION");
+        await user.type(input, "g1234567890123");
+        expect(input.value).toBe("G1234567890123");
+        const submit = screen.getByRole<HTMLButtonElement>("button", { name: "บันทึกเลขประจำตัว" });
+        expect(submit.disabled).toBe(true);
+        expect(updateStudentIdentifier).not.toHaveBeenCalled();
 
-        expect(input.value).toBe("G1234");
+        await user.type(input, "{Backspace}");
+        await user.click(submit);
+        expect(updateStudentIdentifier).toHaveBeenCalledWith("student-1", {
+            nationalId: "G123456789012", expectedUpdatedAt: "2026-01-01T00:00:00.000Z", reason: "CORRECTION",
+        }, { activePhqResultId: "phq-1" });
     });
 
-    it("normalizes spaces and hyphens when pasting", async () => {
+    it("rejects the complete overlength clipboard value and supports formatted selection replacement", async () => {
         const user = userEvent.setup();
         const input = await openIdentifierEditor(user);
 
         await user.click(input);
         await user.paste("g123-4567 89012-3");
-
-        expect(input.value).toBe("G1234567890123");
+        expect(input.value).toBe("");
+        expect(input.getAttribute("aria-invalid")).toBe("true");
+        await user.paste("g123-4567 89012");
+        expect(input.value).toBe("G123456789012");
+        input.setSelectionRange(4, 8);
+        await user.paste("43-21");
+        expect(input.value).toBe("G123432189012");
     });
 
     it("asks for explicit confirmation before sending a null identifier", async () => {
@@ -135,10 +152,11 @@ describe("national ID input interactions", () => {
         }, { activePhqResultId: "phq-1" });
     });
 
-    it("preserves and edits a G identifier in the system admin form", async () => {
+    it.each(["unchanged", "corrected", "cleared"])("submits a legacy identifier as %s in the system admin form", async (mode) => {
         vi.mocked(getSystemAdminStudentIdentifier).mockResolvedValue({
             status: "success", data: { nationalId: "G1234567890123" },
         });
+        vi.mocked(updateSystemAdminStudent).mockResolvedValue({ success: true, message: "บันทึกแล้ว", updated: createStudentEntity() });
         const user = userEvent.setup();
         render(
             <SystemEditForm
@@ -148,13 +166,33 @@ describe("national ID input interactions", () => {
             />,
         );
         expect(screen.getByText("G*********0123")).toBeTruthy();
-        expect(screen.queryByLabelText("เลขบัตรประชาชน")).toBeNull();
+        expect(screen.queryByLabelText("เลขประจำตัวประชาชน / G-Code")).toBeNull();
         await user.click(screen.getByRole("button", { name: "เปิดเลขประจำตัวเพื่อแก้ไข" }));
         const input = getNationalIdInput();
 
         expect(input.value).toBe("G1234567890123");
-        await user.clear(input);
-        await user.paste("g987-6543-21098-7");
-        expect(input.value).toBe("G9876543210987");
+        expect(input.hasAttribute("maxlength")).toBe(false);
+        await user.type(screen.getByLabelText("ชื่อ", { exact: true }), "ดี");
+        await user.type(screen.getByLabelText("เหตุผลการแก้ไข (บังคับ)"), "ตรวจสอบทะเบียนแล้ว");
+        const save = screen.getByRole("button", { name: "บันทึกการแก้ไข" });
+        if (mode === "corrected") {
+            await user.click(input);
+            input.select();
+            await user.paste("g987-6543-21098-7");
+            expect(input.value).toBe("G1234567890123");
+            await user.click(save);
+            expect(updateSystemAdminStudent).not.toHaveBeenCalled();
+            await user.click(input);
+            input.select();
+            await user.paste("g987-6543-21098");
+            expect(input.value).toBe("G987654321098");
+        } else if (mode === "cleared") {
+            await user.clear(input);
+        }
+        await user.click(save);
+        const [request] = vi.mocked(updateSystemAdminStudent).mock.calls[0];
+        expect(request).toMatchObject({ firstName: "สมชายดี", expectedUpdatedAt: "2026-01-01T00:00:00.000Z" });
+        if (mode === "unchanged") expect(request).not.toHaveProperty("nationalId");
+        else expect(request).toHaveProperty("nationalId", mode === "cleared" ? null : "G987654321098");
     });
 });

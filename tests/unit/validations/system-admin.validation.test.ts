@@ -74,7 +74,7 @@ describe("system edit schemas", () => {
             id: "ck12345678901234567890123",
             expectedUpdatedAt: "2026-01-01T00:00:00.000Z",
             studentId: "1001",
-            nationalId: "g123-4567-89012-3",
+            nationalId: "g123-4567-89012",
             firstName: "สมชาย",
             lastName: "ใจดี",
             gender: "MALE",
@@ -86,7 +86,7 @@ describe("system edit schemas", () => {
 
         expect(parsed.success).toBe(true);
         if (parsed.success) {
-            expect(parsed.data.nationalId).toBe("G1234567890123");
+            expect(parsed.data.nationalId).toBe("G123456789012");
         }
     });
 
@@ -104,6 +104,10 @@ describe("system edit schemas", () => {
 
         expect(systemStudentEditSchema.parse(input).nationalId).toBeUndefined();
         expect(systemStudentEditSchema.parse({ ...input, nationalId: " " }).nationalId).toBeNull();
+        expect(systemStudentEditSchema.parse({ ...input, nationalId: null }).nationalId).toBeNull();
+        for (const nationalId of ["G1234567890123", " - ", 1234567890123]) {
+            expect(systemStudentEditSchema.safeParse({ ...input, nationalId }).success).toBe(false);
+        }
     });
 
     it("rejects invalid national id values", () => {

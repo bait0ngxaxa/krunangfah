@@ -146,18 +146,19 @@ describe("importStudents idempotency", () => {
         const student = createParsedStudent();
 
         await importStudents(
-            [{ ...student, nationalId: "g1234567890123" }],
+            [{ ...student, nationalId: "g123456789012" }],
             "ay-input",
             1,
         );
         await importStudents(
-            [{ ...student, nationalId: "G1234567890123" }],
+            [{ ...student, nationalId: "G123456789012" }],
             "ay-input",
             1,
         );
 
         const firstKey = mocks.startIdempotentOperation.mock.calls[0]?.[0];
         const secondKey = mocks.startIdempotentOperation.mock.calls[1]?.[0];
+        expect(mocks.startIdempotentOperation).toHaveBeenCalledTimes(2);
         expect(firstKey).toBe(secondKey);
     });
 

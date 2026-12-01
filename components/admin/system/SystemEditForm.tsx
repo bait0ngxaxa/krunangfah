@@ -20,7 +20,7 @@ import {
     TextField,
     type SelectOption,
 } from "./SystemFormFields";
-import { normalizeNationalIdInput } from "@/lib/utils/national-id";
+import { isValidNationalId, isValidNationalIdPaste, NATIONAL_ID_ERROR_MESSAGE, normalizeNationalIdInput } from "@/lib/utils/national-id";
 import { Button } from "@/components/ui/Button";
 
 interface SystemEditFormProps {
@@ -104,20 +104,25 @@ function StudentEditForm({ entity, onSaved, onCancel }: SystemEditFormProps) {
         reason: "",
     });
     const [isPending, startTransition] = useTransition();
-    const [nationalId, setNationalId] = useState<string | undefined>(undefined);
+    const [identifier, setIdentifier] = useState<{ original: string; draft: string } | null>(null);
+    const [pasteRejected, setPasteRejected] = useState(false);
     const [identifierPending, startIdentifierTransition] = useTransition();
+    const nationalId = identifier && identifier.draft !== identifier.original ? identifier.draft : undefined;
+    const invalidIdentifier = pasteRejected || (nationalId !== undefined && nationalId !== "" && !isValidNationalId(nationalId));
 
     function loadIdentifier(): void {
         startIdentifierTransition(async () => {
             const result = await getSystemAdminStudentIdentifier(student.id);
-            if (result.status === "success") setNationalId(result.data.nationalId ?? "");
-            else toast.error("ไม่สามารถเปิดเลขประจำตัวนักเรียนได้");
+            if (result.status === "success") {
+                const value = result.data.nationalId ?? "";
+                setIdentifier({ original: value, draft: value });
+            } else toast.error("ไม่สามารถเปิดเลขประจำตัวนักเรียนได้");
         });
     }
 
     function editIdentifier(value: string): void {
-        const normalized = normalizeNationalIdInput(value);
-        if (normalized !== null) setNationalId(normalized);
+        setPasteRejected(false);
+        setIdentifier((current) => current && { ...current, draft: normalizeNationalIdInput(value) ?? value });
     }
 
     const update = (key: keyof typeof form, value: string) => {
@@ -125,12 +130,16 @@ function StudentEditForm({ entity, onSaved, onCancel }: SystemEditFormProps) {
     };
 
     const save = () => {
+        if (invalidIdentifier) {
+            toast.error(NATIONAL_ID_ERROR_MESSAGE);
+            return;
+        }
         startTransition(async () => {
             const result = await updateSystemAdminStudent({
                 id: student.id,
                 expectedUpdatedAt: student.updatedAt.toISOString(),
                 ...form,
-                ...(nationalId === undefined ? {} : { nationalId }),
+                ...(nationalId === undefined ? {} : { nationalId: nationalId === "" ? null : nationalId }),
             });
             if (!result.success || !result.updated) {
                 toast.error(result.message);
@@ -153,7 +162,7 @@ function StudentEditForm({ entity, onSaved, onCancel }: SystemEditFormProps) {
                 value={form.studentId}
                 onChange={(value) => update("studentId", value)}
             />
-            {nationalId === undefined ? (
+            {identifier === null ? (
                 <div className="space-y-1">
                     <p className="text-xs text-gray-700">{student.nationalIdMasked ?? "ยังไม่มีเลขประจำตัว"}</p>
                     <Button type="button" variant="secondary" onClick={loadIdentifier} disabled={isPending || identifierPending}>
@@ -162,12 +171,19 @@ function StudentEditForm({ entity, onSaved, onCancel }: SystemEditFormProps) {
                 </div>
             ) : (
                 <TextField
-                    label="เลขบัตรประชาชน"
-                    value={nationalId}
+                    label="เลขประจำตัวประชาชน / G-Code"
+                    value={identifier.draft}
                     onChange={editIdentifier}
-                    onPaste={editIdentifier}
-                    maxLength={14}
-                    placeholder="ตัวเลข 13 หลัก หรือ G ตามด้วยตัวเลข 13 หลัก"
+                    onPaste={(event) => {
+                        const valid = isValidNationalIdPaste(event.currentTarget, event.clipboardData.getData("text"));
+                        setPasteRejected(!valid);
+                        if (!valid) {
+                            event.preventDefault();
+                            toast.error(NATIONAL_ID_ERROR_MESSAGE);
+                        }
+                    }}
+                    invalid={invalidIdentifier}
+                    placeholder={`${NATIONAL_ID_ERROR_MESSAGE} หากยังไม่มีให้เว้นว่าง`}
                 />
             )}
             <TextField

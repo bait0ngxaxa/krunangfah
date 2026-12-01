@@ -8,25 +8,29 @@ import {
     STUDENT_IDENTIFIER_EDIT_REASON_OPTIONS,
 } from "@/lib/constants/student-identifier";
 import { getStudentIdentifierForEdit, updateStudentIdentifier } from "@/lib/actions/student/mutations";
-import { isValidNationalId, normalizeNationalIdInput } from "@/lib/utils/national-id";
+import { isValidNationalId, isValidNationalIdPaste, NATIONAL_ID_ERROR_MESSAGE, normalizeNationalIdInput } from "@/lib/utils/national-id";
 
 export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
     studentId: string;
     activePhqResultId: string;
 }): ReactElement {
     const inputId = useId();
+    const hintId = useId();
     const reasonId = useId();
     const [pending, startTransition] = useTransition();
     const [identifier, setIdentifier] = useState<{ masked: string | null; updatedAt: string } | null>(null);
     const [value, setValue] = useState("");
+    const [pasteRejected, setPasteRejected] = useState(false);
     const [reason, setReason] = useState("");
     const [confirmClear, setConfirmClear] = useState(false);
     const reasonOptions = confirmClear ? [STUDENT_IDENTIFIER_CLEAR_REASON_OPTION] : STUDENT_IDENTIFIER_EDIT_REASON_OPTIONS;
     const hasReason = reasonOptions.some((option) => option.value === reason);
+    const canSaveIdentifier = !pasteRejected && isValidNationalId(value);
 
     function close(): void {
         setIdentifier(null);
         setValue("");
+        setPasteRejected(false);
         setReason("");
         setConfirmClear(false);
     }
@@ -56,12 +60,12 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
 
     function submit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
-        if (!confirmClear && isValidNationalId(value)) save(value);
+        if (!confirmClear && canSaveIdentifier) save(value);
     }
 
     function updateValue(input: string): void {
-        const normalized = normalizeNationalIdInput(input);
-        if (normalized !== null) setValue(normalized);
+        setPasteRejected(false);
+        setValue(normalizeNationalIdInput(input) ?? input);
     }
 
     if (!identifier) {
@@ -75,21 +79,26 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
             <p className="text-sm text-slate-700">
                 {identifier.masked ? `เลขปัจจุบัน ${identifier.masked}` : "ยังไม่มีเลขประจำตัว"}
             </p>
-            <label htmlFor={inputId} className="block text-sm font-semibold text-slate-900">เลขประจำตัวใหม่</label>
+            <label htmlFor={inputId} className="block text-sm font-semibold text-slate-900">เลขประจำตัวประชาชน / G-Code</label>
             <input
                 id={inputId}
                 value={value}
                 onChange={(event) => updateValue(event.target.value)}
                 onPaste={(event) => {
-                    event.preventDefault();
-                    updateValue(event.clipboardData.getData("text"));
+                    const valid = isValidNationalIdPaste(event.currentTarget, event.clipboardData.getData("text"));
+                    setPasteRejected(!valid);
+                    if (!valid) {
+                        event.preventDefault();
+                        toast.error(NATIONAL_ID_ERROR_MESSAGE);
+                    }
                 }}
                 disabled={pending || confirmClear}
-                maxLength={14}
+                aria-describedby={hintId}
+                aria-invalid={pasteRejected || (value !== "" && !canSaveIdentifier)}
                 autoComplete="off"
-                placeholder="ตัวเลข 13 หลัก หรือ G ตามด้วยตัวเลข 13 หลัก"
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 sm:max-w-sm"
             />
+            <p id={hintId} className="text-xs text-slate-700">{NATIONAL_ID_ERROR_MESSAGE}</p>
             <label htmlFor={reasonId} className="block text-sm font-semibold text-slate-900">เหตุผลที่เปลี่ยนเลขประจำตัว</label>
             <select
                 id={reasonId}
@@ -108,7 +117,7 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
                     <Button type="button" variant="secondary" disabled={pending || !hasReason} onClick={() => save(null)}>ยืนยันการล้างเลข</Button>
                 ) : (
                     <>
-                        <Button type="submit" variant="primary" disabled={pending || !hasReason || !isValidNationalId(value)}>บันทึกเลขประจำตัว</Button>
+                        <Button type="submit" variant="primary" disabled={pending || !hasReason || !canSaveIdentifier}>บันทึกเลขประจำตัว</Button>
                         {identifier.masked && <Button type="button" variant="secondary" disabled={pending} onClick={() => {
                             setReason("");
                             setConfirmClear(true);
