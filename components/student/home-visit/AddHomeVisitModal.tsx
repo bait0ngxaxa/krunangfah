@@ -23,6 +23,7 @@ interface AddHomeVisitModalProps {
     academicYearId?: string;
     onClose: () => void;
     onRefresh: () => void;
+    onRecover: () => void;
 }
 
 type ModalStep = "form" | "photos";
@@ -32,6 +33,7 @@ export function AddHomeVisitModal({
     academicYearId,
     onClose,
     onRefresh,
+    onRecover,
 }: AddHomeVisitModalProps): ReactElement {
     const [step, setStep] = useState<ModalStep>("form");
     const titleId = useId();
@@ -111,8 +113,12 @@ export function AddHomeVisitModal({
             return;
         }
 
-        // If visit was already created, refresh list so user can continue photo upload from card.
-        if (isResultUnconfirmed || (step === "photos" && createdVisitId)) {
+        if (isResultUnconfirmed) {
+            onRecover();
+            return;
+        }
+        // A confirmed visit is available for photo upload from its card.
+        if (step === "photos" && createdVisitId) {
             onRefresh();
         }
         onClose();

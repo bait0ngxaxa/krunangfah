@@ -8,6 +8,7 @@ interface QueryPaginationProps {
     totalPages: number;
     pageParam: string;
     compactOnMobile?: boolean;
+    disabled?: boolean;
 }
 
 export function QueryPagination({
@@ -15,6 +16,7 @@ export function QueryPagination({
     totalPages,
     pageParam,
     compactOnMobile = false,
+    disabled = false,
 }: QueryPaginationProps) {
     const router = useRouter();
     const pathname = usePathname();
@@ -25,7 +27,7 @@ export function QueryPagination({
     }
 
     const goToPage = (nextPage: number): void => {
-        if (nextPage < 1 || nextPage > totalPages || nextPage === page) {
+        if (disabled || nextPage < 1 || nextPage > totalPages || nextPage === page) {
             return;
         }
 
@@ -56,7 +58,7 @@ export function QueryPagination({
                     variant="secondary"
                     size="sm"
                     className={compactOnMobile ? "max-lg:min-h-11" : undefined}
-                    disabled={page <= 1}
+                    disabled={disabled || page <= 1}
                     onClick={() => goToPage(page - 1)}
                 >
                     ก่อนหน้า
@@ -66,7 +68,7 @@ export function QueryPagination({
                     variant="secondary"
                     size="sm"
                     className={compactOnMobile ? "max-lg:min-h-11" : undefined}
-                    disabled={page >= totalPages}
+                    disabled={disabled || page >= totalPages}
                     onClick={() => goToPage(page + 1)}
                 >
                     ถัดไป
