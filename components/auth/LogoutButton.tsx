@@ -49,7 +49,7 @@ export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProp
                 disabled={isLoggingOut}
                 aria-busy={isLoggingOut}
                 tabIndex={tabIndex}
-                className="flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-white/85 transition-colors duration-200 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-wait disabled:opacity-70"
+                className="flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-200 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait"
             >
                 {isLoggingOut ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
             </button>
