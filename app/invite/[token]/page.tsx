@@ -45,7 +45,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
                 <main
                     id="main-content"
                     tabIndex={-1}
-                    className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pt-8 sm:pt-12 pb-8"
+                    className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 max-lg:landscape:py-4 pt-8 sm:pt-12 pb-8"
                 >
                     <div className={AUTH_ERROR_CARD_CLASS}>
                         <div className="mb-4 flex justify-center">
@@ -94,7 +94,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
             <main
                 id="main-content"
                 tabIndex={-1}
-                className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pt-8 sm:pt-12 pb-8"
+                className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 max-lg:landscape:py-4 pt-8 sm:pt-12 pb-8"
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
@@ -104,7 +104,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
                             alt="ครูนางฟ้า"
                             width={240}
                             height={90}
-                            className="h-20 sm:h-24 w-auto object-contain"
+                            className="h-20 w-auto object-contain sm:h-24 max-lg:landscape:h-14"
                         />
                     </div>
                 </div>
@@ -112,9 +112,9 @@ export default async function InvitePage({ params }: InvitePageProps) {
                 {/* Info Text */}
                 <div className="text-center mb-6">
                     <div className="bg-white/70 backdrop-blur-sm px-6 py-4 rounded-2xl inline-block shadow-sm border border-gray-100">
-                        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
                             สร้างบัญชีครูนางฟ้า
-                        </h2>
+                        </h1>
                         <p className="text-sm font-medium leading-6 text-gray-700">
                             คุณได้รับคำเชิญให้เข้าร่วมระบบ กรุณาตั้งรหัสผ่าน
                         </p>

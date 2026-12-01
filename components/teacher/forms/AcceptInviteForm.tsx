@@ -69,7 +69,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
     return (
         <div className="space-y-6">
             {/* Info Card */}
-            <div className="bg-white border-2 border-gray-100 rounded-2xl p-6 shadow-sm relative overflow-hidden">
+            <div className="relative rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-6">
                 <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
                     <HandHelping
                         className="w-5 h-5 text-emerald-500"
@@ -78,7 +78,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                     ข้อมูลของคุณ
                 </h3>
                 <div className="space-y-2 text-gray-700">
-                    <p className="flex items-start gap-2">
+                    <p className="flex flex-col gap-y-0.5 sm:flex-row sm:items-start sm:gap-2">
                         <span className="w-16 shrink-0 font-semibold text-emerald-700">
                             ชื่อ:
                         </span>
@@ -86,7 +86,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                             {inviteData.firstName} {inviteData.lastName}
                         </span>
                     </p>
-                    <p className="flex items-start gap-2">
+                    <p className="flex flex-col gap-y-0.5 sm:flex-row sm:items-start sm:gap-2">
                         <span className="w-16 shrink-0 font-semibold text-emerald-700">
                             อีเมล:
                         </span>
@@ -94,7 +94,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                             {inviteData.email}
                         </span>
                     </p>
-                    <p className="flex items-start gap-2">
+                    <p className="flex flex-col gap-y-0.5 sm:flex-row sm:items-start sm:gap-2">
                         <span className="w-16 shrink-0 font-semibold text-emerald-700">
                             โรงเรียน:
                         </span>
