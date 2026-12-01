@@ -57,4 +57,18 @@ describe("getSafeCallbackUrl", () => {
         expect(destination).toBe("/dashboard");
         expect(new URL(destination, origin).origin).toBe(origin);
     });
+
+    it.each(["..", "%2e%2e"])("rejects a network-path reference created by normalizing %s", (segment) => {
+        const input = `/school/${segment}//app.example.invalid/settings?tab=account#security`;
+        const parsed = new URL(input, origin);
+        const normalized = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+
+        // The original single-parse policy accepted the input and returned this reference.
+        expect(parsed.origin).toBe(origin);
+        expect(normalized).toBe("//app.example.invalid/settings?tab=account#security");
+        // As in App Router navigation, a new URL interprets the serialization as a reference.
+        expect(new URL(normalized, `${origin}/signin`).href).toBe(`${origin}/settings?tab=account#security`);
+        expect(new URL(normalized, `${origin}/signin`).pathname).not.toBe(parsed.pathname);
+        expect(getSafeCallbackUrl(input)).toBe("/dashboard");
+    });
 });

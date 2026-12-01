@@ -1,26 +1,43 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type ReactElement } from "react";
+import { toast } from "sonner";
 
 interface LogoutButtonProps {
     variant?: "default" | "navbar" | "navbar-dropdown";
     tabIndex?: number;
 }
 
-export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProps) {
+export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProps): ReactElement {
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const requestPending = useRef(false);
 
     const handleLogout = async (): Promise<void> => {
-        if (isLoggingOut) {
+        if (requestPending.current) {
             return;
         }
 
+        requestPending.current = true;
         setIsLoggingOut(true);
         try {
-            await fetch("/api/auth/signout", { method: "POST" });
+            const response = await fetch("/api/auth/signout", {
+                method: "POST",
+                redirect: "error",
+            });
+            const result: unknown = response.ok ? await response.json() : null;
+            if (typeof result !== "object" || result === null ||
+                !("success" in result) || result.success !== true) {
+                throw new Error("Signout was not confirmed");
+            }
+            window.location.assign("/");
+        } catch {
+            toast.error("ยังยืนยันการออกจากระบบไม่ได้ กรุณาตรวจสอบการเชื่อมต่อและลองออกจากระบบอีกครั้ง", {
+                id: "logout-unconfirmed",
+            });
         } finally {
-            window.location.href = "/";
+            requestPending.current = false;
+            setIsLoggingOut(false);
         }
     };
 
