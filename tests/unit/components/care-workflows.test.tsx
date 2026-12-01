@@ -375,7 +375,9 @@ it.each([1, 2])("reconciles authoritative page one with an explicit query retry 
     if (!form) throw new Error("Home visit form missing");
     fireEvent.submit(form);
     fireEvent.click(await screen.findByRole("button", { name: "กลับไปตรวจสอบรายการ" }));
-    expect(screen.getByRole("status", { name: "การตรวจสอบรายการเยี่ยมบ้าน" }).textContent).toContain("กำลังตรวจสอบ");
+    const status = screen.getByRole("status", { name: "การตรวจสอบรายการเยี่ยมบ้าน" });
+    expect(status.textContent).toContain("กำลังตรวจสอบ");
+    expect(document.activeElement).toBe(status);
     expect(add).toHaveProperty("disabled", true);
     expect(getHomeVisits).toHaveBeenCalledExactlyOnceWith("student", { page: 1, pageSize: 5, academicYearId: "term", dateRange });
 
@@ -383,6 +385,7 @@ it.each([1, 2])("reconciles authoritative page one with an explicit query retry 
         pending.resolve({ status: "transient_error", requestId: "recovery-error" });
     });
     expect((await screen.findByRole("alert")).textContent).toContain("recovery-error");
+    expect(document.activeElement?.contains(screen.getByRole("alert"))).toBe(true);
     expect(add).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
 

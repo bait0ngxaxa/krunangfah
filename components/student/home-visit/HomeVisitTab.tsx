@@ -45,6 +45,9 @@ export function HomeVisitTab({
     const [recovery, setRecovery] = useState<Recovery>({ status: "idle" });
     const recovering = useRef(false);
     const section = useRef<HTMLDivElement>(null);
+    const status = useRef<HTMLDivElement>(null);
+    const recoveryError = useRef<HTMLDivElement>(null);
+    const heading = useRef<HTMLHeadingElement>(null);
     const latestServerVisits = useRef(visits);
     const { isLockedByStatus } = useStudentStatusLock();
     const effectiveReadOnly = readOnly || isLockedByStatus;
@@ -52,6 +55,14 @@ export function HomeVisitTab({
     useLayoutEffect(() => {
         latestServerVisits.current = visits;
     }, [visits]);
+
+    useLayoutEffect(() => {
+        if (recovery.status === "pending") status.current?.focus();
+        if (recovery.status === "failed") recoveryError.current?.focus();
+        if (recovery.status === "review" && document.activeElement === status.current) {
+            heading.current?.focus();
+        }
+    }, [recovery.status]);
 
     const handleSuccess = () => {
         router.refresh();
@@ -111,7 +122,7 @@ export function HomeVisitTab({
             {/* Corner decoration */}
             <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-100/45 glow-blob-k125" />
 
-            <h2 className="relative text-2xl font-bold mb-6 flex items-center gap-2">
+            <h2 ref={heading} tabIndex={-1} className="relative mb-6 flex scroll-mt-24 items-center gap-2 text-2xl font-bold">
                 <Home className="w-6 h-6 text-emerald-500" aria-hidden="true" />
                 <span className="text-gray-800">
                     บันทึกการเยี่ยมบ้าน
@@ -123,7 +134,7 @@ export function HomeVisitTab({
                 )}
             </h2>
 
-            <div role="status" aria-label="การตรวจสอบรายการเยี่ยมบ้าน">
+            <div ref={status} tabIndex={-1} className="scroll-mt-24" role="status" aria-label="การตรวจสอบรายการเยี่ยมบ้าน">
                 {recovery.status === "pending" && (
                     <p className="mb-4 text-sm font-medium text-slate-700">
                         กำลังตรวจสอบรายการเยี่ยมบ้านล่าสุด…
@@ -131,7 +142,7 @@ export function HomeVisitTab({
                 )}
             </div>
             {recovery.status === "failed" && (
-                <div className="mb-4">
+                <div ref={recoveryError} tabIndex={-1} className="mb-4 scroll-mt-24">
                     <QueryErrorState
                         requestId={recovery.requestId}
                         title="ยังตรวจสอบรายการเยี่ยมบ้านไม่ได้"
