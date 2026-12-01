@@ -459,9 +459,9 @@ export function useImportPreview({
                 }
             } catch (err) {
                 console.error("Import error:", err);
-                setErrorTitle("นำเข้าข้อมูลไม่สำเร็จ");
-                setErrorDescription("กรุณาตรวจสอบรายละเอียดด้านล่างแล้วลองอีกครั้ง");
-                setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+                setErrorTitle("ยังยืนยันผลการนำเข้าไม่ได้");
+                setErrorDescription("ระบบอาจบันทึกข้อมูลแล้ว");
+                setError("กรุณาตรวจสอบรายการนักเรียนในปี/เทอมและรอบประเมินที่เลือกก่อนนำเข้าอีกครั้ง");
             } finally {
                 isSavingRef.current = false;
             }

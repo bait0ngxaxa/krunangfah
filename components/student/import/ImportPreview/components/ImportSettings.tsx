@@ -1,3 +1,4 @@
+import { useId, type ReactElement } from "react";
 import type { AcademicYear } from "../types";
 
 interface ImportSettingsProps {
@@ -27,18 +28,21 @@ export function ImportSettings({
     round1CheckFailed,
     incompleteCheckFailed,
     isLoading,
-}: ImportSettingsProps) {
+}: ImportSettingsProps): ReactElement {
     const hasAcademicYears = academicYears.length > 0;
+    const yearId = useId();
+    const roundId = useId();
 
     return (
         <div className="space-y-4">
             <div className="grid gap-5 rounded-2xl border border-emerald-100 bg-emerald-50/30 p-4 md:grid-cols-2 md:p-5">
                 <div className="space-y-2">
-                    <label className="ml-1 block text-sm font-bold text-gray-700">
+                    <label htmlFor={yearId} className="ml-1 block text-sm font-bold text-gray-700">
                         ปีการศึกษา
                     </label>
                     <div className="relative">
                         <select
+                            id={yearId}
                             value={selectedYearId}
                             onChange={(e) => onYearChange(e.target.value)}
                             disabled={isLoading || !hasAcademicYears}
@@ -63,11 +67,12 @@ export function ImportSettings({
                 </div>
 
                 <div className="space-y-2">
-                    <label className="ml-1 block text-sm font-bold text-gray-700">
+                    <label htmlFor={roundId} className="ml-1 block text-sm font-bold text-gray-700">
                         รอบการประเมิน
                     </label>
                     <div className="relative">
                         <select
+                            id={roundId}
                             value={assessmentRound}
                             onChange={(e) =>
                                 onRoundChange(Number(e.target.value))
