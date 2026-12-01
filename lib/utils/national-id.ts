@@ -55,9 +55,10 @@ export function maskNationalId(nationalId: string | null): string | null {
 
 export function redactNationalIds(value: string): string {
     // Keep surrounding punctuation and whitespace. Redact embedded and overlength candidates as well.
-    return value.replace(/(?:[Gg][-\s]*)?[0-9](?:[-\s]*[0-9])*/g, (match) => {
+    return value.replace(/(?:[Gg][-\s]*[0-9]|[0-9])[0-9\s-]*/g, (match) => {
         const normalized = normalizeNationalId(match);
         if (normalized.length < NATIONAL_ID_MAX_LENGTH) return match;
-        return maskNationalId(normalized) ?? REDACTED_IDENTIFIER;
+        const end = match.lastIndexOf(normalized.slice(-1)) + 1;
+        return `${maskNationalId(normalized) ?? REDACTED_IDENTIFIER}${match.slice(end)}`;
     });
 }

@@ -81,7 +81,7 @@ describe("national ID utility", () => {
     });
 
     it("redacts current, legacy and overlength candidates without removing surrounding text", () => {
-        expect(redactNationalIds("แถว 2: (g\u00a0123-4567\n89012), xG1234567890123Y; 0123456789012; G12345678901234 / 12345678901234; ST001"))
-            .toBe("แถว 2: (G********9012), xG*********0123Y; *********9012; [เลขประจำตัว] / [เลขประจำตัว]; ST001");
+        expect(redactNationalIds("แถว 2: (g\u00a0123-4567\n89012), xG1234567890123Y; 0123456789012 - ; G12345678901234 / 12345678901234; ST001"))
+            .toBe("แถว 2: (G********9012), xG*********0123Y; *********9012 - ; [เลขประจำตัว] / [เลขประจำตัว]; ST001");
     });
 });

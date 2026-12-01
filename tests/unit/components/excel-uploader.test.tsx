@@ -21,7 +21,7 @@ it("downloads a template whose blank identifier example can be imported", async 
     const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     render(<ExcelUploader onDataParsed={vi.fn()} />);
 
-    expect(screen.getByText(/หากยังไม่มี ให้เว้นช่องนี้ว่าง/)).toBeTruthy();
+    expect(screen.getByText(/G ตามด้วยตัวเลข 12 หลัก.*หากยังไม่มีให้เว้นว่าง/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "ดาวน์โหลด template Excel" }));
     await waitFor(() => expect(download).toHaveBeenCalledOnce(), { timeout: 5_000 });
     const blob = createObjectURL.mock.calls[0]?.[0];
@@ -39,6 +39,8 @@ it("downloads a template whose blank identifier example can be imported", async 
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer);
     expect(workbook.worksheets[0].getColumn("A").numFmt).toBe("@");
+    expect(workbook.worksheets[0].getCell("B1").value).toBe("เลขบัตรประชาชน");
+    expect(workbook.worksheets[0].getColumn("B").numFmt).toBe("@");
     await expect(parseExcelBuffer(buffer)).resolves.toMatchObject({
         success: true,
         data: [{ studentId: "00123", nationalId: null }],
