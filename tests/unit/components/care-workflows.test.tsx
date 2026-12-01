@@ -281,6 +281,30 @@ it("blocks a moved counseling context and retries with the original identity whe
     expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
 });
 
+it("returns to the visit list before another submission when creation is unconfirmed", async () => {
+    vi.mocked(createHomeVisit).mockRejectedValueOnce(new TypeError("Response lost"));
+    const onRefresh = vi.fn();
+    const onClose = vi.fn();
+    render(<AddHomeVisitModal studentId="student" onRefresh={onRefresh} onClose={onClose} />);
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    fireEvent.change(description, { target: { value: "บันทึกทดสอบ" } });
+    const form = description.closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.submit(form);
+
+    const review = await screen.findByRole("button", { name: "กลับไปตรวจสอบรายการ" });
+    expect(document.activeElement).toBe(review);
+    expect(screen.getByRole("alert").textContent).toContain("อาจบันทึกแล้ว");
+    expect(description).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("button", { name: "บันทึกและเพิ่มรูปภาพ" })).toBeNull();
+    fireEvent.submit(form);
+    expect(createHomeVisit).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(review);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+});
+
 it("retains the home visit across a failed photo upload and retries with the same request ID", async () => {
     vi.mocked(createHomeVisit).mockResolvedValue({ success: true, visitId: "saved-visit" });
     vi.mocked(uploadHomeVisitPhoto).mockResolvedValue({
@@ -291,7 +315,7 @@ it("retains the home visit across a failed photo upload and retries with the sam
     const onClose = vi.fn();
     const onSuccess = vi.fn();
     const { container } = render(
-        <AddHomeVisitModal studentId="student" onClose={onClose} onSuccess={onSuccess} />,
+        <AddHomeVisitModal studentId="student" onClose={onClose} onRefresh={onSuccess} />,
     );
     const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
     fireEvent.change(description, { target: { value: "บันทึกทดสอบ" } });

@@ -113,7 +113,7 @@ export function HomeVisitTab({
                     studentId={studentId}
                     academicYearId={academicYearId}
                     onClose={() => setShowAddModal(false)}
-                    onSuccess={handleSuccess}
+                    onRefresh={handleSuccess}
                 />
             )}
         </div>

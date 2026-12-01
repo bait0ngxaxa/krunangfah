@@ -22,7 +22,7 @@ interface AddHomeVisitModalProps {
     studentId: string;
     academicYearId?: string;
     onClose: () => void;
-    onSuccess: () => void;
+    onRefresh: () => void;
 }
 
 type ModalStep = "form" | "photos";
@@ -31,13 +31,14 @@ export function AddHomeVisitModal({
     studentId,
     academicYearId,
     onClose,
-    onSuccess,
+    onRefresh,
 }: AddHomeVisitModalProps): ReactElement {
     const [step, setStep] = useState<ModalStep>("form");
     const titleId = useId();
     const form = useRef<HTMLFormElement>(null);
     const submitLock = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isResultUnconfirmed, setIsResultUnconfirmed] = useState(false);
     const photoPending = useRef(false);
     const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -58,7 +59,6 @@ export function AddHomeVisitModal({
         setIsSubmitting(true);
         setError(null);
 
-        let created = false;
         try {
             const result = await createHomeVisit({
                 studentId,
@@ -71,18 +71,20 @@ export function AddHomeVisitModal({
             });
             if (!form.current?.isConnected) return;
 
-            if (result.success && result.visitId) {
-                created = true;
-                setCreatedVisitId(result.visitId);
-                setStep("photos");
-                toast.success("บันทึกข้อมูลการเยี่ยมบ้านเรียบร้อยแล้ว");
-            } else {
+            if (!result.success) {
+                submitLock.current = false;
                 setError(result.message || "เกิดข้อผิดพลาด");
+                return;
             }
+
+            if (!result.visitId) throw new Error("Home visit result is missing the visit ID");
+            setCreatedVisitId(result.visitId);
+            setStep("photos");
+            toast.success("บันทึกข้อมูลการเยี่ยมบ้านเรียบร้อยแล้ว");
         } catch {
-            setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาตรวจสอบรายการล่าสุดก่อนส่งอีกครั้ง");
+            setIsResultUnconfirmed(true);
+            setError("ยังยืนยันผลไม่ได้ ระบบอาจบันทึกแล้ว กรุณาตรวจสอบรายการล่าสุดในปี/เทอมเดิมก่อนสร้างรายการใหม่");
         } finally {
-            if (!created) submitLock.current = false;
             setIsSubmitting(false);
         }
     };
@@ -90,20 +92,20 @@ export function AddHomeVisitModal({
     const handleDone = () => {
         if (photoPending.current) return;
         toast.success("บันทึกการเยี่ยมบ้านเสร็จสิ้น");
-        onSuccess();
+        onRefresh();
         onClose();
     };
 
     const handleModalClose = () => {
-        if (step === "form" && submitLock.current) return;
+        if (step === "form" && submitLock.current && !isResultUnconfirmed) return;
         if (photoPending.current) {
             toast.info("กำลังอัปโหลดรูปภาพ กรุณารอสักครู่");
             return;
         }
 
         // If visit was already created, refresh list so user can continue photo upload from card.
-        if (step === "photos" && createdVisitId) {
-            onSuccess();
+        if (isResultUnconfirmed || (step === "photos" && createdVisitId)) {
+            onRefresh();
         }
         onClose();
     };
@@ -113,7 +115,7 @@ export function AddHomeVisitModal({
             className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-gray-900 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             onDismiss={handleModalClose}
-            dismissOnEscape={!(step === "form" && (formData.description || formData.nextScheduledDate || formData.visitDate !== initialDate))}
+            dismissOnEscape={isResultUnconfirmed || !(step === "form" && (formData.description || formData.nextScheduledDate || formData.visitDate !== initialDate))}
         >
             <div className="border-b border-gray-200 bg-white px-4 py-3 sm:px-8 sm:py-6">
                 <div className="flex items-start justify-between gap-3">
@@ -167,7 +169,7 @@ export function AddHomeVisitModal({
                             <span className="text-emerald-500">*</span>
                         </label>
                         <input
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || isResultUnconfirmed}
                             type="date"
                             id={`${titleId}-visitDate`}
                             name="visitDate"
@@ -193,7 +195,7 @@ export function AddHomeVisitModal({
                             <span className="text-emerald-500">*</span>
                         </label>
                         <textarea
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || isResultUnconfirmed}
                             id={`${titleId}-description`}
                             name="description"
                             autoComplete="off"
@@ -228,7 +230,7 @@ export function AddHomeVisitModal({
                             </span>
                         </label>
                         <input
-                            disabled={isSubmitting}
+                            disabled={isSubmitting || isResultUnconfirmed}
                             type="date"
                             id={`${titleId}-nextScheduledDate`}
                             name="nextScheduledDate"
@@ -253,6 +255,7 @@ export function AddHomeVisitModal({
 
                     <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-100 sm:gap-4">
                         <Button
+                            ref={isResultUnconfirmed ? (button) => { button?.focus(); } : undefined}
                             type="button"
                             onClick={handleModalClose}
                             disabled={isSubmitting}
@@ -260,27 +263,29 @@ export function AddHomeVisitModal({
                             size="lg"
                             className="flex-1"
                         >
-                            ยกเลิก
+                            {isResultUnconfirmed ? "กลับไปตรวจสอบรายการ" : "ยกเลิก"}
                         </Button>
-                        <Button
-                            type="submit"
-                            disabled={isSubmitting}
-                            variant="primary"
-                            size="lg"
-                            className="flex-1"
-                        >
-                            {isSubmitting ? (
-                                <>
-                                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                                    กำลังบันทึก…
-                                </>
-                            ) : (
-                                <>
-                                    <Save className="w-5 h-5" />
-                                    บันทึกและเพิ่มรูปภาพ
-                                </>
-                            )}
-                        </Button>
+                        {!isResultUnconfirmed && (
+                            <Button
+                                type="submit"
+                                disabled={isSubmitting}
+                                variant="primary"
+                                size="lg"
+                                className="flex-1"
+                            >
+                                {isSubmitting ? (
+                                    <>
+                                        <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                                        กำลังบันทึก…
+                                    </>
+                                ) : (
+                                    <>
+                                        <Save className="w-5 h-5" />
+                                        บันทึกและเพิ่มรูปภาพ
+                                    </>
+                                )}
+                            </Button>
+                        )}
                     </div>
                 </form>
             ) : (
