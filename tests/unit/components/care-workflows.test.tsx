@@ -394,6 +394,34 @@ it.each([1, 2])("reconciles authoritative page one with an explicit query retry 
     expect(createHomeVisit).toHaveBeenCalledTimes(1);
 });
 
+it("does not apply a late home visit recovery after leaving the tab", async () => {
+    window.history.replaceState(null, "", "/students/student?tab=home-visits&homeVisitPage=2");
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof getHomeVisits>>>();
+    vi.mocked(getHomeVisits).mockReturnValueOnce(pending.promise);
+    vi.mocked(createHomeVisit).mockResolvedValueOnce({ status: "unconfirmed" });
+    const view = render(<HomeVisitTab studentId="student" visits={[]} pagination={{
+        page: 2, pageSize: 5, total: 6, totalPages: 2, hasNextPage: false, hasPreviousPage: true,
+    }} />);
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มบันทึกการเยี่ยมบ้าน" }));
+    const form = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ }).closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.submit(form);
+    fireEvent.click(await screen.findByRole("button", { name: "กลับไปตรวจสอบรายการ" }));
+    expect(getHomeVisits).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    window.history.replaceState(null, "", "/students/other?tab=home-visits&homeVisitPage=2");
+    await act(async () => {
+        pending.resolve({
+            status: "empty",
+            data: { visits: [], pagination: {
+                page: 1, pageSize: 5, total: 0, totalPages: 0, hasNextPage: false, hasPreviousPage: false,
+            } },
+        });
+    });
+    expect(window.location.pathname + window.location.search).toBe("/students/other?tab=home-visits&homeVisitPage=2");
+});
+
 it("retains the home visit across a failed photo upload and retries with the same request ID", async () => {
     vi.mocked(createHomeVisit).mockResolvedValue({ status: "success", visitId: "saved-visit" });
     vi.mocked(uploadHomeVisitPhoto).mockResolvedValue({

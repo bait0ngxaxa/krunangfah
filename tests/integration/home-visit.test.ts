@@ -24,6 +24,7 @@ import {
 import { cleanupAll } from "./helpers/cleanup";
 import { prisma } from "@/lib/database/prisma";
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import type { QueryResult } from "@/lib/actions/query-result";
 import { LATEST_CARE_RECORD_ONLY_MESSAGE } from "@/lib/actions/care-record-current-policy";
 
@@ -229,8 +230,9 @@ describe("Integration: Home Visits", () => {
         const fault = vi.spyOn(prisma, "$transaction").mockImplementationOnce(async (callback, options) => {
             if (typeof callback !== "function") throw new Error("Expected an interactive transaction");
             return transaction(async (tx) => {
-                const create = tx.homeVisit.create.bind(tx.homeVisit);
-                const write = vi.spyOn(tx.homeVisit, "create").mockImplementationOnce(async (input) => {
+                const delegate: { create: (input: Prisma.HomeVisitCreateArgs) => Promise<unknown> } = tx.homeVisit;
+                const create = delegate.create.bind(delegate);
+                const write = vi.spyOn(delegate, "create").mockImplementationOnce(async (input) => {
                     await create(input);
                     throw new Error("Synthetic failure after insert and before callback completion");
                 });
