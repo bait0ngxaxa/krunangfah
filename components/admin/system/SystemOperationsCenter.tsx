@@ -59,7 +59,6 @@ export function SystemOperationsCenter(): ReactElement {
         committedScope.current = scope;
         return () => {
             committedScope.current = null;
-            latestRequest.current++;
         };
     }, [scope]);
 
