@@ -1,0 +1,1122 @@
+[
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 568,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 655,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 623,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 659,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 609,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 1025,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 829,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 568,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 667,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 667,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 667,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 667,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 667,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 929,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 805,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 667,
+      "width": 375,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 929,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 844,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 932,
+      "width": 430,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 320,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 655,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 603,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 659,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 585,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 929,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 805,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 432,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 1024,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 981,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 857,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 981,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 857,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 981,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 857,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 768,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "landing",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "signin",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "forgot",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "reset-error",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-invite",
+    "data": {
+      "overflow": 0,
+      "height": 981,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "admin-invite",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "invite-error",
+    "data": {
+      "overflow": 0,
+      "height": 900,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 936,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 724,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1452,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 708,
+      "width": 320,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 924,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 924,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1183,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 984,
+      "width": 390,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 888,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 704,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1036,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 652,
+      "width": 568,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 1104,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 1104,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1104,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 1164,
+      "width": 768,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1060,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 908,
+      "width": 1023,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1060,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1024,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1060,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 848,
+      "width": 1025,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "teacher-profile",
+    "data": {
+      "overflow": 0,
+      "height": 980,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-setup",
+    "data": {
+      "overflow": 0,
+      "height": 980,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "school-summary",
+    "data": {
+      "overflow": 0,
+      "height": 1060,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  },
+  {
+    "name": "settings",
+    "data": {
+      "overflow": 0,
+      "height": 980,
+      "width": 1440,
+      "main": true,
+      "zoomAllowed": true
+    }
+  }
+]

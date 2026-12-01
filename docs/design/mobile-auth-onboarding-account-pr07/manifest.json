@@ -1,0 +1,414 @@
+{
+  "baseline": "b8f97d05894d5add013a464b31566068d98fb032",
+  "reviewedCode": "9657ee163b648eb5cf048c40302ee9233ab59c0d",
+  "screenshots": [
+    {
+      "path": "before/admin-invite-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "5aee55897802738c565b4f1fcea09d7e8f49b58f1459fa2aa329f1b6feffd816"
+    },
+    {
+      "path": "before/admin-invite-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "cc1cf62594095b77d514c7a008d573e3340c8e4f99a19bd0c8527ecf8a4b4cda"
+    },
+    {
+      "path": "before/forgot-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "bec23cba71858527f9e68e365a519a42068debafdb61096bea016abed9b69164"
+    },
+    {
+      "path": "before/forgot-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "2bfa943335bfe55d88e0665167e5d1a366be02bed61a9134b8c272caa19d5ec1"
+    },
+    {
+      "path": "before/forgot-feedback-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "23506947f31f4c88613e967bf60873a506e67a0f65c514328bd373e872d74114"
+    },
+    {
+      "path": "before/forgot-feedback-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "a31ae9be6e8744b2cbc3db290ffc520d79929438984736cce4f97e9da8206a4e"
+    },
+    {
+      "path": "before/invite-error-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "de30c99231647c0210a263ca978824b7922a309ebd7c7d44557eb2d9fe8494df"
+    },
+    {
+      "path": "before/invite-error-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "c5cae9104278f6dea12e8837419b073c8ead0a2f6b5035de0f2ae9d9aebad71b"
+    },
+    {
+      "path": "before/landing-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "9337cdfbbd25b92406b48da284e715f966f24d1cd7dd3c940cc83bf90cf34fad"
+    },
+    {
+      "path": "before/landing-320x568.webp",
+      "width": 320,
+      "height": 568,
+      "sha256": "046df20b248c03c7eff1aef3fe669d924cbefebeaa319525f97abaad867a2306"
+    },
+    {
+      "path": "before/landing-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "8932423d6a6ce1bc237525a82843627198891f004b3e0b67dc9a72a62a7b2e3d"
+    },
+    {
+      "path": "before/landing-568x320.webp",
+      "width": 568,
+      "height": 320,
+      "sha256": "02422c8b9d16e17b43f8233497db6d48bddc9986ed28a6d406a9fb76e071d92a"
+    },
+    {
+      "path": "before/reset-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "e536916d562563016ce3bcd886ee972740e6c8480e56a79021a5c6f969d6fb91"
+    },
+    {
+      "path": "before/reset-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "ae36e8f1c1c0589da51fedf223712a880c7e81febe7eed9caa37b0bc9cd7356c"
+    },
+    {
+      "path": "before/reset-error-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "200d85b3e05af5edf9bd6973760b8390546f42758401e2b35e522142322fd0dc"
+    },
+    {
+      "path": "before/reset-error-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "0a681c393d5bb53ad8889926f32aece81eb0c733314ae80c44d4c3cd291780bc"
+    },
+    {
+      "path": "before/school-setup-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "b820f1f11b47d889fe2331fdf5b14bc2b2a25eca3fbfb016c5f1c9bace6e081b"
+    },
+    {
+      "path": "before/school-setup-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "1c01a25b27c9cde9691c672692a729e95893c0d43fb59ede3757812e0e11201e"
+    },
+    {
+      "path": "before/school-summary-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "143d12c54d3d3a77f17f87bd8268c946a279a72763aef5b1dabdd2832a766ec2"
+    },
+    {
+      "path": "before/school-summary-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "ba715c45916a8eea8d6bf42cd1b892400009626a7baf9ce6d0185f791ff2e1e4"
+    },
+    {
+      "path": "before/security-settings-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "04c6772ccb93ccda076f4a45ab828ca5d14cb05a5b70c518326f2ace1329ca3b"
+    },
+    {
+      "path": "before/security-settings-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "dfd7191203e51e10c5e6f2d549dfd9526e87b847af9cc1303fce89985c3cea56"
+    },
+    {
+      "path": "before/sessions-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "04c6772ccb93ccda076f4a45ab828ca5d14cb05a5b70c518326f2ace1329ca3b"
+    },
+    {
+      "path": "before/sessions-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "ac83f183b6badd768c4d487a17ae41df28df8803882ebc18c3f812d8c104deb3"
+    },
+    {
+      "path": "before/settings-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "0723f43930da0d5ea0734d27d911eec0c5afd1d0a969acae8f56df4625bc483d"
+    },
+    {
+      "path": "before/settings-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "56c6ee9af7ddbaa187350880cedb05736f8065902054d948aa624cd2a5816b76"
+    },
+    {
+      "path": "before/signin-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "f58b97af042ec342664b0dfa8e52f73275f925804dc6d094ce751dafa0fbd1a1"
+    },
+    {
+      "path": "before/signin-320x568.webp",
+      "width": 320,
+      "height": 568,
+      "sha256": "e6df28f2906f593cdb0e139b0aacde02d42e09c89c4a8be7524dc287d3566c70"
+    },
+    {
+      "path": "before/signin-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "bdd9b11f67e7a664be52e8ae90edf447e8f0cfd1c59e360c0ce334a6ebd6c938"
+    },
+    {
+      "path": "before/signin-568x320.webp",
+      "width": 568,
+      "height": 320,
+      "sha256": "6e2781aee959cf497a3e15231d31541555b4d43c76f66de20b8cb651582d9373"
+    },
+    {
+      "path": "before/teacher-invite-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "5f1c12229bd5345752236d27dd5da140ec3195f9fc9f579d88f1f97901cc4379"
+    },
+    {
+      "path": "before/teacher-invite-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "c930ff11cb27f6c84aef345d6314944f45fd00c1520602c5852692f6fcfcda10"
+    },
+    {
+      "path": "before/teacher-profile-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "68bd613cfb1361aef2982abd5c8a2e39bfdf801108f2dfe0ce5261268c573d6a"
+    },
+    {
+      "path": "before/teacher-profile-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "67f1efcbdf803f4d73282c43191716bfaa29cad499a136246d41bae2560ac527"
+    },
+    {
+      "path": "after/admin-invite-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "5aee55897802738c565b4f1fcea09d7e8f49b58f1459fa2aa329f1b6feffd816"
+    },
+    {
+      "path": "after/admin-invite-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "395ca27666bb9aa509d56b5ecedccccffbd0c8523f0060c55569e3cb27e70b15"
+    },
+    {
+      "path": "after/forgot-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "bec23cba71858527f9e68e365a519a42068debafdb61096bea016abed9b69164"
+    },
+    {
+      "path": "after/forgot-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "0bb432de33b9fa7fa1bd002bba2cd2d5cd6a103ac861b99718e23d68eafbb953"
+    },
+    {
+      "path": "after/forgot-feedback-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "23506947f31f4c88613e967bf60873a506e67a0f65c514328bd373e872d74114"
+    },
+    {
+      "path": "after/forgot-feedback-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "07972573346904ed53fbfbf406d47cc48383dd24119ed500d1d3d8bbed09886d"
+    },
+    {
+      "path": "after/invite-error-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "de30c99231647c0210a263ca978824b7922a309ebd7c7d44557eb2d9fe8494df"
+    },
+    {
+      "path": "after/invite-error-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "40bc84361fbb7f6968c58a751f25b8113787d30188cac46c8fff0495c4df5230"
+    },
+    {
+      "path": "after/landing-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "57f0b7efe6fe79c6e0c402b73ded71a0fdff5600565a5046cfabcf1501b4c577"
+    },
+    {
+      "path": "after/landing-320x568.webp",
+      "width": 320,
+      "height": 568,
+      "sha256": "b5fd5db51a432f0d64e2de929b39271264b08a371d2984bd5a0ce04a04180d05"
+    },
+    {
+      "path": "after/landing-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "f64a8e3b73b43f8dac01a5ddcadbf3b868af895c18168e80960f05ec6ed4982c"
+    },
+    {
+      "path": "after/landing-568x320.webp",
+      "width": 568,
+      "height": 320,
+      "sha256": "45fcb0bc69b1bf7955eb516eb187d30a54c59410a3408679cd50c83c37d164f2"
+    },
+    {
+      "path": "after/reset-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "e536916d562563016ce3bcd886ee972740e6c8480e56a79021a5c6f969d6fb91"
+    },
+    {
+      "path": "after/reset-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "6fd50f3c6ca366dfefdd826646c0210d6a7899d1a4b85a6dd3941a7702ff318d"
+    },
+    {
+      "path": "after/reset-error-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "200d85b3e05af5edf9bd6973760b8390546f42758401e2b35e522142322fd0dc"
+    },
+    {
+      "path": "after/reset-error-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "4d4542eb09bbcb14dbc7fad7e69a99f0a70d21d94490ed9038356426fe209140"
+    },
+    {
+      "path": "after/school-setup-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "f6288a580836e6074ccd00b2420e6fd8f5b7f95ce5bb4692112f5eefbacb2148"
+    },
+    {
+      "path": "after/school-setup-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "6e306b0875585b92c07a7a1d455da67757161a3549427f29d0e85ba6a15645ff"
+    },
+    {
+      "path": "after/school-summary-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "6b52d5bafb077a8cec634db09d5faceaf364cdf5f73d15b340f2acff8adb7e0e"
+    },
+    {
+      "path": "after/school-summary-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "dcc487662a2edf249097ac5845ffe24dd45d6a51f5af96a3724b53a8d1fdd174"
+    },
+    {
+      "path": "after/security-settings-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "04c6772ccb93ccda076f4a45ab828ca5d14cb05a5b70c518326f2ace1329ca3b"
+    },
+    {
+      "path": "after/security-settings-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "02e745fe92d775726977db98c82050ea4d2eaf5e956c1455f4300f62313e4e9f"
+    },
+    {
+      "path": "after/sessions-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "04c6772ccb93ccda076f4a45ab828ca5d14cb05a5b70c518326f2ace1329ca3b"
+    },
+    {
+      "path": "after/sessions-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "6b7e0871aead9cc9bc618262ae2f468bab253a0089e2967603e2b7ea65f3b50b"
+    },
+    {
+      "path": "after/settings-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "0723f43930da0d5ea0734d27d911eec0c5afd1d0a969acae8f56df4625bc483d"
+    },
+    {
+      "path": "after/settings-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "7a5c623429a69318e6c7505b631922c6fdd3a7ac62e53fdf58e7f5eec761ceef"
+    },
+    {
+      "path": "after/signin-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "f58b97af042ec342664b0dfa8e52f73275f925804dc6d094ce751dafa0fbd1a1"
+    },
+    {
+      "path": "after/signin-320x568.webp",
+      "width": 320,
+      "height": 568,
+      "sha256": "24b8bd6c7f47f8ce6b18f40428f1574e47b67137befc80f6a5b96a4b653b9a35"
+    },
+    {
+      "path": "after/signin-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "ac60dea2335b0d0df6385daf4137d22ea951e2b9250ed18eec4482fbd8453b4e"
+    },
+    {
+      "path": "after/signin-568x320.webp",
+      "width": 568,
+      "height": 320,
+      "sha256": "509d0f3110095d0b99d814fb5e6eed94ddc6555ef00f8c65c387f6d1c65bc7e9"
+    },
+    {
+      "path": "after/teacher-invite-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "5f1c12229bd5345752236d27dd5da140ec3195f9fc9f579d88f1f97901cc4379"
+    },
+    {
+      "path": "after/teacher-invite-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "6f7eeb0635ac96cf3adb5a66b68aa67244a0f5481c0869b2fd0778edc54a4e47"
+    },
+    {
+      "path": "after/teacher-profile-1440x900.webp",
+      "width": 1440,
+      "height": 900,
+      "sha256": "fe0b419679a49935aaf2dff2d9092262e0148afbf83439bd8e82e3ef6b5076f0"
+    },
+    {
+      "path": "after/teacher-profile-390x844.webp",
+      "width": 390,
+      "height": 844,
+      "sha256": "c6478d72bed15b3a4aa49fd0019a7434ee5d4570821e929bf9c9465ef22d624c"
+    }
+  ]
+}
