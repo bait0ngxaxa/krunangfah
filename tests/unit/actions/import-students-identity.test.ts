@@ -181,10 +181,10 @@ describe("importStudents identity reconciliation", () => {
         expectIdentityConflict(result);
     });
 
-    it("treats a legacy identifier and its G+12 prefix as an identity conflict", async () => {
+    it("treats similar current G-Codes as an exact identity conflict", async () => {
         mocks.studentFindMany
             .mockResolvedValueOnce([])
-            .mockResolvedValueOnce([{ ...existingStudent, nationalId: "G1234567890123" }]);
+            .mockResolvedValueOnce([{ ...existingStudent, nationalId: "G123456789013" }]);
         const result = await importStudents([{ ...importedRow, nationalId: "G123456789012" }], "ay-input", 1);
 
         expectIdentityConflict(result);
@@ -313,7 +313,7 @@ describe("importStudents identity reconciliation", () => {
         expect(mocks.studentCreateMany).not.toHaveBeenCalled();
     });
 
-    it.each(["A1234567890123", " - ", "G1234567890123"])("rejects malformed nonblank IDs at the server action boundary", async (nationalId) => {
+    it.each(["A1234567890123", " - ", "G1234567890123", "G12", "G12345678901"])("rejects malformed nonblank IDs without exposing the identifier field", async (nationalId) => {
         const result = await importStudents(
             [{ ...importedRow, nationalId }],
             "ay-input",
@@ -321,6 +321,7 @@ describe("importStudents identity reconciliation", () => {
         );
 
         expect(result).toMatchObject({ success: false, status: "error" });
+        expect(JSON.stringify(result)).not.toContain(nationalId);
         expect(mocks.requireAuth).toHaveBeenCalledOnce();
         expect(mocks.transaction).not.toHaveBeenCalled();
     });

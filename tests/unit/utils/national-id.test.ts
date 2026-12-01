@@ -71,7 +71,7 @@ describe("national ID utility", () => {
         expect(maskNationalId(null)).toBeNull();
     });
 
-    it.each(["", "123", "G12", "G12345678901234", "abc123"])("fully hides malformed values (%j)", (value) => {
+    it.each(["", "123", "G12", "G12345678901", "G12345678901234", "abc123"])("fully hides malformed values (%j)", (value) => {
         expect(maskNationalId(value)).toBe("[เลขประจำตัว]");
     });
 
@@ -83,5 +83,15 @@ describe("national ID utility", () => {
     it("redacts current, legacy and overlength candidates without removing surrounding text", () => {
         expect(redactNationalIds("แถว 2: (g\u00a0123-4567\n89012), xG1234567890123Y; 0123456789012 - ; G12345678901234 / 12345678901234; ST001"))
             .toBe("แถว 2: (G********9012), xG*********0123Y; *********9012 - ; [เลขประจำตัว] / [เลขประจำตัว]; ST001");
+    });
+
+    it("fully redacts one-digit-short G-Codes while preserving short codes and unrelated numbers", () => {
+        expect(redactNationalIds("แถว 2 ปี 2569, รหัส G00123 และ G0123456789, (G12345678901) / g\t123-4567 8901; log 87654321098"))
+            .toBe("แถว 2 ปี 2569, รหัส G00123 และ G0123456789, ([เลขประจำตัว]) / [เลขประจำตัว]; log 87654321098");
+    });
+
+    it("preserves the end of an ordinary word beside a conventional identifier", () => {
+        expect(redactNationalIds("log 0123456789012"))
+            .toBe("log *********9012");
     });
 });

@@ -314,12 +314,12 @@ describe("Excel Parser - PHQA Answer Mapping", () => {
         expect(result.errors.join("\n")).toContain('พบ: "1คะแนน"');
     });
 
-    it("redacts current and legacy identifiers accidentally entered in an answer", async () => {
-        const buffer = await createWorkbookBuffer({ q1: "g123-4567-89012 / G1234567890123" });
+    it("redacts current, historical and near-valid identifiers accidentally entered in an answer", async () => {
+        const buffer = await createWorkbookBuffer({ q1: "g123-4567-89012 / G1234567890123 / g123-4567-8901" });
         const result = await parseExcelBuffer(buffer);
 
         expect(result.success).toBe(false);
-        expect(result.errors.join("\n")).toContain('พบ: "G********9012 / G*********0123"');
+        expect(result.errors.join("\n")).toContain('พบ: "G********9012 / G*********0123 / [เลขประจำตัว]"');
     });
 
     it.each(["0", "1", "2", "3", "1abc", "1คะแนน", "มี", "เคย", "บางครั้ง"])(
@@ -1020,7 +1020,7 @@ describe("Excel Parser - National ID Parsing", () => {
         );
     });
 
-    it.each(["123456789012", " - ", "G1103700000011"])("rejects malformed nonblank national IDs", async (nationalId) => {
+    it.each(["123456789012", " - ", "G1103700000011", "G12", "G12345678901"])("rejects malformed nonblank national IDs without echoing them", async (nationalId) => {
         const buffer = await createWorkbookBuffer(nationalId);
         const result = await parseExcelBuffer(buffer);
 
@@ -1029,6 +1029,7 @@ describe("Excel Parser - National ID Parsing", () => {
             'แถว 2: ระบุเลขประจำตัวประชาชน 13 หลัก หรือ G ตามด้วยตัวเลข 12 หลัก',
         );
         expect(result.data).toHaveLength(0);
+        expect(JSON.stringify(result)).not.toContain(nationalId);
     });
 
     it("allows multiple missing national IDs in an existing template", async () => {

@@ -7,6 +7,8 @@ export const NATIONAL_ID_MAX_LENGTH = 13;
 const NATIONAL_ID_INPUT_PATTERN = /^(?:[0-9]{0,13}|G[0-9]{0,12})$/;
 const LEGACY_G_CODE_PATTERN = /^G[0-9]{13}$/;
 const REDACTED_IDENTIFIER = "[เลขประจำตัว]";
+// Include one-digit-short G-Codes while leaving shorter ordinary codes visible.
+const REDACTABLE_IDENTIFIER_PATTERN = /^(?:[0-9]{13,}|G[0-9]{11,})$/;
 
 export function normalizeNationalId(value: string): string {
     return value.replace(/[-\s]/g, "").replace(/^g/, "G");
@@ -54,10 +56,10 @@ export function maskNationalId(nationalId: string | null): string | null {
 }
 
 export function redactNationalIds(value: string): string {
-    // Keep surrounding punctuation and whitespace. Redact embedded and overlength candidates as well.
-    return value.replace(/(?:[Gg][-\s]*[0-9]|[0-9])[0-9\s-]*/g, (match) => {
+    // A separated G prefix must start outside an ASCII word, such as the final g in "log".
+    return value.replace(/(?:[Gg][0-9]|(?<![A-Za-z0-9_])[Gg][-\s]*[0-9]|[0-9])[0-9\s-]*/g, (match) => {
         const normalized = normalizeNationalId(match);
-        if (normalized.length < NATIONAL_ID_MAX_LENGTH) return match;
+        if (!REDACTABLE_IDENTIFIER_PATTERN.test(normalized)) return match;
         const end = match.lastIndexOf(normalized.slice(-1)) + 1;
         return `${maskNationalId(normalized) ?? REDACTED_IDENTIFIER}${match.slice(end)}`;
     });

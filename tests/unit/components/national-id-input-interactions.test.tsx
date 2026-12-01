@@ -63,7 +63,7 @@ function createStudentEntity(): StudentEntityResult {
         studentId: "1001",
         firstName: "สมชาย",
         lastName: "ใจดี",
-        nationalIdMasked: "G*********0123",
+        nationalIdMasked: "G********9012",
         gender: "MALE",
         age: 13,
         class: "ม.1/1",
@@ -86,7 +86,7 @@ describe("national ID input interactions", () => {
     beforeEach(() => vi.clearAllMocks());
 
     async function openIdentifierEditor(user: ReturnType<typeof userEvent.setup>): Promise<HTMLInputElement> {
-        vi.mocked(getStudentIdentifierForEdit).mockResolvedValue({ success: true, masked: "G*********0123", updatedAt: "2026-01-01T00:00:00.000Z" });
+        vi.mocked(getStudentIdentifierForEdit).mockResolvedValue({ success: true, masked: "G********9012", updatedAt: "2026-01-01T00:00:00.000Z" });
         render(<StudentIdentifierEditor studentId="student-1" activePhqResultId="phq-1" />);
         await user.click(screen.getByRole("button", { name: "จัดการเลขประจำตัว" }));
         return await screen.findByLabelText("เลขประจำตัวประชาชน / G-Code") as HTMLInputElement;
@@ -117,7 +117,7 @@ describe("national ID input interactions", () => {
         const input = await openIdentifierEditor(user);
         expect(input.value).toBe("");
         expect(input.hasAttribute("maxlength")).toBe(false);
-        expect(screen.getByText("เลขปัจจุบัน G*********0123")).toBeTruthy();
+        expect(screen.getByText("เลขปัจจุบัน G********9012")).toBeTruthy();
 
         await user.selectOptions(screen.getByRole("combobox"), "CORRECTION");
         await user.type(input, "g1234567890123");
@@ -167,9 +167,9 @@ describe("national ID input interactions", () => {
         }, { activePhqResultId: "phq-1" });
     });
 
-    it.each(["unchanged", "corrected", "cleared"])("submits a legacy identifier as %s in the system admin form", async (mode) => {
+    it.each(["unchanged", "corrected", "cleared"])("submits a current identifier as %s in the system admin form", async (mode) => {
         vi.mocked(getSystemAdminStudentIdentifier).mockResolvedValue({
-            status: "success", data: { nationalId: "G1234567890123" },
+            status: "success", data: { nationalId: "G123456789012" },
         });
         vi.mocked(updateSystemAdminStudent).mockResolvedValue({ success: true, message: "บันทึกแล้ว", updated: createStudentEntity() });
         const user = userEvent.setup();
@@ -180,12 +180,12 @@ describe("national ID input interactions", () => {
                 onCancel={vi.fn()}
             />,
         );
-        expect(screen.getByText("G*********0123")).toBeTruthy();
+        expect(screen.getByText("G********9012")).toBeTruthy();
         expect(screen.queryByLabelText("เลขประจำตัวประชาชน / G-Code")).toBeNull();
         await user.click(screen.getByRole("button", { name: "เปิดเลขประจำตัวเพื่อแก้ไข" }));
         const input = getNationalIdInput();
 
-        expect(input.value).toBe("G1234567890123");
+        expect(input.value).toBe("G123456789012");
         expect(input.hasAttribute("maxlength")).toBe(false);
         await user.type(screen.getByLabelText("ชื่อ", { exact: true }), "ดี");
         await user.type(screen.getByLabelText("เหตุผลการแก้ไข (บังคับ)"), "ตรวจสอบทะเบียนแล้ว");
@@ -194,7 +194,7 @@ describe("national ID input interactions", () => {
             await user.click(input);
             input.select();
             await user.paste("g987-6543-21098-7");
-            expect(input.value).toBe("G1234567890123");
+            expect(input.value).toBe("G123456789012");
             await user.click(save);
             expect(updateSystemAdminStudent).not.toHaveBeenCalled();
             await user.click(input);

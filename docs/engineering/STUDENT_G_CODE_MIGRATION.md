@@ -52,6 +52,10 @@ If the contract fails, keep the affected workflows paused. Run `prisma migrate s
 
 Keep the strict schema during application rollback. Use an application build that handles G+12 and understands the strict write contract. If only a legacy-only build is available, keep affected workflows paused while preparing a compatible application fix. Any change to the database contract requires a reviewed forward migration that preserves all recorded identifiers and relationships.
 
+## Identifier privacy
+
+In free text, the redactor masks conventional 13-digit identifiers and current and historical G-Codes. It fully hides G followed by 11 digits, G followed by more than 13 digits, and digit-only candidates longer than 13 digits. It recognizes lowercase and supported separators. Digits joined only by whitespace or hyphens can form one candidate. Shorter values stay visible in ordinary text so short student codes, academic years and row numbers remain useful. Where an input is known to be an identifier field, diagnostics omit the rejected value regardless of length and masking hides malformed values in full.
+
 ## Disposable rehearsal
 
 Use the [isolated PostgreSQL lifecycle](GITHUB_ACTIONS_INTEGRATION_CI.md#disposable-postgresql). The [synthetic rehearsal fixture](../../tests/migrations/student-g-code-rehearsal.sql) seeds a student, a PHQ-A result and a historical audit event, and emits aggregate snapshots for comparing state across a migration. Use `psql -X -v ON_ERROR_STOP=1` and set `seed=on` to insert the fixture or `seed=off` to inspect it.
