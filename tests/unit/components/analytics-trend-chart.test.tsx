@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from "@testing-library/react";
+import { act, render as renderComponent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RiskLevelTrendChart } from "@/components/analytics/charts/RiskLevelTrendChart";
+import { AnalyticsNavigationProvider, useAnalyticsNavigation } from "@/components/analytics/AnalyticsNavigationProvider";
 import { TrendHistoryTooltip } from "@/components/analytics/charts/TrendHistoryChart";
 import {
     buildFilterUrl,
@@ -54,6 +56,10 @@ function toggle(name: string): HTMLElement {
 
 const DEFAULT_SEARCH = "year=2569&semester=1&class=%E0%B8%A1.1%2F1";
 
+function render(element: ReactElement): ReturnType<typeof renderComponent> {
+    return renderComponent(element, { wrapper: AnalyticsNavigationProvider });
+}
+
 class NoopResizeObserver {
     observe(): void {}
     unobserve(): void {}
@@ -97,6 +103,27 @@ describe("RiskLevelTrendChart default view", () => {
 });
 
 describe("RiskLevelTrendChart toggle", () => {
+    it("waits for a pending filter navigation before accepting a trend change", async () => {
+        const user = userEvent.setup();
+        const server = Promise.withResolvers<void>();
+        function FilterNavigation(): ReactElement {
+            const [, startTransition] = useAnalyticsNavigation();
+            return <button onClick={() => startTransition(() => server.promise)}>เปลี่ยนตัวกรอง</button>;
+        }
+
+        render(<><FilterNavigation /><RiskLevelTrendChart trendData={TREND} /></>);
+        await user.click(screen.getByRole("button", { name: "เปลี่ยนตัวกรอง" }));
+        const historyButton = toggle("ย้อนหลัง 3 ปี");
+        expect(historyButton).toHaveProperty("disabled", true);
+        await user.click(historyButton);
+        expect(nav.push).not.toHaveBeenCalled();
+
+        await act(async () => { server.resolve(); });
+        expect(historyButton).toHaveProperty("disabled", false);
+        await user.click(historyButton);
+        expect(nav.push).toHaveBeenCalledTimes(1);
+    });
+
     it("adds trend=history and keeps every other param", async () => {
         render(<RiskLevelTrendChart trendData={TREND} />);
 

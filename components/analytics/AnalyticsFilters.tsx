@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useTransition, type ReactElement } from "react";
+import { useEffect, useOptimistic, useRef, type ReactElement } from "react";
 import { RotateCcw } from "lucide-react";
 
 import type { AcademicTermOption, TrendMode } from "@/lib/actions/analytics/types";
@@ -12,6 +12,7 @@ import { SemesterFilter } from "./filters/SemesterFilter";
 import { SchoolFilter } from "./filters/SchoolFilter";
 import { Button } from "@/components/ui/Button";
 import { NamedSubmissionExportButton } from "./NamedSubmissionExportButton";
+import { useAnalyticsNavigation } from "./AnalyticsNavigationProvider";
 import {
     applyFilterUpdates,
     buildNamedSubmissionExportUrl,
@@ -89,7 +90,7 @@ export function AnalyticsFilters({
 }: AnalyticsFiltersProps): ReactElement {
     const router = useRouter();
     const pathname = usePathname();
-    const [isPending, startTransition] = useTransition();
+    const [isPending, startTransition] = useAnalyticsNavigation();
     const selectedFilters = buildFilterState({
         selectedSchoolId,
         selectedClass,
@@ -141,6 +142,7 @@ export function AnalyticsFilters({
     const safeAvailableRounds = uniqueNumbers(availableRounds);
 
     const updateParams = (updates: FilterUpdates): void => {
+        if (isPending) return;
         const nextFilters = applyFilterUpdates(
             latestFiltersRef.current,
             updates,

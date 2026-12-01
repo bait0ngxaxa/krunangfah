@@ -1,8 +1,9 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, type ReactElement } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { TrendMode } from "@/lib/actions/analytics/types";
+import { useAnalyticsNavigation } from "../AnalyticsNavigationProvider";
 import { buildTrendModeUrl } from "../filter-state";
 
 const OPTIONS: ReadonlyArray<{ mode: TrendMode; label: string }> = [
@@ -17,15 +18,15 @@ const PILL_INACTIVE =
     "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300";
 
 /** Switches only the trend chart; every other URL param is kept. */
-export function TrendModeToggle({ mode }: { mode: TrendMode }) {
+export function TrendModeToggle({ mode }: { mode: TrendMode }): ReactElement {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const [, startTransition] = useTransition();
+    const [isPending, startTransition] = useAnalyticsNavigation();
     const [optimisticMode, setOptimisticMode] = useOptimistic(mode);
 
     function select(next: TrendMode): void {
-        if (next === optimisticMode) return;
+        if (isPending || next === optimisticMode) return;
         const url = buildTrendModeUrl(pathname, searchParams?.toString() ?? "", next);
         startTransition(() => {
             setOptimisticMode(next);
@@ -46,6 +47,7 @@ export function TrendModeToggle({ mode }: { mode: TrendMode }) {
                         key={option.mode}
                         type="button"
                         aria-pressed={isActive}
+                        disabled={isPending}
                         onClick={() => select(option.mode)}
                         className={`${PILL_BASE} ${isActive ? PILL_ACTIVE : PILL_INACTIVE}`}
                     >

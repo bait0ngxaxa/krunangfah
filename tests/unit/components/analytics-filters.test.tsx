@@ -4,6 +4,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AnalyticsFilters } from "@/components/analytics/AnalyticsFilters";
+import { AnalyticsNavigationProvider } from "@/components/analytics/AnalyticsNavigationProvider";
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 
@@ -46,6 +47,7 @@ function renderFilters(overrides: Partial<FilterProps> = {}) {
             showClassFilter={false}
             {...overrides}
         />,
+        { wrapper: AnalyticsNavigationProvider },
     );
 }
 
