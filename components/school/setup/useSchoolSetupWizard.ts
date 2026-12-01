@@ -18,6 +18,8 @@ import type {
 import { schoolInfoSchema, type SchoolInfoData } from "./constants";
 import type { StepIndex, UseSchoolSetupWizardReturn } from "./types";
 
+const SETUP_REQUEST_ERROR = "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง";
+
 interface UseSchoolSetupWizardParams {
     initialStep: StepIndex;
     initialClasses: SchoolClassItem[];
@@ -49,17 +51,17 @@ export function useSchoolSetupWizard({
     async function onSchoolInfoSubmit(data: SchoolInfoData): Promise<void> {
         setServerError(null);
 
-        const result = await createSchoolAndLink(data);
-
-        if (!result.success) {
-            setServerError(result.message);
-            return;
+        try {
+            const result = await createSchoolAndLink(data);
+            if (!result.success) {
+                setServerError(result.message);
+                return;
+            }
+            setSchoolInfo({ name: data.name, province: data.province });
+            setStep(1);
+        } catch {
+            setServerError(SETUP_REQUEST_ERROR);
         }
-
-        // Save school info for summary
-        setSchoolInfo({ name: data.name, province: data.province });
-
-        setStep(1);
     }
 
     async function goToStep(nextStep: StepIndex): Promise<void> {
@@ -85,6 +87,8 @@ export function useSchoolSetupWizard({
             }
 
             setStep(nextStep);
+        } catch {
+            setServerError(SETUP_REQUEST_ERROR);
         } finally {
             setIsProgressPending(false);
         }
@@ -110,6 +114,8 @@ export function useSchoolSetupWizard({
             }
 
             window.location.href = "/dashboard";
+        } catch {
+            setServerError(SETUP_REQUEST_ERROR);
         } finally {
             setIsProgressPending(false);
         }
@@ -122,6 +128,7 @@ export function useSchoolSetupWizard({
         schoolInfo,
         serverError,
         isSubmitting,
+        isProgressPending,
         register,
         errors,
         goToStep,

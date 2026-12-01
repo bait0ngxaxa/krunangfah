@@ -29,6 +29,7 @@ export interface UseSchoolSetupWizardReturn {
     schoolInfo: { name: string; province?: string } | null;
     serverError: string | null;
     isSubmitting: boolean;
+    isProgressPending: boolean;
     register: UseFormRegister<SchoolInfoData>;
     errors: FieldErrors<SchoolInfoData>;
     goToStep: (step: StepIndex) => Promise<void>;
@@ -54,6 +55,7 @@ export interface SchoolInfoStepProps {
 }
 
 export interface ClassStepProps {
+    isProgressPending: boolean;
     classes: SchoolClassItem[];
     currentAcademicYear: AcademicYearOption | null;
     onUpdate: (classes: SchoolClassItem[]) => void;
@@ -61,6 +63,7 @@ export interface ClassStepProps {
 }
 
 export interface RosterStepProps {
+    isProgressPending: boolean;
     roster: TeacherRosterItem[];
     classes: SchoolClassItem[];
     onUpdate: (roster: TeacherRosterItem[]) => void;
@@ -69,6 +72,7 @@ export interface RosterStepProps {
 }
 
 export interface SummaryStepProps {
+    isProgressPending: boolean;
     schoolName: string;
     province?: string;
     classes: SchoolClassItem[];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,21 +53,38 @@ async function readSignInResponse(
     }
 }
 
+const CALLBACK_FALLBACK = "/dashboard";
+
 export function getSafeCallbackUrl(callbackUrl?: string): string {
-    if (!callbackUrl) return "/dashboard";
+    if (
+        typeof callbackUrl !== "string" ||
+        !callbackUrl.startsWith("/") ||
+        callbackUrl.startsWith("//") ||
+        callbackUrl.trim() !== callbackUrl ||
+        /[\t\n\r]|%(?![0-9a-f]{2})/i.test(callbackUrl) ||
+        /^[^?#]*\\/.test(callbackUrl)
+    ) {
+        return CALLBACK_FALLBACK;
+    }
 
     try {
-        const parsedUrl = new URL(callbackUrl, window.location.origin);
-        const isInternalPath =
-            callbackUrl.startsWith("/") &&
-            !callbackUrl.startsWith("//") &&
-            parsedUrl.origin === window.location.origin;
+        const { origin } = window.location;
+        const parsedUrl = new URL(callbackUrl, origin);
+        if (parsedUrl.origin !== origin) return CALLBACK_FALLBACK;
 
-        if (!isInternalPath) return "/dashboard";
+        const destination = `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+        // Validate the reference that the router will interpret after URL normalization.
+        if (
+            !destination.startsWith("/") ||
+            destination.startsWith("//") ||
+            new URL(destination, origin).origin !== origin
+        ) {
+            return CALLBACK_FALLBACK;
+        }
 
-        return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+        return destination;
     } catch {
-        return "/dashboard";
+        return CALLBACK_FALLBACK;
     }
 }
 
@@ -77,6 +94,7 @@ export function SignInForm({
     const router = useRouter();
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const requestPending = useRef(false);
 
     const {
         register,
@@ -87,6 +105,8 @@ export function SignInForm({
     });
 
     const onSubmit = async (data: SignInFormData): Promise<void> => {
+        if (requestPending.current) return;
+        requestPending.current = true;
         setIsLoading(true);
         setError("");
 
@@ -104,13 +124,11 @@ export function SignInForm({
                 );
                 if (rateLimitMessage) {
                     setError(rateLimitMessage);
-                    toast.error(rateLimitMessage);
                     return;
                 }
 
                 const message = result.message || "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
                 setError(message);
-                toast.error(message);
                 return;
             }
 
@@ -120,14 +138,14 @@ export function SignInForm({
         } catch {
             const message = "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง";
             setError(message);
-            toast.error(message);
         } finally {
+            requestPending.current = false;
             setIsLoading(false);
         }
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} className="space-y-5">
             <div>
                 <label
                     htmlFor="email"
@@ -140,6 +158,7 @@ export function SignInForm({
                     type="email"
                     id="email"
                     autoComplete="email"
+                    autoCapitalize="none"
                     spellCheck={false}
                     disabled={isLoading}
                     aria-invalid={errors.email ? "true" : "false"}

@@ -1,40 +1,60 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSafeCallbackUrl } from "@/components/auth/SignInForm";
 
 describe("getSafeCallbackUrl", () => {
+    const origin = "https://app.example.invalid";
+
+    beforeEach(() => {
+        vi.stubGlobal("window", { location: { origin } });
+    });
+
     afterEach(() => {
+        vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
 
-    function stubWindowOrigin(origin: string): void {
-        vi.stubGlobal("window", {
-            location: { origin },
-        });
-    }
-
-    it("allows internal callback paths", () => {
-        stubWindowOrigin("http://localhost");
-
-        expect(getSafeCallbackUrl("/students/1?tab=profile#top")).toBe(
-            "/students/1?tab=profile#top",
-        );
+    it.each([
+        ["/", "/"],
+        ["/settings", "/settings"],
+        ["/students/1?tab=profile#top", "/students/1?tab=profile#top"],
+        ["/school/../settings?tab=account#security", "/settings?tab=account#security"],
+        ["/school/%2e%2e/settings", "/settings"],
+        ["/labels/a%2Fb?filter=a%5Cb#section%202", "/labels/a%2Fb?filter=a%5Cb#section%202"],
+    ])("preserves the internal destination for %s", (input, expected) => {
+        const destination = getSafeCallbackUrl(input);
+        expect(destination).toBe(expected);
+        expect(destination.startsWith("/")).toBe(true);
+        expect(destination.startsWith("//")).toBe(false);
+        expect(new URL(destination, origin).origin).toBe(origin);
     });
 
-    it("falls back to dashboard for external callback URLs", () => {
-        stubWindowOrigin("http://localhost");
-
-        expect(getSafeCallbackUrl("https://evil.example/login")).toBe(
-            "/dashboard",
-        );
+    it.each([
+        undefined,
+        "",
+        "https://outside.example.invalid/login",
+        "//outside.example.invalid/login",
+        "https://app.example.invalid/settings",
+        "https://[",
+        "settings",
+        "/settings/%",
+        "/settings/%2",
+        "/settings\\account",
+        "/settings\t/account",
+    ])("uses the same-origin fallback for invalid input %j", (input) => {
+        const destination = getSafeCallbackUrl(input);
+        expect(destination).toBe("/dashboard");
+        expect(new URL(destination, origin).origin).toBe(origin);
     });
 
-    it("falls back to dashboard for protocol-relative callback URLs", () => {
-        stubWindowOrigin("http://localhost");
+    it("rejects a different origin reported when parsing the final navigation reference", () => {
+        const originGetter = vi.spyOn(URL.prototype, "origin", "get")
+            .mockReturnValueOnce(origin)
+            .mockReturnValueOnce("https://outside.example.invalid");
 
-        expect(getSafeCallbackUrl("//evil.example/login")).toBe("/dashboard");
-    });
+        const destination = getSafeCallbackUrl("/school/../settings?tab=account#security");
+        originGetter.mockRestore();
 
-    it("falls back to dashboard for missing callback URLs", () => {
-        expect(getSafeCallbackUrl()).toBe("/dashboard");
+        expect(destination).toBe("/dashboard");
+        expect(new URL(destination, origin).origin).toBe(origin);
     });
 });

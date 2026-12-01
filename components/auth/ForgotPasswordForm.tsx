@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { AlertCircle, Loader2, Mail } from "lucide-react";
 import { useForgotPassword } from "@/hooks/useForgotPassword";
 import {
@@ -19,6 +20,11 @@ export function ForgotPasswordForm() {
         serverError,
         onSubmit,
     } = useForgotPassword();
+    const feedbackHeading = useRef<HTMLHeadingElement>(null);
+
+    useEffect(() => {
+        if (emailSent) feedbackHeading.current?.focus();
+    }, [emailSent]);
 
     if (emailSent) {
         return (
@@ -29,7 +35,7 @@ export function ForgotPasswordForm() {
                         aria-hidden="true"
                     />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 ref={feedbackHeading} tabIndex={-1} className="text-lg font-semibold text-gray-900">
                     ส่งลิงก์แล้ว
                 </h3>
                 <p className="text-sm text-gray-600">

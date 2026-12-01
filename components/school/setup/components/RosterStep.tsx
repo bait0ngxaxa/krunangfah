@@ -5,6 +5,7 @@ import { TeacherRosterEditor } from "@/components/school/roster";
 import type { RosterStepProps } from "../types";
 
 export function RosterStep({
+    isProgressPending,
     roster,
     classes,
     onUpdate,
@@ -12,7 +13,7 @@ export function RosterStep({
     onNext,
 }: RosterStepProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-8">
             <div className="relative z-10 mb-6 flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--brand-primary)] bg-white shadow-md">
                     <Users className="h-5 w-5 text-[var(--brand-primary)] stroke-[2.5]" />
@@ -34,11 +35,12 @@ export function RosterStep({
                 onUpdate={onUpdate}
             />
 
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <button
                     type="button"
                     onClick={onBack}
-                    className="flex min-w-0 items-center justify-center gap-2 rounded-xl border-2 border-gray-200 px-4 py-3 font-bold text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50"
+                    disabled={isProgressPending}
+                    className="flex min-w-0 items-center justify-center gap-2 rounded-xl border-2 border-gray-200 px-4 py-3 font-bold text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:opacity-50"
                 >
                     <ArrowLeft className="h-4 w-4 shrink-0" />
                     <span className="min-w-0 break-words">ย้อนกลับ</span>
@@ -46,7 +48,9 @@ export function RosterStep({
                 <button
                     type="button"
                     onClick={onNext}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)]"
+                    disabled={isProgressPending}
+                    aria-busy={isProgressPending}
+                    className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)] disabled:opacity-50"
                 >
                     <span className="min-w-0 break-words">ถัดไป</span>
                     <ArrowRight className="h-4 w-4 shrink-0" />

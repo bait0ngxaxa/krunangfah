@@ -19,7 +19,7 @@ export function SecuritySettingsForm() {
             {/* Warning Message */}
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
                 <div className="flex gap-3">
-                    <AlertTriangle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="text-sm text-yellow-800">
                         <p className="font-semibold mb-1">⚠️ คำเตือนสำคัญ</p>
                         <p>
@@ -37,6 +37,7 @@ export function SecuritySettingsForm() {
             <button
                 type="submit"
                 disabled={isLoading}
+                aria-busy={isLoading}
                 className={buttonVariants({
                     variant: "primary",
                     fullWidth: true,

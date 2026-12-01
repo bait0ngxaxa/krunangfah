@@ -1,0 +1,54 @@
+{
+  "testedCode": "9657ee163b648eb5cf048c40302ee9233ab59c0d",
+  "browser": "Chrome 158.0.8127.38",
+  "platform": "Windows",
+  "database": "disposable PostgreSQL 16",
+  "cache": "disposable Redis 7",
+  "results": [
+    {
+      "scenario": "Keyboard focus and reachable controls in reduced viewport and orientation resize",
+      "result": "passed",
+      "run": "production browser"
+    },
+    {
+      "scenario": "Sign-in validation, network failure, invalid credentials, internal/external callback, authenticated redirect",
+      "result": "passed",
+      "run": "production browser"
+    },
+    {
+      "scenario": "Reset password via captured mail, anonymous feedback, invalid/expired/missing/consumed tokens, and revocation",
+      "result": "passed",
+      "run": "production browser"
+    },
+    {
+      "scenario": "Teacher invitation and both administrator roles with persisted eligibility fields and used-token rejection",
+      "result": "passed",
+      "run": "production browser"
+    },
+    {
+      "scenario": "Wizard validation, persisted transitions, refresh, logout/resume, network failure and completion",
+      "result": "passed",
+      "run": "production browser"
+    },
+    {
+      "scenario": "Password change validation, incorrect password, credential persistence and other-session invalidation",
+      "result": "passed",
+      "run": "production browser"
+    },
+    {
+      "scenario": "Teacher onboarding, settings visibility and persisted edits for four account roles",
+      "result": "passed",
+      "run": "focused production browser"
+    },
+    {
+      "scenario": "Individual and all-other session revocation, actual context access, logout, cookie clearing and Back",
+      "result": "passed",
+      "run": "focused production browser"
+    },
+    {
+      "scenario": "Additional delivery, reset transport, expired session and logout error cases",
+      "result": "passed",
+      "run": "focused production browser"
+    }
+  ]
+}
