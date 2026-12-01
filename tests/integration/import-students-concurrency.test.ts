@@ -589,7 +589,7 @@ describe("Integration: concurrent student imports", () => {
         await expect(getSystemAdminStudentIdentifier(original.id)).resolves.toMatchObject({ status: "success", data: { nationalId } });
     });
 
-    it("rejects incoming legacy identifiers and requires verified correction before matching their G+12 prefix", async () => {
+    it("rejects a legacy import and matches the same student's subsequently verified G+12 identifier", async () => {
         signIn(USERS_A.schoolAdmin);
         const row = createImportRow({ studentId: `GCODE-LEGACY-${suffix}`, nationalId: null });
         const current = createNationalId(26);
@@ -602,14 +602,14 @@ describe("Integration: concurrent student imports", () => {
             where: { studentId_schoolId: { studentId: row.studentId, schoolId } },
             include: { phqResults: true },
         });
-        const stored = await prisma.student.update({ where: { id: student.id }, data: { nationalId: legacy } });
-        const conflict = await importStudents([{ ...row, nationalId: current }], firstAcademicYearId, 2);
-        expect(conflict).toMatchObject({ success: false, identityConflicts: 1, createdStudents: 0 });
-        expect(JSON.stringify(conflict)).not.toContain(current);
-        await expect(prisma.student.findUniqueOrThrow({ where: { id: student.id } })).resolves.toEqual(stored);
+        const rejected = await importStudents([{ ...row, nationalId: legacy }], firstAcademicYearId, 2);
+        expect(rejected).toMatchObject({ success: false, errors: [expect.stringContaining(NATIONAL_ID_ERROR_MESSAGE)] });
+        expect(JSON.stringify(rejected)).not.toContain(legacy);
+        await expect(prisma.student.findUniqueOrThrow({ where: { id: student.id }, include: { phqResults: true } }))
+            .resolves.toEqual(student);
 
         await expect(updateStudentIdentifier(student.id, {
-            nationalId: current, expectedUpdatedAt: stored.updatedAt.toISOString(), reason: "CORRECTION",
+            nationalId: current, expectedUpdatedAt: student.updatedAt.toISOString(), reason: "ISSUED",
         }, { activePhqResultId: student.phqResults[0].id })).resolves.toMatchObject({ success: true });
         const importRow = { ...row, nationalId: current.toLowerCase() };
         await expect(importStudents([importRow], firstAcademicYearId, 2))
@@ -619,11 +619,12 @@ describe("Integration: concurrent student imports", () => {
         })).resolves.toMatchObject({ nationalId: current, _count: { phqResults: 2 } });
     });
 
-    it("preserves legacy identifiers on omitted System Admin edits and audits a verified replacement", async () => {
+    it("preserves current identifiers on omitted System Admin edits and audits a verified replacement", async () => {
         const student = await createTestStudent(schoolId, { studentId: `GCODE-ADMIN-${suffix}`, class: "ม.1/1" });
         const current = createNationalId(27);
         const legacy = `${current}9`;
-        const stored = await prisma.student.update({ where: { id: student.id }, data: { nationalId: legacy } });
+        const original = "0900000010027";
+        const stored = await prisma.student.update({ where: { id: student.id }, data: { nationalId: original } });
         const input = {
             id: stored.id, expectedUpdatedAt: stored.updatedAt.toISOString(), studentId: stored.studentId,
             firstName: stored.firstName, lastName: stored.lastName, class: stored.class,
@@ -637,7 +638,7 @@ describe("Integration: concurrent student imports", () => {
             .resolves.toMatchObject({ success: false, message: NATIONAL_ID_ERROR_MESSAGE });
         await expect(updateSystemAdminStudent(input)).resolves.toMatchObject({ success: true });
         const profileEdit = await prisma.student.findUniqueOrThrow({ where: { id: stored.id } });
-        expect(profileEdit).toMatchObject({ id: stored.id, nationalId: legacy, age: 15, schoolId });
+        expect(profileEdit).toMatchObject({ id: stored.id, nationalId: original, age: 15, schoolId });
         await expect(updateSystemAdminStudent({ ...input, nationalId: current })).resolves.toMatchObject({ success: false });
         const corrected = await updateSystemAdminStudent({
             ...input, nationalId: current.toLowerCase(), expectedUpdatedAt: profileEdit.updatedAt.toISOString(),

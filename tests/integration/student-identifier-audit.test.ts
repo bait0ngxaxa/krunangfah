@@ -111,29 +111,28 @@ describe("School Admin identifier audit", () => {
         expect(JSON.stringify(events)).not.toContain(SECOND_ID);
     });
 
-    it("corrects a stored legacy G-Code in place and retains its masked audit history", async () => {
-        const { student, context } = await fixture("audit-correct-legacy");
+    it("assigns a current G-Code after a legacy clearing while retaining the historical audit event", async () => {
+        const { student, context } = await fixture("audit-assign-after-legacy");
         const where = { id: student.id };
-        const prior = await prisma.student.update({ where, data: { nationalId: LEGACY_ID } });
         const historical = await prisma.studentIdentifierAuditEvent.create({ data: {
             studentId: student.id, schoolId, actorUserId: USERS.schoolAdmin.id, actorRole: "school_admin",
-            action: "ADDED", newMasked: "G*********8013", reason: "ISSUED",
+            action: "CLEARED", previousMasked: "G*********8013", reason: "VERIFIED_REMOVAL",
         } });
-        await expect(getStudentIdentifierForEdit(student.id)).resolves.toMatchObject({ success: true, masked: "G*********8013" });
-        const expectedUpdatedAt = prior.updatedAt.toISOString();
-        await expect(updateStudentIdentifier(student.id, { nationalId: LEGACY_ID, expectedUpdatedAt, reason: "CORRECTION" }, context))
+        await expect(getStudentIdentifierForEdit(student.id)).resolves.toMatchObject({ success: true, masked: null });
+        const expectedUpdatedAt = student.updatedAt.toISOString();
+        await expect(updateStudentIdentifier(student.id, { nationalId: LEGACY_ID, expectedUpdatedAt, reason: REASON }, context))
             .resolves.toMatchObject({ success: false });
-        await expect(updateStudentIdentifier(student.id, { nationalId: FIRST_ID, expectedUpdatedAt, reason: "CORRECTION" }, context))
+        await expect(updateStudentIdentifier(student.id, { nationalId: FIRST_ID, expectedUpdatedAt, reason: REASON }, context))
             .resolves.toMatchObject({ success: true });
 
         await expect(prisma.student.findUniqueOrThrow({ where })).resolves.toEqual({
-            ...prior, nationalId: FIRST_ID, updatedAt: expect.any(Date),
+            ...student, nationalId: FIRST_ID, updatedAt: expect.any(Date),
         });
         const events = await prisma.studentIdentifierAuditEvent.findMany({ where: { studentId: student.id } });
         expect(events).toHaveLength(2);
         expect(events).toContainEqual(historical);
         expect(events).toContainEqual(expect.objectContaining({
-            action: "REPLACED", previousMasked: "G*********8013", newMasked: "G********1801",
+            action: "ADDED", previousMasked: null, newMasked: "G********1801",
         }));
         expect(JSON.stringify(events)).not.toContain(LEGACY_ID);
     });
