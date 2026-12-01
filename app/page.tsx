@@ -19,7 +19,7 @@ export default async function Home() {
     }
 
     return (
-        <div className="relative h-screen flex flex-col overflow-hidden bg-linear-to-b from-sky-300 via-sky-100 to-white">
+        <div className="relative flex min-h-dvh flex-col overflow-clip bg-linear-to-b from-sky-300 via-sky-100 to-white lg:h-screen">
             {/* Background image — decorative; no priority because the LCP element is the hero image.
                 object-cover in an h-screen box renders it max(100vw, 1400/912 × 100vh) wide, so sizes must
                 include the vh term or portrait screens get an upscaled, blurry candidate. */}
@@ -40,13 +40,13 @@ export default async function Home() {
             <main
                 id="main-content"
                 tabIndex={-1}
-                className="relative z-10 flex-1 flex flex-col px-6 sm:px-10 lg:px-16 pt-8 sm:pt-10 lg:pt-8 pb-0 w-full"
+                className="relative z-10 flex w-full flex-1 flex-col px-6 pt-6 max-lg:landscape:pt-4 sm:px-10 sm:pt-10 lg:px-16 lg:pt-8"
             >
                 {/* Mobile/Tablet: Login button at top right */}
                 <div className="flex justify-end lg:hidden w-full mb-6 animate-fade-in-down">
                     <Link
                         href="/signin"
-                        className="inline-flex items-center justify-center bg-white text-emerald-700 font-bold rounded-full border-2 border-emerald-400 hover:border-emerald-500 hover:bg-emerald-50 transition-base duration-300 active:scale-95 w-32 h-10 sm:w-40 sm:h-12 text-sm sm:text-base shadow-md"
+                        className="inline-flex items-center justify-center bg-white text-emerald-700 font-bold rounded-full border-2 border-emerald-400 hover:border-emerald-500 hover:bg-emerald-50 transition-base duration-300 active:scale-95 w-32 min-h-11 sm:w-40 sm:min-h-12 text-sm sm:text-base shadow-md"
                     >
                         เข้าสู่ระบบ
                     </Link>
@@ -77,16 +77,16 @@ export default async function Home() {
                     </div>
                 </div>
 
-                {/* Center — Hero Illustration (absolute center of viewport) */}
-                <div className="absolute inset-0 flex items-center justify-center z-0 pointer-events-none mt-24 sm:mt-0 animate-fade-in-right animation-delay-200">
-                    <div className="relative w-[280px] sm:w-[360px] md:w-[440px] lg:w-[500px] xl:w-[560px] animate-float">
+                {/* The illustration takes up space in the document on smaller screens. */}
+                <div className="pointer-events-none z-0 flex flex-1 items-center justify-center py-2 animate-fade-in-right animation-delay-200 lg:absolute lg:inset-0 lg:py-0">
+                    <div className="relative w-full max-w-[280px] animate-float sm:max-w-[360px] md:max-w-[440px] lg:max-w-[500px] xl:max-w-[560px]">
                         <Image
                             src="/image/homepage/hero.webp"
                             alt="ครูนางฟ้าพานักเรียนบิน"
                             width={860}
                             height={750}
                             className="w-full h-auto object-contain drop-shadow-2xl"
-                            sizes="(min-width: 1280px) 560px, (min-width: 1024px) 500px, (min-width: 768px) 440px, (min-width: 640px) 360px, 280px"
+                            sizes="(min-width: 1280px) 560px, (min-width: 1024px) 500px, (min-width: 768px) 440px, (min-width: 640px) 360px, min(280px, calc(100vw - 48px))"
                             preload={false}
                         />
                     </div>
@@ -96,8 +96,8 @@ export default async function Home() {
             {/* ─── Bottom Cloud / Fog Effect ─── */}
             <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 bg-linear-to-t from-white/80 via-white/40 to-transparent z-10 pointer-events-none" />
 
-            {/* Subtitle - absolute bottom left, aligned with main px */}
-            <div className="absolute bottom-6 left-6 sm:left-10 lg:left-16 z-20">
+            {/* Subtitle aligned with the main content */}
+            <div className="relative z-20 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 lg:absolute lg:bottom-6 lg:left-16 lg:p-0">
                 <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
                     เพื่อการดูแลสุขภาพจิตนักเรียน
                 </p>

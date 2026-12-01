@@ -47,7 +47,7 @@ export default async function SignInPage({
             <main
                 id="main-content"
                 tabIndex={-1}
-                className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pt-8 sm:pt-12 pb-8"
+                className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 max-lg:landscape:py-4 pt-8 sm:pt-12 pb-8"
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
@@ -57,7 +57,7 @@ export default async function SignInPage({
                             alt="ครูนางฟ้า"
                             width={240}
                             height={90}
-                            className="h-20 sm:h-24 w-auto object-contain"
+                            className="h-20 w-auto object-contain sm:h-24 max-lg:landscape:h-14"
                         />
                     </div>
                 </div>

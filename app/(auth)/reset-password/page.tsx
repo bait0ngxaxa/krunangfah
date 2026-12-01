@@ -48,7 +48,7 @@ export default async function ResetPasswordPage({
             <main
                 id="main-content"
                 tabIndex={-1}
-                className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 sm:py-10"
+                className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 max-lg:landscape:py-4 py-8 sm:py-10"
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
@@ -58,7 +58,7 @@ export default async function ResetPasswordPage({
                             alt="ครูนางฟ้า"
                             width={240}
                             height={90}
-                            className="h-20 sm:h-24 w-auto object-contain"
+                            className="h-20 w-auto object-contain sm:h-24 max-lg:landscape:h-14"
                         />
                     </div>
                 </div>
