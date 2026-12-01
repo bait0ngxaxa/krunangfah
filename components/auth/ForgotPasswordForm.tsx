@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { AlertCircle, Loader2, Mail } from "lucide-react";
+import { AlertCircle, Mail } from "lucide-react";
+import { AuthSubmitLabel } from "@/components/auth/AuthSubmitLabel";
 import { useForgotPassword } from "@/hooks/useForgotPassword";
 import {
     AUTH_INPUT_CLASS,
@@ -109,13 +110,7 @@ export function ForgotPasswordForm() {
                     aria-busy={isSubmitting}
                     className={AUTH_PRIMARY_BUTTON_CLASS}
                 >
-                    {isSubmitting && (
-                        <Loader2
-                            className="h-5 w-5 animate-spin"
-                            aria-hidden="true"
-                        />
-                    )}
-                    {isSubmitting ? "กำลังส่ง…" : "ส่งลิงก์รีเซ็ตรหัสผ่าน"}
+                    <AuthSubmitLabel pending={isSubmitting} label="ส่งลิงก์รีเซ็ตรหัสผ่าน" pendingLabel="กำลังส่ง…" />
                 </button>
             </div>
 

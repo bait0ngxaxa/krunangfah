@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, HandHelping, Loader2 } from "lucide-react";
+import { AlertCircle, HandHelping } from "lucide-react";
+import { AuthSubmitLabel } from "@/components/auth/AuthSubmitLabel";
 import { toast } from "sonner";
 import { AUTH_PRIMARY_BUTTON_CLASS } from "@/components/auth/authStyles";
 import {
@@ -198,15 +199,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                     aria-busy={isLoading}
                     className={`${AUTH_PRIMARY_BUTTON_CLASS} sm:w-full`}
                 >
-                    {isLoading && (
-                        <Loader2
-                            className="h-5 w-5 animate-spin"
-                            aria-hidden="true"
-                        />
-                    )}
-                    {isLoading
-                        ? "กำลังลงทะเบียน…"
-                        : "ลงทะเบียนเข้าร่วมโครงการ"}
+                    <AuthSubmitLabel pending={isLoading} label="ลงทะเบียนเข้าร่วมโครงการ" pendingLabel="กำลังลงทะเบียน…" />
                 </button>
             </form>
         </div>

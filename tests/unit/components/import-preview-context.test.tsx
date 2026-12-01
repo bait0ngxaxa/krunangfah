@@ -393,6 +393,24 @@ describe("ImportPreview import context", () => {
         expect(screen.queryByText("S001")).toBeNull();
     });
 
+    it("asks the user to verify the selected term and round if the import response is lost", async () => {
+        mocks.importStudents.mockRejectedValueOnce(new TypeError("Connection lost"));
+        const onSuccess = vi.fn();
+        render(<ImportPreview data={students} onCancel={vi.fn()} onSuccess={onSuccess} canViewNationalId={false} />);
+
+        const reviewButton = screen.getByRole("button", { name: /ตรวจสอบและนำเข้า/ });
+        await waitFor(() => expect(reviewButton).toHaveProperty("disabled", false));
+        expect(screen.getByRole("combobox", { name: "ปีการศึกษา" })).toHaveProperty("value", "year-1");
+        expect(screen.getByRole("combobox", { name: "รอบการประเมิน" })).toHaveProperty("value", "1");
+        fireEvent.click(reviewButton);
+        fireEvent.click(await screen.findByRole("button", { name: "ยืนยันนำเข้าข้อมูล" }));
+
+        const notice = await screen.findByRole("alertdialog", { name: "ยังยืนยันผลการนำเข้าไม่ได้" });
+        expect(within(notice).getByText(/ปี\/เทอมและรอบประเมินที่เลือก/)).toBeTruthy();
+        expect(onSuccess).not.toHaveBeenCalled();
+        expect(mocks.importStudents).toHaveBeenCalledTimes(1);
+    });
+
     it("keeps round 2 import enabled when round 1 activities are incomplete", async () => {
         mocks.hasRound1Data.mockResolvedValue({
             status: "success",

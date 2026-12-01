@@ -23,6 +23,8 @@ import {
 } from "./helpers/seed";
 import { cleanupAll } from "./helpers/cleanup";
 import { prisma } from "@/lib/database/prisma";
+import { revalidatePath } from "next/cache";
+import type { Prisma } from "@prisma/client";
 import type { QueryResult } from "@/lib/actions/query-result";
 import { LATEST_CARE_RECORD_ONLY_MESSAGE } from "@/lib/actions/care-record-current-policy";
 
@@ -141,7 +143,7 @@ describe("Integration: Home Visits", () => {
             visitDate: addDays(academicYearStartDate, 1),
             description: "เยี่ยมบ้านครั้งที่ 1",
         });
-        expect(first.success).toBe(true);
+        expect(first.status).toBe("success");
 
         const second = await createHomeVisit({
             studentId,
@@ -149,7 +151,7 @@ describe("Integration: Home Visits", () => {
             visitDate: addDays(academicYearStartDate, 2),
             description: "เยี่ยมบ้านครั้งที่ 2",
         });
-        expect(second.success).toBe(true);
+        expect(second.status).toBe("success");
 
         const allVisits = await prisma.homeVisit.findMany({
             where: { studentId },
@@ -173,12 +175,105 @@ describe("Integration: Home Visits", () => {
         });
 
         expect(result).toEqual({
-            success: false,
+            status: "rejected",
             message: "วันที่เยี่ยมบ้านต้องอยู่ในช่วงปี/เทอมที่เลือก",
         });
         await expect(
             prisma.homeVisit.count({ where: { studentId } }),
         ).resolves.toBe(2);
+    });
+
+    it("returns the committed visit ID if path revalidation throws", async () => {
+        mockSession(USERS.classTeacher);
+        const description = "บันทึกทดสอบหลัง commit";
+        vi.mocked(revalidatePath).mockImplementationOnce(() => {
+            throw new Error("Synthetic cache failure after commit");
+        });
+
+        const result = await createHomeVisit({
+            studentId,
+            academicYearId,
+            visitDate: addDays(academicYearStartDate, 1),
+            description,
+        });
+
+        const records = await prisma.homeVisit.findMany({
+            where: { studentId, academicYearId, description },
+            select: { id: true },
+        });
+        try {
+            expect(records).toHaveLength(1);
+            expect(result).toEqual({ status: "success", visitId: records[0]?.id });
+        } finally {
+            await prisma.homeVisit.deleteMany({ where: { studentId, description } });
+        }
+    });
+
+    it("rejects validation and authorization failures before writing", async () => {
+        const request = {
+            studentId, academicYearId,
+            visitDate: addDays(academicYearStartDate, 1),
+            description: "บันทึกทดสอบการปฏิเสธ",
+        };
+        mockSession(USERS.classTeacher);
+        await expect(createHomeVisit({ ...request, description: "" }))
+            .resolves.toMatchObject({ status: "rejected" });
+        mockSession(USERS.systemAdmin);
+        await expect(createHomeVisit(request)).resolves.toMatchObject({ status: "rejected" });
+        await expect(prisma.homeVisit.count({ where: { studentId } })).resolves.toBe(2);
+    });
+
+    it("rejects a transaction that rolls back before its callback returns", async () => {
+        mockSession(USERS.classTeacher);
+        const description = "บันทึกทดสอบ rollback";
+        const transaction = prisma.$transaction.bind(prisma);
+        const fault = vi.spyOn(prisma, "$transaction").mockImplementationOnce(async (callback, options) => {
+            if (typeof callback !== "function") throw new Error("Expected an interactive transaction");
+            return transaction(async (tx) => {
+                const delegate: { create: (input: Prisma.HomeVisitCreateArgs) => Promise<unknown> } = tx.homeVisit;
+                const create = delegate.create.bind(delegate);
+                const write = vi.spyOn(delegate, "create").mockImplementationOnce(async (input) => {
+                    await create(input);
+                    throw new Error("Synthetic failure after insert and before callback completion");
+                });
+                try {
+                    return await callback(tx);
+                } finally {
+                    write.mockRestore();
+                }
+            }, options);
+        });
+        try {
+            await expect(createHomeVisit({
+                studentId, academicYearId, description,
+                visitDate: addDays(academicYearStartDate, 1),
+            })).resolves.toMatchObject({ status: "rejected" });
+            await expect(prisma.homeVisit.count({ where: { studentId, description } })).resolves.toBe(0);
+        } finally {
+            fault.mockRestore();
+        }
+    });
+
+    it("keeps a lost commit acknowledgement unconfirmed and does not retry", async () => {
+        mockSession(USERS.classTeacher);
+        const description = "บันทึกทดสอบผล commit ไม่ชัดเจน";
+        const transaction = prisma.$transaction.bind(prisma);
+        const fault = vi.spyOn(prisma, "$transaction").mockImplementationOnce(async (callback, options) => {
+            if (typeof callback !== "function") throw new Error("Expected an interactive transaction");
+            await transaction(callback, options);
+            throw new Error("Synthetic lost commit acknowledgement");
+        });
+        try {
+            await expect(createHomeVisit({
+                studentId, academicYearId, description,
+                visitDate: addDays(academicYearStartDate, 1),
+            })).resolves.toEqual({ status: "unconfirmed" });
+            expect(fault).toHaveBeenCalledTimes(1);
+            await expect(prisma.homeVisit.count({ where: { studentId, description } })).resolves.toBe(1);
+        } finally {
+            fault.mockRestore();
+            await prisma.homeVisit.deleteMany({ where: { studentId, description } });
+        }
     });
 
     it("should not reuse the latest soft-deleted visit number", async () => {
@@ -195,7 +290,7 @@ describe("Integration: Home Visits", () => {
             description: "Visit after soft delete",
         });
 
-        expect(result.success).toBe(true);
+        expect(result.status).toBe("success");
         const createdVisit = await prisma.homeVisit.findUnique({
             where: {
                 studentId_visitNumber: { studentId, visitNumber: 3 },
@@ -246,7 +341,7 @@ describe("Integration: Home Visits", () => {
         });
 
         expect(result).toEqual({
-            success: false,
+            status: "rejected",
             message: LATEST_CARE_RECORD_ONLY_MESSAGE,
         });
         await expect(

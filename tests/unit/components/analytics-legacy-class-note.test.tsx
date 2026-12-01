@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { AnalyticsNavigationProvider } from "@/components/analytics/AnalyticsNavigationProvider";
 
 vi.mock("next/navigation", () => ({
     usePathname: () => "/analytics",
@@ -12,18 +13,20 @@ const { AnalyticsFilters, LEGACY_CLASS_NOTE } = await import(
 
 function render(props: { showClassFilter: boolean; showLegacyClassNote?: boolean }): string {
     return renderToStaticMarkup(
-        <AnalyticsFilters
-            availableClasses={["ม.1/1", "ม.1/9"]}
-            selectableAcademicTerms={[{ id: "term-1", year: 2568, semester: 2 }]}
-            availableRounds={[1]}
-            selectedSchoolId=""
-            selectedClass=""
-            selectedAcademicYear="2568"
-            selectedSemester="2"
-            selectedRound=""
-            isSystemAdmin={false}
-            {...props}
-        />,
+        <AnalyticsNavigationProvider>
+            <AnalyticsFilters
+                availableClasses={["ม.1/1", "ม.1/9"]}
+                selectableAcademicTerms={[{ id: "term-1", year: 2568, semester: 2 }]}
+                availableRounds={[1]}
+                selectedSchoolId=""
+                selectedClass=""
+                selectedAcademicYear="2568"
+                selectedSemester="2"
+                selectedRound=""
+                isSystemAdmin={false}
+                {...props}
+            />
+        </AnalyticsNavigationProvider>,
     );
 }
 

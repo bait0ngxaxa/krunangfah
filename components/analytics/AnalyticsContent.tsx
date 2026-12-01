@@ -3,6 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 import { toChartData, getPieChartTitle } from "./utils";
 import { AnalyticsFilters } from "./AnalyticsFilters";
+import { AnalyticsNavigationProvider } from "./AnalyticsNavigationProvider";
 import { AnalyticsSummaryCards } from "./AnalyticsSummaryCards";
 import { buildAnalyticsTabs } from "./AnalyticsTabContent";
 import { SystemOverviewCards } from "./SystemOverviewCards";
@@ -92,7 +93,7 @@ export function AnalyticsContent({
     systemOverview,
     canEditPlannedCounts = false,
     trendMode = "selected-year",
-}: AnalyticsContentProps) {
+}: AnalyticsContentProps): ReactElement | null {
     const isSystemAdmin = userRole === "system_admin" && !!schools?.length;
     const showClassFilter =
         userRole === "school_admin" ||
@@ -106,7 +107,7 @@ export function AnalyticsContent({
 
     if (needsSchoolSelection) {
         return (
-            <>
+            <AnalyticsNavigationProvider>
                 <StickyAnalyticsFilters
                     schools={schools}
                     availableClasses={[]}
@@ -137,7 +138,7 @@ export function AnalyticsContent({
                         ระบบจะเริ่มประมวลผลเมื่อมีการเลือกโรงเรียน เพื่อให้ผลลัพธ์แม่นยำและรองรับข้อมูลจำนวนมากได้ดีขึ้น
                     </p>
                 </div>
-            </>
+            </AnalyticsNavigationProvider>
         );
     }
 
@@ -166,7 +167,7 @@ export function AnalyticsContent({
     });
 
     return (
-        <>
+        <AnalyticsNavigationProvider>
             <StickyAnalyticsFilters
                 schools={schools}
                 availableClasses={data.availableClasses}
@@ -211,6 +212,6 @@ export function AnalyticsContent({
                 canEditPlannedCounts={canEditPlannedCounts}
             />
             <Tabs tabs={tabs} defaultTab="summary" wrapOnMobile />
-        </>
+        </AnalyticsNavigationProvider>
     );
 }

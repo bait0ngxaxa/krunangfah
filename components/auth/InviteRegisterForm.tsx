@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { AuthSubmitLabel } from "@/components/auth/AuthSubmitLabel";
 import {
     AUTH_INPUT_CLASS,
     AUTH_PRIMARY_BUTTON_CLASS,
@@ -230,13 +231,7 @@ export function InviteRegisterForm({
                     aria-busy={isLoading}
                     className={AUTH_PRIMARY_BUTTON_CLASS}
                 >
-                    {isLoading && (
-                        <Loader2
-                            className="h-5 w-5 animate-spin"
-                            aria-hidden="true"
-                        />
-                    )}
-                    {isLoading ? "กำลังสร้างบัญชี…" : "สร้างบัญชี"}
+                    <AuthSubmitLabel pending={isLoading} label="สร้างบัญชี" pendingLabel="กำลังสร้างบัญชี…" />
                 </button>
             </div>
         </form>

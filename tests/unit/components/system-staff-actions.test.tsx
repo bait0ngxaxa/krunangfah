@@ -23,7 +23,6 @@ vi.mock("@/components/teacher/forms/TeacherAdvisoryClassForm", () => ({
 import { SystemStaffActions } from "@/components/admin/system/SystemStaffActions";
 import type {
     StaffEntityResult,
-    SystemSearchResult,
 } from "@/lib/actions/system-admin/types";
 
 const staff: StaffEntityResult = {
@@ -56,20 +55,14 @@ const classTeacherStaff: StaffEntityResult = {
     advisoryClass: "ม.1/1",
 };
 
-const emptyResults: SystemSearchResult = {
-    schools: [],
-    staffs: [],
-    students: [],
-};
 
 describe("SystemStaffActions", () => {
     it("keeps staff account actions separate from teacher profile editing", () => {
         const html = renderToStaticMarkup(
             <SystemStaffActions
                 entity={staff}
-                onEntityUpdated={() => undefined}
                 onEntityRemoved={() => undefined}
-                onRefreshSearch={async () => emptyResults}
+                onRefreshSearch={async () => undefined}
             />,
         );
 
@@ -82,9 +75,8 @@ describe("SystemStaffActions", () => {
         const html = renderToStaticMarkup(
             <SystemStaffActions
                 entity={classTeacherStaff}
-                onEntityUpdated={() => undefined}
                 onEntityRemoved={() => undefined}
-                onRefreshSearch={async () => emptyResults}
+                onRefreshSearch={async () => undefined}
             />,
         );
 
@@ -97,9 +89,8 @@ describe("SystemStaffActions", () => {
         const html = renderToStaticMarkup(
             <SystemStaffActions
                 entity={{ ...classTeacherStaff, deletedAt: new Date() }}
-                onEntityUpdated={() => undefined}
                 onEntityRemoved={() => undefined}
-                onRefreshSearch={async () => emptyResults}
+                onRefreshSearch={async () => undefined}
             />,
         );
 

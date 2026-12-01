@@ -6,7 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AddCounselingModal } from "@/components/student/counseling/AddCounselingModal";
 import { createCounselingSession } from "@/lib/actions/counseling.actions";
 import { AddHomeVisitModal } from "@/components/student/home-visit/AddHomeVisitModal";
-import { createHomeVisit } from "@/lib/actions/home-visit.actions";
+import { HomeVisitTab } from "@/components/student/home-visit/HomeVisitTab";
+import { createHomeVisit, getHomeVisits } from "@/lib/actions/home-visit.actions";
 import { uploadHomeVisitPhoto } from "@/lib/actions/home-visit-photo.actions";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CareDialog } from "@/components/ui/CareDialog";
@@ -15,8 +16,14 @@ import { createStudentReferral, getTeachersForReferral } from "@/lib/actions/ref
 import { TeacherAssessmentForm } from "@/components/activity/TeacherAssessmentForm";
 import { submitTeacherAssessment } from "@/lib/actions/activity";
 
-const { push, toastError } = vi.hoisted(() => ({ push: vi.fn(), toastError: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const { push, refresh, toastError } = vi.hoisted(() => ({
+    push: vi.fn(), refresh: vi.fn(), toastError: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+    useRouter: () => ({ push, refresh }),
+    usePathname: () => window.location.pathname,
+    useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn(), error: toastError } }));
 vi.mock("@/lib/actions/referral.actions", () => ({
     createStudentReferral: vi.fn(),
@@ -29,6 +36,10 @@ vi.mock("@/lib/actions/counseling.actions", () => ({
 }));
 vi.mock("@/lib/actions/home-visit.actions", () => ({
     createHomeVisit: vi.fn(),
+    getHomeVisits: vi.fn(),
+}));
+vi.mock("@/components/student/home-visit/HomeVisitCard", () => ({
+    HomeVisitCard: ({ visit }: { visit: { description: string } }) => <p>{visit.description}</p>,
 }));
 vi.mock("@/lib/actions/home-visit-photo.actions", () => ({
     uploadHomeVisitPhoto: vi.fn(),
@@ -51,6 +62,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.resetAllMocks();
+    window.history.replaceState(null, "", "/");
 });
 
 it("keeps the counseling dialog open while saving and preserves the draft after failure", async () => {
@@ -281,8 +293,140 @@ it("blocks a moved counseling context and retries with the original identity whe
     expect(create.mock.calls[1]).toEqual(create.mock.calls[0]);
 });
 
+it.each([
+    ["lost response", () => Promise.reject(new TypeError("Response lost"))],
+    ["structured unconfirmed result", () => Promise.resolve({ status: "unconfirmed" })],
+    ["missing visit ID", () => Promise.resolve({ status: "success" })],
+    ["malformed visit ID", () => Promise.resolve({ status: "success", visitId: 123 })],
+] as const)("returns to the visit list before another submission after %s", async (_, respond) => {
+    // Exercise the runtime boundary even when the transport violates the TypeScript contract.
+    vi.mocked(createHomeVisit).mockImplementationOnce(respond as typeof createHomeVisit);
+    const onRefresh = vi.fn();
+    const onClose = vi.fn();
+    const onRecover = vi.fn();
+    render(<AddHomeVisitModal studentId="student" onRefresh={onRefresh} onClose={onClose} onRecover={onRecover} />);
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    fireEvent.change(description, { target: { value: "บันทึกทดสอบ" } });
+    const form = description.closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.submit(form);
+
+    const review = await screen.findByRole("button", { name: "กลับไปตรวจสอบรายการ" });
+    expect(document.activeElement).toBe(review);
+    expect(screen.getByRole("alert").textContent).toContain("อาจบันทึกแล้ว");
+    expect(description).toHaveProperty("disabled", true);
+    expect(screen.queryByRole("button", { name: "บันทึกและเพิ่มรูปภาพ" })).toBeNull();
+    fireEvent.submit(form);
+    expect(createHomeVisit).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(review);
+    expect(onRecover).toHaveBeenCalledTimes(1);
+    expect(onRefresh).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+});
+
+it("preserves the home visit draft after a confirmed rejection and accepts corrected input", async () => {
+    vi.mocked(createHomeVisit)
+        .mockResolvedValueOnce({ status: "rejected", message: "โปรดแก้ไขข้อมูล" })
+        .mockResolvedValueOnce({ status: "success", visitId: "saved-visit" });
+    render(<AddHomeVisitModal studentId="student" onClose={vi.fn()} onRefresh={vi.fn()} onRecover={vi.fn()} />);
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    const form = description.closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.change(description, { target: { value: "บันทึกทดสอบ" } });
+    fireEvent.submit(form);
+    expect((await screen.findByRole("alert")).textContent).toContain("โปรดแก้ไขข้อมูล");
+    expect(description).toHaveProperty("value", "บันทึกทดสอบ");
+    expect(description).toHaveProperty("disabled", false);
+    fireEvent.change(description, { target: { value: "บันทึกทดสอบที่แก้ไข" } });
+    fireEvent.submit(form);
+    expect(await screen.findByRole("dialog", { name: "เพิ่มรูปภาพ" })).toBeDefined();
+    expect(createHomeVisit).toHaveBeenLastCalledWith(expect.objectContaining({
+        description: "บันทึกทดสอบที่แก้ไข",
+    }));
+});
+
+it.each([1, 2])("reconciles authoritative page one with an explicit query retry from page %s", async (page) => {
+    window.history.replaceState(null, "", `/students/student?year=term&tab=home-visits&round=2&note=keep${page === 2 ? "&homeVisitPage=2" : ""}#history`);
+    vi.mocked(createHomeVisit).mockRejectedValueOnce(new Error("Lost response"));
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof getHomeVisits>>>();
+    vi.mocked(getHomeVisits)
+        .mockReturnValueOnce(pending.promise)
+        .mockResolvedValueOnce({
+            status: "success",
+            data: {
+                visits: [{
+                    id: "committed-visit", visitNumber: 7, visitDate: new Date(),
+                    description: "บันทึกล่าสุดที่จัดเก็บ", nextScheduledDate: null,
+                    teacherName: "ครูทดสอบ", teacherRole: "ครูประจำชั้น",
+                    createdAt: new Date(), photos: [],
+                }],
+                pagination: { page: 1, pageSize: 5, total: 7, totalPages: 2, hasNextPage: true, hasPreviousPage: false },
+            },
+        });
+    const dateRange = { startDate: new Date("2026-05-01"), endDate: new Date("2026-10-31") };
+    render(<HomeVisitTab studentId="student" academicYearId="term" dateRange={dateRange}
+        visits={[]} pagination={{ page, pageSize: 5, total: 6, totalPages: 2, hasNextPage: page === 1, hasPreviousPage: page === 2 }}
+    />);
+    const add = screen.getByRole("button", { name: "เพิ่มบันทึกการเยี่ยมบ้าน" });
+    fireEvent.click(add);
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    const form = description.closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.submit(form);
+    fireEvent.click(await screen.findByRole("button", { name: "กลับไปตรวจสอบรายการ" }));
+    const status = screen.getByRole("status", { name: "การตรวจสอบรายการเยี่ยมบ้าน" });
+    expect(status.textContent).toContain("กำลังตรวจสอบ");
+    expect(document.activeElement).toBe(status);
+    expect(add).toHaveProperty("disabled", true);
+    expect(getHomeVisits).toHaveBeenCalledExactlyOnceWith("student", { page: 1, pageSize: 5, academicYearId: "term", dateRange });
+
+    await act(async () => {
+        pending.resolve({ status: "transient_error", requestId: "recovery-error" });
+    });
+    expect((await screen.findByRole("alert")).textContent).toContain("recovery-error");
+    expect(document.activeElement?.contains(screen.getByRole("alert"))).toBe(true);
+    expect(add).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+
+    expect(await screen.findByText("บันทึกล่าสุดที่จัดเก็บ")).toBeDefined();
+    expect(window.location.pathname + window.location.search + window.location.hash)
+        .toBe("/students/student?year=term&tab=home-visits&round=2&note=keep#history");
+    expect(screen.getByText("หน้า 1 จาก 2")).toBeDefined();
+    expect(add).toHaveProperty("disabled", false);
+    expect(createHomeVisit).toHaveBeenCalledTimes(1);
+});
+
+it("does not apply a late home visit recovery after leaving the tab", async () => {
+    window.history.replaceState(null, "", "/students/student?tab=home-visits&homeVisitPage=2");
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof getHomeVisits>>>();
+    vi.mocked(getHomeVisits).mockReturnValueOnce(pending.promise);
+    vi.mocked(createHomeVisit).mockResolvedValueOnce({ status: "unconfirmed" });
+    const view = render(<HomeVisitTab studentId="student" visits={[]} pagination={{
+        page: 2, pageSize: 5, total: 6, totalPages: 2, hasNextPage: false, hasPreviousPage: true,
+    }} />);
+    fireEvent.click(screen.getByRole("button", { name: "เพิ่มบันทึกการเยี่ยมบ้าน" }));
+    const form = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ }).closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.submit(form);
+    fireEvent.click(await screen.findByRole("button", { name: "กลับไปตรวจสอบรายการ" }));
+    expect(getHomeVisits).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    window.history.replaceState(null, "", "/students/other?tab=home-visits&homeVisitPage=2");
+    await act(async () => {
+        pending.resolve({
+            status: "empty",
+            data: { visits: [], pagination: {
+                page: 1, pageSize: 5, total: 0, totalPages: 0, hasNextPage: false, hasPreviousPage: false,
+            } },
+        });
+    });
+    expect(window.location.pathname + window.location.search).toBe("/students/other?tab=home-visits&homeVisitPage=2");
+});
+
 it("retains the home visit across a failed photo upload and retries with the same request ID", async () => {
-    vi.mocked(createHomeVisit).mockResolvedValue({ success: true, visitId: "saved-visit" });
+    vi.mocked(createHomeVisit).mockResolvedValue({ status: "success", visitId: "saved-visit" });
     vi.mocked(uploadHomeVisitPhoto).mockResolvedValue({
         success: false,
         message: "ลองอีกครั้ง",
@@ -291,7 +435,7 @@ it("retains the home visit across a failed photo upload and retries with the sam
     const onClose = vi.fn();
     const onSuccess = vi.fn();
     const { container } = render(
-        <AddHomeVisitModal studentId="student" onClose={onClose} onSuccess={onSuccess} />,
+        <AddHomeVisitModal studentId="student" onClose={onClose} onRefresh={onSuccess} onRecover={vi.fn()} />,
     );
     const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
     fireEvent.change(description, { target: { value: "บันทึกทดสอบ" } });

@@ -11,11 +11,7 @@ import type {
     StaffRoleSelection,
     UserListItem,
 } from "@/types/user-management.types";
-import type {
-    StaffEntityResult,
-    SystemEntityResult,
-    SystemSearchResult,
-} from "@/lib/actions/system-admin/types";
+import type { StaffEntityResult } from "@/lib/actions/system-admin/types";
 import { SystemStaffAccountActions } from "./SystemStaffAccountActions";
 
 interface RoleSelection {
@@ -36,14 +32,12 @@ const STAFF_ROLE_OPTIONS: StaffRoleOption[] = [
 
 interface SystemStaffActionsProps {
     entity: StaffEntityResult;
-    onEntityUpdated: (entity: SystemEntityResult) => void;
     onEntityRemoved: () => void;
-    onRefreshSearch: () => Promise<SystemSearchResult>;
+    onRefreshSearch: () => Promise<void>;
 }
 
 export function SystemStaffActions({
     entity,
-    onEntityUpdated,
     onEntityRemoved,
     onRefreshSearch,
 }: SystemStaffActionsProps) {
@@ -87,9 +81,7 @@ export function SystemStaffActions({
                 return;
             }
             toast.success(result.message);
-            const nextResults = await onRefreshSearch();
-            const refreshed = findEntity(nextResults, entity);
-            if (refreshed) onEntityUpdated(refreshed);
+            await onRefreshSearch();
         });
     };
 
@@ -170,11 +162,7 @@ export function SystemStaffActions({
                     allClassesLabel="ทุกห้อง (ผู้ดูแล)"
                     includeAllClassesOption={false}
                     className="mt-4"
-                    onSaved={async () => {
-                        const nextResults = await onRefreshSearch();
-                        const refreshed = findEntity(nextResults, entity);
-                        if (refreshed) onEntityUpdated(refreshed);
-                    }}
+                    onSaved={onRefreshSearch}
                     onCancel={() => undefined}
                 />
             ) : null}
@@ -187,7 +175,6 @@ export function SystemStaffActions({
 
             <SystemStaffAccountActions
                 entity={entity}
-                onEntityUpdated={onEntityUpdated}
                 onEntityRemoved={onEntityRemoved}
                 onRefreshSearch={onRefreshSearch}
             />
@@ -223,11 +210,4 @@ function hasTeacherProfile(entity: StaffEntityResult): boolean {
 
 function getAdvisoryClass(entity: StaffEntityResult): string | null {
     return entity.advisoryClass;
-}
-
-function findEntity(
-    results: SystemSearchResult,
-    entity: StaffEntityResult,
-): SystemEntityResult | null {
-    return results.staffs.find((item) => item.id === entity.id) ?? null;
 }

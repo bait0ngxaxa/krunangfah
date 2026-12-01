@@ -369,10 +369,11 @@ async function StudentDetailContent({
 
     const homeVisitsTab = (
         <HomeVisitTab
+            key={JSON.stringify([studentId, selectedYearId])}
             visits={homeVisitData.visits}
             pagination={homeVisitData.pagination}
             studentId={studentId}
-            academicYearId={recordAcademicYearId}
+            {...careRecordFilter}
             readOnly={
                 isSystemAdmin || !canManageLatestCareRecordsIgnoringStatus
             }
