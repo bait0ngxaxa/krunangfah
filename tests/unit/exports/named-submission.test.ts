@@ -223,12 +223,12 @@ describe("named submission export", () => {
         ]);
     });
 
-    it("preserves a G national ID as text", async () => {
+    it.each(["G012345678901", "G0123456789012", "0123456789012"])("preserves identifier %s as text", async (nationalId) => {
         const record = {
             ...sampleRecord,
             student: {
                 ...sampleRecord.student,
-                nationalId: "G0123456789012",
+                nationalId,
             },
         };
         const content = await createNamedSubmissionWorkbook([
@@ -239,7 +239,7 @@ describe("named submission export", () => {
         await workbook.xlsx.load(Buffer.from(content));
 
         const worksheet = workbook.getWorksheet("รายชื่อผลคัดกรอง");
-        expect(worksheet?.getRow(2).getCell(6).value).toBe("G0123456789012");
+        expect(worksheet?.getRow(2).getCell(6).value).toBe(nationalId);
         expect(worksheet?.getColumn(6).numFmt).toBe("@");
     });
 

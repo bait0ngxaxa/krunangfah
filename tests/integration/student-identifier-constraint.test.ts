@@ -4,7 +4,7 @@ import { cleanupAll } from "./helpers/cleanup";
 import { createTestSchool, createTestStudent } from "./helpers/seed";
 
 describe("Student identifier expand constraint", () => {
-    afterAll(cleanupAll);
+    afterAll(() => cleanupAll());
 
     it("preserves both identifier formats, nullable IDs and existing uniqueness rules", async () => {
         const school = await createTestSchool();
@@ -14,8 +14,8 @@ describe("Student identifier expand constraint", () => {
         const duplicate = await createTestStudent(otherSchool.id, { studentId: studentCode });
         const legacy = await createTestStudent(school.id, { studentId: "identifier-legacy" });
         const conventional = await createTestStudent(school.id, { studentId: "identifier-national" });
-        const currentId = "G900000001234";
-        const legacyId = "G9000000012345";
+        const currentId = "G911000001234";
+        const legacyId = "G9110000012345";
 
         await prisma.student.update({ where: { id: current.id }, data: { nationalId: currentId } });
         await prisma.student.update({ where: { id: legacy.id }, data: { nationalId: legacyId } });

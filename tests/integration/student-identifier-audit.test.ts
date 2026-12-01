@@ -24,7 +24,7 @@ vi.mock("@/lib/utils/serializable-transaction", async (importOriginal) => {
                                 const student = await tx.student.findUniqueOrThrow({
                                     where: { id: args.data.studentId }, select: { nationalId: true },
                                 });
-                                auditFault.stagedUpdate = student.nationalId === FIRST_ID;
+                                auditFault.stagedUpdate = student.nationalId === ROLLBACK_ID;
                                 // Exercise a real PostgreSQL CHECK failure after the Student write.
                                 return tx.studentIdentifierAuditEvent.create({
                                     data: { ...args.data, actorRole: "class_teacher" },
@@ -40,8 +40,10 @@ vi.mock("@/lib/utils/serializable-transaction", async (importOriginal) => {
 
 const USERS = createMockUsers("identifier-audit");
 const OTHER = createMockUsers("identifier-audit-other");
-const FIRST_ID = "G9000000001801";
+const FIRST_ID = "G900000001801";
 const SECOND_ID = "9000000001802";
+const LEGACY_ID = "G9000000018013";
+const ROLLBACK_ID = "G900000001809";
 const REASON = "ISSUED";
 const { getStudentIdentifierForEdit, updateStudentIdentifier, updateStudentProfile } =
     await import("@/lib/actions/student/mutations");
@@ -80,9 +82,11 @@ describe("School Admin identifier audit", () => {
         const { student, context } = await fixture("audit-changes");
         const where = { id: student.id };
         const changes = [
-            { nationalId: FIRST_ID, event: { action: "ADDED", reason: "ISSUED", previousMasked: null, newMasked: "G*********1801" } },
-            { nationalId: SECOND_ID, event: { action: "REPLACED", reason: "CORRECTION", previousMasked: "G*********1801", newMasked: "*********1802" } },
+            { nationalId: FIRST_ID, event: { action: "ADDED", reason: "ISSUED", previousMasked: null, newMasked: "G********1801" } },
+            { nationalId: "G900000001803", event: { action: "REPLACED", reason: "CORRECTION", previousMasked: "G********1801", newMasked: "G********1803" } },
+            { nationalId: SECOND_ID, event: { action: "REPLACED", reason: "CORRECTION", previousMasked: "G********1803", newMasked: "*********1802" } },
             { nationalId: null, event: { action: "CLEARED", reason: "VERIFIED_REMOVAL", previousMasked: "*********1802", newMasked: null } },
+            { nationalId: "0900000001803", event: { action: "ADDED", reason: "ISSUED", previousMasked: null, newMasked: "*********1803" } },
         ];
 
         for (const [index, { nationalId, event }] of changes.entries()) {
@@ -105,6 +109,33 @@ describe("School Admin identifier audit", () => {
         }))));
         expect(JSON.stringify(events)).not.toContain(FIRST_ID);
         expect(JSON.stringify(events)).not.toContain(SECOND_ID);
+    });
+
+    it("corrects a stored legacy G-Code in place and retains its masked audit history", async () => {
+        const { student, context } = await fixture("audit-correct-legacy");
+        const where = { id: student.id };
+        const prior = await prisma.student.update({ where, data: { nationalId: LEGACY_ID } });
+        const historical = await prisma.studentIdentifierAuditEvent.create({ data: {
+            studentId: student.id, schoolId, actorUserId: USERS.schoolAdmin.id, actorRole: "school_admin",
+            action: "ADDED", newMasked: "G*********8013", reason: "ISSUED",
+        } });
+        await expect(getStudentIdentifierForEdit(student.id)).resolves.toMatchObject({ success: true, masked: "G*********8013" });
+        const expectedUpdatedAt = prior.updatedAt.toISOString();
+        await expect(updateStudentIdentifier(student.id, { nationalId: LEGACY_ID, expectedUpdatedAt, reason: "CORRECTION" }, context))
+            .resolves.toMatchObject({ success: false });
+        await expect(updateStudentIdentifier(student.id, { nationalId: FIRST_ID, expectedUpdatedAt, reason: "CORRECTION" }, context))
+            .resolves.toMatchObject({ success: true });
+
+        await expect(prisma.student.findUniqueOrThrow({ where })).resolves.toEqual({
+            ...prior, nationalId: FIRST_ID, updatedAt: expect.any(Date),
+        });
+        const events = await prisma.studentIdentifierAuditEvent.findMany({ where: { studentId: student.id } });
+        expect(events).toHaveLength(2);
+        expect(events).toContainEqual(historical);
+        expect(events).toContainEqual(expect.objectContaining({
+            action: "REPLACED", previousMasked: "G*********8013", newMasked: "G********1801",
+        }));
+        expect(JSON.stringify(events)).not.toContain(LEGACY_ID);
     });
 
     it("rejects invalid reasons, unauthorized contexts, stale versions and unique violations without writing events", async () => {
@@ -147,7 +178,7 @@ describe("School Admin identifier audit", () => {
         const { student } = await fixture("audit-structured-reason-db-guard");
         const event = {
             studentId: student.id, schoolId, actorUserId: USERS.schoolAdmin.id, actorRole: "school_admin",
-            action: "ADDED", newMasked: "G*********1801",
+            action: "ADDED", newMasked: "G********1801",
         } satisfies Omit<Prisma.StudentIdentifierAuditEventCreateInput, "reason">;
 
         for (const reason of [...IDENTIFIER_TEXT_REASONS, "ได้รับเลขแล้ว", "VERIFIED_REMOVAL"]) {
@@ -157,12 +188,26 @@ describe("School Admin identifier audit", () => {
         await expect(prisma.studentIdentifierAuditEvent.count({ where: { studentId: student.id } })).resolves.toBe(0);
     });
 
+    it("rejects unmasked payloads in both audit fields", async () => {
+        const { student } = await fixture("audit-mask-db-guard");
+        const event = {
+            studentId: student.id, schoolId, actorUserId: USERS.schoolAdmin.id, actorRole: "school_admin",
+            action: "REPLACED", reason: "CORRECTION", previousMasked: "G*********8013", newMasked: "G********1801",
+        } satisfies Prisma.StudentIdentifierAuditEventCreateInput;
+
+        for (const payload of [{ previousMasked: LEGACY_ID }, { newMasked: FIRST_ID }]) {
+            await expect(prisma.studentIdentifierAuditEvent.create({ data: { ...event, ...payload } }))
+                .rejects.toThrow("student_identifier_audit_masks");
+        }
+        await expect(prisma.studentIdentifierAuditEvent.count({ where: { studentId: student.id } })).resolves.toBe(0);
+    });
+
     it("rolls back a staged identifier update when the audit INSERT violates a PostgreSQL constraint", async () => {
         const { student, context } = await fixture("audit-rollback");
         const expectedUpdatedAt = await editVersion(student.id);
         auditFault.enabled = true;
         try {
-            await expect(updateStudentIdentifier(student.id, { nationalId: FIRST_ID, expectedUpdatedAt, reason: REASON }, context))
+            await expect(updateStudentIdentifier(student.id, { nationalId: ROLLBACK_ID, expectedUpdatedAt, reason: REASON }, context))
                 .resolves.toMatchObject({ success: false, message: "ไม่สามารถบันทึกเลขประจำตัวได้" });
         } finally {
             auditFault.enabled = false;

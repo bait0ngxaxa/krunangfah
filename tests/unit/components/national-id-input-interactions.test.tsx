@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     StudentProfileFields,
@@ -94,6 +95,20 @@ describe("national ID input interactions", () => {
     it("keeps the identifier field out of the general profile form", () => {
         render(<StudentProfileHarness />);
         expect(screen.queryByLabelText(/เลขบัตรประชาชน|เลขประจำตัว/)).toBeNull();
+    });
+
+    it("keeps the editor closed on a failed load and disables repeated requests while pending", async () => {
+        let finishLoad: (result: Awaited<ReturnType<typeof getStudentIdentifierForEdit>>) => void = () => {};
+        vi.mocked(getStudentIdentifierForEdit).mockReturnValueOnce(new Promise((resolve) => { finishLoad = resolve; }));
+        const user = userEvent.setup();
+        render(<StudentIdentifierEditor studentId="student-1" activePhqResultId="phq-1" />);
+        await user.click(screen.getByRole("button", { name: "จัดการเลขประจำตัว" }));
+        expect(screen.getByRole<HTMLButtonElement>("button", { name: "กำลังโหลดเลขประจำตัว…" }).disabled).toBe(true);
+
+        await act(async () => finishLoad({ success: false, message: "ไม่สามารถโหลดข้อมูลเลขประจำตัวได้" }));
+        expect(toast.error).toHaveBeenCalledWith("ไม่สามารถโหลดข้อมูลเลขประจำตัวได้");
+        expect(screen.queryByLabelText("เลขประจำตัวประชาชน / G-Code")).toBeNull();
+        expect(screen.getByRole<HTMLButtonElement>("button", { name: "จัดการเลขประจำตัว" }).disabled).toBe(false);
     });
 
     it("keeps the entire invalid typed value and submits only a corrected G-Code", async () => {
