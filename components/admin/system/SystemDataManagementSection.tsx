@@ -280,6 +280,7 @@ export function DataActionButtons({
         </div>
     );
 }
+
 function RecentEvents({ preview }: { preview: ManagedPreview }) {
     return (
         <div>

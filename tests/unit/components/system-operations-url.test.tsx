@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SystemOperationsCenter } from "@/components/admin/system/SystemOperationsCenter";
 import type { SystemEntityResult, SystemSearchResult } from "@/lib/actions/system-admin/types";
 import type { QueryResult } from "@/lib/actions/query-result";
@@ -66,9 +66,12 @@ async function startSchoolOperation(action: "บันทึก" | "ลบ" | "�
 }
 
 describe("System Operations search URL", () => {
-    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+    beforeEach(() => {
+        vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+    });
 
     afterEach(() => {
+        vi.unstubAllGlobals();
         search.mockReset();
         window.history.replaceState(null, "", "/");
     });
@@ -159,6 +162,20 @@ describe("System Operations search URL", () => {
         await act(async () => { stale.resolve({ status: "transient_error", requestId: "obsolete" }); });
         expect(screen.getByRole("button", { name: /โรงเรียนเปลี่ยนชื่อ/ })).toBeDefined();
         expect(screen.getByRole("heading", { name: renamedSchool.name })).toBeDefined();
+        expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("retries the committed search after a current failure even with an edited draft", async () => {
+        search.mockResolvedValueOnce({ status: "transient_error", requestId: "current-error" })
+            .mockResolvedValueOnce(match);
+        window.history.replaceState(null, "", firstUrl);
+        render(<SystemOperationsCenter />);
+        expect((await screen.findByRole("alert")).textContent).toContain("current-error");
+        fireEvent.change(screen.getByRole("searchbox"), { target: { value: "draft" } });
+        fireEvent.click(screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        expect(await screen.findByRole("button", { name: /โรงเรียนตัวอย่าง/ })).toBeDefined();
+        expect(screen.getByRole("searchbox")).toHaveProperty("value", "draft");
+        expect(search).toHaveBeenLastCalledWith({ query: "ตัวอย่าง", entityType: "school" });
         expect(screen.queryByRole("alert")).toBeNull();
     });
 
