@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
+import { AuthSubmitLabel } from "@/components/auth/AuthSubmitLabel";
 import { useResetPassword } from "@/hooks/useResetPassword";
 import {
     AUTH_INPUT_CLASS,
@@ -158,13 +159,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): ReactEleme
                     aria-busy={isSubmitting}
                     className={AUTH_PRIMARY_BUTTON_CLASS}
                 >
-                    {isSubmitting && (
-                        <Loader2
-                            className="h-5 w-5 animate-spin"
-                            aria-hidden="true"
-                        />
-                    )}
-                    {isSubmitting ? "กำลังรีเซ็ต…" : "ตั้งรหัสผ่านใหม่"}
+                    <AuthSubmitLabel pending={isSubmitting} label="ตั้งรหัสผ่านใหม่" pendingLabel="กำลังรีเซ็ต…" />
                 </button>
             </div>
         </form>

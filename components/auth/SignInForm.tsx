@@ -7,7 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Link from "next/link";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { AuthSubmitLabel } from "@/components/auth/AuthSubmitLabel";
 import {
     signInSchema,
     type SignInFormData,
@@ -239,13 +240,7 @@ export function SignInForm({
                     aria-busy={isLoading}
                     className={AUTH_PRIMARY_BUTTON_CLASS}
                 >
-                    {isLoading && (
-                        <Loader2
-                            className="h-5 w-5 animate-spin"
-                            aria-hidden="true"
-                        />
-                    )}
-                    <span>{isLoading ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}</span>
+                    <AuthSubmitLabel pending={isLoading} label="เข้าสู่ระบบ" pendingLabel="กำลังเข้าสู่ระบบ…" />
                 </button>
             </div>
 

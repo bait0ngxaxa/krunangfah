@@ -46,9 +46,9 @@ export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProp
                 disabled={isLoggingOut}
                 aria-busy={isLoggingOut}
                 tabIndex={tabIndex}
-                className="flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-200 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait"
+                className="relative flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors duration-200 enabled:hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-emerald-100 disabled:text-slate-700"
             >
-                {isLoggingOut ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
+                <LogoutLabel pending={isLoggingOut} />
             </button>
         );
     }
@@ -61,10 +61,10 @@ export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProp
                 disabled={isLoggingOut}
                 aria-busy={isLoggingOut}
                 tabIndex={tabIndex}
-                className="flex min-h-11 w-full items-center justify-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-700 transition-colors duration-150 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-1 disabled:cursor-wait disabled:opacity-70"
+                className="relative flex min-h-11 w-full items-center justify-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-700 transition-colors duration-150 enabled:hover:bg-emerald-50 enabled:hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-emerald-100 disabled:text-slate-700"
             >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {isLoggingOut ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
+                <LogoutLabel pending={isLoggingOut} alignStart />
             </button>
         );
     }
@@ -76,10 +76,23 @@ export function LogoutButton({ variant = "default", tabIndex }: LogoutButtonProp
             disabled={isLoggingOut}
             aria-busy={isLoggingOut}
             tabIndex={tabIndex}
-            className="flex min-h-11 items-center gap-2 rounded-full border border-emerald-200 bg-white px-5 py-2 font-semibold text-emerald-600 shadow-sm shadow-emerald-100/50 transition-base duration-300 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 hover:shadow-md hover:shadow-emerald-200 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+            className="relative flex min-h-11 items-center gap-2 rounded-full border border-emerald-200 bg-white px-5 py-2 font-semibold text-emerald-700 shadow-sm shadow-emerald-100/50 transition-base duration-300 enabled:hover:border-emerald-300 enabled:hover:bg-emerald-50 enabled:hover:shadow-md enabled:hover:shadow-emerald-200 motion-safe:enabled:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-wait disabled:bg-emerald-100 disabled:text-slate-700 disabled:shadow-none"
         >
-            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {isLoggingOut ? "กำลังออกจากระบบ…" : "ออกจากระบบ"}
+            <LogOut className={`h-4 w-4 shrink-0 ${isLoggingOut ? "invisible" : ""}`} aria-hidden="true" />
+            <LogoutLabel pending={isLoggingOut} />
         </button>
+    );
+}
+
+function LogoutLabel({ pending, alignStart = false }: { pending: boolean; alignStart?: boolean }): ReactElement {
+    return (
+        <span className={alignStart ? "relative" : undefined}>
+            <span aria-hidden={pending || undefined} className={pending ? "invisible" : undefined}>ออกจากระบบ</span>
+            {pending && (
+                <span className={`absolute inset-y-0 flex items-center whitespace-nowrap text-xs ${alignStart ? "left-0" : "inset-x-0 justify-center"}`}>
+                    กำลังออกจากระบบ…
+                </span>
+            )}
+        </span>
     );
 }
