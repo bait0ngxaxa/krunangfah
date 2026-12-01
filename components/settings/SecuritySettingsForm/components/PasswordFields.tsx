@@ -21,13 +21,16 @@ export function PasswordFields({ register, errors }: PasswordFieldsProps) {
                     {...register("currentPassword")}
                     type="password"
                     id="currentPassword"
+                    aria-invalid={!!errors.currentPassword}
+                    aria-describedby={errors.currentPassword ? "currentPassword-error" : undefined}
                     autoComplete="current-password"
                     className="w-full px-4 py-3 border border-emerald-200 rounded-xl focus:ring-4 focus:ring-emerald-100 focus:border-emerald-400 transition-base outline-none"
                     placeholder="กรอกรหัสผ่านปัจจุบัน"
                 />
                 {errors.currentPassword && (
                     <p
-                        className="mt-1 text-sm text-red-500 font-medium"
+                        id="currentPassword-error"
+                        className="mt-1 break-words text-sm font-medium text-red-600"
                         role="alert"
                     >
                         {errors.currentPassword.message}
@@ -47,13 +50,16 @@ export function PasswordFields({ register, errors }: PasswordFieldsProps) {
                     {...register("newPassword")}
                     type="password"
                     id="newPassword"
+                    aria-invalid={!!errors.newPassword}
+                    aria-describedby={errors.newPassword ? "newPassword-error" : undefined}
                     autoComplete="new-password"
                     className="w-full px-4 py-3 border border-emerald-200 rounded-xl focus:ring-4 focus:ring-emerald-100 focus:border-emerald-400 transition-base outline-none"
                     placeholder="กรอกรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)"
                 />
                 {errors.newPassword && (
                     <p
-                        className="mt-1 text-sm text-red-500 font-medium"
+                        id="newPassword-error"
+                        className="mt-1 break-words text-sm font-medium text-red-600"
                         role="alert"
                     >
                         {errors.newPassword.message}
@@ -73,13 +79,16 @@ export function PasswordFields({ register, errors }: PasswordFieldsProps) {
                     {...register("confirmPassword")}
                     type="password"
                     id="confirmPassword"
+                    aria-invalid={!!errors.confirmPassword}
+                    aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
                     autoComplete="new-password"
                     className="w-full px-4 py-3 border border-emerald-200 rounded-xl focus:ring-4 focus:ring-emerald-100 focus:border-emerald-400 transition-base outline-none"
                     placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
                 />
                 {errors.confirmPassword && (
                     <p
-                        className="mt-1 text-sm text-red-500 font-medium"
+                        id="confirmPassword-error"
+                        className="mt-1 break-words text-sm font-medium text-red-600"
                         role="alert"
                     >
                         {errors.confirmPassword.message}

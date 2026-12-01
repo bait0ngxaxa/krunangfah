@@ -42,10 +42,10 @@ export default async function SettingsPage() {
     const sessions = sessionResult.data;
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 py-12">
+        <div className="min-h-screen bg-slate-50 px-4 py-6 sm:py-12">
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
-                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-6 mb-8">
+                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 mb-6 p-4 sm:mb-8 sm:p-6">
                     <h1 className="text-2xl font-bold text-gray-900">
                         ตั้งค่าบัญชี
                     </h1>
@@ -57,7 +57,7 @@ export default async function SettingsPage() {
                 {teacher && (
                     <section
                         id="teacher-general-information"
-                        className="mb-8 rounded-2xl border-2 border-gray-100 bg-white p-6 shadow-sm sm:p-8"
+                        className="mb-6 rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-8"
                     >
                         <div className="mb-6 flex items-start gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--brand-primary)] bg-white text-[var(--brand-primary)]">
@@ -79,7 +79,7 @@ export default async function SettingsPage() {
                 {school && (
                     <section
                         id="school-information"
-                        className="mb-8 rounded-2xl border-2 border-gray-100 bg-white p-6 shadow-sm sm:p-8"
+                        className="mb-6 rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-8"
                     >
                         <div className="mb-6 flex items-start gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--brand-primary)] bg-white text-[var(--brand-primary)]">
@@ -99,7 +99,7 @@ export default async function SettingsPage() {
                 )}
 
                 {/* Password Change */}
-                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-8">
+                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-4 sm:p-8">
                     <div className="flex items-center gap-2 mb-6">
                         <Lock className="w-5 h-5 text-gray-700" />
                         <h2 className="text-lg font-semibold text-gray-900">
@@ -109,7 +109,7 @@ export default async function SettingsPage() {
                     <SecuritySettingsForm />
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-8 mt-8">
+                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-4 mt-6 sm:mt-8 sm:p-8">
                     <div className="flex items-center gap-2 mb-6">
                         <ShieldCheck className="w-5 h-5 text-gray-700" />
                         <h2 className="text-lg font-semibold text-gray-900">

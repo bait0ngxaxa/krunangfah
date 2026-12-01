@@ -34,8 +34,20 @@ export function SessionManagementPanel({
     const [sessions, setSessions] = useState(initialSessions);
     const [isPending, startTransition] = useTransition();
 
-    function refreshSessions(): void {
+    function runSessionAction(action: () => Promise<void>): void {
+        if (isPending) return;
+
         startTransition(async () => {
+            try {
+                await action();
+            } catch {
+                toast.error("ไม่สามารถอัปเดตข้อมูล session ได้ กรุณาลองใหม่อีกครั้ง");
+            }
+        });
+    }
+
+    function refreshSessions(): void {
+        runSessionAction(async () => {
             const result = await listMySessions();
             if (result.status === "transient_error") {
                 toast.error(
@@ -55,7 +67,7 @@ export function SessionManagementPanel({
     }
 
     function revokeSession(sessionId: string): void {
-        startTransition(async () => {
+        runSessionAction(async () => {
             const result = await revokeSessionById(sessionId);
             if (!result.success) {
                 toast.error(result.message);
@@ -67,7 +79,7 @@ export function SessionManagementPanel({
     }
 
     function revokeOthers(): void {
-        startTransition(async () => {
+        runSessionAction(async () => {
             const result = await revokeOtherSessions();
             if (!result.success) {
                 toast.error(result.message);
@@ -92,14 +104,14 @@ export function SessionManagementPanel({
                         ตรวจสอบและออกจากระบบอุปกรณ์ที่ไม่ได้ใช้งาน
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="grid gap-2 sm:flex">
                     <button
                         type="button"
                         onClick={refreshSessions}
                         disabled={isPending}
                         className={buttonVariants({
                             variant: "secondary",
-                            className: "px-4 py-2 text-sm",
+                            className: "px-4 py-2 text-sm max-sm:min-h-11",
                         })}
                     >
                         รีเฟรช
@@ -110,7 +122,7 @@ export function SessionManagementPanel({
                         disabled={isPending || otherSessionCount === 0}
                         className={buttonVariants({
                             variant: "danger",
-                            className: "px-4 py-2 text-sm",
+                            className: "px-4 py-2 text-sm max-sm:min-h-11",
                         })}
                     >
                         ออกจากระบบอุปกรณ์อื่น
@@ -118,7 +130,13 @@ export function SessionManagementPanel({
                 </div>
             </div>
 
-            <div className="divide-y divide-gray-100 rounded-xl border border-gray-100">
+            {isPending && (
+                <p role="status" className="text-sm text-gray-600">
+                    กำลังอัปเดตข้อมูล session…
+                </p>
+            )}
+
+            <div aria-busy={isPending} className="divide-y divide-gray-100 rounded-xl border border-gray-100">
                 {sessions.map((session) => {
                     const DeviceIcon = getDeviceIcon(session.userAgentLabel);
                     return (
@@ -126,18 +144,18 @@ export function SessionManagementPanel({
                             key={session.id}
                             className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
                         >
-                            <div className="flex gap-3">
-                                <div className="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                                    <DeviceIcon className="h-5 w-5" />
+                            <div className="flex min-w-0 gap-3">
+                                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                    <DeviceIcon className="h-5 w-5" aria-hidden="true" />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <p className="font-semibold text-gray-900">
+                                        <p className="min-w-0 break-words font-semibold text-gray-900">
                                             {session.userAgentLabel}
                                         </p>
                                         {session.isCurrent && (
                                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                                                <ShieldCheck className="h-3 w-3" />
+                                                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                                                 เครื่องนี้
                                             </span>
                                         )}
@@ -146,7 +164,7 @@ export function SessionManagementPanel({
                                         ใช้งานล่าสุด{" "}
                                         {formatDate(session.lastActivityAt)}
                                     </p>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="break-words text-xs text-gray-500">
                                         หมดอายุ {formatDate(session.expiresAt)}
                                         {session.lastIpPrefix
                                             ? ` · ${session.lastIpPrefix.includes("/") ? "เครือข่าย" : "IP"} ${session.lastIpPrefix}`
@@ -160,9 +178,9 @@ export function SessionManagementPanel({
                                     type="button"
                                     onClick={() => revokeSession(session.id)}
                                     disabled={isPending}
-                                    className="inline-flex items-center justify-center gap-2 rounded-full border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-red-200 max-sm:min-h-11 px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    <XCircle className="h-4 w-4" />
+                                    <XCircle className="h-4 w-4" aria-hidden="true" />
                                     ออกจากระบบ
                                 </button>
                             )}
