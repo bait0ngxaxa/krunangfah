@@ -63,7 +63,7 @@ function row(studentId: string, options: RowOptions = {}): ParsedStudent {
 }
 
 function nationalId(offset: number): string {
-    return `G${String(NATIONAL_ID_BASE + offset).padStart(13, "0").slice(-13)}`;
+    return `G${String(NATIONAL_ID_BASE + offset).padStart(12, "0").slice(-12)}`;
 }
 
 describe("Integration: import master-data guard", () => {

@@ -22,7 +22,7 @@ import {
     getCurrentAcademicYearId,
     type StudentStatusState,
 } from "@/lib/actions/student/student-class-count";
-import { maskNationalId } from "@/lib/utils/national-id";
+import { maskNationalId, redactNationalIds } from "@/lib/utils/national-id";
 
 export interface Actor {
     id: string;
@@ -191,7 +191,7 @@ async function applySystemStudentUpdate(
         targetType: "student",
         targetId: student.id,
         targetLabel: `${student.firstName} ${student.lastName}`,
-        reason: input.reason,
+        reason: redactNationalIds(input.reason),
         actor,
         changes,
     });

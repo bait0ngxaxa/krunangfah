@@ -133,7 +133,7 @@ export function StudentPreviewTable({
                                 </th>
                                 {canViewNationalId && (
                                     <th className="px-4 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">
-                                        เลขบัตรประชาชน
+                                        เลขประจำตัวประชาชน / G-Code
                                     </th>
                                 )}
                                 <th className="px-4 py-4 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">

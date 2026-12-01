@@ -1,7 +1,9 @@
 "use server";
 
+import { unstable_rethrow } from "next/navigation";
 import { requireAdmin, requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/database/prisma";
+import { logError } from "@/lib/utils/logging";
 import {
     getSystemAdminValidationMessage,
     systemCareRecordDeleteSchema,
@@ -114,21 +116,16 @@ export async function updateSystemAdminStudent(
         }
 
         const session = await requireAdmin();
-        return updateSystemStudent(parsed.data, {
+        return await updateSystemStudent(parsed.data, {
             id: session.user.id,
             email: session.user.email,
             name: session.user.name,
             role: session.user.role,
         });
     } catch (error) {
-        return handleActionError({
-            context: "updateSystemAdminStudent error:",
-            error,
-            fallback: {
-                success: false,
-                message: "เกิดข้อผิดพลาดในการแก้ไขนักเรียน",
-            },
-        });
+        unstable_rethrow(error);
+        logError("updateSystemAdminStudent error:", { name: error instanceof Error ? error.name : typeof error });
+        return { success: false, message: "เกิดข้อผิดพลาดในการแก้ไขนักเรียน" };
     }
 }
 

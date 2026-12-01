@@ -391,7 +391,7 @@ describe("Integration: E2E Smoke (Auth + Import + Role Scope)", () => {
     it("rejects malformed q9 input before creating a student or PHQ result", async () => {
         mockSession(USERS.schoolAdmin);
         const studentCode = `E2E-INVALID-PHQ-${Date.now()}`;
-        const nationalId = `G${String(Date.now()).padStart(13, "0").slice(-13)}`;
+        const nationalId = `G${String(Date.now()).padStart(12, "0").slice(-12)}`;
         const malformedRow = {
             studentId: studentCode,
             nationalId,

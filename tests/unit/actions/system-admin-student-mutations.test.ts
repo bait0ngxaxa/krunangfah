@@ -349,11 +349,14 @@ describe("updateSystemStudent", () => {
 
     it("stores only masked national IDs in the audit change", async () => {
         const result = await updateSystemStudent(
-            createInput({ nationalId: "G1234567890123" }),
+            createInput({ nationalId: "G123456789012", reason: "ตรวจสอบ g123-4567-89012 และ G12345678901 แล้ว" }),
             actor,
         );
 
         expect(result.success).toBe(true);
+        expect(eventMocks.createSystemAdminEditEvent).toHaveBeenCalledWith(expect.objectContaining({
+            reason: "ตรวจสอบ G********9012 และ [เลขประจำตัว] แล้ว",
+        }));
         const changes = eventMocks.createSystemAdminEditEvent.mock.calls[0][0]
             .changes as Array<{
             field: string;
@@ -364,12 +367,13 @@ describe("updateSystemStudent", () => {
             field: "nationalId",
             label: "เลขบัตรประชาชน",
             before: "*********0123",
-            after: "G*********0123",
+            after: "G********9012",
         });
         expect(JSON.stringify(changes)).not.toContain("1234567890123");
     });
 
     it("preserves the identifier when a system edit omits the field", async () => {
+        prismaMocks.studentFindUnique.mockResolvedValue(createStudentRow({ nationalId: "G123456789012" }));
         const input = createInput({ firstName: "สมหญิง" });
         Reflect.deleteProperty(input, "nationalId");
 

@@ -158,7 +158,7 @@ describe("importStudents identity reconciliation", () => {
             .mockResolvedValueOnce([numericOwner]);
 
         const result = await importStudents(
-            [{ ...importedRow, nationalId: "G1234567890123" }],
+            [{ ...importedRow, nationalId: "G123456789012" }],
             "ay-input",
             1,
         );
@@ -179,6 +179,16 @@ describe("importStudents identity reconciliation", () => {
         const result = await importStudents([importedRow], "ay-input", 1);
 
         expectIdentityConflict(result);
+    });
+
+    it("treats similar current G-Codes as an exact identity conflict", async () => {
+        mocks.studentFindMany
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([{ ...existingStudent, nationalId: "G123456789013" }]);
+        const result = await importStudents([{ ...importedRow, nationalId: "G123456789012" }], "ay-input", 1);
+
+        expectIdentityConflict(result);
+        expect(JSON.stringify(result)).not.toContain("G123456789012");
     });
 
     it("updates names and class when both identifiers match the same student", async () => {
@@ -217,7 +227,7 @@ describe("importStudents identity reconciliation", () => {
     it("normalizes lowercase g before identity reconciliation and persistence", async () => {
         const matchingStudent = {
             ...existingStudent,
-            nationalId: "G1234567890123",
+            nationalId: "G123456789012",
         };
         mocks.studentFindMany
             .mockResolvedValueOnce([])
@@ -225,23 +235,23 @@ describe("importStudents identity reconciliation", () => {
         mocks.studentCreateMany.mockResolvedValueOnce([matchingStudent]);
 
         const result = await importStudents(
-            [{ ...importedRow, nationalId: "g1234567890123" }],
+            [{ ...importedRow, nationalId: "g123456789012" }],
             "ay-input",
             1,
         );
 
         expect(result).toMatchObject({ success: true, imported: 1 });
         expect(mocks.studentCreateMany).toHaveBeenCalledWith({
-            data: [expect.objectContaining({ nationalId: "G1234567890123" })],
+            data: [expect.objectContaining({ nationalId: "G123456789012" })],
             select: { id: true, studentId: true },
         });
     });
 
-    it("allows the same 13-digit base with and without G for different student IDs", async () => {
+    it("accepts a G-Code and a conventional identifier for different students", async () => {
         const secondRow = {
             ...importedRow,
             studentId: "2002",
-            nationalId: "G1234567890123",
+            nationalId: "G123456789012",
         };
         const createdStudents = [
             { ...existingStudent, id: "student-db-1", nationalId: importedRow.nationalId },
@@ -273,7 +283,7 @@ describe("importStudents identity reconciliation", () => {
         expect(mocks.studentCreateMany.mock.calls[0][0].data).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({ nationalId: "1234567890123" }),
-                expect.objectContaining({ nationalId: "G1234567890123" }),
+                expect.objectContaining({ nationalId: "G123456789012" }),
             ]),
         );
     });
@@ -282,11 +292,11 @@ describe("importStudents identity reconciliation", () => {
         const duplicateRow = {
             ...importedRow,
             studentId: "2002",
-            nationalId: "G1234567890123",
+            nationalId: "G123456789012",
         };
         const result = await importStudents(
             [
-                { ...importedRow, nationalId: "g1234567890123" },
+                { ...importedRow, nationalId: "g123456789012" },
                 duplicateRow,
             ],
             "ay-input",
@@ -303,7 +313,7 @@ describe("importStudents identity reconciliation", () => {
         expect(mocks.studentCreateMany).not.toHaveBeenCalled();
     });
 
-    it.each(["A1234567890123", " - "])("rejects malformed nonblank IDs at the server action boundary", async (nationalId) => {
+    it.each(["A1234567890123", " - ", "G1234567890123", "G12", "G12345678901"])("rejects malformed nonblank IDs without exposing the identifier field", async (nationalId) => {
         const result = await importStudents(
             [{ ...importedRow, nationalId }],
             "ay-input",
@@ -311,6 +321,7 @@ describe("importStudents identity reconciliation", () => {
         );
 
         expect(result).toMatchObject({ success: false, status: "error" });
+        expect(JSON.stringify(result)).not.toContain(nationalId);
         expect(mocks.requireAuth).toHaveBeenCalledOnce();
         expect(mocks.transaction).not.toHaveBeenCalled();
     });

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ParsedStudent } from "@/lib/utils/excel-parser";
+import { NATIONAL_ID_ERROR_MESSAGE } from "@/lib/utils/national-id";
 import { prisma } from "@/lib/database/prisma";
 import {
     createMockUsers,
@@ -40,7 +41,8 @@ const { requireAuth } = await import("@/lib/auth/session");
 const { getStudentIdentifierForEdit, importStudents, updateStudentIdentifier, updateStudentProfile } =
     await import("@/lib/actions/student/mutations");
 const { getStudentDetail, searchStudents } = await import("@/lib/actions/student/main");
-const { getSystemAdminStudentIdentifier, searchSystemAdminEntities } = await import("@/lib/actions/system-admin.actions");
+const { getSystemAdminStudentIdentifier, searchSystemAdminEntities, updateSystemAdminStudent } =
+    await import("@/lib/actions/system-admin.actions");
 
 describe("Integration: concurrent student imports", () => {
     let schoolId = "";
@@ -109,6 +111,7 @@ describe("Integration: concurrent student imports", () => {
         const schoolIds = [schoolId, otherSchoolId].filter(Boolean);
         const schoolScope = { schoolId: { in: schoolIds } };
         await prisma.studentIdentifierAuditEvent.deleteMany({ where: schoolScope });
+        await prisma.systemAdminEvent.deleteMany({ where: { actorUserId: USERS_A.systemAdmin.id } });
         await prisma.student.deleteMany({ where: schoolScope });
         await prisma.schoolClass.deleteMany({ where: schoolScope });
         await cleanupAll();
@@ -404,7 +407,7 @@ describe("Integration: concurrent student imports", () => {
         signIn(USERS_A.schoolAdmin);
         const rows = Array.from({ length: 12 }, (_, index) => createImportRow({
             studentId: `MIXED-${index}-${suffix}`,
-            nationalId: index === 10 ? createNationalId(20).slice(1)
+            nationalId: index === 10 ? `0${createNationalId(20).slice(1)}`
                 : index === 11 ? createNationalId(21).toLowerCase()
                 : null,
         }));
@@ -510,6 +513,13 @@ describe("Integration: concurrent student imports", () => {
         expect(enriched.counselingSessions).toEqual([counseling]);
         expect(enriched.homeVisits).toEqual([visit]);
         expect(enriched.referralHistory).toEqual([referral]);
+        const attachment = await prisma.worksheetUpload.create({ data: {
+            activityProgressId: enriched.activityProgress[0].id,
+            fileName: "identifier-correction.png",
+            fileUrl: `/api/uploads/worksheets/identifier-correction-${suffix}.png`,
+            fileType: "image/png", fileSize: 100, uploadedById: counselor.id,
+        } });
+        const studentCount = await prisma.student.count({ where: { schoolId } });
 
         const { studentId, firstName, lastName, gender, age } = row;
         const profile = { studentId, firstName, lastName, gender, age, class: row.class, status: "ACTIVE" };
@@ -529,7 +539,7 @@ describe("Integration: concurrent student imports", () => {
 
         const snapshot = await getStudentIdentifierForEdit(original.id);
         if (!snapshot.success) throw new Error("School admin could not read masked identifier");
-        expect(snapshot.masked).toBe(`G*********${nationalId.slice(-4)}`);
+        expect(snapshot.masked).toBe(`G********${nationalId.slice(-4)}`);
         const change = { expectedUpdatedAt: snapshot.updatedAt, reason: "CORRECTION" };
         const clear = { ...change, nationalId: null, reason: "VERIFIED_REMOVAL" };
 
@@ -558,16 +568,86 @@ describe("Integration: concurrent student imports", () => {
         expect(cleared.masked).toBeNull();
         await expect(updateStudentIdentifier(original.id, { ...change, nationalId, expectedUpdatedAt: cleared.updatedAt }, context))
             .resolves.toMatchObject({ success: true });
-        await expect(prisma.student.findUniqueOrThrow({ where: { id: original.id } }))
-            .resolves.toMatchObject({ nationalId });
+        await expect(prisma.student.count({ where: { schoolId } })).resolves.toBe(studentCount);
+        await expect(prisma.student.findUniqueOrThrow({
+            where: { id: original.id },
+            include: {
+                phqResults: { orderBy: { assessmentRound: "asc" } },
+                activityProgress: { orderBy: { activityNumber: "asc" } },
+                counselingSessions: true, homeVisits: true, referralHistory: true,
+            },
+        })).resolves.toEqual({ ...enriched, age: 14, updatedAt: expect.any(Date) });
+        await expect(prisma.worksheetUpload.findUniqueOrThrow({ where: { id: attachment.id } })).resolves.toEqual(attachment);
+        await expect(prisma.studentIdentifierAuditEvent.count({ where: { studentId: original.id } })).resolves.toBe(2);
 
         signIn(USERS_A.systemAdmin);
-        const systemSearch = await searchSystemAdminEntities({ query: studentId, entityType: "student" });
+        const systemSearch = await searchSystemAdminEntities({ query: nationalId.toLowerCase(), entityType: "student" });
         expect(systemSearch).toMatchObject({ status: "success", data: {
             students: [expect.objectContaining({ nationalIdMasked: snapshot.masked })],
         } });
         expect(JSON.stringify(systemSearch)).not.toContain(nationalId);
         await expect(getSystemAdminStudentIdentifier(original.id)).resolves.toMatchObject({ status: "success", data: { nationalId } });
+    });
+
+    it("rejects a legacy import and matches the same student's subsequently verified G+12 identifier", async () => {
+        signIn(USERS_A.schoolAdmin);
+        const row = createImportRow({ studentId: `GCODE-LEGACY-${suffix}`, nationalId: null });
+        const current = createNationalId(26);
+        const legacy = `${current}9`;
+        await expect(importStudents([{ ...row, nationalId: legacy }], firstAcademicYearId, 1))
+            .resolves.toMatchObject({ success: false, errors: [expect.stringContaining(NATIONAL_ID_ERROR_MESSAGE)] });
+        await expect(prisma.student.count({ where: { studentId: row.studentId, schoolId } })).resolves.toBe(0);
+        await expect(importStudents([row], firstAcademicYearId, 1)).resolves.toMatchObject({ createdStudents: 1 });
+        const student = await prisma.student.findUniqueOrThrow({
+            where: { studentId_schoolId: { studentId: row.studentId, schoolId } },
+            include: { phqResults: true },
+        });
+        const rejected = await importStudents([{ ...row, nationalId: legacy }], firstAcademicYearId, 2);
+        expect(rejected).toMatchObject({ success: false, errors: [expect.stringContaining(NATIONAL_ID_ERROR_MESSAGE)] });
+        expect(JSON.stringify(rejected)).not.toContain(legacy);
+        await expect(prisma.student.findUniqueOrThrow({ where: { id: student.id }, include: { phqResults: true } }))
+            .resolves.toEqual(student);
+
+        await expect(updateStudentIdentifier(student.id, {
+            nationalId: current, expectedUpdatedAt: student.updatedAt.toISOString(), reason: "ISSUED",
+        }, { activePhqResultId: student.phqResults[0].id })).resolves.toMatchObject({ success: true });
+        const importRow = { ...row, nationalId: current.toLowerCase() };
+        await expect(importStudents([importRow], firstAcademicYearId, 2))
+            .resolves.toMatchObject({ success: true, createdStudents: 0, phqCreated: 1 });
+        await expect(prisma.student.findUniqueOrThrow({
+            where: { id: student.id }, include: { _count: { select: { phqResults: true } } },
+        })).resolves.toMatchObject({ nationalId: current, _count: { phqResults: 2 } });
+    });
+
+    it("preserves current identifiers on omitted System Admin edits and audits a verified replacement", async () => {
+        const student = await createTestStudent(schoolId, { studentId: `GCODE-ADMIN-${suffix}`, class: "ม.1/1" });
+        const current = createNationalId(27);
+        const legacy = `${current}9`;
+        const original = "0900000010027";
+        const stored = await prisma.student.update({ where: { id: student.id }, data: { nationalId: original } });
+        const input = {
+            id: stored.id, expectedUpdatedAt: stored.updatedAt.toISOString(), studentId: stored.studentId,
+            firstName: stored.firstName, lastName: stored.lastName, class: stored.class,
+            age: 15, status: stored.status, reason: "ตรวจสอบทะเบียนแล้ว",
+        };
+        signIn(USERS_A.schoolAdmin);
+        await expect(updateSystemAdminStudent(input)).resolves.toMatchObject({ success: false });
+
+        signIn(USERS_A.systemAdmin);
+        await expect(updateSystemAdminStudent({ ...input, nationalId: legacy }))
+            .resolves.toMatchObject({ success: false, message: NATIONAL_ID_ERROR_MESSAGE });
+        await expect(updateSystemAdminStudent(input)).resolves.toMatchObject({ success: true });
+        const profileEdit = await prisma.student.findUniqueOrThrow({ where: { id: stored.id } });
+        expect(profileEdit).toMatchObject({ id: stored.id, nationalId: original, age: 15, schoolId });
+        await expect(updateSystemAdminStudent({ ...input, nationalId: current })).resolves.toMatchObject({ success: false });
+        const corrected = await updateSystemAdminStudent({
+            ...input, nationalId: current.toLowerCase(), expectedUpdatedAt: profileEdit.updatedAt.toISOString(),
+        });
+        expect(corrected).toMatchObject({ success: true, updated: { id: stored.id } });
+        const events = await prisma.systemAdminEvent.findMany({ where: { targetId: stored.id } });
+        expect(events).toHaveLength(2);
+        expect(events).toContainEqual(expect.objectContaining({ changes: [expect.objectContaining({ field: "nationalId" })] }));
+        expect(JSON.stringify(events)).not.toContain(current);
     });
 
     it("keeps codes school-scoped and enforces both classroom boundaries", async () => {
@@ -782,7 +862,7 @@ function createImportRow(input: {
 
 function createNationalId(offset: number): string {
     const numeric = String(NATIONAL_ID_BASE + offset)
-        .padStart(13, "0")
-        .slice(-13);
+        .padStart(12, "0")
+        .slice(-12);
     return `G${numeric}`;
 }

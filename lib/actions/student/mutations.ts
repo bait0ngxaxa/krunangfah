@@ -1553,10 +1553,6 @@ type StudentIdentifierResult =
     | { success: true; masked: string | null; updatedAt: string }
     | { success: false; message: string };
 
-function maskStoredStudentIdentifier(nationalId: string | null): string | null {
-    return nationalId === null || isValidNationalId(nationalId) ? maskNationalId(nationalId) : "[ปิดบัง]";
-}
-
 export async function getStudentIdentifierForEdit(studentId: string): Promise<StudentIdentifierResult> {
     try {
         const { user } = await requireAuth();
@@ -1574,7 +1570,7 @@ export async function getStudentIdentifierForEdit(studentId: string): Promise<St
 
         return {
             success: true,
-            masked: maskStoredStudentIdentifier(identifier.nationalId),
+            masked: maskNationalId(identifier.nationalId),
             updatedAt: identifier.updatedAt.toISOString(),
         };
     } catch {
@@ -1631,7 +1627,7 @@ export async function updateStudentIdentifier(
                     actorUserId: user.id,
                     actorRole: user.role,
                     action: nationalId === null ? "CLEARED" : current.nationalId === null ? "ADDED" : "REPLACED",
-                    previousMasked: maskStoredStudentIdentifier(current.nationalId),
+                    previousMasked: maskNationalId(current.nationalId),
                     newMasked: maskNationalId(nationalId),
                     reason,
                 },

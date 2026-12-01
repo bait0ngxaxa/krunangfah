@@ -87,8 +87,8 @@ describe("planImportStudentUpdates", () => {
     });
 
     it("still fills a missing national ID for an older context", () => {
-        const plan = planImportStudentUpdates(stored, { ...olderRow, nationalId: "G0000000000001" }, true);
-        expect(plan).toEqual({ updates: { nationalId: "G0000000000001" }, masterDataPreserved: true });
+        const plan = planImportStudentUpdates(stored, { ...olderRow, nationalId: "G000000000001" }, true);
+        expect(plan).toEqual({ updates: { nationalId: "G000000000001" }, masterDataPreserved: true });
     });
 
     it("does not report preservation when nothing would have changed", () => {
@@ -107,8 +107,8 @@ describe("planImportStudentUpdates", () => {
     });
 
     it("never replaces an existing national ID", () => {
-        const withId = { ...stored, nationalId: "G0000000000009" };
-        const plan = planImportStudentUpdates(withId, { ...olderRow, nationalId: "G0000000000001" }, false);
+        const withId = { ...stored, nationalId: "G000000000009" };
+        const plan = planImportStudentUpdates(withId, { ...olderRow, nationalId: "G000000000001" }, false);
         expect(plan.updates).not.toHaveProperty("nationalId");
     });
 });
