@@ -12,7 +12,7 @@ export function SchoolInfoStep({
     onSubmit,
 }: SchoolInfoStepProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-8">
             <div className="relative z-10 mb-6 flex items-start gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--brand-primary)] bg-white shadow-md">
                     <Building2 className="h-5 w-5 text-[var(--brand-primary)] stroke-[2.5]" />

@@ -24,6 +24,7 @@ export function SchoolSetupWizard({
         schoolInfo,
         serverError,
         isSubmitting,
+        isProgressPending,
         register,
         errors,
         goToStep,
@@ -45,7 +46,7 @@ export function SchoolSetupWizard({
             {serverError && step !== 0 && (
                 <p
                     role="alert"
-                    className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600"
+                    className="mb-4 break-words rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600"
                 >
                     {serverError}
                 </p>
@@ -63,6 +64,7 @@ export function SchoolSetupWizard({
 
             {step === 1 && (
                 <ClassStep
+                    isProgressPending={isProgressPending}
                     classes={classes}
                     currentAcademicYear={currentAcademicYear}
                     onUpdate={setClasses}
@@ -72,6 +74,7 @@ export function SchoolSetupWizard({
 
             {step === 2 && (
                 <RosterStep
+                    isProgressPending={isProgressPending}
                     roster={roster}
                     classes={classes}
                     onUpdate={setRoster}
@@ -82,6 +85,7 @@ export function SchoolSetupWizard({
 
             {step === 3 && (
                 <SummaryStep
+                    isProgressPending={isProgressPending}
                     schoolName={schoolInfo?.name ?? ""}
                     province={schoolInfo?.province}
                     classes={classes}

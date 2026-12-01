@@ -59,7 +59,7 @@ export default async function TeacherProfilePage() {
                 />
 
                 <div className="max-w-2xl mx-auto">
-                    <div className="bg-white py-8 px-6 sm:px-8 rounded-3xl border-2 border-gray-100 shadow-sm relative overflow-hidden">
+                    <div className="rounded-3xl border-2 border-gray-100 bg-white px-4 py-6 shadow-sm sm:p-8">
                         <TeacherProfileForm />
                     </div>
                 </div>
