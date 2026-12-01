@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactElement } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactElement } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { searchSystemAdminEntities } from "@/lib/actions/system-admin.actions";
 import type {
     SystemEntityResult,
-    SystemSearchResult,
 } from "@/lib/actions/system-admin/types";
-import type { QueryResult } from "@/lib/actions/query-result";
 import { Button } from "@/components/ui/Button";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { SystemDetailPanel } from "./SystemDetailPanel";
@@ -27,38 +25,51 @@ export function SystemOperationsCenter(): ReactElement {
     const searchParams = useSearchParams();
     const initialQuery = searchParams.get("q") ?? "";
     const initialEntityType = getEntityFilter(searchParams.get("entityType"));
-    const [previousSearch, setPreviousSearch] = useState({ query: initialQuery, entityType: initialEntityType });
+    const [scope, setScope] = useState({ pathname, query: initialQuery, entityType: initialEntityType });
     const [query, setQuery] = useState(initialQuery);
     const [entityType, setEntityType] =
         useState<SystemEntityFilter>(initialEntityType);
     const [results, setResults] = useState(EMPTY_SYSTEM_RESULTS);
-    const [selected, setSelected] = useState<SystemEntityResult | null>(null);
+    const [selection, setSelection] = useState<{ generation: number; entity: SystemEntityResult } | null>(null);
     const [hasSearched, setHasSearched] = useState(false);
     const [searchError, setSearchError] = useState<{
-        requestId: string;
+        requestId?: string;
         message?: string;
     } | null>(null);
     const [isPending, startTransition] = useTransition();
     const resultsSection = useRef<HTMLElement>(null);
     const detailSection = useRef<HTMLDivElement>(null);
+    const committedScope = useRef<typeof scope | null>(null);
+    const latestRequest = useRef(0);
+    const selectionGeneration = useRef(0);
+    const selected = selection?.entity ?? null;
     const flatResults = useMemo(() => flattenSystemResults(results), [results]);
 
-    if (previousSearch.query !== initialQuery || previousSearch.entityType !== initialEntityType) {
-        setPreviousSearch({ query: initialQuery, entityType: initialEntityType });
+    if (scope.pathname !== pathname || scope.query !== initialQuery || scope.entityType !== initialEntityType) {
+        setScope({ pathname, query: initialQuery, entityType: initialEntityType });
         setQuery(initialQuery);
         setEntityType(initialEntityType);
-        setSelected(null);
+        setSelection(null);
         setResults(EMPTY_SYSTEM_RESULTS);
         setHasSearched(false);
         setSearchError(null);
     }
 
+    useLayoutEffect(() => {
+        committedScope.current = scope;
+        return () => {
+            committedScope.current = null;
+            latestRequest.current++;
+        };
+    }, [scope]);
+
     const isCurrentSearch = useCallback((): boolean => {
+        if (committedScope.current !== scope) return false;
         const url = new URL(window.location.href);
         return url.pathname === pathname &&
             (url.searchParams.get("q") ?? "") === initialQuery &&
             getEntityFilter(url.searchParams.get("entityType")) === initialEntityType;
-    }, [initialEntityType, initialQuery, pathname]);
+    }, [initialEntityType, initialQuery, pathname, scope]);
 
     const replaceSearchParams = useCallback(
         (nextQuery: string, nextEntityType: SystemEntityFilter) => {
@@ -79,30 +90,20 @@ export function SystemOperationsCenter(): ReactElement {
         [pathname, router, searchParams],
     );
 
-    const searchWithState = useCallback(
-        (
-            nextQuery: string,
-            nextEntityType: SystemEntityFilter,
-        ): Promise<QueryResult<SystemSearchResult>> => {
-            const trimmedQuery = nextQuery.trim();
-            if (trimmedQuery.length < 2) {
-                return Promise.resolve({
-                    status: "empty",
-                    data: EMPTY_SYSTEM_RESULTS,
-                });
-            }
-            return searchSystemAdminEntities({
-                query: trimmedQuery,
-                entityType: nextEntityType,
-            });
-        },
-        [],
-    );
-
-    const loadCommittedResults = useCallback(async (isCurrent: () => boolean): Promise<void> => {
-        const result = await searchWithState(initialQuery, initialEntityType);
-        if (!isCurrent() || !isCurrentSearch()) return;
-        setSelected(null);
+    const loadCommittedResults = useCallback(async (): Promise<void> => {
+        if (!isCurrentSearch() || initialQuery.trim().length < 2) return;
+        const request = ++latestRequest.current;
+        const stillCurrent = (): boolean => request === latestRequest.current && isCurrentSearch();
+        const result = await searchSystemAdminEntities({
+            query: initialQuery.trim(),
+            entityType: initialEntityType,
+        }).catch(() => null);
+        if (!stillCurrent()) return;
+        if (!result) {
+            setSearchError({});
+            setHasSearched(true);
+            return;
+        }
         if (result.status === "transient_error") {
             setSearchError({ requestId: result.requestId, message: result.message });
             setHasSearched(true);
@@ -111,13 +112,20 @@ export function SystemOperationsCenter(): ReactElement {
         setSearchError(null);
         if (result.status === "forbidden" || result.status === "not_found") {
             setResults(EMPTY_SYSTEM_RESULTS);
+            setSelection(null);
             setHasSearched(false);
             toast.error(result.message ?? "ไม่มีสิทธิ์ค้นหาข้อมูลระบบ");
             return;
         }
         setResults(result.data);
+        const entities = flattenSystemResults(result.data);
+        setSelection((current) => {
+            if (!current) return null;
+            const entity = entities.find((item) => sameEntity(item, current.entity));
+            return entity ? { ...current, entity } : null;
+        });
         setHasSearched(true);
-    }, [initialEntityType, initialQuery, isCurrentSearch, searchWithState]);
+    }, [initialEntityType, initialQuery, isCurrentSearch]);
 
     const runSearch = (): void => {
         const trimmedQuery = query.trim();
@@ -131,35 +139,15 @@ export function SystemOperationsCenter(): ReactElement {
                 replaceSearchParams(trimmedQuery, entityType);
                 return;
             }
-            return loadCommittedResults(() => true);
+            return loadCommittedResults();
         });
     };
 
-    const refreshSearch = useCallback(async () => {
-        const result = await searchWithState(initialQuery, initialEntityType);
-        if (!isCurrentSearch()) return EMPTY_SYSTEM_RESULTS;
-        if (result.status === "transient_error") {
-            setSearchError({
-                requestId: result.requestId,
-                message: result.message,
-            });
-            return results;
-        }
-        if (
-            result.status === "forbidden" ||
-            result.status === "not_found"
-        ) {
-            toast.error(result.message ?? "ไม่มีสิทธิ์ค้นหาข้อมูลระบบ");
-            return results;
-        }
-        setSearchError(null);
-        setResults(result.data);
-        setHasSearched(initialQuery.trim().length >= 2);
-        return result.data;
-    }, [initialEntityType, initialQuery, isCurrentSearch, results, searchWithState]);
-
     const selectResult = (entity: SystemEntityResult): void => {
-        setSelected(entity);
+        if (!isCurrentSearch()) return;
+        if (!selected || !sameEntity(selected, entity)) {
+            setSelection({ entity, generation: ++selectionGeneration.current });
+        }
         if (window.matchMedia("(width < 80rem)").matches) {
             window.requestAnimationFrame(() => detailSection.current?.focus());
         }
@@ -171,41 +159,30 @@ export function SystemOperationsCenter(): ReactElement {
         (section.querySelector<HTMLButtonElement>('button[aria-pressed="true"]') ?? section).focus();
     };
 
-    const handleEntityUpdated = (entity: SystemEntityResult) => {
-        setSelected(entity);
-        setResults((current) => ({
-            schools: entity.type === "school"
-                ? current.schools.map((item) =>
-                      item.id === entity.id ? entity : item,
-                  )
-                : current.schools,
-            staffs: entity.type === "staff"
-                ? current.staffs.map((item) =>
-                      item.id === entity.id ? entity : item,
-                  )
-                : current.staffs,
-            students: entity.type === "student"
-                ? current.students.map((item) =>
-                      item.id === entity.id ? entity : item,
-                  )
-                : current.students,
-        }));
+    const handleEntityUpdated = (entity: SystemEntityResult): void => {
+        if (!isCurrentSearch() || !selection || !sameEntity(selection.entity, entity)) return;
+        // Only the initiating selection can take the mutation payload directly.
+        // Search membership is always decided by the server query.
+        setSelection((current) => current?.generation === selection.generation
+            ? { ...current, entity }
+            : current);
+        void loadCommittedResults();
     };
 
-    const handleEntityRemoved = (entity: SystemEntityResult) => {
-        setSelected(null);
+    const handleEntityRemoved = (entity: SystemEntityResult): void => {
+        if (!isCurrentSearch() || !selection || !sameEntity(selection.entity, entity)) return;
+        setSelection((current) => current?.generation === selection.generation ? null : current);
         setResults((current) => ({
-            schools: current.schools.filter((item) => item.id !== entity.id),
-            staffs: current.staffs.filter((item) => item.id !== entity.id),
-            students: current.students.filter((item) => item.id !== entity.id),
+            schools: current.schools.filter((item) => !sameEntity(item, entity)),
+            staffs: current.staffs.filter((item) => !sameEntity(item, entity)),
+            students: current.students.filter((item) => !sameEntity(item, entity)),
         }));
+        void loadCommittedResults();
     };
 
     useEffect(() => {
         if (initialQuery.trim().length < 2) return;
-        let current = true;
-        startTransition(() => loadCommittedResults(() => current));
-        return () => { current = false; };
+        startTransition(loadCommittedResults);
     }, [initialQuery, loadCommittedResults]);
 
     return (
@@ -249,7 +226,7 @@ export function SystemOperationsCenter(): ReactElement {
                             <QueryErrorState
                                 requestId={searchError.requestId}
                                 message={searchError.message}
-                                onRetry={runSearch}
+                                onRetry={() => startTransition(loadCommittedResults)}
                             />
                         ) : (
                             <SystemResultList
@@ -270,15 +247,20 @@ export function SystemOperationsCenter(): ReactElement {
                         </Button>
                     )}
                     <SystemDetailPanel
+                        key={selection?.generation}
                         entity={selected}
                         onEntityUpdated={handleEntityUpdated}
                         onEntityRemoved={handleEntityRemoved}
-                        onRefreshSearch={refreshSearch}
+                        onRefreshSearch={loadCommittedResults}
                     />
                 </div>
             </div>
         </div>
     );
+}
+
+function sameEntity(left: SystemEntityResult, right: SystemEntityResult): boolean {
+    return left.type === right.type && left.id === right.id;
 }
 
 function getEntityFilter(value: string | null): SystemEntityFilter {

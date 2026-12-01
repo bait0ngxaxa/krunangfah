@@ -33,20 +33,16 @@ import { STALE_PREVIEW_CODE } from "@/lib/actions/data-management/types";
 import type {
     SchoolEntityResult,
     StudentEntityResult,
-    SystemEntityResult,
-    SystemSearchResult,
 } from "@/lib/actions/system-admin/types";
 
 interface SystemDataManagementSectionProps {
     entity: SchoolEntityResult | StudentEntityResult;
-    onEntityUpdated: (entity: SystemEntityResult) => void;
     onEntityRemoved: () => void;
-    onRefreshSearch: () => Promise<SystemSearchResult>;
+    onRefreshSearch: () => Promise<void>;
 }
 
 export function SystemDataManagementSection({
     entity,
-    onEntityUpdated,
     onEntityRemoved,
     onRefreshSearch,
 }: SystemDataManagementSectionProps) {
@@ -147,10 +143,8 @@ export function SystemDataManagementSection({
                 return;
             }
 
-            const nextResults = await onRefreshSearch();
+            await onRefreshSearch();
             if (activeEntityKey.current !== entityKey) return;
-            const refreshed = findEntity(nextResults, entity);
-            if (refreshed) onEntityUpdated(refreshed);
             const nextPreview = await getDataManagementPreview(
                 action.targetType,
                 action.targetId,
@@ -286,7 +280,6 @@ export function DataActionButtons({
         </div>
     );
 }
-
 function RecentEvents({ preview }: { preview: ManagedPreview }) {
     return (
         <div>
@@ -304,12 +297,4 @@ function RecentEvents({ preview }: { preview: ManagedPreview }) {
             </div>
         </div>
     );
-}
-
-function findEntity(
-    results: SystemSearchResult,
-    entity: SchoolEntityResult | StudentEntityResult,
-): SystemEntityResult | null {
-    const collection = entity.type === "school" ? results.schools : results.students;
-    return collection.find((item) => item.id === entity.id) ?? null;
 }

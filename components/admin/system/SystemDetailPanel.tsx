@@ -8,10 +8,7 @@ import {
     ShieldCheck,
     UserRound,
 } from "lucide-react";
-import type {
-    SystemEntityResult,
-    SystemSearchResult,
-} from "@/lib/actions/system-admin/types";
+import type { SystemEntityResult } from "@/lib/actions/system-admin/types";
 import { Button } from "@/components/ui/Button";
 import {
     getGenderLabel,
@@ -40,7 +37,7 @@ interface SystemDetailPanelProps {
     entity: SystemEntityResult | null;
     onEntityUpdated: (entity: SystemEntityResult) => void;
     onEntityRemoved: (entity: SystemEntityResult) => void;
-    onRefreshSearch: () => Promise<SystemSearchResult>;
+    onRefreshSearch: () => Promise<void>;
 }
 
 export function SystemDetailPanel({
@@ -157,7 +154,6 @@ export function SystemDetailPanel({
             {entity.type === "staff" ? (
                 <SystemStaffActions
                     entity={entity}
-                    onEntityUpdated={onEntityUpdated}
                     onEntityRemoved={() => onEntityRemoved(entity)}
                     onRefreshSearch={onRefreshSearch}
                 />
@@ -166,7 +162,6 @@ export function SystemDetailPanel({
                 <SystemDataManagementSection
                     entity={entity}
                     onEntityRemoved={() => onEntityRemoved(entity)}
-                    onEntityUpdated={onEntityUpdated}
                     onRefreshSearch={onRefreshSearch}
                 />
             ) : null}

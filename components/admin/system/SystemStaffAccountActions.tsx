@@ -9,11 +9,7 @@ import {
     permanentlyDeleteSystemAdminStaffAccount,
     restoreSystemAdminStaffAccount,
 } from "@/lib/actions/system-admin-staff-account.actions";
-import type {
-    StaffEntityResult,
-    SystemEntityResult,
-    SystemSearchResult,
-} from "@/lib/actions/system-admin/types";
+import type { StaffEntityResult } from "@/lib/actions/system-admin/types";
 import {
     StaffAccountActionDialog,
     type StaffAccountDialogAction,
@@ -21,9 +17,8 @@ import {
 
 interface SystemStaffAccountActionsProps {
     entity: StaffEntityResult;
-    onEntityUpdated: (entity: SystemEntityResult) => void;
     onEntityRemoved: () => void;
-    onRefreshSearch: () => Promise<SystemSearchResult>;
+    onRefreshSearch: () => Promise<void>;
 }
 interface DialogState {
     action: StaffAccountDialogAction | null;
@@ -59,7 +54,6 @@ export function SystemStaffAccountActions(
 function useStaffAccountLifecycle(props: SystemStaffAccountActionsProps) {
     const [dialog, setDialog] = useState<DialogState>(EMPTY_DIALOG);
     const [isPending, startTransition] = useTransition();
-    const refreshEntity = () => refreshStaffEntity(props);
     const openActionDialog = (action: StaffAccountDialogAction) =>
         setDialog({ ...EMPTY_DIALOG, action });
     const closeActionDialog = () => setDialog(EMPTY_DIALOG);
@@ -69,7 +63,6 @@ function useStaffAccountLifecycle(props: SystemStaffAccountActionsProps) {
             props,
             dialog,
             closeActionDialog,
-            refreshEntity,
         ));
     };
     return {
@@ -86,7 +79,6 @@ async function runLifecycleAction(
     props: SystemStaffAccountActionsProps,
     dialog: DialogState,
     closeDialog: () => void,
-    refreshEntity: () => Promise<void>,
 ): Promise<void> {
     const result = dialog.action === "disable"
         ? await closeSystemAdminStaffAccount({
@@ -116,17 +108,7 @@ async function runLifecycleAction(
         props.onEntityRemoved();
         return;
     }
-    await refreshEntity();
-}
-
-async function refreshStaffEntity(
-    props: SystemStaffAccountActionsProps,
-): Promise<void> {
-    const nextResults = await props.onRefreshSearch();
-    const refreshed = nextResults.staffs.find(
-        (item) => item.id === props.entity.id,
-    );
-    if (refreshed) props.onEntityUpdated(refreshed);
+    await props.onRefreshSearch();
 }
 
 function AccountStatus({ entity }: { entity: StaffEntityResult }) {

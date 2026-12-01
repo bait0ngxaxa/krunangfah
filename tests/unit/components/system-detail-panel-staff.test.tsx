@@ -26,7 +26,6 @@ vi.mock("@/components/admin/system/SystemTeacherProfileForm", () => ({
 import { SystemDetailPanel } from "@/components/admin/system/SystemDetailPanel";
 import type {
     StaffEntityResult,
-    SystemSearchResult,
 } from "@/lib/actions/system-admin/types";
 
 const staff: StaffEntityResult = {
@@ -52,11 +51,6 @@ const staff: StaffEntityResult = {
     projectRole: "care",
 };
 
-const emptyResults: SystemSearchResult = {
-    schools: [],
-    staffs: [],
-    students: [],
-};
 
 describe("SystemDetailPanel staff profile controls", () => {
     it("shows the teacher profile edit toggle in the detail area", () => {
@@ -65,7 +59,7 @@ describe("SystemDetailPanel staff profile controls", () => {
                 entity={staff}
                 onEntityUpdated={() => undefined}
                 onEntityRemoved={() => undefined}
-                onRefreshSearch={async () => emptyResults}
+                onRefreshSearch={async () => undefined}
             />,
         );
 
