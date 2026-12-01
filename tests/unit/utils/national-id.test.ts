@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
     isValidNationalId,
     maskNationalId,
+    NATIONAL_ID_MAX_LENGTH,
+    normalizeImportNationalId,
     normalizeNationalId,
     normalizeNationalIdInput,
     normalizeOptionalNationalId,
@@ -11,16 +13,16 @@ import {
 describe("national ID utility", () => {
     it.each([
         ["1234567890123", "1234567890123"],
-        ["G1234567890123", "G1234567890123"],
-        ["g1234567890123", "G1234567890123"],
-        ["G123-4567-89012-3", "G1234567890123"],
+        ["G123456789012", "G123456789012"],
+        ["g012345678901", "G012345678901"],
+        ["G123-4567-89012", "G123456789012"],
         ["123-4567-89012-3", "1234567890123"],
-        [" G123 4567 89012 3 ", "G1234567890123"],
+        [" G123\u00a04567\n89012 ", "G123456789012"],
     ])("normalizes %s", (input, expected) => {
         expect(normalizeNationalId(input)).toBe(expected);
     });
 
-    it.each(["1234567890123", "G1234567890123"])(
+    it.each(["1234567890123", "0123456789012", "G123456789012"])(
         "accepts %s",
         (nationalId) => {
             expect(isValidNationalId(nationalId)).toBe(true);
@@ -29,9 +31,12 @@ describe("national ID utility", () => {
 
     it.each([
         "A1234567890123",
-        "G123456789012",
+        "G12345678901",
+        "G1234567890123",
+        "G12345678901234",
         "123G4567890123",
-        "GG1234567890123",
+        "GG123456789012",
+        "๑๒๓๔๕๖๗๘๙๐๑๒๓",
     ])("rejects %s", (nationalId) => {
         expect(isValidNationalId(nationalId)).toBe(false);
     });
@@ -39,7 +44,11 @@ describe("national ID utility", () => {
     it("normalizes optional blank values to null", () => {
         expect(normalizeOptionalNationalId(null)).toBeNull();
         expect(normalizeOptionalNationalId(undefined)).toBeNull();
-        expect(normalizeOptionalNationalId(" - ")).toBeNull();
+        for (const normalize of [normalizeOptionalNationalId, normalizeImportNationalId]) {
+            expect(normalize(" \t")).toBeNull();
+            expect(normalize(" - ")).toBe("");
+            expect(normalize("bad")).toBe("bad");
+        }
     });
 
     it("accepts only valid partial UI input", () => {
@@ -47,16 +56,32 @@ describe("national ID utility", () => {
         expect(normalizeNationalIdInput("A123")).toBeNull();
         expect(normalizeNationalIdInput("123G4")).toBeNull();
         expect(normalizeNationalIdInput("GG123")).toBeNull();
+        expect(normalizeNationalIdInput("")).toBe("");
+        expect(normalizeNationalIdInput("-")).toBeNull();
+        expect(normalizeNationalIdInput("0".repeat(NATIONAL_ID_MAX_LENGTH))).toHaveLength(13);
+        expect(normalizeNationalIdInput("0".repeat(NATIONAL_ID_MAX_LENGTH + 1))).toBeNull();
+        expect(normalizeNationalIdInput("G" + "0".repeat(NATIONAL_ID_MAX_LENGTH - 1))).toHaveLength(13);
+        expect(normalizeNationalIdInput("G" + "0".repeat(NATIONAL_ID_MAX_LENGTH))).toBeNull();
     });
 
     it("masks both supported forms without removing the prefix", () => {
         expect(maskNationalId("1234567890123")).toBe("*********0123");
+        expect(maskNationalId("G123456789012")).toBe("G********9012");
         expect(maskNationalId("G1234567890123")).toBe("G*********0123");
         expect(maskNationalId(null)).toBeNull();
+    });
+
+    it.each(["", "123", "G12", "G12345678901234", "abc123"])("fully hides malformed values (%j)", (value) => {
+        expect(maskNationalId(value)).toBe("[เลขประจำตัว]");
     });
 
     it("masks identifier-shaped text in import diagnostics", () => {
         expect(redactNationalIds("แถว 2: พบ g123-4567 89012-3 หรือ 1103700000011, รหัส 00123"))
             .toBe("แถว 2: พบ G*********0123 หรือ *********0011, รหัส 00123");
+    });
+
+    it("redacts current, legacy and overlength candidates without removing surrounding text", () => {
+        expect(redactNationalIds("แถว 2: (g\u00a0123-4567\n89012), xG1234567890123Y; 0123456789012; G12345678901234 / 12345678901234; ST001"))
+            .toBe("แถว 2: (G********9012), xG*********0123Y; *********9012; [เลขประจำตัว] / [เลขประจำตัว]; ST001");
     });
 });
