@@ -37,7 +37,11 @@ export function SystemOperationsCenter(): ReactElement {
         message?: string;
     } | null>(null);
     const [isPending, startTransition] = useTransition();
-    const [searchRequested, setSearchRequested] = useState(false);
+    const [searchingScope, setSearchingScope] = useState<typeof scope | null>(null);
+    const [retryingScope, setRetryingScope] = useState<typeof scope | null>(null);
+    const retryInFlight = useRef<typeof scope | null>(null);
+    const isRetrying = retryingScope === scope;
+    const searchUnavailable = isPending || isRetrying;
     const resultsSection = useRef<HTMLElement>(null);
     const detailSection = useRef<HTMLDivElement>(null);
     const committedScope = useRef<typeof scope | null>(null);
@@ -54,12 +58,15 @@ export function SystemOperationsCenter(): ReactElement {
         setResults(EMPTY_SYSTEM_RESULTS);
         setHasSearched(false);
         setSearchError(null);
+        setSearchingScope(null);
+        setRetryingScope(null);
     }
 
     useLayoutEffect(() => {
         committedScope.current = scope;
         return () => {
             committedScope.current = null;
+            if (retryInFlight.current === scope) retryInFlight.current = null;
         };
     }, [scope]);
 
@@ -128,13 +135,14 @@ export function SystemOperationsCenter(): ReactElement {
     }, [initialEntityType, initialQuery, isCurrentSearch]);
 
     const runSearch = (): void => {
+        if (isPending || retryInFlight.current === scope || !isCurrentSearch()) return;
         const trimmedQuery = query.trim();
         if (trimmedQuery.length < 2) {
             toast.info("พิมพ์คำค้นอย่างน้อย 2 ตัวอักษร");
             return;
         }
 
-        setSearchRequested(true);
+        setSearchingScope(scope);
         startTransition(() => {
             if (trimmedQuery !== initialQuery || entityType !== initialEntityType) {
                 replaceSearchParams(trimmedQuery, entityType);
@@ -142,6 +150,20 @@ export function SystemOperationsCenter(): ReactElement {
             }
             return loadCommittedResults();
         });
+    };
+
+    const retrySearch = async (): Promise<void> => {
+        if (isPending || retryInFlight.current === scope || !isCurrentSearch()) return;
+        retryInFlight.current = scope;
+        setRetryingScope(scope);
+        try {
+            await loadCommittedResults();
+        } finally {
+            if (retryInFlight.current === scope) {
+                retryInFlight.current = null;
+                setRetryingScope(null);
+            }
+        }
     };
 
     const selectResult = (entity: SystemEntityResult): void => {
@@ -191,8 +213,8 @@ export function SystemOperationsCenter(): ReactElement {
             <SystemSearchControls
                 query={query}
                 entityType={entityType}
-                isPending={isPending}
-                busy={isPending && searchRequested}
+                isPending={searchUnavailable}
+                busy={isPending && searchingScope === scope && !isRetrying}
                 onQueryChange={setQuery}
                 onEntityTypeChange={setEntityType}
                 onSearch={runSearch}
@@ -228,10 +250,9 @@ export function SystemOperationsCenter(): ReactElement {
                             <QueryErrorState
                                 requestId={searchError.requestId}
                                 message={searchError.message}
-                                onRetry={() => {
-                                    setSearchRequested(false);
-                                    startTransition(loadCommittedResults);
-                                }}
+                                onRetry={retrySearch}
+                                isRetrying={isRetrying}
+                                disabled={searchUnavailable}
                             />
                         ) : (
                             <SystemResultList

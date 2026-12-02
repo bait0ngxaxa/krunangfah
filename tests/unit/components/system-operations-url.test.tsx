@@ -2,11 +2,12 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { SystemOperationsCenter } from "@/components/admin/system/SystemOperationsCenter";
 import type { SystemEntityResult, SystemSearchResult } from "@/lib/actions/system-admin/types";
 import type { QueryResult } from "@/lib/actions/query-result";
 
-const { search } = vi.hoisted(() => ({ search: vi.fn() }));
+const { search, refresh } = vi.hoisted(() => ({ search: vi.fn(), refresh: vi.fn() }));
 vi.mock("@/lib/actions/system-admin.actions", () => ({ searchSystemAdminEntities: search }));
 vi.mock("@/components/admin/system/SystemDetailPanel", () => ({
     SystemDetailPanel: ({
@@ -27,7 +28,7 @@ vi.mock("@/components/admin/system/SystemDetailPanel", () => ({
 }));
 vi.mock("@/components/admin/system/SystemEventPanel", () => ({ SystemEventPanel: () => null }));
 vi.mock("next/navigation", () => ({
-    useRouter: () => ({}),
+    useRouter: () => ({ refresh }),
     usePathname: () => window.location.pathname,
     useSearchParams: () => new URLSearchParams(window.location.search),
 }));
@@ -166,17 +167,74 @@ describe("System Operations search URL", () => {
     });
 
     it("retries the committed search after a current failure even with an edited draft", async () => {
+        const retry = Promise.withResolvers<QueryResult<SystemSearchResult>>();
         search.mockResolvedValueOnce({ status: "transient_error", requestId: "current-error" })
-            .mockResolvedValueOnce(match);
+            .mockReturnValueOnce(retry.promise);
         window.history.replaceState(null, "", firstUrl);
         render(<SystemOperationsCenter />);
         expect((await screen.findByRole("alert")).textContent).toContain("current-error");
         fireEvent.change(screen.getByRole("searchbox"), { target: { value: "draft" } });
-        fireEvent.click(screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        const retryButton = screen.getByRole<HTMLButtonElement>("button", { name: "โหลดข้อมูลอีกครั้ง" });
+        expect(retryButton.disabled).toBe(false);
+        act(() => {
+            retryButton.click();
+            retryButton.click();
+        });
+        expect(search).toHaveBeenCalledTimes(2);
+        expect(screen.getByRole("button", { name: "กำลังโหลดข้อมูล…", busy: true })).toBe(retryButton);
+        expect(retryButton.disabled).toBe(true);
+        expect(screen.getByRole("button", { name: "ค้นหา", busy: false })).toHaveProperty("disabled", true);
+        await act(async () => retry.resolve(match));
         expect(await screen.findByRole("button", { name: /โรงเรียนตัวอย่าง/ })).toBeDefined();
+        expect(screen.getByRole("button", { name: "ค้นหา", busy: false })).toHaveProperty("disabled", false);
         expect(screen.getByRole("searchbox")).toHaveProperty("value", "draft");
         expect(search).toHaveBeenLastCalledWith({ query: "ตัวอย่าง", entityType: "school" });
         expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("restores retry after rejection and shows the latest application error", async () => {
+        const retry = Promise.withResolvers<QueryResult<SystemSearchResult>>();
+        search.mockResolvedValueOnce({ status: "transient_error", requestId: "initial" })
+            .mockReturnValueOnce(retry.promise)
+            .mockResolvedValueOnce({ status: "transient_error", requestId: "new-error" });
+        window.history.replaceState(null, "", firstUrl);
+        render(<SystemOperationsCenter />);
+        fireEvent.click(await screen.findByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        await act(async () => retry.reject(new Error("fixture network failure")));
+        const retryButton = screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง", busy: false });
+        expect(retryButton).toHaveProperty("disabled", false);
+        fireEvent.click(retryButton);
+        expect(await screen.findByText(/new-error/)).toBeDefined();
+        expect(retryButton).toHaveProperty("disabled", false);
+        expect(search).toHaveBeenCalledTimes(3);
+    });
+
+    it("retries a new URL scope while an obsolete retry is unresolved", async () => {
+        const obsolete = Promise.withResolvers<QueryResult<SystemSearchResult>>();
+        const nextLoad = Promise.withResolvers<QueryResult<SystemSearchResult>>();
+        const current = Promise.withResolvers<QueryResult<SystemSearchResult>>();
+        search.mockResolvedValueOnce({ status: "transient_error", requestId: "first" })
+            .mockReturnValueOnce(obsolete.promise)
+            .mockReturnValueOnce(nextLoad.promise)
+            .mockReturnValueOnce(current.promise);
+        window.history.replaceState(null, "", firstUrl);
+        const view = render(<SystemOperationsCenter />);
+        fireEvent.click(await screen.findByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+
+        window.history.replaceState(null, "", nextUrl);
+        view.rerender(<SystemOperationsCenter />);
+        expect(screen.queryByRole("button", { name: "กำลังโหลดข้อมูล…" })).toBeNull();
+        expect(screen.getByRole("button", { name: "ค้นหา", busy: false })).toHaveProperty("disabled", true);
+        await act(async () => nextLoad.resolve({ status: "transient_error", requestId: "second" }));
+        fireEvent.click(await screen.findByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        expect(search).toHaveBeenLastCalledWith({ query: "แห่งที่สอง", entityType: "school" });
+
+        await act(async () => obsolete.resolve(match));
+        expect(screen.getByRole("button", { name: "กำลังโหลดข้อมูล…", busy: true })).toBeDefined();
+        expect(screen.queryByRole("button", { name: /โรงเรียนตัวอย่าง/ })).toBeNull();
+        await act(async () => current.resolve(schools(otherSchool)));
+        expect(screen.getByRole("button", { name: /โรงเรียนแห่งที่สอง/ })).toBeDefined();
+        expect(screen.getByRole("button", { name: "ค้นหา", busy: false })).toHaveProperty("disabled", false);
     });
 
     it("drops an edited entity that no longer matches the authoritative search", async () => {
@@ -194,5 +252,23 @@ describe("System Operations search URL", () => {
         await act(async () => { update.resolve(renamedSchool); });
         expect(screen.getByRole("heading", { name: renamedSchool.name })).toBeDefined();
         expect(screen.getByRole("button", { name: /โรงเรียนเปลี่ยนชื่อ/, pressed: true })).toBeDefined();
+    });
+});
+
+describe("QueryErrorState", () => {
+    it("refreshes the route when used without retry props", () => {
+        refresh.mockClear();
+        render(<QueryErrorState />);
+        fireEvent.click(screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        expect(refresh).toHaveBeenCalledOnce();
+    });
+
+    it("disables retry without marking it busy when another operation blocks it", () => {
+        const onRetry = vi.fn();
+        render(<QueryErrorState disabled onRetry={onRetry} />);
+        const button = screen.getByRole<HTMLButtonElement>("button", { name: "โหลดข้อมูลอีกครั้ง", busy: false });
+        expect(button.disabled).toBe(true);
+        button.click();
+        expect(onRetry).not.toHaveBeenCalled();
     });
 });
