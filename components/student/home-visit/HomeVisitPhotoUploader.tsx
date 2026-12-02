@@ -258,14 +258,14 @@ export function HomeVisitPhotoUploader({
                         aria-busy={isNewUploadPending}
                         variant="secondary"
                         size="md"
-                        className="aspect-square h-auto min-w-0 border-2 border-dashed px-1 flex flex-col gap-1"
+                        className="aspect-square h-auto min-w-0 border-2 border-dashed flex flex-col gap-1 max-sm:px-1 max-sm:py-1"
                     >
                         {isNewUploadPending ? (
                             <ButtonSpinner className="size-6" />
                         ) : (
                             <Camera className="size-6 shrink-0" aria-hidden="true" />
                         )}
-                        <span className="min-w-0 text-center text-xs font-medium wrap-anywhere">
+                        <span className="min-w-0 text-center text-xs leading-tight font-medium wrap-anywhere">
                             {isNewUploadPending ? "กำลังอัปโหลด…" : "เพิ่มรูป"}
                         </span>
                     </Button>

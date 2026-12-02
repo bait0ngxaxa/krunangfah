@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Clock3, History } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { searchSystemAuditTimeline } from "@/lib/actions/system-admin.actions";
 import type { SystemAuditTimelineCursor } from "@/lib/actions/system-admin/types";
@@ -38,9 +38,11 @@ export function SystemEventPanel() {
     const [isPending, startTransition] = useTransition();
     const [operation, setOperation] = useState<"replace" | "append" | "retry" | null>(null);
     const requestIdRef = useRef(0);
+    const retryRequest = useRef<number | null>(null);
 
     const loadEvents = useCallback(
         (mode: "replace" | "append" | "retry") => {
+            if (mode === "retry" && retryRequest.current === requestIdRef.current) return;
             const dateError = getDateRangeError(dateFrom, dateTo);
             if (dateError) {
                 setErrorMessage(dateError);
@@ -48,7 +50,8 @@ export function SystemEventPanel() {
             }
             const requestId = requestIdRef.current + 1;
             requestIdRef.current = requestId;
-            setErrorMessage(null);
+            if (mode === "retry") retryRequest.current = requestId;
+            else setErrorMessage(null);
             setOperation(mode);
             startTransition(async () => {
                 try {
@@ -66,6 +69,7 @@ export function SystemEventPanel() {
                         setHasLoaded(true);
                         return;
                     }
+                    if (mode === "retry") setErrorMessage(null);
                     setTimeline((current) =>
                         mode === "append"
                             ? [...current, ...response.events]
@@ -77,6 +81,9 @@ export function SystemEventPanel() {
                     if (requestId !== requestIdRef.current) return;
                     setErrorMessage("โหลดประวัติไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
                     setHasLoaded(true);
+                } finally {
+                    if (retryRequest.current === requestId) retryRequest.current = null;
+                    if (requestId === requestIdRef.current) setOperation(null);
                 }
             });
         },
@@ -192,7 +199,7 @@ function AuditResultList({
                 {errorMessage ? (
                     <AuditErrorState message={errorMessage} onRetry={onRetry} disabled={isPending} retrying={retrying} />
                 ) : null}
-                {isPending && timeline.length === 0 ? <AuditLoadingState /> : null}
+                {isPending && !retrying && timeline.length === 0 ? <AuditLoadingState /> : null}
                 {!isPending && !errorMessage && timeline.length === 0 ? (
                     <AuditEmptyState />
                 ) : null}
@@ -251,7 +258,8 @@ function AuditErrorState({
                 disabled={disabled}
                 aria-busy={retrying}
             >
-                โหลดประวัติอีกครั้ง
+                {retrying && <ButtonSpinner />}
+                {retrying ? "กำลังโหลดประวัติ…" : "โหลดประวัติอีกครั้ง"}
             </Button>
         </div>
     );

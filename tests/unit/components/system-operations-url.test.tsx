@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { SystemOperationsCenter } from "@/components/admin/system/SystemOperationsCenter";
@@ -50,6 +50,14 @@ const firstUrl = "/admin/system?q=ตัวอย่าง&entityType=school";
 const nextUrl = "/admin/system?q=แห่งที่สอง&entityType=school";
 let update: ReturnType<typeof Promise.withResolvers<SystemEntityResult>>;
 let removal: ReturnType<typeof Promise.withResolvers<void>>;
+
+function findActionableRetry(): Promise<HTMLButtonElement> {
+    return waitFor(() => {
+        const button = screen.getByRole<HTMLButtonElement>("button", { name: "โหลดข้อมูลอีกครั้ง" });
+        expect(button.disabled).toBe(false);
+        return button;
+    });
+}
 
 function schools(...items: typeof school[]): QueryResult<SystemSearchResult> {
     return { status: "success", data: { schools: items, staffs: [], students: [] } };
@@ -174,8 +182,7 @@ describe("System Operations search URL", () => {
         render(<SystemOperationsCenter />);
         expect((await screen.findByRole("alert")).textContent).toContain("current-error");
         fireEvent.change(screen.getByRole("searchbox"), { target: { value: "draft" } });
-        const retryButton = screen.getByRole<HTMLButtonElement>("button", { name: "โหลดข้อมูลอีกครั้ง" });
-        expect(retryButton.disabled).toBe(false);
+        const retryButton = await findActionableRetry();
         act(() => {
             retryButton.click();
             retryButton.click();
@@ -199,7 +206,8 @@ describe("System Operations search URL", () => {
             .mockResolvedValueOnce({ status: "transient_error", requestId: "new-error" });
         window.history.replaceState(null, "", firstUrl);
         render(<SystemOperationsCenter />);
-        fireEvent.click(await screen.findByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        fireEvent.click(await findActionableRetry());
+        expect(screen.getByRole("button", { name: "กำลังโหลดข้อมูล…", busy: true })).toBeDefined();
         await act(async () => retry.reject(new Error("fixture network failure")));
         const retryButton = screen.getByRole("button", { name: "โหลดข้อมูลอีกครั้ง", busy: false });
         expect(retryButton).toHaveProperty("disabled", false);
@@ -219,14 +227,14 @@ describe("System Operations search URL", () => {
             .mockReturnValueOnce(current.promise);
         window.history.replaceState(null, "", firstUrl);
         const view = render(<SystemOperationsCenter />);
-        fireEvent.click(await screen.findByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        fireEvent.click(await findActionableRetry());
 
         window.history.replaceState(null, "", nextUrl);
         view.rerender(<SystemOperationsCenter />);
         expect(screen.queryByRole("button", { name: "กำลังโหลดข้อมูล…" })).toBeNull();
         expect(screen.getByRole("button", { name: "ค้นหา", busy: false })).toHaveProperty("disabled", true);
         await act(async () => nextLoad.resolve({ status: "transient_error", requestId: "second" }));
-        fireEvent.click(await screen.findByRole("button", { name: "โหลดข้อมูลอีกครั้ง" }));
+        fireEvent.click(await findActionableRetry());
         expect(search).toHaveBeenLastCalledWith({ query: "แห่งที่สอง", entityType: "school" });
 
         await act(async () => obsolete.resolve(match));

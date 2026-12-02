@@ -1,0 +1,540 @@
+{
+  "browser": "Chrome/158.0.8127.89",
+  "scenarios": [
+    {
+      "case": "photo-idle-390",
+      "viewport": [
+        390,
+        844
+      ],
+      "overflow": 0,
+      "buttons": {
+        "tile": {
+          "name": "เพิ่มรูป",
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "width": 100.65625,
+          "height": 100.65625,
+          "textWidth": 32.546875,
+          "textHeight": 15,
+          "fits": true,
+          "nativeDisabled": false,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        }
+      }
+    },
+    {
+      "case": "photo-uploading-390",
+      "viewport": [
+        390,
+        844
+      ],
+      "overflow": 0,
+      "file": "photo-uploading-390.webp",
+      "buttons": {
+        "tile": {
+          "name": "กำลังอัปโหลด…",
+          "background": "rgb(231, 246, 243)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 100.65625,
+          "height": 100.65625,
+          "textWidth": 75.15625,
+          "textHeight": 15,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        }
+      }
+    },
+    {
+      "case": "photo-failure-390",
+      "viewport": [
+        390,
+        844
+      ],
+      "overflow": 0,
+      "file": "photo-failure-390.webp",
+      "buttons": {
+        "tile": {
+          "name": "เพิ่มรูป",
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "width": 100.65625,
+          "height": 100.65625,
+          "textWidth": 32.546875,
+          "textHeight": 15,
+          "fits": true,
+          "nativeDisabled": false,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        },
+        "retry": {
+          "name": "ลองอัปโหลดรูปเดิมอีกครั้ง",
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "width": 173.671875,
+          "height": 38,
+          "textWidth": 147.671875,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": false,
+          "busy": "false",
+          "icon": null
+        }
+      }
+    },
+    {
+      "case": "photo-retrying-390",
+      "viewport": [
+        390,
+        844
+      ],
+      "overflow": 0,
+      "file": "photo-retrying-390.webp",
+      "buttons": {
+        "tile": {
+          "name": "เพิ่มรูป",
+          "background": "rgb(229, 236, 235)",
+          "foreground": "rgb(82, 100, 106)",
+          "border": "rgb(207, 218, 215)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "width": 100.65625,
+          "height": 100.65625,
+          "textWidth": 32.546875,
+          "textHeight": 15,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(82, 100, 106)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        },
+        "retry": {
+          "name": "กำลังอัปโหลดรูปภาพ…",
+          "background": "rgb(231, 246, 243)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 177.59375,
+          "height": 38,
+          "textWidth": 151.59375,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        }
+      },
+      "recoveredAfterRejection": true
+    },
+    {
+      "case": "photo-idle-320",
+      "viewport": [
+        320,
+        568
+      ],
+      "overflow": 0,
+      "file": "photo-idle-320.webp",
+      "buttons": {
+        "tile": {
+          "name": "เพิ่มรูป",
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "width": 77.328125,
+          "height": 77.328125,
+          "textWidth": 32.546875,
+          "textHeight": 15,
+          "fits": true,
+          "nativeDisabled": false,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        }
+      }
+    },
+    {
+      "case": "photo-uploading-320",
+      "viewport": [
+        320,
+        568
+      ],
+      "overflow": 0,
+      "file": "photo-uploading-320.webp",
+      "buttons": {
+        "tile": {
+          "name": "กำลังอัปโหลด…",
+          "background": "rgb(231, 246, 243)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 77.328125,
+          "height": 77.328125,
+          "textWidth": 39.625,
+          "textHeight": 30,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        }
+      },
+      "interactions": {
+        "forcedHoverAndActiveStable": true,
+        "duplicateNativeClickBlocked": true,
+        "spinnerAnimatesWithoutReducedMotion": true
+      }
+    },
+    {
+      "case": "photo-retrying-320",
+      "viewport": [
+        320,
+        568
+      ],
+      "overflow": 0,
+      "buttons": {
+        "tile": {
+          "name": "เพิ่มรูป",
+          "background": "rgb(229, 236, 235)",
+          "foreground": "rgb(82, 100, 106)",
+          "border": "rgb(207, 218, 215)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "width": 77.328125,
+          "height": 77.328125,
+          "textWidth": 32.546875,
+          "textHeight": 15,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(82, 100, 106)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        },
+        "retry": {
+          "name": "กำลังอัปโหลดรูปภาพ…",
+          "background": "rgb(231, 246, 243)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 177.59375,
+          "height": 38,
+          "textWidth": 151.59375,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        }
+      },
+      "recoveredAfterRejection": true
+    },
+    {
+      "case": "search-failed",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": 0,
+      "file": "search-failed.webp",
+      "buttons": {
+        "retry": {
+          "name": "โหลดข้อมูลอีกครั้ง",
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "width": 152.390625,
+          "height": 38,
+          "textWidth": 126.390625,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": false,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        }
+      }
+    },
+    {
+      "case": "search-retrying",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": 0,
+      "file": "search-retrying.webp",
+      "buttons": {
+        "retry": {
+          "name": "กำลังโหลดข้อมูล…",
+          "background": "rgb(231, 246, 243)",
+          "foreground": "rgb(8, 109, 112)",
+          "border": "rgb(69, 138, 132)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 153.703125,
+          "height": 38,
+          "textWidth": 127.703125,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(8, 109, 112)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        },
+        "other": {
+          "name": "ค้นหา",
+          "background": "rgb(229, 236, 235)",
+          "foreground": "rgb(82, 100, 106)",
+          "border": "rgb(207, 218, 215)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "width": 90.078125,
+          "height": 44,
+          "textWidth": 56.078125,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(82, 100, 106)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        }
+      },
+      "interactions": {
+        "forcedHoverAndActiveStable": true,
+        "duplicateNativeClickBlocked": true,
+        "spinnerAnimatesWithoutReducedMotion": true
+      }
+    },
+    {
+      "case": "search-completed",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": 0,
+      "file": "search-completed.webp",
+      "buttons": {
+        "search": {
+          "name": "ค้นหา",
+          "background": "rgb(8, 123, 128)",
+          "foreground": "rgb(255, 255, 255)",
+          "border": "rgba(0, 0, 0, 0)",
+          "opacity": "1",
+          "cursor": "pointer",
+          "width": 90.078125,
+          "height": 44,
+          "textWidth": 56.078125,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": false,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(255, 255, 255)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        }
+      }
+    },
+    {
+      "case": "audit-empty-retrying",
+      "viewport": [
+        390,
+        844
+      ],
+      "overflow": 0,
+      "file": "audit-empty-retrying.webp",
+      "buttons": {
+        "retry": {
+          "name": "กำลังโหลดประวัติ…",
+          "background": "rgb(253, 236, 239)",
+          "foreground": "rgb(180, 35, 53)",
+          "border": "rgb(180, 35, 53)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 158.40625,
+          "height": 38,
+          "textWidth": 132.40625,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(180, 35, 53)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        },
+        "search": {
+          "name": "ค้นหาประวัติ",
+          "background": "rgb(229, 236, 235)",
+          "foreground": "rgb(82, 100, 106)",
+          "border": "rgb(207, 218, 215)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "width": 324,
+          "height": 38,
+          "textWidth": 93.3125,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(82, 100, 106)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        }
+      },
+      "timelinePreserved": false,
+      "interactions": {
+        "forcedHoverAndActiveStable": true,
+        "duplicateNativeClickBlocked": true,
+        "spinnerAnimatesWithoutReducedMotion": true
+      },
+      "errorClearedOnSuccess": true
+    },
+    {
+      "case": "audit-populated-retrying",
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": 0,
+      "file": "audit-populated-retrying.webp",
+      "buttons": {
+        "retry": {
+          "name": "กำลังโหลดประวัติ…",
+          "background": "rgb(253, 236, 239)",
+          "foreground": "rgb(180, 35, 53)",
+          "border": "rgb(180, 35, 53)",
+          "opacity": "1",
+          "cursor": "wait",
+          "width": 158.40625,
+          "height": 38,
+          "textWidth": 132.40625,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "true",
+          "icon": {
+            "stroke": "rgb(180, 35, 53)",
+            "animation": "none",
+            "ariaHidden": "true"
+          },
+          "ariaBusy": 1
+        },
+        "search": {
+          "name": "ค้นหาประวัติ",
+          "background": "rgb(229, 236, 235)",
+          "foreground": "rgb(82, 100, 106)",
+          "border": "rgb(207, 218, 215)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "width": 203,
+          "height": 44,
+          "textWidth": 93.3125,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "false",
+          "icon": {
+            "stroke": "rgb(82, 100, 106)",
+            "animation": "none",
+            "ariaHidden": "true"
+          }
+        },
+        "append": {
+          "name": "โหลดประวัติเพิ่ม",
+          "background": "rgb(229, 236, 235)",
+          "foreground": "rgb(82, 100, 106)",
+          "border": "rgb(207, 218, 215)",
+          "opacity": "1",
+          "cursor": "not-allowed",
+          "width": 414,
+          "height": 38,
+          "textWidth": 90.578125,
+          "textHeight": 18,
+          "fits": true,
+          "nativeDisabled": true,
+          "busy": "false",
+          "icon": null
+        }
+      },
+      "timelinePreserved": true,
+      "interactions": {
+        "forcedHoverAndActiveStable": true,
+        "duplicateNativeClickBlocked": true,
+        "spinnerAnimatesWithoutReducedMotion": true
+      },
+      "recoveredAfterRejection": true
+    }
+  ]
+}
