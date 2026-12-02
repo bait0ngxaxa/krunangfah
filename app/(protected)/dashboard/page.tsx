@@ -246,7 +246,7 @@ async function DashboardContent({ session }: { session: Session }) {
                 imageContainerClassName="relative z-10 mx-auto flex w-52 max-w-full items-end pointer-events-none sm:w-72 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-[680px] lg:-translate-x-1/2"
                 showBackButton={false}
                 actionNode={
-                    <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-emerald-300 bg-emerald-400 px-4 py-2 text-sm font-bold text-white shadow-md">
+                    <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-control bg-jade px-4 py-2 text-sm font-bold text-on-brand shadow-md">
                         <CalendarDays className="h-5 w-5 shrink-0" />
                         <span className="min-w-0 break-words">
                             ปี {academicYearText}
