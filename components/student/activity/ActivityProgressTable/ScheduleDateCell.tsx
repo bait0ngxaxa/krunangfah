@@ -44,7 +44,7 @@ export function ScheduleDateCell({
 
     if (isLocked) {
         return (
-            <span className="text-gray-400 italic text-sm">
+            <span className="text-muted-on-tint italic text-sm">
                 ยังไม่ได้นัดหมาย
             </span>
         );
@@ -57,7 +57,7 @@ export function ScheduleDateCell({
                 {formatDateThai(currentDate)}
             </span>
         ) : (
-            <span className="text-gray-400 italic text-sm">
+            <span className="text-muted-on-tint italic text-sm">
                 ยังไม่ได้นัดหมาย
             </span>
         );
@@ -131,11 +131,11 @@ export function ScheduleDateCell({
                     {formatDateThai(currentDate)}
                 </span>
             ) : (
-                <span className="text-gray-400 italic text-sm">
+                <span className="text-muted-on-tint italic text-sm">
                     ยังไม่ได้นัดหมาย
                 </span>
             )}
-            <CalendarDays className="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
+            <CalendarDays className="w-3.5 h-3.5 text-muted-on-tint group-hover:text-emerald-600 transition-colors" />
         </button>
     );
 }

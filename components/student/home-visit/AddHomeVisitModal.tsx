@@ -125,7 +125,7 @@ export function AddHomeVisitModal({
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
+            className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             onDismiss={handleModalClose}
             dismissOnEscape={isResultUnconfirmed || !(step === "form" && (formData.description || formData.nextScheduledDate || formData.visitDate !== initialDate))}
@@ -195,7 +195,7 @@ export function AddHomeVisitModal({
                                     visitDate: e.target.value,
                                 })
                             }
-                            className="w-full px-4 py-3 bg-gray-50 border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus focus:bg-surface transition-base outline-none font-medium"
+                            className="w-full px-4 py-3 bg-canvas border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus focus:bg-surface transition-base outline-none font-medium"
                         />
                     </div>
 
@@ -223,10 +223,10 @@ export function AddHomeVisitModal({
                                     description: e.target.value,
                                 })
                             }
-                            className="w-full px-4 py-3 bg-gray-50 border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus focus:bg-surface transition-base resize-none outline-none font-medium"
+                            className="w-full px-4 py-3 bg-canvas border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus focus:bg-surface transition-base resize-none outline-none font-medium"
                         />
                         <p className="text-xs text-muted-on-tint mt-2 flex items-center gap-1">
-                            <Info className="w-4 h-4 text-gray-400 shrink-0" />
+                            <Info className="w-4 h-4 text-muted-on-tint shrink-0" />
                             ระบุสภาพที่อยู่อาศัย สภาพแวดล้อม
                             และข้อสังเกตจากการเยี่ยมบ้าน
                         </p>
@@ -238,7 +238,7 @@ export function AddHomeVisitModal({
                             className="block text-sm font-bold text-body mb-2"
                         >
                             นัดเยี่ยมครั้งถัดไป{" "}
-                            <span className="text-gray-400 font-normal text-xs">
+                            <span className="text-muted-on-tint font-normal text-xs">
                                 (ไม่บังคับ)
                             </span>
                         </label>
@@ -255,7 +255,7 @@ export function AddHomeVisitModal({
                                     nextScheduledDate: e.target.value,
                                 })
                             }
-                            className="w-full px-4 py-3 bg-gray-50 border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus focus:bg-surface transition-base outline-none font-medium"
+                            className="w-full px-4 py-3 bg-canvas border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus focus:bg-surface transition-base outline-none font-medium"
                         />
                     </div>
 

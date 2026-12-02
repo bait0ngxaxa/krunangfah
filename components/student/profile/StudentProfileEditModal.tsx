@@ -209,7 +209,7 @@ function CloseButton({
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-surface text-slate-400 shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-surface text-muted-on-tint shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-selection hover:text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             aria-label="ปิด"
         >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -227,7 +227,7 @@ function ModalFooter({
     onClose: () => void;
 }) {
     return (
-        <div className="flex flex-col-reverse gap-2 border-t border-subtle bg-slate-50 px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
+        <div className="flex flex-col-reverse gap-2 border-t border-subtle bg-canvas px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
             <Button
                 type="button"
                 variant="secondary"

@@ -43,7 +43,7 @@ export function BulkAddPreviewList({
             <PreviewGroup
                 label="มีอยู่แล้ว · ข้าม"
                 names={existing}
-                chipClassName="bg-gray-50 border-subtle text-muted-on-tint"
+                chipClassName="bg-canvas border-subtle text-muted-on-tint"
             />
             <PreviewGroup
                 label="เคยลบไว้ · จะกู้คืนพร้อมข้อมูลเทอมก่อน"

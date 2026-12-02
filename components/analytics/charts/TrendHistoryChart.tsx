@@ -33,7 +33,7 @@ export function TrendHistoryTooltip({ active, payload }: TooltipProps) {
 
     return (
         <div className="rounded-2xl border border-slate-300 bg-surface/95 p-3 text-xs shadow-md">
-            <p className="mb-1.5 font-bold text-slate-700">เทอม: {point.period}</p>
+            <p className="mb-1.5 font-bold text-body">เทอม: {point.period}</p>
             {point.n === 0 ? (
                 <p className="text-muted-on-tint">ไม่มีผลคัดกรองในเทอมนี้</p>
             ) : (

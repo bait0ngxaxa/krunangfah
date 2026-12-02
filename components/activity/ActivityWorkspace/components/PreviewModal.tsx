@@ -16,7 +16,7 @@ export function PreviewModal({ file, onClose }: PreviewModalProps): ReactElement
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 shadow-dialog-large motion-safe:animate-zoom-in"
+            className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 shadow-dialog-large motion-safe:animate-zoom-in"
             aria-label={file.name}
             onDismiss={onClose}
             dismissOnBackdrop
@@ -32,12 +32,12 @@ export function PreviewModal({ file, onClose }: PreviewModalProps): ReactElement
                     type="button"
                     aria-label="ปิดหน้าต่างพรีวิวไฟล์"
                     onClick={onClose}
-                    className="shrink-0 rounded-full p-2.5 text-muted-on-tint transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-body"
+                    className="shrink-0 rounded-full p-2.5 text-muted-on-tint transition-base duration-300 hover:rotate-90 hover:bg-selection hover:text-body"
                 >
                     <X className="w-6 h-6" />
                 </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto bg-gray-50/50 p-3 sm:p-6">
+            <div className="min-h-0 flex-1 overflow-auto bg-canvas/50 p-3 sm:p-6">
                 <div className="flex justify-center">
                     {/* ใช้ <img> เพราะไฟล์ serve ผ่าน API route ที่ต้อง auth — next/image optimization ไม่มี session */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}

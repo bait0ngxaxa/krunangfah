@@ -44,8 +44,8 @@ function SystemOperationsFallback() {
             <div className="rounded-2xl border border-emerald-100 bg-surface p-5 shadow-sm">
                 <div className="h-5 w-36 rounded-full bg-emerald-50" />
                 <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px_auto]">
-                    <div className="h-12 rounded-xl bg-gray-100" />
-                    <div className="h-12 rounded-xl bg-gray-100" />
+                    <div className="h-12 rounded-xl bg-canvas" />
+                    <div className="h-12 rounded-xl bg-canvas" />
                     <div className="h-12 rounded-xl bg-selection" />
                 </div>
             </div>

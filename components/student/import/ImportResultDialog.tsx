@@ -42,7 +42,7 @@ function StudentResultList({
 
     if (students.length === 0) {
         return (
-            <div className="rounded-xl border border-subtle bg-gray-50 px-4 py-6 text-center">
+            <div className="rounded-xl border border-subtle bg-canvas px-4 py-6 text-center">
                 <p className="text-sm text-muted-on-tint">{emptyText}</p>
             </div>
         );
@@ -163,7 +163,7 @@ export function ImportResultDialog({
                 </div>
                 <div role="region" aria-label="รายละเอียดผลการนำเข้า" tabIndex={0} className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 sm:py-5">
                     <div className="grid gap-4">
-                        <div className="grid gap-3 rounded-xl border border-subtle bg-slate-50 p-3 text-sm sm:grid-cols-3">
+                        <div className="grid gap-3 rounded-xl border border-subtle bg-canvas p-3 text-sm sm:grid-cols-3">
                             <div className="flex min-w-0 items-start gap-2">
                                 <Users className="mt-0.5 h-4 w-4 shrink-0 text-muted-on-tint" />
                                 <div className="min-w-0">
@@ -255,7 +255,7 @@ export function ImportResultDialog({
                         </div>
 
                         {(result.masterDataPreserved ?? 0) > 0 && (
-                            <p className="break-words rounded-xl border border-subtle bg-slate-50 px-3 py-2 text-sm text-body">
+                            <p className="break-words rounded-xl border border-subtle bg-canvas px-3 py-2 text-sm text-body">
                                 ไม่ได้อัปเดตข้อมูลนักเรียน {result.masterDataPreserved} คน
                                 เพราะไฟล์เป็นข้อมูลเทอม/รอบที่เก่ากว่าข้อมูลล่าสุดในระบบ
                             </p>

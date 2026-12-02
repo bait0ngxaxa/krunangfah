@@ -140,7 +140,7 @@ async function DashboardContent({ session }: { session: Session }) {
         dashboardResult.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงข้อมูลหน้าหลัก
             </p>
         );
@@ -213,7 +213,7 @@ async function DashboardContent({ session }: { session: Session }) {
         currentAcademicYearResult.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงข้อมูลปีการศึกษา
             </p>
         );

@@ -157,7 +157,7 @@ export function AddTeacherForm({
                     <p className="text-sm text-muted-on-tint font-medium">
                         {emptyRosterTitle}
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-muted-on-tint mt-1">
                         {emptyRosterDescription}
                     </p>
                 </div>
@@ -186,7 +186,7 @@ export function AddTeacherForm({
                                 aria-hidden="true"
                             />
                             <div className="min-w-0">
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-muted-on-tint">
                                     ชื่อ-นามสกุล
                                 </span>
                                 <p className="break-words font-semibold text-heading">
@@ -201,7 +201,7 @@ export function AddTeacherForm({
                                 aria-hidden="true"
                             />
                             <div className="min-w-0">
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-muted-on-tint">
                                     อายุ
                                 </span>
                                 <p className="font-semibold text-heading">
@@ -215,7 +215,7 @@ export function AddTeacherForm({
                                 aria-hidden="true"
                             />
                             <div className="min-w-0">
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-muted-on-tint">
                                     ประเภทครู
                                 </span>
                                 <p className="break-words font-semibold text-heading">
@@ -231,7 +231,7 @@ export function AddTeacherForm({
                                 aria-hidden="true"
                             />
                             <div className="min-w-0">
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-muted-on-tint">
                                     {selectedTeacher.userRole ===
                                     "class_teacher"
                                         ? "ห้องที่ปรึกษา"
@@ -248,7 +248,7 @@ export function AddTeacherForm({
                                 aria-hidden="true"
                             />
                             <div className="min-w-0">
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-muted-on-tint">
                                     บทบาทในโรงเรียน
                                 </span>
                                 <p className="break-words font-semibold text-heading">
@@ -262,7 +262,7 @@ export function AddTeacherForm({
                                 aria-hidden="true"
                             />
                             <div className="min-w-0">
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-muted-on-tint">
                                     บทบาทในโครงการ
                                 </span>
                                 <p className="break-words font-semibold text-heading">

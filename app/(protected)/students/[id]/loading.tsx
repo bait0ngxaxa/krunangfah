@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export default function Loading() {
     return (
         <div
-            className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-4 lg:py-6"
+            className="relative min-h-screen overflow-hidden bg-canvas px-4 py-4 lg:py-6"
             role="status"
             aria-label="กำลังโหลดรายละเอียดนักเรียน"
         >

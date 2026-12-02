@@ -82,7 +82,7 @@ export default async function GuidelinesPage({
     const studentName = `${student.firstName} ${student.lastName}`;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-6">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-6">
             <div className="max-w-4xl mx-auto">
                 <BackButton href={backHref} prefetch={false} label="กลับหน้าใบงาน" />
 

@@ -46,7 +46,7 @@ export function ImportSettings({
                             value={selectedYearId}
                             onChange={(e) => onYearChange(e.target.value)}
                             disabled={isLoading || !hasAcademicYears}
-                            className="w-full appearance-none rounded-xl border border-control bg-surface px-4 py-3 font-medium text-body outline-none transition-base focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-muted-on-tint"
+                            className="w-full appearance-none rounded-xl border border-control bg-surface px-4 py-3 font-medium text-body outline-none transition-base focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text"
                         >
                             <option value="">
                                 {isLoading
@@ -78,7 +78,7 @@ export function ImportSettings({
                                 onRoundChange(Number(e.target.value))
                             }
                             disabled={isLoading || !selectedYearId}
-                            className="w-full appearance-none rounded-xl border border-control bg-surface px-4 py-3 font-medium text-body outline-none transition-base focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-muted-on-tint"
+                            className="w-full appearance-none rounded-xl border border-control bg-surface px-4 py-3 font-medium text-body outline-none transition-base focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text"
                         >
                             <option value={1}>ครั้งที่ 1</option>
                             <option

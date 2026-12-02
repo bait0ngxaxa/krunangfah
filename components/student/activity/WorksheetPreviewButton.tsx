@@ -54,7 +54,7 @@ export function WorksheetPreviewButton({
         <>
             {previewFile && (
                 <CareDialog
-                    className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 shadow-dialog-large motion-safe:animate-zoom-in"
+                    className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 shadow-dialog-large motion-safe:animate-zoom-in"
                     onDismiss={() => setPreviewFile(null)}
                     dismissOnBackdrop
                     aria-label={previewFile.name}
@@ -69,12 +69,12 @@ export function WorksheetPreviewButton({
                         <button
                             onClick={() => setPreviewFile(null)}
                             aria-label="ปิดหน้าต่างพรีวิวไฟล์"
-                            className="inline-flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-subtle bg-surface text-muted-on-tint transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-body"
+                            className="inline-flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-subtle bg-surface text-muted-on-tint transition-base duration-300 hover:rotate-90 hover:bg-selection hover:text-body"
                         >
                             <X className="w-5 h-5" aria-hidden="true" />
                         </button>
                     </div>
-                    <div className="min-h-0 flex-1 overflow-auto bg-gray-50/50 p-3 sm:p-6">
+                    <div className="min-h-0 flex-1 overflow-auto bg-canvas/50 p-3 sm:p-6">
                         <div className="flex justify-center">
                             <Image
                                 src={previewFile.url}

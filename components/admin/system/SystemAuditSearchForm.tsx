@@ -88,7 +88,7 @@ function AuditQueryInput({
                 maxLength={100}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder="ค้นหาชื่อเป้าหมาย อีเมล เหตุผล หรือ action"
-                className="w-full rounded-xl border border-control bg-surface py-2.5 pl-9 pr-3 text-sm text-gray-950 outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
+                className="w-full rounded-xl border border-control bg-surface py-2.5 pl-9 pr-3 text-sm text-heading outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );
@@ -105,7 +105,7 @@ function AuditKindSelect({
         <select
             value={value}
             onChange={(event) => onChange(event.target.value as AuditEventKind)}
-            className="min-h-11 rounded-xl border border-control bg-surface px-3 py-2.5 text-sm text-gray-950 outline-none transition-base hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
+            className="min-h-11 rounded-xl border border-control bg-surface px-3 py-2.5 text-sm text-heading outline-none transition-base hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
         >
             <option value="all">ทุกประเภทเหตุการณ์</option>
             <option value="edit">การแก้ไขข้อมูล</option>
@@ -130,7 +130,7 @@ function DateInput({
                 type="date"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="min-h-11 rounded-xl border border-control bg-surface px-3 py-2 text-sm text-gray-950 outline-none transition-base hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
+                className="min-h-11 rounded-xl border border-control bg-surface px-3 py-2 text-sm text-heading outline-none transition-base hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );

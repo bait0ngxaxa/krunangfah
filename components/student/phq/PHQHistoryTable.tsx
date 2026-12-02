@@ -58,7 +58,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                     aria-label="ประวัติการคัดกรองสุขภาพจิต"
                 >
                     <thead>
-                        <tr className="border-b border-subtle bg-slate-50/90">
+                        <tr className="border-b border-subtle bg-canvas/90">
                             <th className="text-left py-4 px-6 font-bold text-body">
                                 ปีการศึกษา/เทอม/ครั้งที่
                             </th>
@@ -86,7 +86,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                             return (
                                 <tr
                                     key={result.id}
-                                    className="transition-colors hover:bg-slate-50/80"
+                                    className="transition-colors hover:bg-selection/80"
                                 >
                                     <td className="py-4 px-6 font-semibold text-body">
                                         {formatAcademicYear(
@@ -194,7 +194,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                                 </div>
                             )}
                             <div className="space-y-2">
-                                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl bg-gray-50 px-3 py-2">
+                                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl bg-canvas px-3 py-2">
                                     <span className="text-sm text-body font-medium">
                                         คะแนนรวม
                                     </span>

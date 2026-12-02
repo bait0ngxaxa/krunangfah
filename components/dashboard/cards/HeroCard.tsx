@@ -38,7 +38,7 @@ export function HeroCard({
                 <div className="relative shrink-0">
                     <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-subtle bg-linear-to-br from-gray-100 to-gray-200 shadow-inner">
                         <Inbox
-                            className="h-7 w-7 text-gray-400"
+                            className="h-7 w-7 text-muted-on-tint"
                             aria-hidden="true"
                         />
                     </div>

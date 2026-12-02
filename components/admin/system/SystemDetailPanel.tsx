@@ -60,7 +60,7 @@ export function SystemDetailPanel({
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
                     <ShieldCheck className="h-8 w-8" />
                 </div>
-                <h2 className="mt-4 text-lg font-semibold text-gray-950">
+                <h2 className="mt-4 text-lg font-semibold text-heading">
                     เลือกข้อมูลเพื่อดูรายละเอียด
                 </h2>
                 <p className="mt-2 max-w-sm text-sm leading-6 text-body">
@@ -79,7 +79,7 @@ export function SystemDetailPanel({
                             <EntityIcon type={entity.type} />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="break-words text-2xl font-semibold leading-tight text-gray-950">
+                            <h2 className="break-words text-2xl font-semibold leading-tight text-heading">
                                 {getTitle(entity)}
                             </h2>
                             <p className="mt-1 break-words text-sm leading-6 text-body">
@@ -283,7 +283,7 @@ function StaffDetailSections({
         <div className="space-y-5">
             {getStaffDetailSections(entity).map((section) => (
                 <section key={section.title}>
-                    <h3 className="mb-2 text-sm font-semibold text-gray-950">
+                    <h3 className="mb-2 text-sm font-semibold text-heading">
                         {section.title}
                     </h3>
                     <DetailGrid items={section.items} />
@@ -304,7 +304,7 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
                     <dt className="text-xs font-medium text-body">
                         {item.label}
                     </dt>
-                    <dd className="mt-1 break-words text-sm font-semibold leading-6 text-gray-950">
+                    <dd className="mt-1 break-words text-sm font-semibold leading-6 text-heading">
                         {item.value}
                     </dd>
                 </div>

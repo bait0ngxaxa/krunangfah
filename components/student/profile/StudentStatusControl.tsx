@@ -36,7 +36,7 @@ const STATUS_STYLES: Record<StudentStatusValue, StatusStyle> = {
 };
 
 const FALLBACK_STYLE: StatusStyle = {
-    badge: "border-subtle bg-gray-50 text-body",
+    badge: "border-subtle bg-canvas text-body",
     dot: "bg-gray-400",
 };
 
@@ -119,7 +119,7 @@ export function StudentStatusControl({
                     <button
                         type="button"
                         onClick={() => setIsEditing(true)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-subtle bg-surface text-gray-400 shadow-sm transition-all hover:border-emerald-300 hover:text-emerald-600 hover:shadow-md focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-subtle bg-surface text-muted-on-tint shadow-sm transition-all hover:border-emerald-300 hover:text-emerald-600 hover:shadow-md focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
                         aria-label="แก้ไขสถานะ"
                     >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function StudentStatusControl({
                     type="button"
                     onClick={handleCancel}
                     disabled={isPending}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-body focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-on-tint transition-colors hover:bg-selection hover:text-body focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
                     aria-label="ยกเลิก"
                 >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -176,7 +176,7 @@ export function StudentStatusControl({
                     {isPending ? "กำลังบันทึก..." : "บันทึก"}
                 </button>
             </div>
-            <p className="mt-2 text-xs leading-5 text-gray-400">
+            <p className="mt-2 text-xs leading-5 text-muted-on-tint">
                 ลาออก/ย้ายออก จะปรับจำนวนนักเรียนที่นับในปีการศึกษาปัจจุบัน
             </p>
         </div>

@@ -100,7 +100,7 @@ export function ActionButtons({
                                 <button
                                     key={url}
                                     onClick={() => handleDownload(url)}
-                                    className="group flex w-full items-center gap-4 border-b border-subtle px-6 py-4 text-left transition-colors last:border-b-0 hover:bg-slate-50"
+                                    className="group flex w-full items-center gap-4 border-b border-subtle px-6 py-4 text-left transition-colors last:border-b-0 hover:bg-selection"
                                 >
                                     <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-subtle bg-surface shadow-sm transition-transform group-hover:scale-105">
                                         <FileText className="w-5 h-5 text-muted-on-tint" />

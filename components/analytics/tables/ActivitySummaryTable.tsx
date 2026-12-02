@@ -36,12 +36,12 @@ export function ActivitySummaryTable({
                 <h2 className="relative mb-4 text-center text-xl font-bold text-heading">
                     {title}
                 </h2>
-                <div className="relative flex flex-col items-center gap-3 text-gray-400">
+                <div className="relative flex flex-col items-center gap-3 text-muted-on-tint">
                     <div className="relative w-16 h-16">
                         <div className="absolute inset-0 rounded-full bg-emerald-300/35 blur-lg" />
                         <div className="relative flex h-full w-full items-center justify-center rounded-full bg-surface/85 ring-1 ring-gray-200/70">
                             <ClipboardList
-                                className="w-8 h-8 text-gray-400"
+                                className="w-8 h-8 text-muted-on-tint"
                                 aria-hidden="true"
                             />
                         </div>
@@ -65,7 +65,7 @@ export function ActivitySummaryTable({
                     aria-label={title}
                 >
                     <thead>
-                        <tr className="bg-slate-50 text-slate-700">
+                        <tr className="bg-canvas text-body">
                             <th scope="col" className="min-w-[120px] px-6 py-4 text-center text-sm font-semibold border-r border-subtle whitespace-nowrap">
                                 กลุ่มสี
                             </th>
@@ -110,7 +110,7 @@ export function ActivitySummaryTable({
                             return (
                                 <tr
                                     key={item.riskLevel}
-                                    className="hover:bg-slate-50/50 transition-colors"
+                                    className="hover:bg-selection/50 transition-colors"
                                 >
                                     {/* Risk Level */}
                                     <td

@@ -66,7 +66,7 @@ function ReferralHistoryRow({
             className={
                 isActive
                     ? "rounded-xl border border-emerald-200 bg-emerald-50 p-4"
-                    : "rounded-xl border border-subtle bg-gray-50 p-4"
+                    : "rounded-xl border border-subtle bg-canvas p-4"
             }
         >
             <div className="flex items-start justify-between gap-3">
@@ -74,7 +74,7 @@ function ReferralHistoryRow({
                     <StatusIcon status={status} />
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="text-sm font-semibold text-gray-950">
+                            <h4 className="text-sm font-semibold text-heading">
                                 {isActive ? "รายการส่งต่อปัจจุบัน" : "รายการส่งต่อเดิม"}
                             </h4>
                             <span

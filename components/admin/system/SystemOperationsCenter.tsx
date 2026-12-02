@@ -37,6 +37,7 @@ export function SystemOperationsCenter(): ReactElement {
         message?: string;
     } | null>(null);
     const [isPending, startTransition] = useTransition();
+    const [searchRequested, setSearchRequested] = useState(false);
     const resultsSection = useRef<HTMLElement>(null);
     const detailSection = useRef<HTMLDivElement>(null);
     const committedScope = useRef<typeof scope | null>(null);
@@ -133,6 +134,7 @@ export function SystemOperationsCenter(): ReactElement {
             return;
         }
 
+        setSearchRequested(true);
         startTransition(() => {
             if (trimmedQuery !== initialQuery || entityType !== initialEntityType) {
                 replaceSearchParams(trimmedQuery, entityType);
@@ -190,6 +192,7 @@ export function SystemOperationsCenter(): ReactElement {
                 query={query}
                 entityType={entityType}
                 isPending={isPending}
+                busy={isPending && searchRequested}
                 onQueryChange={setQuery}
                 onEntityTypeChange={setEntityType}
                 onSearch={runSearch}
@@ -207,7 +210,7 @@ export function SystemOperationsCenter(): ReactElement {
                             <div>
                                 <h2
                                     id="system-results-heading"
-                                    className="text-base font-semibold text-gray-950"
+                                    className="text-base font-semibold text-heading"
                                 >
                                     ผลการค้นหา
                                 </h2>
@@ -225,7 +228,10 @@ export function SystemOperationsCenter(): ReactElement {
                             <QueryErrorState
                                 requestId={searchError.requestId}
                                 message={searchError.message}
-                                onRetry={() => startTransition(loadCommittedResults)}
+                                onRetry={() => {
+                                    setSearchRequested(false);
+                                    startTransition(loadCommittedResults);
+                                }}
                             />
                         ) : (
                             <SystemResultList

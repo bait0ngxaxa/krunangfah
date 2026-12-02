@@ -107,7 +107,7 @@ export function ScheduleDateSection({
                 </div>
 
                 {isDisabled ? (
-                    <span className="text-xs text-gray-400 italic">
+                    <span className="text-xs text-muted-on-tint italic">
                         {isCompleted
                             ? "กิจกรรมนี้จบแล้ว"
                             : "ไม่สามารถนัดหมายได้"}

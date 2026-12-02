@@ -14,4 +14,4 @@ export const AUTH_TEXT_LINK_CLASS =
     "rounded-md text-sm font-semibold text-accent transition-colors hover:text-action-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center";
 
 export const AUTH_HOME_LINK_CLASS =
-    "rounded-md text-base font-medium text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-brand max-sm:inline-flex max-sm:min-h-11 max-sm:items-center sm:text-lg lg:text-xl";
+    "rounded-md text-base font-medium text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-brand max-sm:inline-flex max-sm:min-h-11 max-sm:items-center sm:text-lg lg:text-xl";

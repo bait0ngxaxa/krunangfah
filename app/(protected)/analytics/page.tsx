@@ -240,7 +240,7 @@ export default async function AnalyticsPage({
         }
 
         return (
-            <div className="min-h-screen bg-slate-50 relative overflow-x-clip">
+            <div className="min-h-screen bg-canvas relative overflow-x-clip">
                 <PageBanner
                     title="Analytics"
                     subtitle="สรุปผลการคัดกรอง PHQ-A ของนักเรียน"
@@ -386,7 +386,7 @@ export default async function AnalyticsPage({
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 relative overflow-x-clip">
+        <div className="min-h-screen bg-canvas relative overflow-x-clip">
             <PageBanner
                 title="Analytics"
                 subtitle="สรุปผลการคัดกรอง PHQ-A ของนักเรียน"

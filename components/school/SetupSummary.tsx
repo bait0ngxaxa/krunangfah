@@ -65,7 +65,7 @@ export function SetupSummary({
                     <Building2 className="w-5 h-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
-                    <p className="text-xs text-slate-400 font-semibold mb-0.5">
+                    <p className="text-xs text-muted-on-tint font-semibold mb-0.5">
                         โรงเรียน
                     </p>
                     <p className="break-words font-extrabold tracking-tight text-heading">
@@ -85,11 +85,11 @@ export function SetupSummary({
                     <LayoutGrid className="w-5 h-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className="text-xs text-slate-400 font-semibold mb-0.5">
+                    <p className="text-xs text-muted-on-tint font-semibold mb-0.5">
                         ห้องเรียน ({classes.length} ห้อง / {totalExpectedStudents} คน)
                     </p>
                     {classes.length === 0 ? (
-                        <p className="text-sm text-slate-400 italic">
+                        <p className="text-sm text-muted-on-tint italic">
                             ยังไม่ได้เพิ่ม — สามารถเพิ่มภายหลังได้
                         </p>
                     ) : (
@@ -103,7 +103,7 @@ export function SetupSummary({
                                         {items.map((c) => (
                                             <span
                                                 key={c.id}
-                                                className="min-w-0 break-words rounded-lg border-2 border-subtle bg-gray-50 px-2.5 py-1 text-xs font-bold text-body"
+                                                className="min-w-0 break-words rounded-lg border-2 border-subtle bg-canvas px-2.5 py-1 text-xs font-bold text-body"
                                             >
                                                 {c.name} ({formatClassStudentCount(c.expectedStudentCount)})
                                             </span>
@@ -122,11 +122,11 @@ export function SetupSummary({
                     <Users className="w-5 h-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                    <p className="text-xs text-slate-400 font-semibold mb-0.5">
+                    <p className="text-xs text-muted-on-tint font-semibold mb-0.5">
                         รายชื่อครู ({roster.length} คน)
                     </p>
                     {roster.length === 0 ? (
-                        <p className="text-sm text-slate-400 italic">
+                        <p className="text-sm text-muted-on-tint italic">
                             ยังไม่ได้เพิ่ม — สามารถเพิ่มภายหลังได้
                         </p>
                     ) : (
@@ -134,7 +134,7 @@ export function SetupSummary({
                             {roster.map((t) => (
                                 <div
                                     key={t.id}
-                                    className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-subtle bg-slate-50/50 p-2 text-sm"
+                                    className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-subtle bg-canvas/50 p-2 text-sm"
                                 >
                                     <span className="min-w-0 break-words font-bold text-heading">
                                         {t.firstName} {t.lastName}

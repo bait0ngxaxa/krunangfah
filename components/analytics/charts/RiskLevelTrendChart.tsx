@@ -72,12 +72,12 @@ export function RiskLevelTrendChart({
                 <div className="relative mb-4">
                     <TrendModeToggle mode={trendMode} />
                 </div>
-                <div className="relative flex flex-col items-center gap-3 text-gray-400">
+                <div className="relative flex flex-col items-center gap-3 text-muted-on-tint">
                     <div className="relative w-16 h-16">
                         <div className="absolute inset-0 rounded-full bg-emerald-300/35 blur-lg" />
                         <div className="relative flex h-full w-full items-center justify-center rounded-full bg-surface/85 ring-1 ring-gray-200/70">
                             <TrendingUp
-                                className="w-8 h-8 text-gray-400"
+                                className="w-8 h-8 text-muted-on-tint"
                                 aria-hidden="true"
                             />
                         </div>

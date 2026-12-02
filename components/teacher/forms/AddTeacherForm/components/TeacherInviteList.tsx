@@ -121,7 +121,7 @@ function InviteCard({
                     )}
                 </div>
             </div>
-            <div className="mt-3 flex flex-col gap-1.5 border-t border-emerald-50 pt-3 text-[11px] text-gray-400 sm:flex-row sm:items-center sm:gap-4">
+            <div className="mt-3 flex flex-col gap-1.5 border-t border-emerald-50 pt-3 text-[11px] text-muted-on-tint sm:flex-row sm:items-center sm:gap-4">
                 <span>
                     สร้างเมื่อ{" "}
                     {formatInviteDate(invite.createdAt)}

@@ -273,7 +273,7 @@ export function HomeVisitPhotoUploader({
                 )}
 
                 {photos.length === 0 && readOnly && (
-                    <div className="col-span-full flex flex-col items-center justify-center py-6 text-gray-400">
+                    <div className="col-span-full flex flex-col items-center justify-center py-6 text-muted-on-tint">
                         <ImageIcon className="w-8 h-8 mb-1" />
                         <span className="text-sm">ไม่มีรูปภาพ</span>
                     </div>

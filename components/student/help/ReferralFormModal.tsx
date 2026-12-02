@@ -102,7 +102,7 @@ export function ReferralFormModal({
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-lg open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
+            className="care-dialog-form w-full sm:max-w-lg open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
             onDismiss={dismiss}
@@ -171,7 +171,7 @@ export function ReferralFormModal({
                                 className={`w-6 h-6 shrink-0 ${
                                     selectedOption === "refer"
                                         ? "text-emerald-500"
-                                        : "text-gray-400"
+                                        : "text-muted-on-tint"
                                 }`}
                                 aria-hidden="true"
                             />
@@ -237,7 +237,7 @@ export function ReferralFormModal({
                                 className={`w-6 h-6 shrink-0 ${
                                     selectedOption === "follow_up"
                                         ? "text-blue-500"
-                                        : "text-gray-400"
+                                        : "text-muted-on-tint"
                                 }`}
                                 aria-hidden="true"
                             />

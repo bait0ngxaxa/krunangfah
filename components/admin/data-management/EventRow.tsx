@@ -9,7 +9,7 @@ export function EventRow({
     compact?: boolean;
 }) {
     return (
-        <div className="rounded-xl border border-subtle bg-gray-50 p-3">
+        <div className="rounded-xl border border-subtle bg-canvas p-3">
             <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-bold text-heading">
                     {getActionLabel(toUiAction(event.action))}

@@ -34,8 +34,8 @@ export function FilterSelect({
             onChange={(event) => onChange(event.target.value)}
             className={
                 variant === "field"
-                    ? "h-10 w-full min-w-0 cursor-pointer truncate rounded-xl border border-control bg-surface px-3 text-sm font-medium text-slate-700 outline-none transition-colors hover:border-focus focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text"
-                    : `w-full min-w-0 cursor-pointer truncate rounded-xl border border-control bg-surface px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm outline-none transition-colors hover:border-focus focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text disabled:shadow-none sm:flex-1${compactOnMobile ? " max-lg:min-h-11 max-lg:px-3" : ""}`
+                    ? "h-10 w-full min-w-0 cursor-pointer truncate rounded-xl border border-control bg-surface px-3 text-sm font-medium text-body outline-none transition-colors hover:border-focus focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text"
+                    : `w-full min-w-0 cursor-pointer truncate rounded-xl border border-control bg-surface px-4 py-2.5 text-sm font-medium text-body shadow-sm outline-none transition-colors hover:border-focus focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text disabled:shadow-none sm:flex-1${compactOnMobile ? " max-lg:min-h-11 max-lg:px-3" : ""}`
             }
         >
             {children}

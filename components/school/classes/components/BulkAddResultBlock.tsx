@@ -51,7 +51,7 @@ export function BulkAddResultBlock({
                         type="button"
                         onClick={() => void onRetryFailed()}
                         disabled={isRetrying}
-                        className="mt-1 font-semibold text-red-700 underline-offset-2 hover:underline cursor-pointer disabled:cursor-not-allowed disabled:text-gray-400"
+                        className="mt-1 font-semibold text-red-700 underline-offset-2 hover:underline cursor-pointer disabled:cursor-not-allowed disabled:text-disabled-text"
                     >
                         ลองเพิ่มห้องที่ไม่สำเร็จอีกครั้ง
                     </button>

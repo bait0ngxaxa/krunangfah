@@ -20,10 +20,10 @@ export default function GlobalError({
     return (
         <html>
             <body>
-                <div className="min-h-screen bg-linear-to-br from-pink-50 via-purple-50 to-blue-50 flex items-center justify-center p-4">
+                <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
                     <div className="max-w-md w-full bg-surface rounded-2xl shadow-xl p-8 text-center">
-                        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center">
-                            <AlertTriangle className="w-10 h-10 text-red-500" />
+                        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-danger-soft flex items-center justify-center">
+                            <AlertTriangle className="w-10 h-10 text-danger" />
                         </div>
                         <h2 className="text-2xl font-bold text-heading mb-3">
                             เกิดข้อผิดพลาด
@@ -33,7 +33,7 @@ export default function GlobalError({
                             กรุณาลองใหม่อีกครั้ง
                         </p>
                         {error.digest && (
-                            <p className="text-xs text-gray-400 mb-4 font-mono">
+                            <p className="text-xs text-muted-on-tint mb-4 font-mono">
                                 Error ID: {error.digest}
                             </p>
                         )}
@@ -46,7 +46,7 @@ export default function GlobalError({
                             </button>
                             <Link
                                 href="/"
-                                className="px-6 py-3 bg-gray-100 text-body rounded-lg hover:bg-gray-200 transition-base font-medium"
+                                className="px-6 py-3 ui-button ui-button--secondary border rounded-lg transition-colors font-medium"
                             >
                                 กลับหน้าหลัก
                             </Link>

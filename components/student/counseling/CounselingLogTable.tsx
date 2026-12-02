@@ -63,7 +63,7 @@ export function CounselingLogTable({
                 {sessions.length === 0 ? (
                     <div className="p-6 sm:p-12 text-center bg-surface/50">
                         <div className="mx-auto mb-4 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-subtle bg-surface shadow-sm">
-                            <FileText className="w-10 h-10 text-gray-400" aria-hidden="true" />
+                            <FileText className="w-10 h-10 text-muted-on-tint" aria-hidden="true" />
                         </div>
                         <h3 className="text-lg font-bold text-heading mb-2">
                             {isFilteredByAcademicYear
@@ -81,7 +81,7 @@ export function CounselingLogTable({
                         className="min-w-full divide-y divide-subtle"
                         aria-label="บันทึกการให้คำปรึกษารายบุคคล"
                     >
-                        <thead className="bg-slate-50/90">
+                        <thead className="bg-canvas/90">
                             <tr>
                                 <th className="px-6 py-4 text-left text-sm font-bold text-body">
                                     ครั้งที่
@@ -101,7 +101,7 @@ export function CounselingLogTable({
                             {sessions.map((session) => (
                                 <tr
                                     key={session.id}
-                                    className="transition-colors hover:bg-slate-50/80"
+                                    className="transition-colors hover:bg-selection/80"
                                 >
                                     <td className="px-6 py-4 text-sm font-medium text-heading">
                                         {session.sessionNumber}

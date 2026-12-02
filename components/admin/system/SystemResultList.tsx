@@ -51,7 +51,7 @@ export function SystemResultList({
                 >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                            <p className="wrap-anywhere text-sm font-semibold leading-5 text-gray-950">
+                            <p className="wrap-anywhere text-sm font-semibold leading-5 text-heading">
                                 {getPrimaryLabel(entity)}
                             </p>
                             <p className="mt-1 break-words text-xs leading-5 text-body">
@@ -100,7 +100,7 @@ function ResultMessage({
 }) {
     return (
         <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/50 p-6 text-center">
-            <h2 className="text-base font-semibold text-gray-950">{title}</h2>
+            <h2 className="text-base font-semibold text-heading">{title}</h2>
             <p className="mt-1 max-w-sm text-sm leading-6 text-body">
                 {description}
             </p>

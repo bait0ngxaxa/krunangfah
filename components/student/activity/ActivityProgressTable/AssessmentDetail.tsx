@@ -180,7 +180,7 @@ export function AssessmentDetail({ progress }: { progress: ActivityProgress }) {
         : null;
 
     return (
-        <div className="rounded-2xl border border-subtle bg-linear-to-br from-surface via-slate-50 to-surface p-4 shadow-sm">
+        <div className="rounded-2xl border border-subtle bg-linear-to-br from-surface via-canvas to-surface p-4 shadow-sm">
             <AssessmentHeader problemType={progress.problemType} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {internalPoints.length > 0 && (

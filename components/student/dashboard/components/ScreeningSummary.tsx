@@ -99,7 +99,7 @@ export function ScreeningSummary({
 
     return (
         <div className="space-y-3 lg:space-y-5">
-            <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-surface/90 shadow-surface-panel ring-1 ring-slate-900/5">
+            <div className="relative overflow-hidden rounded-2xl border border-surface/80 bg-surface/90 shadow-surface-panel ring-1 ring-on-brand/5">
                 <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-emerald-300/30 to-transparent" />
 
                 <div className="relative z-10 flex flex-col gap-3 px-3 py-3 sm:flex-row lg:px-5 lg:py-4 sm:items-center sm:justify-between">

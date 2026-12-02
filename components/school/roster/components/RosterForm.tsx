@@ -46,7 +46,7 @@ export function RosterForm({
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="text-gray-400 hover:text-body cursor-pointer"
+                    className="text-muted-on-tint hover:text-body cursor-pointer"
                 >
                     <X className="w-4 h-4" />
                 </button>

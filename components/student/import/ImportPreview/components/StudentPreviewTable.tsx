@@ -245,7 +245,7 @@ export function StudentPreviewTable({
                             <button
                                 type="button"
                                 onClick={dismissRemoval}
-                                className="max-lg:min-h-11 rounded-xl border border-subtle px-4 py-2 text-sm font-bold text-body transition-base hover:bg-gray-50"
+                                className="max-lg:min-h-11 rounded-xl border border-subtle px-4 py-2 text-sm font-bold text-body transition-base hover:bg-selection"
                             >
                                 ยกเลิก
                             </button>

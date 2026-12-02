@@ -78,7 +78,7 @@ export default async function ConversationGuidelinesPage({
     const studentName = `${student.firstName} ${student.lastName}`;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-6">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-6">
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-10 right-10 w-64 h-64 bg-emerald-100 rounded-full glow-blob-k200 opacity-40" />
                 <div className="absolute bottom-10 left-10 w-64 h-64 bg-teal-100 rounded-full glow-blob-k200 opacity-40" />

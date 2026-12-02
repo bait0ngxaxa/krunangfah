@@ -185,7 +185,7 @@ async function StudentDetailContent({
         notFound();
     }
     if (studentResult.status === "forbidden") {
-        return <p className="py-10 text-center text-slate-700">ไม่มีสิทธิ์เข้าถึงข้อมูลนักเรียนนี้</p>;
+        return <p className="py-10 text-center text-body">ไม่มีสิทธิ์เข้าถึงข้อมูลนักเรียนนี้</p>;
     }
     const student = studentResult.data;
 
@@ -263,7 +263,7 @@ async function StudentDetailContent({
         counselingResult.status === "forbidden" ||
         homeVisitResult.status === "forbidden"
     ) {
-        return <p className="py-10 text-center text-slate-700">ไม่มีสิทธิ์เข้าถึงบันทึกการดูแลนี้</p>;
+        return <p className="py-10 text-center text-body">ไม่มีสิทธิ์เข้าถึงบันทึกการดูแลนี้</p>;
     }
     if (
         counselingResult.status === "not_found" ||

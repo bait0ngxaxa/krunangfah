@@ -53,7 +53,7 @@ export function RecordSection({
     return (
         <div className="rounded-2xl border border-subtle bg-surface p-4">
             <div className="flex items-center justify-between gap-3">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-950">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-heading">
                     {icon}
                     {title}
                 </h3>
@@ -83,10 +83,10 @@ export function RecordRow({
     deleteLabel?: string;
 }) {
     return (
-        <article className="rounded-xl border border-subtle bg-gray-50 p-3">
+        <article className="rounded-xl border border-subtle bg-canvas p-3">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-sm font-semibold text-gray-950">{title}</p>
+                    <p className="text-sm font-semibold text-heading">{title}</p>
                     <p className="mt-1 text-xs font-medium text-body">{subtitle}</p>
                 </div>
                 {actions || onDelete ? (
@@ -115,7 +115,7 @@ export function RecordRow({
 
 export function EmptyState() {
     return (
-        <p className="rounded-xl border border-dashed border-subtle bg-gray-50 p-3 text-sm font-medium text-muted-on-tint">
+        <p className="rounded-xl border border-dashed border-subtle bg-canvas p-3 text-sm font-medium text-muted-on-tint">
             ยังไม่มีข้อมูล
         </p>
     );
@@ -180,12 +180,12 @@ function SummaryCard({
     detail: string;
 }) {
     return (
-        <div className="rounded-xl border border-subtle bg-gray-50 p-3">
+        <div className="rounded-xl border border-subtle bg-canvas p-3">
             <div className="flex items-center gap-2 text-xs font-medium text-muted-on-tint">
                 <ClipboardList className="h-4 w-4" />
                 {label}
             </div>
-            <p className="mt-2 text-lg font-semibold leading-6 text-gray-950">{value}</p>
+            <p className="mt-2 text-lg font-semibold leading-6 text-heading">{value}</p>
             <p className="mt-1 truncate text-xs font-medium text-body">{detail}</p>
         </div>
     );

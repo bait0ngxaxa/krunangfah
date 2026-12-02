@@ -18,7 +18,7 @@ function StatusBadge({ status }: { status: string }) {
     const badgeClass = isCompleted
         ? "bg-green-50 text-green-700 border border-green-200"
         : isLocked
-          ? "bg-gray-50 text-muted-on-tint border border-subtle"
+          ? "bg-canvas text-muted-on-tint border border-subtle"
           : "bg-yellow-50 text-yellow-700 border border-yellow-200";
 
     const label = isCompleted ? "เสร็จแล้ว" : isLocked ? "ล็อค" : "กำลังทำ";
@@ -44,7 +44,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
     );
 
     const iconBgColor = isLocked
-        ? "bg-gray-100 text-gray-400"
+        ? "bg-gray-100 text-muted-on-tint"
         : isCompleted
           ? "bg-green-100 text-green-600"
           : "bg-emerald-100 text-emerald-600";
@@ -86,7 +86,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
                         <div className="flex-1 md:flex-none">
                             <span
                                 className={`font-bold block text-lg md:text-sm ${
-                                    isLocked ? "text-gray-400" : "text-heading"
+                                    isLocked ? "text-muted-on-tint" : "text-heading"
                                 }`}
                             >
                                 {activityName}

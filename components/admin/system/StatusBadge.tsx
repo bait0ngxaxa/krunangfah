@@ -30,6 +30,6 @@ function getToneClass(tone: NonNullable<StatusBadgeProps["tone"]>): string {
         case "danger":
             return "border-red-200 bg-red-50 text-red-700";
         case "neutral":
-            return "border-subtle bg-gray-50 text-body";
+            return "border-subtle bg-canvas text-body";
     }
 }

@@ -28,7 +28,7 @@ export function SearchInput({
             <div className="group relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
                     <Search
-                        className="h-5 w-5 text-gray-400 transition-colors group-focus-within:text-emerald-500"
+                        className="h-5 w-5 text-muted-on-tint transition-colors group-focus-within:text-emerald-500"
                         aria-hidden="true"
                     />
                 </div>

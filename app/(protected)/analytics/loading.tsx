@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export default function Loading() {
     return (
         <div
-            className="min-h-screen bg-slate-50 px-4 py-8"
+            className="min-h-screen bg-canvas px-4 py-8"
             role="status"
             aria-label="กำลังโหลดหน้าสรุปข้อมูล"
         >

@@ -22,7 +22,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                                         ? "bg-action border-control text-on-action shadow-sm"
                                         : i === currentStep
                                           ? "border-control text-accent bg-selection"
-                                          : "border-subtle text-gray-400 bg-surface"
+                                          : "border-subtle text-muted-on-tint bg-surface"
                                 }`}
                             >
                                 {i < currentStep ? (
@@ -32,7 +32,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                                 )}
                             </div>
                             <span
-                                className={`min-w-0 break-words px-0.5 text-center text-xs leading-4 sm:whitespace-nowrap sm:px-0 ${i === currentStep ? "font-bold text-accent sm:font-medium" : "font-medium text-body sm:text-gray-400"}`}
+                                className={`min-w-0 break-words px-0.5 text-center text-xs leading-4 sm:whitespace-nowrap sm:px-0 ${i === currentStep ? "font-bold text-accent sm:font-medium" : "font-medium text-body sm:text-muted-on-tint"}`}
                             >
                                 {label}
                             </span>

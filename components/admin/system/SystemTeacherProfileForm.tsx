@@ -53,7 +53,7 @@ export function SystemTeacherProfileForm({
 
     return (
         <section className="mt-4 rounded-xl border border-emerald-100 bg-surface p-3">
-            <h4 className="text-sm font-semibold text-gray-950">
+            <h4 className="text-sm font-semibold text-heading">
                 แก้ไขโปรไฟล์ครู
             </h4>
             <p className="mt-1 text-xs leading-5 text-body">

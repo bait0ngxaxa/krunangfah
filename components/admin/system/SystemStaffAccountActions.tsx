@@ -116,7 +116,7 @@ function AccountStatus({ entity }: { entity: StaffEntityResult }) {
         <div className="flex items-start gap-2">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
             <div>
-                <h4 className="text-sm font-semibold text-gray-950">สถานะบัญชี</h4>
+                <h4 className="text-sm font-semibold text-heading">สถานะบัญชี</h4>
                 <p className="mt-1 text-xs leading-5 text-body">
                     {entity.deletedAt
                         ? "บัญชีถูกปิดและไม่สามารถเข้าสู่ระบบได้"

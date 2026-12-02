@@ -67,7 +67,7 @@ export function SchoolInfoStep({
                         className="mb-2 block text-sm font-semibold text-body"
                     >
                         จังหวัด{" "}
-                        <span className="text-gray-400 font-normal">
+                        <span className="text-muted-on-tint font-normal">
                             (ไม่บังคับ)
                         </span>
                     </label>

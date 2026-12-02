@@ -41,22 +41,22 @@ export function ConfirmDialog({
         <>
             <div className="border-b border-subtle bg-surface px-6 py-5">
                 <div className="flex items-start gap-3">
-                    <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
-                        <AlertTriangle className="w-5 h-5 text-red-500" />
+                    <div className="shrink-0 w-10 h-10 rounded-full bg-danger-soft flex items-center justify-center">
+                        <AlertTriangle className="w-5 h-5 text-danger" />
                     </div>
                     <div>
                         <h3
                             id={titleId}
-                            className="text-base font-bold text-red-700"
+                            className="text-base font-bold text-danger"
                         >
                             {title}
                         </h3>
-                        <p id={descriptionId} className="mt-1 text-sm text-red-600">{message}</p>
+                        <p id={descriptionId} className="mt-1 text-sm text-danger">{message}</p>
                     </div>
                 </div>
             </div>
             <div className="px-6 py-5">
-                {error && <p role="alert" className="mb-3 text-sm text-red-700">{error}</p>}
+                {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
                 <div className="flex flex-wrap gap-3">
                     <Button
                         type="button"
@@ -90,7 +90,7 @@ export function ConfirmDialog({
             </div>
         </>
     );
-    const panel = "w-full max-w-sm overflow-hidden rounded-2xl border border-white/60 bg-surface/95 shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200";
+    const panel = "w-full max-w-sm overflow-hidden rounded-2xl border border-surface/60 bg-surface/95 shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200";
 
     if (care) {
         return (
@@ -114,7 +114,7 @@ export function ConfirmDialog({
             onClick={dismiss}
         >
             <div
-                className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-200 overflow-hidden rounded-2xl border border-white/60 bg-surface/95 shadow-dialog"
+                className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-200 overflow-hidden rounded-2xl border border-surface/60 bg-surface/95 shadow-dialog"
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby={titleId}

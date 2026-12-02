@@ -101,7 +101,7 @@ export default async function Home() {
                 <p className="text-sm sm:text-base text-body font-medium leading-relaxed">
                     เพื่อการดูแลสุขภาพจิตนักเรียน
                 </p>
-                <p className="text-xs sm:text-sm text-gray-400 font-normal">
+                <p className="text-xs sm:text-sm text-muted-on-tint font-normal">
                     Angel Teacher Creative Assets
                 </p>
             </div>

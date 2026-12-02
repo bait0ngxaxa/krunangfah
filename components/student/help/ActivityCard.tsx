@@ -52,7 +52,7 @@ export function ActivityCard({ activity, index, config }: ActivityCardProps) {
                         />
                         <div className="absolute inset-x-0 bottom-0 flex justify-center bg-linear-to-t from-black/70 to-transparent p-3">
                             <span
-                                className={`rounded-full border border-white/80 px-2 py-1 text-xs font-bold shadow-sm ${config.bg} ${config.foreground}`}
+                                className={`rounded-full border border-surface/80 px-2 py-1 text-xs font-bold shadow-sm ${config.bg} ${config.foreground}`}
                             >
                                 ใบที่ {wIndex + 1}
                             </span>

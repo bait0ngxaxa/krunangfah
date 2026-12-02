@@ -14,7 +14,7 @@ export function AdminListItem({
     const displayName = admin.teacherName ?? admin.email;
 
     return (
-        <div className="overflow-hidden rounded-xl border border-subtle bg-gray-50/50">
+        <div className="overflow-hidden rounded-xl border border-subtle bg-canvas/50">
             <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 {/* Admin info */}
                 <div className="min-w-0 flex-1">

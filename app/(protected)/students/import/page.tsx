@@ -16,7 +16,7 @@ export default async function StudentImportPage() {
     const isSystemAdmin = session.user.role === "system_admin";
 
     return (
-        <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+        <div className="min-h-screen bg-canvas relative overflow-hidden">
             <PageBanner
                 title="นำเข้าข้อมูลนักเรียน"
                 subtitle={

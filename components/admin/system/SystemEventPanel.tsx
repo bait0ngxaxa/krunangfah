@@ -152,7 +152,7 @@ function AuditPanelHeader() {
                 <Clock3 className="h-4 w-4 text-emerald-600" />
                 <h2
                     id="system-audit-heading"
-                    className="text-base font-semibold text-gray-950"
+                    className="text-base font-semibold text-heading"
                 >
                     ประวัติรวม
                 </h2>
@@ -263,7 +263,7 @@ function AuditLoadingState() {
             {[0, 1, 2].map((item) => (
                 <div
                     key={item}
-                    className="h-24 rounded-xl border border-subtle bg-gray-50 p-3"
+                    className="h-24 rounded-xl border border-subtle bg-canvas p-3"
                 >
                     <Skeleton className="h-3 w-24 rounded-full" />
                     <Skeleton className="mt-3 h-4 w-3/4 rounded-full" />

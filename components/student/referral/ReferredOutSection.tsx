@@ -42,7 +42,7 @@ export function ReferredOutSection({ students }: ReferredOutSectionProps) {
     };
 
     return (
-        <div className="relative bg-surface/90 rounded-2xl shadow-surface-panel border border-white/80 ring-1 ring-slate-900/5 overflow-hidden">
+        <div className="relative bg-surface/90 rounded-2xl shadow-surface-panel border border-surface/80 ring-1 ring-on-brand/5 overflow-hidden">
             {/* Top Edge Highlight */}
             <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-violet-300/30 to-transparent" />
 

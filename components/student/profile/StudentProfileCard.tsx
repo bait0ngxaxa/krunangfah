@@ -125,7 +125,7 @@ function buildDetailItems(
             label: "รหัสนักเรียน",
             value: student.studentId,
             icon: Hash,
-            tone: "border-subtle bg-slate-50 text-slate-700",
+            tone: "border-subtle bg-canvas text-body",
         });
     }
     return items;
@@ -178,7 +178,7 @@ export function StudentProfileCard({
                                     <p className="text-sm font-semibold text-muted-on-tint">
                                         ข้อมูลนักเรียน
                                     </p>
-                                    <h1 className="mt-1 wrap-break-word text-pretty max-lg:wrap-anywhere text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
+                                    <h1 className="mt-1 wrap-break-word text-pretty max-lg:wrap-anywhere text-2xl font-bold leading-tight text-heading sm:text-3xl">
                                         {profileStudent.firstName}{" "}
                                         {profileStudent.lastName}
                                     </h1>

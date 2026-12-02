@@ -18,7 +18,7 @@ export default function Error({
         <main
             id="main-content"
             tabIndex={-1}
-            className="min-h-screen bg-linear-to-br from-pink-50 via-purple-50 to-blue-50 flex items-center justify-center p-4"
+            className="min-h-screen bg-canvas flex items-center justify-center p-4"
         >
             <div className="max-w-md w-full bg-surface rounded-2xl shadow-xl p-8 text-center">
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-orange-100 flex items-center justify-center">
@@ -31,12 +31,12 @@ export default function Error({
                     ขออภัย ไม่สามารถโหลดหน้านี้ได้ กรุณาลองใหม่อีกครั้ง
                 </p>
                 {process.env.NODE_ENV === "development" && error.message && (
-                    <p className="text-sm text-muted-on-tint mb-4 p-3 bg-gray-50 rounded-lg font-mono text-left overflow-auto max-h-32">
+                    <p className="text-sm text-muted-on-tint mb-4 p-3 bg-canvas rounded-lg font-mono text-left overflow-auto max-h-32">
                         {error.message}
                     </p>
                 )}
                 {error.digest && (
-                    <p className="text-xs text-gray-400 mb-4">
+                    <p className="text-xs text-muted-on-tint mb-4">
                         Error ID: {error.digest}
                     </p>
                 )}
@@ -49,7 +49,7 @@ export default function Error({
                     </button>
                     <a
                         href="/dashboard"
-                        className="px-6 py-3 bg-gray-100 text-body rounded-lg hover:bg-gray-200 transition-base font-medium"
+                        className="px-6 py-3 ui-button ui-button--secondary border rounded-lg transition-colors font-medium"
                     >
                         กลับ Dashboard
                     </a>

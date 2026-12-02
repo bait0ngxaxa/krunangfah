@@ -320,7 +320,7 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                                 ? "กำลังเตรียม template…"
                                 : "ดาวน์โหลด template Excel"}
                         </Button>
-                        <div className="rounded-xl border border-subtle bg-gray-50 p-3">
+                        <div className="rounded-xl border border-subtle bg-canvas p-3">
                             <div className="mb-2 flex items-center gap-2 text-sm font-bold text-heading">
                                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                                 คอลัมน์ที่จำเป็นต้องมีในไฟล์

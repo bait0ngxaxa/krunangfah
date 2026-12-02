@@ -8,6 +8,7 @@ interface SystemSearchControlsProps {
     query: string;
     entityType: SystemEntityFilter;
     isPending: boolean;
+    busy: boolean;
     onQueryChange: (query: string) => void;
     onEntityTypeChange: (entityType: SystemEntityFilter) => void;
     onSearch: () => void;
@@ -24,6 +25,7 @@ export function SystemSearchControls({
     query,
     entityType,
     isPending,
+    busy,
     onQueryChange,
     onEntityTypeChange,
     onSearch,
@@ -82,11 +84,11 @@ export function SystemSearchControls({
                     type="submit"
                     variant="primary"
                     disabled={isPending}
-                    aria-busy={isPending}
+                    aria-busy={busy}
                     className="min-h-11 w-full lg:w-auto lg:self-end"
                 >
-                    {isPending ? <ButtonSpinner /> : <Search className="h-4 w-4" aria-hidden="true" />}
-                    {isPending ? "กำลังค้นหา" : "ค้นหา"}
+                    {busy ? <ButtonSpinner /> : <Search className="h-4 w-4" aria-hidden="true" />}
+                    {busy ? "กำลังค้นหา" : "ค้นหา"}
                 </Button>
             </div>
             <p id={searchHintId} className="mt-3 text-xs leading-5 text-body">

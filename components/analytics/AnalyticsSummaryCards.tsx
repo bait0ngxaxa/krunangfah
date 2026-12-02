@@ -52,20 +52,20 @@ function MainStudentCard({
             <div className="pointer-events-none absolute -top-14 -right-14 h-40 w-40 rounded-full bg-cyan-200/40 glow-blob-k125" />
             <div className="relative z-10 flex min-h-36 flex-col justify-center gap-4">
                 <div className="flex items-start gap-3">
-                    <div className="rounded-2xl border border-white/80 bg-surface/85 p-3.5 shadow-md ring-1 ring-slate-900/5">
+                    <div className="rounded-2xl border border-surface/80 bg-surface/85 p-3.5 shadow-md ring-1 ring-on-brand/5">
                         <Users
                             className="h-7 w-7 text-cyan-600"
                             aria-hidden="true"
                         />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-base font-extrabold leading-snug text-slate-700">
+                        <p className="text-base font-extrabold leading-snug text-body">
                             {label}
                         </p>
                     </div>
                 </div>
                 <div className="flex items-end gap-2">
-                    <p className="text-6xl font-black leading-none tracking-tight text-slate-900">
+                    <p className="text-6xl font-black leading-none tracking-tight text-heading">
                         {totalStudents ?? "ไม่มีข้อมูล"}
                     </p>
                     {totalStudents === null ? null : (
@@ -96,7 +96,7 @@ function MetricRow({
     return (
         <div className="flex items-center justify-between gap-4 rounded-2xl border border-subtle bg-surface/80 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-                <div className="shrink-0 rounded-xl border border-white/80 bg-surface p-2.5 shadow-sm ring-1 ring-slate-900/5">
+                <div className="shrink-0 rounded-xl border border-surface/80 bg-surface p-2.5 shadow-sm ring-1 ring-on-brand/5">
                     <Icon
                         className={`h-5 w-5 ${accentColor}`}
                         aria-hidden="true"
@@ -110,7 +110,7 @@ function MetricRow({
             </div>
             <div className="flex shrink-0 items-baseline gap-1.5">
                 {value === null ? null : (
-                    <p className="text-2xl font-extrabold tracking-tight text-slate-900">
+                    <p className="text-2xl font-extrabold tracking-tight text-heading">
                         {value}
                     </p>
                 )}
@@ -136,7 +136,7 @@ function ScreeningMetricCard({
         <div className="rounded-2xl border border-subtle bg-surface/80 px-4 py-3">
             <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
-                    <div className="shrink-0 rounded-xl border border-white/80 bg-surface p-2.5 shadow-sm ring-1 ring-slate-900/5">
+                    <div className="shrink-0 rounded-xl border border-surface/80 bg-surface p-2.5 shadow-sm ring-1 ring-on-brand/5">
                         <CheckCircle
                             className="h-5 w-5 text-emerald-600"
                             aria-hidden="true"
@@ -147,7 +147,7 @@ function ScreeningMetricCard({
                     </p>
                 </div>
                 <div className="flex shrink-0 items-baseline gap-1.5">
-                    <p className="text-2xl font-extrabold tracking-tight text-slate-900">
+                    <p className="text-2xl font-extrabold tracking-tight text-heading">
                         {studentsWithAssessment}
                     </p>
                     <p className="text-sm font-bold text-emerald-600">คน</p>
@@ -172,7 +172,7 @@ function ScreeningMetricCard({
                                     ต้องทำกิจกรรม
                                 </p>
                             </div>
-                            <p className="shrink-0 text-xs font-extrabold text-slate-700">
+                            <p className="shrink-0 text-xs font-extrabold text-body">
                                 {activityCompletionSummary.requiringActivityStudents} คน
                             </p>
                         </div>
@@ -186,7 +186,7 @@ function ScreeningMetricCard({
                                     ไม่ต้องทำกิจกรรม
                                 </p>
                             </div>
-                            <p className="shrink-0 text-xs font-extrabold text-slate-700">
+                            <p className="shrink-0 text-xs font-extrabold text-body">
                                 {activityCompletionSummary.notRequiringActivityStudents} คน
                             </p>
                         </div>
@@ -205,14 +205,14 @@ function ActivityNotApplicableCard() {
         >
             <div className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full bg-cyan-200/35 glow-blob-k112" />
             <div className="relative z-10 flex min-h-36 items-start gap-3">
-                <div className="shrink-0 rounded-2xl border border-white/80 bg-surface/85 p-3 shadow-sm ring-1 ring-slate-900/5">
+                <div className="shrink-0 rounded-2xl border border-surface/80 bg-surface/85 p-3 shadow-sm ring-1 ring-on-brand/5">
                     <Info
                         className="h-6 w-6 text-cyan-600"
                         aria-hidden="true"
                     />
                 </div>
                 <div className="space-y-1.5">
-                    <h2 className="text-sm font-extrabold text-slate-700">
+                    <h2 className="text-sm font-extrabold text-body">
                         การประเมินครั้งที่ 2
                     </h2>
                     <p className="text-sm leading-relaxed text-body">
@@ -235,7 +235,7 @@ function MetricBlock({
         <section className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/60 to-selection/40 p-5 shadow-summary">
             <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-emerald-200/25 glow-blob-k125" />
             <div className="relative z-10">
-                <h2 className="mb-4 text-sm font-extrabold tracking-wide text-slate-700 uppercase">
+                <h2 className="mb-4 text-sm font-extrabold tracking-wide text-body uppercase">
                     {title}
                 </h2>
                 <div className="space-y-3">{children}</div>

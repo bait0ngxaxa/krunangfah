@@ -102,7 +102,7 @@ function AuditEventFrame({
 }) {
     const className = tone === "emerald"
         ? "rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"
-        : "rounded-xl border border-subtle bg-gray-50 p-3";
+        : "rounded-xl border border-subtle bg-canvas p-3";
 
     return (
         <div className={className}>
@@ -113,7 +113,7 @@ function AuditEventFrame({
                             {meta}
                         </p>
                     ) : null}
-                    <p className="mt-1 break-words text-sm font-semibold text-gray-950">
+                    <p className="mt-1 break-words text-sm font-semibold text-heading">
                         {title}
                     </p>
                     <p className="mt-1 break-words text-xs font-medium text-body">
@@ -151,7 +151,7 @@ function AuditExpandButton({
             {onToggle ? (
                 <button
                     type="button"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-subtle bg-surface text-body transition-base hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-subtle bg-surface text-body transition-base hover:bg-selection focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     aria-expanded={isOpen}
                     aria-label={isOpen ? "ซ่อนรายละเอียด" : "ดูรายละเอียด"}
                     onClick={onToggle}

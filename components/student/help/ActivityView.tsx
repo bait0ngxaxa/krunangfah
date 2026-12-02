@@ -192,14 +192,14 @@ export function ActivityView({
     const activityCount = activities.length;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-8">
             <div className="relative z-10 mx-auto max-w-5xl">
                 <BackButton
                     href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
-                <div className="relative overflow-hidden rounded-2xl border border-subtle/80 bg-linear-to-br from-surface to-slate-50 p-4 shadow-content sm:rounded-3xl sm:p-6 md:p-8">
+                <div className="relative overflow-hidden rounded-2xl border border-subtle/80 bg-linear-to-br from-surface to-canvas p-4 shadow-content sm:rounded-3xl sm:p-6 md:p-8">
                     <HelpPageHeader studentName={studentName} config={config} />
 
                     <ActivityCountBadge

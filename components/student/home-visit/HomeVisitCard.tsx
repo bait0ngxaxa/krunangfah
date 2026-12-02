@@ -82,7 +82,7 @@ export function HomeVisitCard({
     return (
         <div className="overflow-hidden rounded-2xl border border-subtle bg-surface shadow-sm transition-base hover:shadow-md">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-subtle bg-slate-50/90 px-3 py-3 lg:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-subtle bg-canvas/90 px-3 py-3 lg:px-5">
                 <div className="flex items-center gap-3">
                     <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">
                         ครั้งที่ {visit.visitNumber}
@@ -137,7 +137,7 @@ export function HomeVisitCard({
                         <User className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                     <span className="font-medium">{visit.teacherName}</span>
-                    <span className="text-gray-400">({visit.teacherRole})</span>
+                    <span className="text-muted-on-tint">({visit.teacherRole})</span>
                 </div>
 
                 {/* Description */}
@@ -183,8 +183,8 @@ export function HomeVisitCard({
                 )}
 
                 {photos.length === 0 && (
-                    <div className="flex items-center gap-2 text-sm text-gray-400">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-subtle bg-surface text-gray-400 shadow-sm">
+                    <div className="flex items-center gap-2 text-sm text-muted-on-tint">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-subtle bg-surface text-muted-on-tint shadow-sm">
                             <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
                         ไม่มีรูปภาพ

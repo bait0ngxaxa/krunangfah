@@ -145,7 +145,7 @@ export function ProgressIndicator({
                                     </span>
 
                                     <span
-                                        className={`text-[10px] leading-tight line-clamp-2 max-w-[90px] text-center ${isActiveLabel ? "text-body font-bold" : "text-gray-400"}`}
+                                        className={`text-[10px] leading-tight line-clamp-2 max-w-[90px] text-center ${isActiveLabel ? "text-body font-bold" : "text-muted-on-tint"}`}
                                     >
                                         {getActivityLabel(activity.title)}
                                     </span>
@@ -231,7 +231,7 @@ export function ProgressIndicator({
                                                 ? "bg-green-100 text-green-700"
                                                 : isCurrent
                                                   ? "bg-yellow-100 text-yellow-700"
-                                                  : "bg-gray-100 text-gray-400"
+                                                  : "bg-gray-100 text-muted-on-tint"
                                         }`}
                                     >
                                         {isCompleted

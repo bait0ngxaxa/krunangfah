@@ -119,7 +119,7 @@ function UserCard({
                             <ProfileBadge hasProfile={user.hasTeacherProfile} />
                         )}
                         {user.advisoryClass && (
-                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-subtle bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-body">
+                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-subtle bg-canvas px-2 py-0.5 text-[10px] font-semibold text-body">
                                 <GraduationCap
                                     className="h-3 w-3 shrink-0"
                                     aria-hidden="true"

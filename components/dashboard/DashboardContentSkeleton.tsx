@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export function DashboardContentSkeleton(): ReactElement {
     return (
         <div
-            className="bg-slate-50 lg:min-h-screen"
+            className="bg-canvas lg:min-h-screen"
             role="status"
             aria-label="กำลังโหลดแดชบอร์ด"
         >

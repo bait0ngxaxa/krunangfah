@@ -49,11 +49,11 @@ export function RosterItem({
                     </span>
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted-on-tint">
                         {teacher.schoolRole}
                     </span>
                     {teacher.email && (
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-muted-on-tint">
                             • {teacher.email}
                         </span>
                     )}

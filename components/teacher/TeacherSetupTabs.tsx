@@ -64,7 +64,7 @@ function SectionCard({
                     <h2 className="text-base font-bold text-heading">
                         {title}
                     </h2>
-                    <p className="text-xs text-gray-400">{subtitle}</p>
+                    <p className="text-xs text-muted-on-tint">{subtitle}</p>
                 </div>
             </div>
             {children}

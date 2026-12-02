@@ -42,7 +42,7 @@ export function BulkClassAdder({
                     <h3 className="text-sm font-bold text-body">
                         เพิ่มแบบทีเดียวหลายห้อง
                     </h3>
-                    <p className="text-[11px] text-gray-400">
+                    <p className="text-[11px] text-muted-on-tint">
                         ใส่ระดับชั้น + จำนวนทับ
                         แล้วระบบสร้างห้องเรียนให้เลย
                     </p>

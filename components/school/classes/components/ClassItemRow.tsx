@@ -48,7 +48,7 @@ export function ClassItemRow({
             ref={rowRef}
             className={`min-h-10 rounded-lg border px-3 py-2 ${
                 hasProblem ? "border-red-200" : "border-subtle"
-            } ${isRecentlyAdded ? "bg-selection" : "bg-gray-50"}`}
+            } ${isRecentlyAdded ? "bg-selection" : "bg-canvas"}`}
         >
             <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 lg:flex-nowrap">
                 <span className="flex min-w-0 items-center gap-1.5">
@@ -81,7 +81,7 @@ export function ClassItemRow({
                             onClick={() =>
                                 onRemove(schoolClass.id, schoolClass.name)
                             }
-                            className="inline-flex items-center justify-center rounded-md p-1 text-gray-400 max-lg:size-11 max-lg:focus-visible:ring-2 transition-colors hover:bg-red-50 hover:text-red-500"
+                            className="inline-flex items-center justify-center rounded-md p-1 text-muted-on-tint max-lg:size-11 max-lg:focus-visible:ring-2 transition-colors hover:bg-red-50 hover:text-red-500"
                             title="ลบห้อง"
                             aria-label={`ลบห้อง ${schoolClass.name}`}
                         >
@@ -118,7 +118,7 @@ function StudentCountInput({
     return (
         <div className="flex items-center gap-1">
             {isAbsentFromTerm && (
-                <span className="text-xs font-semibold text-gray-400">
+                <span className="text-xs font-semibold text-muted-on-tint">
                     {CLASS_NOT_IN_TERM_LABEL}
                 </span>
             )}

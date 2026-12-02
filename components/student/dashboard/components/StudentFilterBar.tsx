@@ -101,7 +101,7 @@ export function StudentFilterBar({
         unscreenedChip?.active !== true;
 
     return (
-        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-surface/90 shadow-surface-panel ring-1 ring-slate-900/5">
+        <div className="relative overflow-hidden rounded-2xl border border-surface/80 bg-surface/90 shadow-surface-panel ring-1 ring-on-brand/5">
             <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-indigo-300/30 to-transparent" />
 
             <div className="relative z-10 px-3 py-3 lg:px-5 lg:py-4">
@@ -122,7 +122,7 @@ export function StudentFilterBar({
                         className={`inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                             isAllSelected
                                 ? "bg-slate-800 text-white border-slate-700 ring-1 ring-slate-600"
-                                : "bg-surface text-body border-subtle hover:bg-slate-50 hover:border-slate-300"
+                                : "bg-surface text-body border-subtle hover:bg-selection hover:border-slate-300"
                         }`}
                     >
                         ทั้งหมด

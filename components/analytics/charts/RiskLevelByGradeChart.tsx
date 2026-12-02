@@ -53,12 +53,12 @@ export function RiskLevelByGradeChart({
                 <h2 className="relative mb-4 text-center text-xl font-bold text-heading">
                     ข้อมูลนักเรียนแยกตามระดับชั้น
                 </h2>
-                <div className="relative flex flex-col items-center gap-3 text-gray-400">
+                <div className="relative flex flex-col items-center gap-3 text-muted-on-tint">
                     <div className="relative w-16 h-16">
                         <div className="absolute inset-0 rounded-full bg-emerald-300/35 blur-lg" />
                         <div className="relative flex h-full w-full items-center justify-center rounded-full bg-surface/85 ring-1 ring-gray-200/70">
                             <BarChart3
-                                className="w-8 h-8 text-gray-400"
+                                className="w-8 h-8 text-muted-on-tint"
                                 aria-hidden="true"
                             />
                         </div>

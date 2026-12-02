@@ -23,16 +23,16 @@ export function PhqSummaryTable({ riskLevelSummary }: PhqSummaryTableProps) {
             <div role="region" aria-label="ผลการคัดกรอง PHQ-A" tabIndex={0} className="focus-visible:outline-2 focus-visible:-outline-offset-2 relative overflow-x-auto rounded-2xl border border-subtle/80 bg-surface/80 shadow-sm">
                 <table className="w-full" aria-label="ผลการคัดกรอง PHQ-A">
                     <thead>
-                        <tr className="bg-slate-50/80 border-b border-subtle">
-                            <th scope="col" className="px-6 py-4 text-left text-sm font-bold text-slate-700">
+                        <tr className="bg-canvas/80 border-b border-subtle">
+                            <th scope="col" className="px-6 py-4 text-left text-sm font-bold text-body">
                                 จากนักเรียนที่คัด
                                 <br />
                                 กรองได้ทั้งหมด
                             </th>
-                            <th scope="col" className="px-3 py-4 text-center sm:px-6 text-sm font-bold text-slate-700 w-32">
+                            <th scope="col" className="px-3 py-4 text-center sm:px-6 text-sm font-bold text-body w-32">
                                 จำนวน (คน)
                             </th>
-                            <th scope="col" className="px-3 py-4 text-center sm:px-6 text-sm font-bold text-slate-700">
+                            <th scope="col" className="px-3 py-4 text-center sm:px-6 text-sm font-bold text-body">
                                 สั่งต่อโรงพยาบาล
                             </th>
                         </tr>
@@ -76,7 +76,7 @@ export function PhqSummaryTable({ riskLevelSummary }: PhqSummaryTableProps) {
                                                 {referralCount}
                                             </span>
                                         ) : (
-                                            <span className="text-gray-400 font-medium">
+                                            <span className="text-muted-on-tint font-medium">
                                                 -
                                             </span>
                                         )}

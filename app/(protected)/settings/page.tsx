@@ -42,7 +42,7 @@ export default async function SettingsPage() {
     const sessions = sessionResult.data;
 
     return (
-        <div className="min-h-screen bg-slate-50 px-4 py-6 sm:py-12">
+        <div className="min-h-screen bg-canvas px-4 py-6 sm:py-12">
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
                 <div className="bg-surface rounded-2xl shadow-sm border-2 border-subtle mb-6 p-4 sm:mb-8 sm:p-6">

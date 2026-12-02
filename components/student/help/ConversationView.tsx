@@ -127,14 +127,14 @@ export function ConversationView({
     const showRecordSteps = riskLevel === "red";
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-8">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-4 py-8">
             <div className="max-w-4xl mx-auto relative z-10">
                 <BackButton
                     href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
-                <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface to-slate-50 p-6 shadow-content md:p-8">
+                <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface to-canvas p-6 shadow-content md:p-8">
                     <HelpPageHeader
                         studentName={studentName}
                         config={config}

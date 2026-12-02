@@ -34,7 +34,7 @@ export function EmptyState({
 
     if (!hasQuery) {
         return (
-            <div className="rounded-2xl border border-white/50 bg-surface/30 py-10 text-center text-muted-on-tint">
+            <div className="rounded-2xl border border-surface/50 bg-surface/30 py-10 text-center text-muted-on-tint">
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                     <Search className="h-7 w-7 text-emerald-500" />
                 </div>
@@ -50,8 +50,8 @@ export function EmptyState({
 
     if (hasQuery && !isSearching && resultCount === 0) {
         return (
-            <div className="rounded-2xl border border-white/50 bg-surface/30 py-10 text-center text-muted-on-tint">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-50">
+            <div className="rounded-2xl border border-surface/50 bg-surface/30 py-10 text-center text-muted-on-tint">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-canvas">
                     <Users className="h-7 w-7 text-gray-300" />
                 </div>
                 <p className="break-words text-sm font-semibold text-body">

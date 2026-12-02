@@ -151,7 +151,7 @@ export function TeacherReferralModal({
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-lg open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
+            className="care-dialog-form w-full sm:max-w-lg open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             onDismiss={dismiss}
             dismissOnEscape={!(selectedTeacherId)}
@@ -200,7 +200,7 @@ export function TeacherReferralModal({
                     </label>
 
                     {isLoading ? (
-                        <div className="flex items-center justify-center py-8 text-gray-400">
+                        <div className="flex items-center justify-center py-8 text-muted-on-tint">
                             <Loader2 className="w-6 h-6 motion-safe:animate-spin mr-2" />
                             กำลังโหลดรายชื่อครู…
                         </div>
@@ -213,7 +213,7 @@ export function TeacherReferralModal({
                     ) : queryDenied ? (
                         <p role="alert" className="text-sm text-orange-700">ไม่มีสิทธิ์เข้าถึงรายชื่อครู</p>
                     ) : teachers.length === 0 ? (
-                        <div className="flex flex-col items-center py-8 text-gray-400">
+                        <div className="flex flex-col items-center py-8 text-muted-on-tint">
                             <Users className="w-10 h-10 mb-2 opacity-50" />
                             <p className="text-sm font-medium">
                                 ไม่พบครูในโรงเรียน

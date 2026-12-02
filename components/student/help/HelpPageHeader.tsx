@@ -15,7 +15,7 @@ export function HelpPageHeader({
     title = "ระบบใบงานช่วยเหลือนักเรียน",
 }: HelpPageHeaderProps) {
     return (
-        <div className="relative mb-6 overflow-hidden rounded-2xl border border-subtle/80 bg-linear-to-br from-surface to-slate-50 p-4 text-center shadow-summary sm:mb-8 sm:rounded-3xl sm:p-8">
+        <div className="relative mb-6 overflow-hidden rounded-2xl border border-subtle/80 bg-linear-to-br from-surface to-canvas p-4 text-center shadow-summary sm:mb-8 sm:rounded-3xl sm:p-8">
             <div className="relative z-10">
                 <div className="relative mx-auto mb-5 h-20 w-20 sm:mb-6 sm:h-24 sm:w-24">
                     <div

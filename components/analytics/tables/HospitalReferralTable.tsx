@@ -42,13 +42,13 @@ export function HospitalReferralTable({
                 >
                     <thead>
                         <tr>
-                            <th scope="col" className="bg-slate-50 border-b-2 border-r border-subtle px-6 py-4 text-center font-bold text-slate-700">
+                            <th scope="col" className="bg-canvas border-b-2 border-r border-subtle px-6 py-4 text-center font-bold text-body">
                                 กลุ่มสีแดง
                             </th>
                             {allGrades.map((grade) => (
                                 <th
                                     key={grade}
-                                    className="bg-surface border-b-2 border-subtle px-4 py-4 text-center font-bold text-slate-700 min-w-[80px]"
+                                    className="bg-surface border-b-2 border-subtle px-4 py-4 text-center font-bold text-body min-w-[80px]"
                                 >
                                     {grade}
                                 </th>
@@ -57,7 +57,7 @@ export function HospitalReferralTable({
                     </thead>
                     <tbody>
                         <tr>
-                            <td className="bg-slate-50/50 border-r border-subtle px-6 py-4 text-center font-bold text-rose-600 whitespace-nowrap">
+                            <td className="bg-canvas/50 border-r border-subtle px-6 py-4 text-center font-bold text-rose-600 whitespace-nowrap">
                                 ส่งต่อโรงพยาบาล
                             </td>
                             {allGrades.map((grade) => {
@@ -65,7 +65,7 @@ export function HospitalReferralTable({
                                 return (
                                     <td
                                         key={grade}
-                                        className="bg-surface border-b border-slate-50 px-4 py-4 text-center text-slate-700"
+                                        className="bg-surface border-b border-slate-50 px-4 py-4 text-center text-body"
                                     >
                                         {count > 0 ? (
                                             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-rose-100 text-rose-600 font-bold text-sm">
@@ -84,9 +84,9 @@ export function HospitalReferralTable({
                 </table>
             </div>
             {hospitalReferralsByGrade.length === 0 ? (
-                <div className="mt-8 flex flex-col items-center gap-2 border-t border-subtle/70 py-8 text-center text-gray-400">
+                <div className="mt-8 flex flex-col items-center gap-2 border-t border-subtle/70 py-8 text-center text-muted-on-tint">
                     <Hospital
-                        className="w-6 h-6 text-gray-400"
+                        className="w-6 h-6 text-muted-on-tint"
                         aria-hidden="true"
                     />
                     <span>ยังไม่มีข้อมูลการส่งต่อโรงพยาบาล</span>

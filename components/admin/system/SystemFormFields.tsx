@@ -111,7 +111,7 @@ export function SelectField({
                 value={value}
                 disabled={disabled}
                 onChange={(event) => onChange(event.target.value)}
-                className="w-full rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50"
+                className="w-full rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface"
             >
                 {options.map((option) => (
                     <option

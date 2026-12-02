@@ -25,13 +25,13 @@ function OverviewCard({
     glowColor,
 }: OverviewCardProps) {
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-slate-50/60 to-cyan-50/40 p-6 shadow-summary">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/60 to-selection/40 p-6 shadow-summary">
             <div
                 className={`pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full glow-blob-k125 ${glowColor}`}
                 aria-hidden="true"
             />
             <div className="relative z-10 flex items-center gap-4">
-                <div className="rounded-2xl border border-white/80 bg-surface/85 p-3 shadow-md ring-1 ring-slate-900/5">
+                <div className="rounded-2xl border border-surface/80 bg-surface/85 p-3 shadow-md ring-1 ring-on-brand/5">
                     <Icon
                         className={`h-6 w-6 ${accentColor}`}
                         aria-hidden="true"
@@ -43,7 +43,7 @@ function OverviewCard({
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
                         {value === null ? null : (
-                            <p className="text-3xl font-extrabold tracking-tight text-slate-900">
+                            <p className="text-3xl font-extrabold tracking-tight text-heading">
                                 {value}
                             </p>
                         )}
@@ -69,7 +69,7 @@ export function SystemOverviewCards({
                     label="โรงเรียนทั้งหมด"
                     value={overview.totalSchools}
                     unit="แห่ง"
-                    accentColor="text-cyan-600"
+                    accentColor="text-accent"
                     glowColor="bg-cyan-200/35"
                 />
                 <OverviewCard

@@ -42,7 +42,7 @@ export function SearchResultState({
     }
 
     return (
-        <div className="rounded-xl border border-subtle bg-gray-50 px-4 py-3 text-sm text-body">
+        <div className="rounded-xl border border-subtle bg-canvas px-4 py-3 text-sm text-body">
             พบ {resultCount} รายการ
         </div>
     );

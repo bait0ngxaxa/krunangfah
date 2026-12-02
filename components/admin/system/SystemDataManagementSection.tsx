@@ -64,9 +64,9 @@ export function SystemDataManagementSection({
     useEffect(() => {
         activeEntityKey.current = entityKey;
         let active = true;
-        setConfirmRequested(false);
         startTransition(async () => {
             if (!active || activeEntityKey.current !== entityKey) return;
+            setConfirmRequested(false);
             setPreview(null);
             setPendingAction(null);
             setReason("");
@@ -163,7 +163,7 @@ export function SystemDataManagementSection({
                     <DatabaseZap className="h-4 w-4" />
                 </div>
                 <div>
-                    <h3 className="text-base font-semibold text-gray-950">
+                    <h3 className="text-base font-semibold text-heading">
                         จัดการข้อมูล
                     </h3>
                     <p className="mt-1 text-sm leading-6 text-body">
@@ -288,7 +288,7 @@ export function DataActionButtons({
 function RecentEvents({ preview }: { preview: ManagedPreview }) {
     return (
         <div>
-            <h4 className="text-sm font-semibold text-gray-950">
+            <h4 className="text-sm font-semibold text-heading">
                 ประวัติการจัดการข้อมูล
             </h4>
             <div className="mt-2 space-y-2">

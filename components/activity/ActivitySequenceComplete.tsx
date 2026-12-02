@@ -23,7 +23,7 @@ export function ActivitySequenceComplete({
     const activityProgressRoute = studentRoute(studentId, { ...returnContext, tab: STUDENT_DETAIL_TABS.activities });
 
     return (
-        <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
+        <div className="min-h-screen bg-canvas px-3 py-4 sm:px-4 sm:py-8">
             <div className="mx-auto max-w-3xl">
                 <BackButton
                     href={studentRoute(studentId, returnContext)}
@@ -38,7 +38,7 @@ export function ActivitySequenceComplete({
                             <p className="text-sm font-semibold text-emerald-700">
                                 ทำกิจกรรมครบแล้ว
                             </p>
-                            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+                            <h1 className="mt-1 text-2xl font-bold text-heading sm:text-3xl">
                                 {assessmentPeriodLabel}
                             </h1>
                             <p className="mt-2 text-pretty text-body">

@@ -6,7 +6,7 @@ export default function NotFound() {
         <main
             id="main-content"
             tabIndex={-1}
-            className="min-h-screen bg-linear-to-br from-pink-50 via-purple-50 to-blue-50 flex items-center justify-center p-4"
+            className="min-h-screen bg-canvas flex items-center justify-center p-4"
         >
             <div className="max-w-md w-full bg-surface rounded-2xl shadow-xl p-8 text-center">
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-purple-100 flex items-center justify-center">

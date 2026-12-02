@@ -92,7 +92,7 @@ export function SystemStaffActions({
                     <UserCog className="h-4 w-4" />
                 </div>
                 <div>
-                    <h3 className="text-base font-semibold text-gray-950">
+                    <h3 className="text-base font-semibold text-heading">
                         จัดการบัญชีบุคลากร
                     </h3>
                     <p className="mt-1 text-sm leading-6 text-body">
@@ -115,7 +115,7 @@ export function SystemStaffActions({
                             })
                         }
                         disabled={!canChangeRole || isPending}
-                        className="mt-1 w-full rounded-xl border border-control bg-surface px-3 py-2 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus disabled:bg-gray-50"
+                        className="mt-1 w-full rounded-xl border border-control bg-surface px-3 py-2 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus disabled:bg-disabled-surface"
                     >
                         {roleOptions.map((option) => (
                             <option key={option.value} value={option.value}>

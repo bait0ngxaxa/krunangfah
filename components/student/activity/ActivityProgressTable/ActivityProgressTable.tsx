@@ -100,7 +100,7 @@ export async function ActivityProgressTable({
             <div className="overflow-x-auto rounded-2xl border border-subtle bg-surface">
                 <table className="w-full" aria-label="กิจกรรมช่วยเหลือนักเรียน">
                     <thead className="hidden md:table-header-group">
-                        <tr className="border-b border-subtle bg-slate-50/90 text-body">
+                        <tr className="border-b border-subtle bg-canvas/90 text-body">
                             <th className="px-6 py-4 text-left font-bold">
                                 กิจกรรมที่ต้องทำ
                             </th>

@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 export default function SettingsLoading() {
     return (
         <div
-            className="min-h-screen bg-slate-50 px-4 py-6 sm:py-12"
+            className="min-h-screen bg-canvas px-4 py-6 sm:py-12"
             role="status"
             aria-label="กำลังโหลดหน้าตั้งค่า"
         >

@@ -124,7 +124,7 @@ export function StudentProfileSection({
                     <div>
                         <h2
                             id="student-referral-history-title"
-                            className="text-base font-semibold text-slate-950"
+                            className="text-base font-semibold text-heading"
                         >
                             ประวัติการส่งต่อ
                         </h2>

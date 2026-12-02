@@ -102,7 +102,7 @@ export function TeacherAssessmentForm({
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-4 sm:py-10">
+        <div className="min-h-screen bg-canvas px-3 py-4 sm:px-4 sm:py-10">
             <div className="max-w-4xl mx-auto">
                 <BackButton
                     href={studentRoute(studentId, returnContext)}
@@ -243,7 +243,7 @@ export function TeacherAssessmentForm({
                                 className={`flex-1 px-4 py-3 sm:px-8 sm:py-6 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
                                     problemType === "internal"
                                         ? `${assessmentColors.button} text-white shadow-xl scale-105 ring-4 ring-offset-2 ring-transparent`
-                                        : "bg-surface text-body hover:bg-gray-50 shadow-md hover:shadow-lg border border-subtle"
+                                        : "bg-surface text-body hover:bg-selection shadow-md hover:shadow-lg border border-subtle"
                                 }`}
                             >
                                 <div className="relative z-10 flex flex-col items-center gap-2">
@@ -261,7 +261,7 @@ export function TeacherAssessmentForm({
                                 className={`flex-1 px-4 py-3 sm:px-8 sm:py-6 rounded-2xl font-bold text-lg transition-base transform hover:-translate-y-1 duration-300 relative group overflow-hidden ${
                                     problemType === "external"
                                         ? `${assessmentColors.button} text-white shadow-xl scale-105 ring-4 ring-offset-2 ring-transparent`
-                                        : "bg-surface text-body hover:bg-gray-50 shadow-md hover:shadow-lg border border-subtle"
+                                        : "bg-surface text-body hover:bg-selection shadow-md hover:shadow-lg border border-subtle"
                                 }`}
                             >
                                 <div className="relative z-10 flex flex-col items-center gap-2">

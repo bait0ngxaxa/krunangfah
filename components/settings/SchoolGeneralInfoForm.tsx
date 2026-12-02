@@ -17,7 +17,7 @@ interface SchoolGeneralInfoFormProps {
 }
 
 const INPUT_CLASS_NAME =
-    "w-full rounded-xl border-2 border-control bg-surface px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50";
+    "w-full rounded-xl border-2 border-control bg-surface px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface";
 
 export function SchoolGeneralInfoForm({
     school,

@@ -157,7 +157,7 @@ export function AddCounselingModal({
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
+            className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             onDismiss={dismiss}
             dismissOnEscape={!(formData.counselorName || formData.summary || formData.sessionDate !== initialDate)}
@@ -216,7 +216,7 @@ export function AddCounselingModal({
                                 sessionDate: e.target.value,
                             })
                         }
-                        className="w-full rounded-xl border border-control bg-gray-50 px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
+                        className="w-full rounded-xl border border-control bg-canvas px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
                     />
                 </div>
 
@@ -246,7 +246,7 @@ export function AddCounselingModal({
                                 counselorName: e.target.value,
                             })
                         }
-                        className="w-full rounded-xl border border-control bg-gray-50 px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
+                        className="w-full rounded-xl border border-control bg-canvas px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
                     />
                 </div>
 
@@ -276,14 +276,14 @@ export function AddCounselingModal({
                                 summary: e.target.value,
                             })
                         }
-                        className="w-full resize-none rounded-xl border border-control bg-gray-50 px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
+                        className="w-full resize-none rounded-xl border border-control bg-canvas px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
                     />
                     <div className="mt-2 flex items-start justify-between gap-2">
                         <p className="flex items-center gap-1 text-xs text-muted-on-tint">
-                            <Info className="h-4 w-4 shrink-0 text-gray-400" />
+                            <Info className="h-4 w-4 shrink-0 text-muted-on-tint" />
                             ระบุปัญหาที่พบและแนวทางช่วยเหลือที่ตกลงร่วมกัน
                         </p>
-                        <span className="shrink-0 text-xs font-medium text-gray-400">
+                        <span className="shrink-0 text-xs font-medium text-muted-on-tint">
                             {formData.summary.length} ตัวอักษร
                         </span>
                     </div>
