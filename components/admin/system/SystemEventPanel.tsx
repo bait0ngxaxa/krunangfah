@@ -106,7 +106,7 @@ export function SystemEventPanel() {
 
     return (
         <section
-            className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm"
+            className="rounded-2xl border border-emerald-100 bg-surface p-4 shadow-sm"
             aria-labelledby="system-audit-heading"
         >
             <div className="flex flex-col gap-3">
@@ -152,7 +152,7 @@ function AuditPanelHeader() {
                     ประวัติรวม
                 </h2>
             </div>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-body">
                 แสดงรายการล่าสุดทันที และค้นหาเหตุการณ์ย้อนหลังได้เมื่อต้องการ
             </p>
         </div>
@@ -206,8 +206,8 @@ function AuditResultList({
 
 function AuditEmptyState() {
     return (
-        <div className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-600">
-            <div className="flex items-center gap-2 font-semibold text-gray-800">
+        <div className="rounded-xl border border-dashed border-subtle p-4 text-sm text-body">
+            <div className="flex items-center gap-2 font-semibold text-heading">
                 <History className="h-4 w-4 text-emerald-600" />
                 ไม่พบประวัติที่ตรงกับเงื่อนไข
             </div>
@@ -247,7 +247,7 @@ function AuditLoadingState() {
             {[0, 1, 2].map((item) => (
                 <div
                     key={item}
-                    className="h-24 rounded-xl border border-gray-100 bg-gray-50 p-3"
+                    className="h-24 rounded-xl border border-subtle bg-gray-50 p-3"
                 >
                     <Skeleton className="h-3 w-24 rounded-full" />
                     <Skeleton className="mt-3 h-4 w-3/4 rounded-full" />

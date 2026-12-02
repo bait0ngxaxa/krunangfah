@@ -15,7 +15,7 @@ export function ToolsIntroTab() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm relative overflow-hidden">
+            <div className="bg-surface rounded-2xl p-6 border-2 border-subtle shadow-sm relative overflow-hidden">
                 <div className="relative z-10">
                     <h2 className="mb-2 flex min-w-0 items-start gap-2 text-2xl font-bold text-emerald-700">
                         <Package
@@ -26,7 +26,7 @@ export function ToolsIntroTab() {
                             เครื่องมือใน Healthy Emotion Box
                         </span>
                     </h2>
-                    <p className="max-w-3xl text-sm font-medium leading-6 text-gray-700 sm:text-base">
+                    <p className="max-w-3xl text-sm font-medium leading-6 text-body sm:text-base">
                         ระบบเครื่องมือครบวงจร 9 ชิ้น
                         สำหรับการดูแลสุขภาพจิตนักเรียน
                     </p>
@@ -38,7 +38,7 @@ export function ToolsIntroTab() {
                 {HEALTHY_EMOTION_TOOLS.map((tool) => (
                     <div
                         key={tool.id}
-                        className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl border-2 bg-white p-6 shadow-sm transition-base duration-300 hover:-translate-y-1 hover:shadow-md ${BORDER_STYLES[tool.color]}`}
+                        className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl border-2 bg-surface p-6 shadow-sm transition-base duration-300 hover:-translate-y-1 hover:shadow-md ${BORDER_STYLES[tool.color]}`}
                     >
                         {/* Tool Header */}
                         <div className="flex flex-col items-center mb-4 relative z-10">
@@ -50,13 +50,13 @@ export function ToolsIntroTab() {
                                     aria-hidden="true"
                                 />
                             </div>
-                            <h3 className="break-words text-center text-lg font-bold leading-7 text-gray-800">
+                            <h3 className="break-words text-center text-lg font-bold leading-7 text-heading">
                                 {tool.name}
                             </h3>
                         </div>
 
                         {/* Tool Description */}
-                        <p className="relative z-10 text-center text-sm leading-6 text-gray-700">
+                        <p className="relative z-10 text-center text-sm leading-6 text-body">
                             {tool.description}
                         </p>
                     </div>

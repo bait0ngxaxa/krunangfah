@@ -45,32 +45,32 @@ export function CounselingLogTable({
     };
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm transition-base duration-300 hover:shadow-md md:p-8">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle bg-surface/95 p-6 shadow-sm transition-base duration-300 hover:shadow-md md:p-8">
             {/* Corner decoration */}
             <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-100/45 glow-blob-k125" />
 
             <h2 className="relative text-2xl font-bold mb-6 flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-600 shadow-sm">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-surface text-emerald-600 shadow-sm">
                     <MessageCircle className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <span className="text-gray-800">
+                <span className="text-heading">
                     บันทึกการให้คำปรึกษารายบุคคล
                 </span>
             </h2>
 
             {/* Table */}
-            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-subtle bg-surface">
                 {sessions.length === 0 ? (
-                    <div className="p-6 sm:p-12 text-center bg-white/50">
-                        <div className="mx-auto mb-4 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div className="p-6 sm:p-12 text-center bg-surface/50">
+                        <div className="mx-auto mb-4 inline-flex h-20 w-20 items-center justify-center rounded-2xl border border-subtle bg-surface shadow-sm">
                             <FileText className="w-10 h-10 text-gray-400" aria-hidden="true" />
                         </div>
-                        <h3 className="text-lg font-bold text-gray-800 mb-2">
+                        <h3 className="text-lg font-bold text-heading mb-2">
                             {isFilteredByAcademicYear
                                 ? "ยังไม่มีบันทึกการให้คำปรึกษาในปี/เทอมที่เลือก"
                                 : "ยังไม่มีบันทึกการให้คำปรึกษา"}
                         </h3>
-                        <p className="text-gray-500 mb-6 font-medium">
+                        <p className="text-muted-on-tint mb-6 font-medium">
                             {isFilteredByAcademicYear
                                 ? "ลองเลือกปีการศึกษาอื่น หรือเริ่มต้นบันทึกการให้คำปรึกษาในช่วงนี้"
                                 : "เริ่มต้นบันทึกการให้คำปรึกษาเพื่อติดตามความคืบหน้า"}
@@ -78,41 +78,41 @@ export function CounselingLogTable({
                     </div>
                 ) : (
                     <table
-                        className="min-w-full divide-y divide-gray-100"
+                        className="min-w-full divide-y divide-subtle"
                         aria-label="บันทึกการให้คำปรึกษารายบุคคล"
                     >
                         <thead className="bg-slate-50/90">
                             <tr>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-body">
                                     ครั้งที่
                                 </th>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-body">
                                     วันที่
                                 </th>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-body">
                                     ชื่อ-นามสกุล
                                 </th>
-                                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                                <th className="px-6 py-4 text-left text-sm font-bold text-body">
                                     สรุปประเด็นที่พูดคุย
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white/50 divide-y divide-gray-100">
+                        <tbody className="bg-surface/50 divide-y divide-subtle">
                             {sessions.map((session) => (
                                 <tr
                                     key={session.id}
                                     className="transition-colors hover:bg-slate-50/80"
                                 >
-                                    <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                                    <td className="px-6 py-4 text-sm font-medium text-heading">
                                         {session.sessionNumber}
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-600">
+                                    <td className="px-6 py-4 text-sm text-body">
                                         {formatDate(session.sessionDate)}
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-800 font-medium">
+                                    <td className="px-6 py-4 text-sm text-heading font-medium">
                                         {session.counselorName}
                                     </td>
-                                    <td className="px-6 py-4 text-sm text-gray-700">
+                                    <td className="px-6 py-4 text-sm text-body">
                                         <div className="max-w-2xl">
                                             {session.summary}
                                         </div>

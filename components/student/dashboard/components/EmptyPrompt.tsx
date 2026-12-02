@@ -13,7 +13,7 @@ export function EmptyPrompt({
     description,
 }: EmptyPromptProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-4 text-center shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5 sm:p-10">
+        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-surface/90 p-4 text-center shadow-surface-panel ring-1 ring-slate-900/5 sm:p-10">
             <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-indigo-300/30 to-transparent" />
 
             <div className="relative">
@@ -25,10 +25,10 @@ export function EmptyPrompt({
                         />
                     </div>
                 </div>
-                <h3 className="mb-2 break-words text-lg font-bold tracking-tight text-slate-800">
+                <h3 className="mb-2 break-words text-lg font-bold tracking-tight text-heading">
                     {title}
                 </h3>
-                <div className="mx-auto max-w-sm break-words text-sm font-medium text-slate-500">
+                <div className="mx-auto max-w-sm break-words text-sm font-medium text-muted-on-tint">
                     {description}
                 </div>
             </div>

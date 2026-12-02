@@ -108,7 +108,7 @@ export function DashboardActionList({
                         imageSrc="/image/dashboard/import.webp"
                         imageClassName="sm:w-[95px]"
                         actionButton={
-                            <div className="inline-flex max-w-full items-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--brand-on-primary)] shadow-sm transition-base hover:brightness-95 sm:text-xs">
+                            <div className="inline-flex max-w-full items-center gap-1.5 rounded-xl bg-action px-3.5 py-1.5 text-[11px] font-bold text-on-action shadow-sm transition-colors sm:text-xs">
                                 <Upload
                                     className="h-3.5 w-3.5 shrink-0 stroke-[2.5]"
                                     aria-hidden="true"
@@ -155,13 +155,13 @@ export function DashboardActionList({
                 theme="teal"
             />
 
-            <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                <div className="relative flex items-center gap-2.5 bg-linear-to-r from-emerald-400 via-green-400 to-emerald-500 px-5 py-3">
-                    <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-white/30 to-transparent" />
-                    <div className="rounded-lg border border-emerald-200 bg-white p-1.5 shadow-inner ring-1 ring-white/20">
+            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-surface shadow-sm">
+                <div className="relative flex items-center gap-2.5 bg-linear-to-r from-selection to-canvas px-5 py-3">
+                    <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-surface/30 to-transparent" />
+                    <div className="rounded-lg border border-emerald-200 bg-surface p-1.5 shadow-inner ring-1 ring-white/20">
                         <Search className="h-4 w-4 text-emerald-600" />
                     </div>
-                    <h3 className="break-words text-sm font-bold tracking-wide text-white">
+                    <h3 className="break-words text-sm font-bold tracking-wide text-accent">
                         ค้นหานักเรียน
                     </h3>
                 </div>

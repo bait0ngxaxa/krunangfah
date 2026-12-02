@@ -11,7 +11,7 @@ export function ActivityCard({ activity, index, config }: ActivityCardProps) {
     const hasSingleWorksheet = activity.worksheets.length === 1;
 
     return (
-        <article className="group relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 p-4 shadow-[0_14px_30px_-24px_rgba(15,23,42,0.4)] transition-base duration-300 hover:-translate-y-0.5 hover:shadow-[0_22px_42px_-24px_rgba(15,23,42,0.48)] content-visibility-auto sm:p-6">
+        <article className="group relative overflow-hidden rounded-2xl border border-subtle/80 bg-surface/90 p-4 shadow-activity transition-base duration-300 hover:-translate-y-0.5 hover:shadow-activity-hover content-visibility-auto sm:p-6">
             <div className="mb-5 flex min-w-0 items-start gap-4 sm:mb-6 sm:items-center sm:gap-5">
                 <div
                     className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-bold shadow-md sm:h-14 sm:w-14 sm:text-2xl ${config.bg} ${config.foreground}`}
@@ -21,10 +21,10 @@ export function ActivityCard({ activity, index, config }: ActivityCardProps) {
                     </span>
                 </div>
                 <div className="min-w-0">
-                    <h3 className="mb-1 break-words text-lg font-bold leading-7 text-gray-800 sm:text-xl">
+                    <h3 className="mb-1 break-words text-lg font-bold leading-7 text-heading sm:text-xl">
                         {activity.title}
                     </h3>
-                    <p className="text-sm font-medium leading-6 text-gray-600 sm:text-base">
+                    <p className="text-sm font-medium leading-6 text-body sm:text-base">
                         {activity.description}
                     </p>
                 </div>
@@ -40,7 +40,7 @@ export function ActivityCard({ activity, index, config }: ActivityCardProps) {
                 {activity.worksheets.map((worksheet, wIndex) => (
                     <div
                         key={worksheet}
-                        className={`relative aspect-[3/4] min-h-0 overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm transition-base duration-300 hover:-translate-y-0.5 hover:shadow-md ${hasSingleWorksheet ? "w-full max-w-48" : ""}`}
+                        className={`relative aspect-[3/4] min-h-0 overflow-hidden rounded-xl border border-subtle/80 bg-surface shadow-sm transition-base duration-300 hover:-translate-y-0.5 hover:shadow-md ${hasSingleWorksheet ? "w-full max-w-48" : ""}`}
                     >
                         <Image
                             src={worksheet}

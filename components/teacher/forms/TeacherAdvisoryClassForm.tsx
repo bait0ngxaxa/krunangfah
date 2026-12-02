@@ -60,7 +60,7 @@ function AdvisoryClassSelect({
             aria-label="เลือกห้องที่ปรึกษา"
             aria-invalid={hasError}
             aria-describedby={hasError ? "advisory-class-error" : undefined}
-            className="min-w-0 flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs text-gray-800 outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-gray-50"
+            className="min-w-0 flex-1 rounded-lg border border-control bg-surface px-3 py-1.5 text-xs text-heading outline-none focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50"
         >
             <option value="">เลือกห้อง</option>
             {includeAllClassesOption ? (
@@ -88,7 +88,8 @@ function FormActions({
                 type="button"
                 onClick={onSave}
                 disabled={isSaving || isLoading || !canSave}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                aria-busy={isSaving}
+                className="ui-button ui-button--primary inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors"
             >
                 <Check className="w-3 h-3" />
                 {isSaving ? "บันทึก..." : "บันทึก"}
@@ -96,7 +97,7 @@ function FormActions({
             <button
                 type="button"
                 onClick={onCancel}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-body rounded-lg text-[11px] font-semibold transition-colors cursor-pointer"
             >
                 <X className="w-3 h-3" />
             </button>

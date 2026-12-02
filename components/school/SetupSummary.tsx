@@ -47,32 +47,32 @@ export function SetupSummary({
     return (
         <div className="space-y-5">
             {/* Success banner */}
-            <div className="flex items-center gap-3 p-4 bg-[#34D399]/10 border-2 border-[#34D399]/30 rounded-2xl shadow-sm relative overflow-hidden">
-                <CheckCircle2 className="w-6 h-6 text-[#10B981] shrink-0 relative z-10" />
+            <div className="flex items-center gap-3 p-4 bg-success-soft border-2 border-success/30 rounded-2xl shadow-sm relative overflow-hidden">
+                <CheckCircle2 className="w-6 h-6 text-success-text shrink-0 relative z-10" />
                 <div className="relative z-10 min-w-0">
-                    <p className="break-words text-sm font-bold text-[#065F46]">
+                    <p className="break-words text-sm font-bold text-success-text">
                         ตั้งค่าเรียบร้อย!
                     </p>
-                    <p className="break-words text-xs text-[#065F46]/80">
+                    <p className="break-words text-xs text-success-text">
                         ตรวจสอบข้อมูลด้านล่าง แล้วกด &quot;เสร็จสิ้น&quot;
                     </p>
                 </div>
             </div>
 
             {/* School info */}
-            <div className="flex items-start gap-3 p-4 bg-white rounded-2xl border-2 border-gray-100 shadow-sm transition-base hover:shadow-md hover:border-[var(--brand-primary)]/50">
-                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md border-2 border-[var(--brand-primary)] shrink-0">
-                    <Building2 className="w-5 h-5 text-[var(--brand-primary)] stroke-[2.5]" />
+            <div className="flex items-start gap-3 p-4 bg-surface rounded-2xl border-2 border-subtle shadow-sm transition-base hover:shadow-md hover:border-control">
+                <div className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center shadow-md border-2 border-control shrink-0">
+                    <Building2 className="w-5 h-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
                     <p className="text-xs text-slate-400 font-semibold mb-0.5">
                         โรงเรียน
                     </p>
-                    <p className="break-words font-extrabold tracking-tight text-slate-800">
+                    <p className="break-words font-extrabold tracking-tight text-heading">
                         {schoolName}
                     </p>
                     {province && (
-                        <p className="break-words text-sm font-medium text-slate-500">
+                        <p className="break-words text-sm font-medium text-muted-on-tint">
                             {province}
                         </p>
                     )}
@@ -80,9 +80,9 @@ export function SetupSummary({
             </div>
 
             {/* Classes summary */}
-            <div className="flex items-start gap-3 p-4 bg-white rounded-2xl border-2 border-gray-100 shadow-sm transition-base hover:shadow-md hover:border-[var(--brand-primary)]/50">
-                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md border-2 border-[var(--brand-primary)] shrink-0">
-                    <LayoutGrid className="w-5 h-5 text-[var(--brand-primary)] stroke-[2.5]" />
+            <div className="flex items-start gap-3 p-4 bg-surface rounded-2xl border-2 border-subtle shadow-sm transition-base hover:shadow-md hover:border-control">
+                <div className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center shadow-md border-2 border-control shrink-0">
+                    <LayoutGrid className="w-5 h-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
                     <p className="text-xs text-slate-400 font-semibold mb-0.5">
@@ -103,7 +103,7 @@ export function SetupSummary({
                                         {items.map((c) => (
                                             <span
                                                 key={c.id}
-                                                className="min-w-0 break-words rounded-lg border-2 border-gray-100 bg-gray-50 px-2.5 py-1 text-xs font-bold text-gray-700"
+                                                className="min-w-0 break-words rounded-lg border-2 border-subtle bg-gray-50 px-2.5 py-1 text-xs font-bold text-body"
                                             >
                                                 {c.name} ({formatClassStudentCount(c.expectedStudentCount)})
                                             </span>
@@ -117,9 +117,9 @@ export function SetupSummary({
             </div>
 
             {/* Roster summary */}
-            <div className="flex items-start gap-3 p-4 bg-white rounded-2xl border-2 border-gray-100 shadow-sm transition-base hover:shadow-md hover:border-[var(--brand-primary)]/50">
-                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md border-2 border-[var(--brand-primary)] shrink-0">
-                    <Users className="w-5 h-5 text-[var(--brand-primary)] stroke-[2.5]" />
+            <div className="flex items-start gap-3 p-4 bg-surface rounded-2xl border-2 border-subtle shadow-sm transition-base hover:shadow-md hover:border-control">
+                <div className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center shadow-md border-2 border-control shrink-0">
+                    <Users className="w-5 h-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0 flex-1">
                     <p className="text-xs text-slate-400 font-semibold mb-0.5">
@@ -134,9 +134,9 @@ export function SetupSummary({
                             {roster.map((t) => (
                                 <div
                                     key={t.id}
-                                    className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/50 p-2 text-sm"
+                                    className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-subtle bg-slate-50/50 p-2 text-sm"
                                 >
-                                    <span className="min-w-0 break-words font-bold text-slate-800">
+                                    <span className="min-w-0 break-words font-bold text-heading">
                                         {t.firstName} {t.lastName}
                                     </span>
                                     <span className="text-[11px] px-2 py-0.5 bg-blue-50 text-blue-600 rounded-md font-bold ring-1 ring-blue-100">

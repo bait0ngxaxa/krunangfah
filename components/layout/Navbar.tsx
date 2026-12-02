@@ -118,10 +118,10 @@ export function Navbar({
                             key={link.href}
                             href={link.href}
                             aria-current={isActive(link) ? "page" : undefined}
-                            className={`flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2.5 py-2.5 text-sm font-semibold transition-colors duration-200 lg:px-3 xl:px-4 ${
+                            className={`flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2.5 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-on-brand lg:px-3 xl:px-4 ${
                                 isActive(link)
-                                    ? "bg-white/25 text-white shadow-sm"
-                                    : "text-white/80 hover:text-white hover:bg-white/15"
+                                    ? "bg-surface/25 text-on-brand shadow-sm"
+                                    : "text-on-brand hover:bg-surface/15"
                             }`}
                         >
                             <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function Navbar({
 
                     {navigationContext && NavigationContextIcon && (
                         <div
-                            className="hidden min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-2 text-sm font-semibold text-white lg:flex"
+                            className="hidden min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-surface/15 px-3 py-2 text-sm font-semibold text-on-brand lg:flex"
                             aria-label={`ส่วนปัจจุบัน: ${navigationContext.label}`}
                             aria-current="page"
                         >
@@ -147,7 +147,7 @@ export function Navbar({
                 </div>
 
                 {"label" in route && (
-                    <span className="min-w-0 ps-2 text-sm leading-tight font-semibold text-emerald-950 lg:hidden">
+                    <span className="min-w-0 ps-2 text-sm leading-tight font-semibold text-on-brand lg:hidden">
                         {route.label}
                     </span>
                 )}
@@ -174,9 +174,9 @@ export function Navbar({
                             }
                             aria-controls={accountMenuId}
                             aria-expanded={isAccountMenuOpen}
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg p-1 text-white/85 motion-safe:transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg p-1 text-on-brand motion-safe:transition-colors hover:bg-surface/15 focus-visible:outline-2 focus-visible:outline-on-brand"
                         >
-                            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-yellow-200 bg-[#FFE14D] p-1 shadow-sm">
+                            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-yellow-200 bg-mascot-backdrop p-1 shadow-sm">
                                 <span className="relative h-full w-full">
                                     <Image
                                         src="/image/logout.png"
@@ -198,12 +198,12 @@ export function Navbar({
                         <div
                             id={accountMenuId}
                             hidden={!isAccountMenuOpen}
-                            className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-2xl border border-emerald-100 bg-white text-gray-700 shadow-md"
+                            className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-2xl border border-subtle bg-surface text-body shadow-md"
                             aria-label="เมนูบัญชีผู้ใช้"
                             role="group"
                         >
-                            <div className="flex items-center gap-3 border-b border-emerald-100 bg-emerald-50/70 px-4 py-3">
-                                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-yellow-200 bg-[#FFE14D] p-1 shadow-sm">
+                            <div className="flex items-center gap-3 border-b border-subtle bg-selection/70 px-4 py-3">
+                                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-yellow-200 bg-mascot-backdrop p-1 shadow-sm">
                                     <span className="relative h-full w-full">
                                         <Image
                                             src="/image/logout.png"
@@ -214,7 +214,7 @@ export function Navbar({
                                         />
                                     </span>
                                 </span>
-                                <p className="text-sm font-bold text-emerald-900">
+                                <p className="text-sm font-bold text-accent">
                                     บัญชีผู้ใช้
                                 </p>
                             </div>
@@ -239,10 +239,10 @@ export function Navbar({
                             href={link.href}
                             prefetch={false}
                             aria-current={isActive(link) ? "page" : undefined}
-                            className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-0.5 pt-1.5 pb-1 text-center text-[0.8125rem] leading-[1.25] [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 ${
+                            className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-0.5 pt-1.5 pb-1 text-center text-[0.8125rem] leading-[1.25] [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${
                                 isActive(link)
-                                    ? "bg-emerald-100 font-bold text-emerald-900"
-                                    : "font-medium text-emerald-800 hover:bg-emerald-50"
+                                    ? "bg-selection font-bold text-accent ring-1 ring-inset ring-control"
+                                    : "font-medium text-accent hover:bg-selection"
                             }`}
                         >
                             <link.icon className="size-5 shrink-0" aria-hidden="true" />

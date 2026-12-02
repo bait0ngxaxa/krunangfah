@@ -46,7 +46,7 @@ export default async function ForgotPasswordPage() {
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
-                    <div className="bg-white rounded-2xl shadow-md overflow-hidden inline-flex items-center">
+                    <div className="bg-surface rounded-2xl shadow-md overflow-hidden inline-flex items-center">
                         <Image
                             src="/image/homepage/icon 1.png"
                             alt="ครูนางฟ้า"
@@ -61,7 +61,7 @@ export default async function ForgotPasswordPage() {
                     <h2 className="text-xl sm:text-2xl font-bold text-emerald-800 mb-2">
                         ลืมรหัสผ่าน
                     </h2>
-                    <p className="text-sm text-gray-600 mb-6">
+                    <p className="text-sm text-body mb-6">
                         กรอกอีเมลของคุณ เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้
                     </p>
                     <ForgotPasswordForm />

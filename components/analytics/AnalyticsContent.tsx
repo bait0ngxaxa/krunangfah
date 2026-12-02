@@ -59,7 +59,7 @@ function FilterWarnings({ warnings }: { warnings: string[] }) {
 
     return (
         <div
-            className="relative overflow-hidden rounded-3xl border border-amber-200/70 bg-linear-to-br from-white via-amber-50/60 to-orange-50/50 px-5 py-4 text-amber-900 shadow-[0_14px_30px_-24px_rgba(180,83,9,0.55)]"
+            className="relative overflow-hidden rounded-3xl border border-amber-200/70 bg-linear-to-br from-surface via-amber-50/60 to-orange-50/50 px-5 py-4 text-amber-900 shadow-warning"
             role="alert"
         >
             <div className="pointer-events-none absolute -top-14 -right-14 h-32 w-32 rounded-full bg-amber-200/45 glow-blob-k100" />
@@ -130,7 +130,7 @@ export function AnalyticsContent({
                 {systemOverview ? (
                     <SystemOverviewCards overview={systemOverview} />
                 ) : null}
-                <div className="rounded-3xl border border-cyan-200/70 bg-linear-to-br from-white via-cyan-50/60 to-emerald-50/40 p-6 shadow-[0_16px_35px_-24px_rgba(6,95,70,0.45)]">
+                <div className="rounded-3xl border border-cyan-200/70 bg-linear-to-br from-surface via-cyan-50/60 to-emerald-50/40 p-6 shadow-success">
                     <p className="text-sm font-semibold text-cyan-800">
                         กรุณาเลือกโรงเรียนก่อนแสดงข้อมูล Analytics
                     </p>

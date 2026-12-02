@@ -90,7 +90,7 @@ export function ImportClient({ canViewNationalId }: ImportClientProps) {
     };
 
     return (
-        <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 md:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-subtle bg-surface p-4 shadow-sm sm:p-6 md:p-8">
             {!parsedData ? (
                 <ExcelUploader onDataParsed={handleDataParsed} />
             ) : (

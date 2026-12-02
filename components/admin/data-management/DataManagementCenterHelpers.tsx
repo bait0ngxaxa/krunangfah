@@ -49,10 +49,10 @@ export function EmptySelection(): ReactElement {
     return (
         <div className="flex h-full min-h-[420px] flex-col items-center justify-center text-center">
             <DatabaseZap className="h-10 w-10 text-emerald-500" />
-            <h2 className="mt-3 text-lg font-bold text-gray-800">
+            <h2 className="mt-3 text-lg font-bold text-heading">
                 เลือกข้อมูลเพื่อจัดการ
             </h2>
-            <p className="mt-1 max-w-xs text-sm text-gray-600">
+            <p className="mt-1 max-w-xs text-sm text-body">
                 ค้นหาแล้วเลือกโรงเรียนหรือนักเรียนเพื่อดูผลกระทบและ action ที่ทำได้
             </p>
         </div>

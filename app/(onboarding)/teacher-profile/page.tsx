@@ -46,9 +46,9 @@ export default async function TeacherProfilePage() {
     }
 
     return (
-        <div className="min-h-screen bg-linear-to-br from-emerald-50 via-white to-teal-50 py-6 px-4 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-96 h-96 bg-[var(--brand-primary)] rounded-full glow-blob-k300 opacity-10 -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#34D399] rounded-full glow-blob-k300 opacity-10 translate-x-1/2 translate-y-1/2 pointer-events-none" />
+        <div className="min-h-screen bg-linear-to-br from-emerald-50 via-surface to-teal-50 py-6 px-4 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-96 h-96 bg-jade rounded-full glow-blob-k300 opacity-10 -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="absolute bottom-0 right-0 w-96 h-96 bg-jade rounded-full glow-blob-k300 opacity-10 translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
             <div className="max-w-4xl mx-auto relative z-10">
                 <PageHeaderCard
@@ -59,7 +59,7 @@ export default async function TeacherProfilePage() {
                 />
 
                 <div className="max-w-2xl mx-auto">
-                    <div className="rounded-3xl border-2 border-gray-100 bg-white px-4 py-6 shadow-sm sm:p-8">
+                    <div className="rounded-3xl border-2 border-subtle bg-surface px-4 py-6 shadow-sm sm:p-8">
                         <TeacherProfileForm />
                     </div>
                 </div>

@@ -48,11 +48,11 @@ function MainStudentCard({
         : "จำนวนนักเรียนทั้งหมด";
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-cyan-200/80 bg-linear-to-br from-white via-cyan-50/70 to-emerald-50/50 px-6 py-5 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
+        <div className="relative overflow-hidden rounded-3xl border border-cyan-200/80 bg-linear-to-br from-surface via-cyan-50/70 to-emerald-50/50 px-6 py-5 shadow-summary">
             <div className="pointer-events-none absolute -top-14 -right-14 h-40 w-40 rounded-full bg-cyan-200/40 glow-blob-k125" />
             <div className="relative z-10 flex min-h-36 flex-col justify-center gap-4">
                 <div className="flex items-start gap-3">
-                    <div className="rounded-2xl border border-white/80 bg-white/85 p-3.5 shadow-md ring-1 ring-slate-900/5">
+                    <div className="rounded-2xl border border-white/80 bg-surface/85 p-3.5 shadow-md ring-1 ring-slate-900/5">
                         <Users
                             className="h-7 w-7 text-cyan-600"
                             aria-hidden="true"
@@ -94,16 +94,16 @@ function MetricRow({
     accentColor: string;
 }) {
     return (
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-white/80 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 rounded-2xl border border-subtle bg-surface/80 px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
-                <div className="shrink-0 rounded-xl border border-white/80 bg-white p-2.5 shadow-sm ring-1 ring-slate-900/5">
+                <div className="shrink-0 rounded-xl border border-white/80 bg-surface p-2.5 shadow-sm ring-1 ring-slate-900/5">
                     <Icon
                         className={`h-5 w-5 ${accentColor}`}
                         aria-hidden="true"
                     />
                 </div>
                 <div>
-                    <p className="text-sm font-bold text-slate-600">
+                    <p className="text-sm font-bold text-body">
                         {label}
                     </p>
                 </div>
@@ -133,16 +133,16 @@ function ScreeningMetricCard({
     currentRound?: number;
 }) {
     return (
-        <div className="rounded-2xl border border-slate-100 bg-white/80 px-4 py-3">
+        <div className="rounded-2xl border border-subtle bg-surface/80 px-4 py-3">
             <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
-                    <div className="shrink-0 rounded-xl border border-white/80 bg-white p-2.5 shadow-sm ring-1 ring-slate-900/5">
+                    <div className="shrink-0 rounded-xl border border-white/80 bg-surface p-2.5 shadow-sm ring-1 ring-slate-900/5">
                         <CheckCircle
                             className="h-5 w-5 text-emerald-600"
                             aria-hidden="true"
                         />
                     </div>
-                    <p className="text-sm font-bold text-slate-600">
+                    <p className="text-sm font-bold text-body">
                         คัดกรองแล้ว
                     </p>
                 </div>
@@ -155,9 +155,9 @@ function ScreeningMetricCard({
             </div>
 
             {activityCompletionSummary ? (
-                <div className="mt-3 border-t border-slate-100 pt-3">
+                <div className="mt-3 border-t border-subtle pt-3">
                     {currentRound === undefined ? (
-                        <p className="mb-2 text-xs font-semibold text-slate-500">
+                        <p className="mb-2 text-xs font-semibold text-muted-on-tint">
                             การแบ่งกลุ่มกิจกรรมอ้างอิงผลคัดกรองครั้งที่ 1
                         </p>
                     ) : null}
@@ -168,7 +168,7 @@ function ScreeningMetricCard({
                                     className="h-3.5 w-3.5 shrink-0 text-sky-600"
                                     aria-hidden="true"
                                 />
-                                <p className="truncate text-xs font-semibold text-slate-500">
+                                <p className="truncate text-xs font-semibold text-muted-on-tint">
                                     ต้องทำกิจกรรม
                                 </p>
                             </div>
@@ -179,10 +179,10 @@ function ScreeningMetricCard({
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-1.5">
                                 <ClipboardX
-                                    className="h-3.5 w-3.5 shrink-0 text-slate-500"
+                                    className="h-3.5 w-3.5 shrink-0 text-muted-on-tint"
                                     aria-hidden="true"
                                 />
-                                <p className="truncate text-xs font-semibold text-slate-500">
+                                <p className="truncate text-xs font-semibold text-muted-on-tint">
                                     ไม่ต้องทำกิจกรรม
                                 </p>
                             </div>
@@ -200,12 +200,12 @@ function ScreeningMetricCard({
 function ActivityNotApplicableCard() {
     return (
         <section
-            className="relative overflow-hidden rounded-3xl border border-cyan-200/80 bg-linear-to-br from-white via-cyan-50/60 to-sky-50/50 p-5 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.38)]"
+            className="relative overflow-hidden rounded-3xl border border-cyan-200/80 bg-linear-to-br from-surface via-cyan-50/60 to-sky-50/50 p-5 shadow-summary-soft"
             role="status"
         >
             <div className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full bg-cyan-200/35 glow-blob-k112" />
             <div className="relative z-10 flex min-h-36 items-start gap-3">
-                <div className="shrink-0 rounded-2xl border border-white/80 bg-white/85 p-3 shadow-sm ring-1 ring-slate-900/5">
+                <div className="shrink-0 rounded-2xl border border-white/80 bg-surface/85 p-3 shadow-sm ring-1 ring-slate-900/5">
                     <Info
                         className="h-6 w-6 text-cyan-600"
                         aria-hidden="true"
@@ -215,7 +215,7 @@ function ActivityNotApplicableCard() {
                     <h2 className="text-sm font-extrabold text-slate-700">
                         การประเมินครั้งที่ 2
                     </h2>
-                    <p className="text-sm leading-relaxed text-slate-600">
+                    <p className="text-sm leading-relaxed text-body">
                         ผลคัดกรองครั้งที่ 2 เป็นการประเมินปลายเทอม จึงไม่มีชุดกิจกรรมต่อจากผลคัดกรองนี้
                     </p>
                 </div>
@@ -232,7 +232,7 @@ function MetricBlock({
     children: React.ReactNode;
 }) {
     return (
-        <section className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-emerald-50/40 p-5 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
+        <section className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/60 to-selection/40 p-5 shadow-summary">
             <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-emerald-200/25 glow-blob-k125" />
             <div className="relative z-10">
                 <h2 className="mb-4 text-sm font-extrabold tracking-wide text-slate-700 uppercase">
@@ -354,7 +354,7 @@ export function AnalyticsSummaryCards({
                             label="ยังไม่เริ่มทำกิจกรรม"
                             value={safeActivityCompletionSummary.notStartedStudents}
                             unit="คน"
-                            accentColor="text-slate-500"
+                            accentColor="text-muted-on-tint"
                         />
                         <MetricRow
                             icon={Clock3}

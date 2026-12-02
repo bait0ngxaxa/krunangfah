@@ -14,13 +14,13 @@ export function AdminListItem({
     const displayName = admin.teacherName ?? admin.email;
 
     return (
-        <div className="overflow-hidden rounded-xl border border-gray-100 bg-gray-50/50">
+        <div className="overflow-hidden rounded-xl border border-subtle bg-gray-50/50">
             <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 {/* Admin info */}
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                         <span
-                            className="min-w-0 break-words text-sm font-medium leading-5 text-gray-800"
+                            className="min-w-0 break-words text-sm font-medium leading-5 text-heading"
                             title={displayName}
                             dir="auto"
                         >
@@ -39,7 +39,7 @@ export function AdminListItem({
                     </div>
                     {admin.teacherName && (
                         <p
-                            className="mt-0.5 break-all text-xs leading-5 text-gray-600"
+                            className="mt-0.5 break-all text-xs leading-5 text-body"
                             title={admin.email}
                             dir="auto"
                         >
@@ -103,7 +103,7 @@ export function AdminListItem({
                             <button
                                 type="button"
                                 onClick={onCancelConfirm}
-                                className="text-xs text-gray-500 hover:text-gray-700 px-3 py-1 rounded-md hover:bg-white transition-colors"
+                                className="text-xs text-muted-on-tint hover:text-body px-3 py-1 rounded-md hover:bg-surface transition-colors"
                             >
                                 ยกเลิก
                             </button>

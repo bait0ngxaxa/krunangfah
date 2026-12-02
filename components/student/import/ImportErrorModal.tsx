@@ -35,7 +35,7 @@ const TONE_STYLES = {
         summary: "text-red-800",
         item: "border-red-100 text-red-800",
         itemIndex: "bg-red-50 text-red-500",
-        footer: "border-gray-100",
+        footer: "border-subtle",
         buttonVariant: "danger" as const,
     },
     warning: {
@@ -46,12 +46,12 @@ const TONE_STYLES = {
         title: "text-amber-800",
         description: "text-amber-700",
         close:
-            "text-amber-800 hover:bg-amber-100 focus-visible:ring-amber-200",
+            "text-amber-800 hover:bg-amber-100 focus-visible:ring-focus",
         content: "border-amber-100 bg-amber-50/70 text-amber-800",
         summary: "text-amber-900",
         item: "border-amber-100 text-amber-900",
         itemIndex: "bg-amber-50 text-amber-600",
-        footer: "border-gray-100",
+        footer: "border-subtle",
         buttonVariant: "primary" as const,
     },
 };
@@ -112,13 +112,13 @@ export function ImportErrorModal({
 
     const modal = (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-3 backdrop-blur-sm sm:p-6"
             style={{ overscrollBehavior: "contain" }}
             onClick={onClose}
         >
             <div
                 ref={modalRef}
-                className={`relative grid max-h-[calc(100dvh-2rem)] w-full max-w-xl motion-safe:animate-in grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border ${styles.border} bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.65)] motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-3rem)]`}
+                className={`relative grid max-h-[calc(100dvh-2rem)] w-full max-w-xl motion-safe:animate-in grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border ${styles.border} bg-surface shadow-dialog motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-3rem)]`}
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
@@ -193,7 +193,7 @@ export function ImportErrorModal({
                                         (item, index) => (
                                             <li
                                                 key={`${index}-${item}`}
-                                                className={`grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 rounded-lg border bg-white px-3 py-2 ${styles.item}`}
+                                                className={`grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 rounded-lg border bg-surface px-3 py-2 ${styles.item}`}
                                             >
                                                 <span
                                                     className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${styles.itemIndex}`}

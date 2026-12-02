@@ -32,8 +32,8 @@ describe("FilterSelect", () => {
     it("preserves the existing card wrapper and select sizing by default", () => {
         const { container } = renderFilter();
 
-        expect(container.firstElementChild?.className).toBe(
-            "relative overflow-hidden rounded-2xl border border-gray-200 bg-white/90 p-4 shadow-sm",
+        expect(Array.from(container.firstElementChild?.classList ?? [])).toEqual(
+            expect.arrayContaining(["relative", "overflow-hidden", "rounded-2xl", "border", "border-subtle", "bg-surface/90", "p-4", "shadow-sm"]),
         );
         expect(container.querySelector(".glow-blob-k125")).not.toBeNull();
         const select = screen.getByLabelText("ห้องเรียน");

@@ -36,14 +36,14 @@ export function ForgotPasswordForm() {
                         aria-hidden="true"
                     />
                 </div>
-                <h3 ref={feedbackHeading} tabIndex={-1} className="text-lg font-semibold text-gray-900">
+                <h3 ref={feedbackHeading} tabIndex={-1} className="text-lg font-semibold text-heading">
                     ส่งลิงก์แล้ว
                 </h3>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-body">
                     กรุณาตรวจสอบอีเมลของคุณ หากอีเมลนี้มีอยู่ในระบบ
                     คุณจะได้รับลิงก์สำหรับรีเซ็ตรหัสผ่าน
                 </p>
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-body">
                     ลิงก์จะหมดอายุภายใน 1 ชั่วโมง
                 </p>
                 <Link
@@ -61,7 +61,7 @@ export function ForgotPasswordForm() {
             <div>
                 <label
                     htmlFor="email"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     อีเมล
                 </label>
@@ -82,7 +82,7 @@ export function ForgotPasswordForm() {
                     <p
                         id="forgot-email-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.email.message}
                     </p>
@@ -91,7 +91,7 @@ export function ForgotPasswordForm() {
 
             {serverError && (
                 <p
-                    className="flex items-start gap-1.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+                    className="flex items-start gap-1.5 rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger"
                     role="status"
                     aria-live="polite"
                 >

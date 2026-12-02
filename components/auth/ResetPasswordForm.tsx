@@ -35,7 +35,7 @@ function PasswordVisibilityButton({
             aria-controls={fieldId}
             aria-pressed={visible}
             onClick={onToggle}
-            className={`absolute inset-y-1 right-1 flex w-11 items-center justify-center rounded-full text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${visible ? "" : "lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100"}`}
+            className={`absolute inset-y-1 right-1 flex w-11 items-center justify-center rounded-full text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${visible ? "" : "lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100"}`}
         >
             <Icon className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -56,7 +56,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): ReactEleme
             <div>
                 <label
                     htmlFor="password"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     รหัสผ่านใหม่
                 </label>
@@ -83,14 +83,14 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): ReactEleme
                         onToggle={() => setShowPassword((visible) => !visible)}
                     />
                 </div>
-                <p id="reset-password-requirement" className="mt-1.5 text-sm text-gray-600 sm:sr-only">
+                <p id="reset-password-requirement" className="mt-1.5 text-sm text-body sm:sr-only">
                     อย่างน้อย 6 ตัวอักษร
                 </p>
                 {errors.password && (
                     <p
                         id="reset-password-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.password.message}
                     </p>
@@ -100,7 +100,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): ReactEleme
             <div>
                 <label
                     htmlFor="confirmPassword"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     ยืนยันรหัสผ่านใหม่
                 </label>
@@ -131,7 +131,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): ReactEleme
                     <p
                         id="reset-confirm-password-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.confirmPassword.message}
                     </p>
@@ -140,7 +140,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps): ReactEleme
 
             {serverError && (
                 <p
-                    className="flex items-start gap-1.5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+                    className="flex items-start gap-1.5 rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger"
                     role="status"
                     aria-live="polite"
                 >

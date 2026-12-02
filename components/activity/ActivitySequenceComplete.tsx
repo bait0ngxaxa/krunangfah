@@ -29,7 +29,7 @@ export function ActivitySequenceComplete({
                     href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
-                <main className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-8">
+                <main className="rounded-2xl border border-emerald-200 bg-surface p-4 shadow-sm sm:p-8">
                     <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
@@ -41,7 +41,7 @@ export function ActivitySequenceComplete({
                             <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
                                 {assessmentPeriodLabel}
                             </h1>
-                            <p className="mt-2 text-pretty text-slate-600">
+                            <p className="mt-2 text-pretty text-body">
                                 {studentName} ทำกิจกรรมครบทั้ง {completedCount} กิจกรรมแล้ว
                             </p>
                         </div>

@@ -32,17 +32,17 @@ export function ClassGroupList({
     const groups = groupClassesByGrade(classes);
 
     return (
-        <div className="p-4 bg-gray-50/50 rounded-2xl border-2 border-gray-100">
+        <div className="p-4 bg-gray-50/50 rounded-2xl border-2 border-subtle">
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-white border border-gray-400 flex items-center justify-center">
-                        <LayoutGrid className="w-3.5 h-3.5 text-gray-500" />
+                    <div className="w-7 h-7 rounded-lg bg-surface border border-gray-400 flex items-center justify-center">
+                        <LayoutGrid className="w-3.5 h-3.5 text-muted-on-tint" />
                     </div>
-                    <h3 className="text-sm font-bold text-gray-700">
+                    <h3 className="text-sm font-bold text-body">
                         ห้องเรียนที่มีอยู่แล้ว
                     </h3>
                 </div>
-                <span className="text-xs text-gray-400 font-medium bg-white px-2.5 py-1 rounded-full border border-gray-100">
+                <span className="text-xs text-gray-400 font-medium bg-surface px-2.5 py-1 rounded-full border border-subtle">
                     {classes.length} ห้อง / {totalExpectedStudents} คน
                 </span>
             </div>
@@ -144,13 +144,13 @@ function ClassGroupPanel({
 
     return (
         <details
-            className="group rounded-xl border border-gray-100 bg-white shadow-sm"
+            className="group rounded-xl border border-subtle bg-surface shadow-sm"
             open={isOpen}
             onToggle={(event) => setIsOpen(event.currentTarget.open)}
         >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5">
                 <div className="min-w-0">
-                    <p className="text-sm font-bold text-gray-800">
+                    <p className="text-sm font-bold text-heading">
                         {group.grade}
                     </p>
                     <p className="text-xs text-gray-400">
@@ -160,7 +160,7 @@ function ClassGroupPanel({
                 </div>
                 <ChevronDown className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-180" />
             </summary>
-            <div className="border-t border-gray-100 px-3 pb-3 pt-2">
+            <div className="border-t border-subtle px-3 pb-3 pt-2">
                 <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                     {group.items.map((schoolClass) => (
                         <ClassItemRow

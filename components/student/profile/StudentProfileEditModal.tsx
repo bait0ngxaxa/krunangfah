@@ -163,12 +163,12 @@ export function StudentProfileEditModal({
     return createPortal(
         <div
             data-mobile-shell-overlay
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-overlay p-3 backdrop-blur-sm sm:p-4"
             onClick={handleClose}
         >
             <form
                 onSubmit={handleSubmit}
-                className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl"
                 aria-busy={isPending}
                 aria-label="แก้ไขข้อมูลนักเรียน"
                 onClick={(event) => event.stopPropagation()}
@@ -205,7 +205,7 @@ function CloseButton({
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-surface text-slate-400 shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             aria-label="ปิด"
         >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -223,7 +223,7 @@ function ModalFooter({
     onClose: () => void;
 }) {
     return (
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
+        <div className="flex flex-col-reverse gap-2 border-t border-subtle bg-slate-50 px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
             <Button
                 type="button"
                 variant="secondary"

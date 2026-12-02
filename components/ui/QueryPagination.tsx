@@ -46,10 +46,10 @@ export function QueryPagination({
 
     return (
         <nav
-            className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 ${compactOnMobile ? "max-sm:px-3" : ""}`}
+            className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-subtle bg-surface px-4 py-3 ${compactOnMobile ? "max-sm:px-3" : ""}`}
             aria-label="การแบ่งหน้า"
         >
-            <div className="text-sm font-medium text-gray-600" aria-live="polite">
+            <div className="text-sm font-medium text-body" aria-live="polite">
                 หน้า {page} จาก {totalPages}
             </div>
             <div className={`flex items-center gap-2 ${compactOnMobile ? "max-sm:flex-wrap" : ""}`}>

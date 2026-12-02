@@ -16,13 +16,13 @@ export function PreviewModal({ file, onClose }: PreviewModalProps): ReactElement
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] motion-safe:animate-zoom-in"
+            className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 shadow-dialog-large motion-safe:animate-zoom-in"
             aria-label={file.name}
             onDismiss={onClose}
             dismissOnBackdrop
         >
-            <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 sm:px-8 sm:py-5">
-                <h3 className="min-w-0 wrap-anywhere font-bold text-gray-800 flex items-center gap-3 text-lg">
+            <div className="flex items-center justify-between border-b border-subtle bg-surface px-4 py-3 sm:px-8 sm:py-5">
+                <h3 className="min-w-0 wrap-anywhere font-bold text-heading flex items-center gap-3 text-lg">
                     <span className="p-2 bg-emerald-100 rounded-lg text-emerald-600">
                         <ImageIcon className="w-5 h-5" />
                     </span>
@@ -32,7 +32,7 @@ export function PreviewModal({ file, onClose }: PreviewModalProps): ReactElement
                     type="button"
                     aria-label="ปิดหน้าต่างพรีวิวไฟล์"
                     onClick={onClose}
-                    className="shrink-0 rounded-full p-2.5 text-gray-500 transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-gray-700"
+                    className="shrink-0 rounded-full p-2.5 text-muted-on-tint transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-body"
                 >
                     <X className="w-6 h-6" />
                 </button>

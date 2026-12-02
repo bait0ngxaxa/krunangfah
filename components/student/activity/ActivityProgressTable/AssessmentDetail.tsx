@@ -80,7 +80,7 @@ function ProblemPointList({
     bulletClass: string;
 }) {
     return (
-        <ul className="space-y-2 text-sm leading-relaxed text-gray-700">
+        <ul className="space-y-2 text-sm leading-relaxed text-body">
             {points.map((point) => (
                 <li key={point} className="flex gap-2">
                     <span
@@ -108,26 +108,26 @@ function AssessmentProblemCard({
         >
             <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="flex items-start gap-2">
-                    <div className="mt-0.5 rounded-lg bg-white/80 p-1.5">
+                    <div className="mt-0.5 rounded-lg bg-surface/80 p-1.5">
                         {config.icon}
                     </div>
                     <div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-bold text-gray-800">
+                            <span className="text-sm font-bold text-heading">
                                 {config.title}
                             </span>
                             {isMain && (
-                                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-gray-700">
+                                <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-bold text-body">
                                     ปัญหาหลัก
                                 </span>
                             )}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                        <p className="mt-1 text-xs leading-relaxed text-body">
                             {config.description}
                         </p>
                     </div>
                 </div>
-                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-gray-600">
+                <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-body">
                     {points.length} ประเด็น
                 </span>
             </div>
@@ -148,10 +148,10 @@ function AssessmentHeader({ problemType }: { problemType: string | null }) {
                 </div>
                 <div>
                     <div className="mb-1 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-body">
                             กิจกรรมที่ 1
                         </span>
-                        <span className="text-sm font-bold text-gray-800">
+                        <span className="text-sm font-bold text-heading">
                             สรุปผลการประเมินปัญหา
                         </span>
                     </div>
@@ -180,7 +180,7 @@ export function AssessmentDetail({ progress }: { progress: ActivityProgress }) {
         : null;
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-linear-to-br from-white via-slate-50 to-white p-4 shadow-sm">
+        <div className="rounded-2xl border border-subtle bg-linear-to-br from-surface via-slate-50 to-surface p-4 shadow-sm">
             <AssessmentHeader problemType={progress.problemType} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {internalPoints.length > 0 && (

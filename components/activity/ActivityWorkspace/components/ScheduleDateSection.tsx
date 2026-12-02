@@ -1,8 +1,9 @@
 "use client";
 
+import { ButtonSpinner } from "@/components/ui/Button";
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Check, X, Loader2 } from "lucide-react";
+import { CalendarDays, Check, X } from "lucide-react";
 import { updateScheduledDate } from "@/lib/actions/activity/mutations";
 
 interface ScheduleDateSectionProps {
@@ -79,18 +80,18 @@ export function ScheduleDateSection({
     };
 
     return (
-        <div className="mb-6 rounded-2xl border border-gray-200/80 bg-white/90 p-4 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-subtle/80 bg-surface/90 p-4 shadow-sm">
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white shadow-sm">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-subtle bg-surface shadow-sm">
                         <CalendarDays className="w-5 h-5 text-cyan-600" />
                     </div>
                     <div>
-                        <span id={dateLabelId} className="text-sm font-bold text-gray-700">
+                        <span id={dateLabelId} className="text-sm font-bold text-body">
                             วันนัดหมาย
                         </span>
                         {!isEditing && (
-                            <p className="text-xs text-gray-500 mt-0.5">
+                            <p className="text-xs text-muted-on-tint mt-0.5">
                                 {isLocked
                                     ? "กิจกรรมยังล็อคอยู่"
                                     : isCompleted
@@ -118,18 +119,19 @@ export function ScheduleDateSection({
                             aria-labelledby={dateLabelId}
                             value={dateValue}
                             onChange={(e) => setDateValue(e.target.value)}
-                            className="min-h-11 w-40 max-w-full rounded-lg lg:min-h-0 border border-gray-200 bg-white px-3 py-1.5 text-sm focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                            className="min-h-11 w-40 max-w-full rounded-lg lg:min-h-0 border border-control bg-surface px-3 py-1.5 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                             disabled={isPending}
                         />
                         <button
                             type="button"
                             onClick={handleSave}
                             disabled={isPending || !dateValue}
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-cyan-500 lg:min-h-0 lg:min-w-0 p-1.5 text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-cyan-600 disabled:cursor-not-allowed disabled:opacity-40"
+                            aria-busy={isPending}
+                            className="ui-button ui-button--primary inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg lg:min-h-0 lg:min-w-0 p-1.5 transition-colors"
                             title="บันทึก"
                         >
                             {isPending ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <ButtonSpinner />
                             ) : (
                                 <Check className="w-4 h-4" />
                             )}
@@ -138,7 +140,7 @@ export function ScheduleDateSection({
                             type="button"
                             onClick={handleCancel}
                             disabled={isPending}
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-lg lg:min-h-0 lg:min-w-0 bg-white text-red-500 hover:bg-red-50 disabled:opacity-40 transition-colors shadow-sm border border-red-200"
+                            className="ui-button ui-button--secondary inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-lg lg:min-h-0 lg:min-w-0 transition-colors border"
                             title="ยกเลิก"
                         >
                             <X className="w-4 h-4" />
@@ -148,7 +150,7 @@ export function ScheduleDateSection({
                     <button
                         type="button"
                         onClick={() => setIsEditing(true)}
-                        className="flex min-h-11 lg:min-h-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-cyan-700 shadow-sm transition-colors hover:border-cyan-200 hover:bg-cyan-50"
+                        className="ui-button ui-button--secondary flex min-h-11 lg:min-h-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
                     >
                         <CalendarDays className="w-3.5 h-3.5" />
                         {currentDate ? "เปลี่ยนวัน" : "เลือกวันนัดหมาย"}

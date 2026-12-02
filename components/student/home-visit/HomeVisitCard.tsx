@@ -80,15 +80,15 @@ export function HomeVisitCard({
     };
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-base hover:shadow-md">
+        <div className="overflow-hidden rounded-2xl border border-subtle bg-surface shadow-sm transition-base hover:shadow-md">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-slate-50/90 px-3 py-3 lg:px-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-subtle bg-slate-50/90 px-3 py-3 lg:px-5">
                 <div className="flex items-center gap-3">
                     <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-700">
                         ครั้งที่ {visit.visitNumber}
                     </span>
-                    <span className="text-sm text-gray-600 font-medium flex items-center gap-2">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-white text-emerald-500 shadow-sm">
+                    <span className="text-sm text-body font-medium flex items-center gap-2">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-surface text-emerald-500 shadow-sm">
                             <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
                         {formatDate(visit.visitDate)}
@@ -120,7 +120,7 @@ export function HomeVisitCard({
                             disabled={photosPending || deleting}
                             variant="danger"
                             size="sm"
-                            className="h-11 w-11 lg:h-8 lg:w-8 !p-0 rounded-lg bg-white"
+                            className="h-11 w-11 lg:h-8 lg:w-8 !p-0 rounded-lg"
                             title="ลบบันทึก"
                         >
                             <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -132,8 +132,8 @@ export function HomeVisitCard({
             {/* Body */}
             <div className="p-5 space-y-4">
                 {/* Teacher info */}
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-white text-emerald-500 shadow-sm">
+                <div className="flex items-center gap-2 text-sm text-body">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-surface text-emerald-500 shadow-sm">
                         <User className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                     <span className="font-medium">{visit.teacherName}</span>
@@ -142,7 +142,7 @@ export function HomeVisitCard({
 
                 {/* Description */}
                 <div>
-                    <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                    <p className="text-body text-sm leading-relaxed whitespace-pre-wrap">
                         {visit.description}
                     </p>
                 </div>
@@ -184,7 +184,7 @@ export function HomeVisitCard({
 
                 {photos.length === 0 && (
                     <div className="flex items-center gap-2 text-sm text-gray-400">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 shadow-sm">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-subtle bg-surface text-gray-400 shadow-sm">
                             <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
                         ไม่มีรูปภาพ
@@ -208,7 +208,7 @@ export function HomeVisitCard({
                 {/* Next scheduled date */}
                 {visit.nextScheduledDate && (
                     <div className="flex items-center gap-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-amber-200 bg-white text-amber-600 shadow-sm">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-amber-200 bg-surface text-amber-600 shadow-sm">
                             <CalendarClock className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
                         <span className="text-sm font-medium text-amber-700">

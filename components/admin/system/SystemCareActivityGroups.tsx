@@ -68,7 +68,7 @@ export function SystemCareActivityGroups({
                         <p className="text-sm font-semibold text-gray-950">
                             {group.label}
                         </p>
-                        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium tabular-nums text-emerald-700">
+                        <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-medium tabular-nums text-emerald-700">
                             {group.records.length} กิจกรรม
                         </span>
                     </div>

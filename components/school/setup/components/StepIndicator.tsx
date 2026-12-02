@@ -19,10 +19,10 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                             <div
                                 className={`flex h-9 w-9 items-center justify-center rounded-full border-2 text-sm font-bold transition-base ${
                                     i < currentStep
-                                        ? "bg-[var(--brand-primary)] border-[var(--brand-primary)] text-[var(--brand-on-primary)] shadow-sm"
+                                        ? "bg-action border-control text-on-action shadow-sm"
                                         : i === currentStep
-                                          ? "border-[var(--brand-primary)] text-[var(--brand-primary-hover)] bg-cyan-50"
-                                          : "border-gray-200 text-gray-400 bg-white"
+                                          ? "border-control text-accent bg-selection"
+                                          : "border-subtle text-gray-400 bg-surface"
                                 }`}
                             >
                                 {i < currentStep ? (
@@ -32,7 +32,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                                 )}
                             </div>
                             <span
-                                className={`min-w-0 break-words px-0.5 text-center text-xs leading-4 sm:whitespace-nowrap sm:px-0 ${i === currentStep ? "font-bold text-emerald-800 sm:font-medium sm:text-[var(--brand-primary-hover)]" : "font-medium text-gray-600 sm:text-gray-400"}`}
+                                className={`min-w-0 break-words px-0.5 text-center text-xs leading-4 sm:whitespace-nowrap sm:px-0 ${i === currentStep ? "font-bold text-accent sm:font-medium" : "font-medium text-body sm:text-gray-400"}`}
                             >
                                 {label}
                             </span>
@@ -40,7 +40,7 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
                         {i < STEPS.length - 1 && (
                             <div
                                 aria-hidden="true"
-                                className={`absolute top-[17px] left-[calc(50%+1.25rem)] h-0.5 w-[calc(100%-2.5rem)] transition-base sm:static sm:mx-2 sm:mb-4 sm:w-16 ${i < currentStep ? "bg-[var(--brand-primary)]" : "bg-gray-200"}`}
+                                className={`absolute top-[17px] left-[calc(50%+1.25rem)] h-0.5 w-[calc(100%-2.5rem)] transition-base sm:static sm:mx-2 sm:mb-4 sm:w-16 ${i < currentStep ? "bg-success" : "bg-gray-200"}`}
                             />
                         )}
                     </li>

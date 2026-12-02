@@ -15,7 +15,7 @@ export function HelpPageHeader({
     title = "ระบบใบงานช่วยเหลือนักเรียน",
 }: HelpPageHeaderProps) {
     return (
-        <div className="relative mb-6 overflow-hidden rounded-2xl border border-gray-200/80 bg-linear-to-br from-white to-slate-50 p-4 text-center shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)] sm:mb-8 sm:rounded-3xl sm:p-8">
+        <div className="relative mb-6 overflow-hidden rounded-2xl border border-subtle/80 bg-linear-to-br from-surface to-slate-50 p-4 text-center shadow-summary sm:mb-8 sm:rounded-3xl sm:p-8">
             <div className="relative z-10">
                 <div className="relative mx-auto mb-5 h-20 w-20 sm:mb-6 sm:h-24 sm:w-24">
                     <div
@@ -25,14 +25,14 @@ export function HelpPageHeader({
                     </div>
                 </div>
 
-                <h1 className="mb-3 text-2xl font-bold tracking-tight text-gray-800 sm:text-3xl md:text-4xl">
+                <h1 className="mb-3 text-2xl font-bold tracking-tight text-heading sm:text-3xl md:text-4xl">
                     {title}
                 </h1>
 
                 <div
-                    className={`inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border bg-white/90 px-3 py-2 shadow-sm sm:rounded-full sm:px-4 ${config.borderColor}`}
+                    className={`inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border bg-surface/90 px-3 py-2 shadow-sm sm:rounded-full sm:px-4 ${config.borderColor}`}
                 >
-                    <span className="min-w-0 max-w-full wrap-anywhere font-bold text-gray-700">
+                    <span className="min-w-0 max-w-full wrap-anywhere font-bold text-body">
                         {studentName}
                     </span>
                     <span className={config.separatorColor} aria-hidden="true">•</span>

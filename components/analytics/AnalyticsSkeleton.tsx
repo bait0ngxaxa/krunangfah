@@ -13,9 +13,9 @@ export function AnalyticsSkeleton() {
             aria-label="กำลังโหลดหน้าสรุปข้อมูล"
         >
             {/* Tab skeleton */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-subtle bg-surface p-6 shadow-sm">
                 {/* Fake tab buttons */}
-                <div className="mb-6 flex gap-4 border-b border-gray-200 pb-4">
+                <div className="mb-6 flex gap-4 border-b border-subtle pb-4">
                     <Skeleton className="h-10 w-28 rounded-xl" />
                     <Skeleton className="h-10 w-28 rounded-xl" />
                     <Skeleton className="h-10 w-32 rounded-xl" />

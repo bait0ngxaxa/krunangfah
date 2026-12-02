@@ -43,7 +43,7 @@ export function PrimaryAdminManager({
                 ))}
             </div>
 
-            <p className="pt-1 text-xs leading-5 text-gray-600">
+            <p className="pt-1 text-xs leading-5 text-body">
                 ผู้ดูแลที่มีสิทธิ์แอดมินสามารถจัดการห้องเรียน
                 และจัดการรายชื่อครูได้
             </p>
@@ -81,14 +81,14 @@ function PermissionEmptyState({
             : "เชิญครูให้ลงทะเบียนก่อน แล้วกลับมาเพิ่มสิทธิ์แอดมินให้ผู้ดูแลคนอื่น";
 
     return (
-        <div className="rounded-xl border border-dashed border-amber-200 bg-white px-4 py-6 text-center">
+        <div className="rounded-xl border border-dashed border-amber-200 bg-surface px-4 py-6 text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                 <UserPlus className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="text-sm font-bold text-gray-800">
+            <p className="text-sm font-bold text-heading">
                 ยังไม่มีผู้ดูแลคนอื่นในโรงเรียน
             </p>
-            <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-gray-600">
+            <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-body">
                 {message}
             </p>
         </div>

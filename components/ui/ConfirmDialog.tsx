@@ -39,7 +39,7 @@ export function ConfirmDialog({
     };
     const content = (
         <>
-            <div className="border-b border-gray-200 bg-white px-6 py-5">
+            <div className="border-b border-subtle bg-surface px-6 py-5">
                 <div className="flex items-start gap-3">
                     <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
                         <AlertTriangle className="w-5 h-5 text-red-500" />
@@ -89,7 +89,7 @@ export function ConfirmDialog({
             </div>
         </>
     );
-    const panel = "w-full max-w-sm overflow-hidden rounded-2xl border border-white/60 bg-white/95 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.65)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200";
+    const panel = "w-full max-w-sm overflow-hidden rounded-2xl border border-white/60 bg-surface/95 shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200";
 
     if (care) {
         return (
@@ -108,12 +108,12 @@ export function ConfirmDialog({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
             style={{ overscrollBehavior: "contain" }}
             onClick={dismiss}
         >
             <div
-                className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-200 overflow-hidden rounded-2xl border border-white/60 bg-white/95 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.65)]"
+                className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-200 overflow-hidden rounded-2xl border border-white/60 bg-surface/95 shadow-dialog"
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby={titleId}

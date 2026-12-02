@@ -70,7 +70,7 @@ export function TextField({
 }) {
     return (
         <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-700">
+            <span className="mb-1 block text-xs font-medium text-body">
                 {label}
             </span>
             <input
@@ -82,7 +82,7 @@ export function TextField({
                 aria-invalid={invalid}
                 onChange={(event) => onChange(event.target.value)}
                 onPaste={onPaste}
-                className="w-full rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition-base focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                className="w-full rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );
@@ -103,14 +103,14 @@ export function SelectField({
 }) {
     return (
         <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-700">
+            <span className="mb-1 block text-xs font-medium text-body">
                 {label}
             </span>
             <select
                 value={value}
                 disabled={disabled}
                 onChange={(event) => onChange(event.target.value)}
-                className="w-full rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition-base focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-gray-50"
+                className="w-full rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50"
             >
                 {options.map((option) => (
                     <option
@@ -135,7 +135,7 @@ export function ReasonField({
 }) {
     return (
         <label className="block sm:col-span-2">
-            <span className="mb-1 block text-xs font-medium text-gray-700">
+            <span className="mb-1 block text-xs font-medium text-body">
                 เหตุผลการแก้ไข (บังคับ)
             </span>
             <textarea
@@ -143,7 +143,7 @@ export function ReasonField({
                 onChange={(event) => onChange(event.target.value)}
                 rows={3}
                 placeholder="เช่น ครูแจ้งแก้ไขข้อมูลนำเข้าผิด"
-                className="w-full resize-none rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition-base placeholder:text-gray-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                className="w-full resize-none rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none transition-base placeholder:text-muted-on-tint focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );

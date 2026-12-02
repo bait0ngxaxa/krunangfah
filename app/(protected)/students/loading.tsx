@@ -14,7 +14,7 @@ export default function Loading() {
                     <Skeleton className="h-10 w-48 rounded-full" />
                 </div>
 
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-white lg:mb-8 lg:flex-nowrap lg:gap-0 p-4 rounded-2xl shadow-sm border-2 border-gray-100">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-surface lg:mb-8 lg:flex-nowrap lg:gap-0 p-4 rounded-2xl shadow-sm border-2 border-subtle">
                     <div>
                         <Skeleton className="mb-2 h-8 w-48 rounded" />
                         <Skeleton className="h-4 w-64 max-w-full rounded" />

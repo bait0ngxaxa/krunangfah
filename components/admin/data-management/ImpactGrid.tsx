@@ -37,10 +37,10 @@ export function ImpactGrid({
             {items.map(([label, value]) => (
                 <div
                     key={label}
-                    className="rounded-xl border border-gray-100 bg-gray-50 p-3"
+                    className="rounded-xl border border-subtle bg-gray-50 p-3"
                 >
-                    <p className="text-xs text-gray-600">{label}</p>
-                    <p className="mt-1 text-lg font-bold text-gray-900">
+                    <p className="text-xs text-body">{label}</p>
+                    <p className="mt-1 text-lg font-bold text-heading">
                         {value}
                     </p>
                 </div>

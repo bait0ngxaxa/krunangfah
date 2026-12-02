@@ -32,7 +32,7 @@ export function SystemSearchControls({
 
     return (
         <form
-            className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-5"
+            className="rounded-2xl border border-emerald-100 bg-surface p-4 shadow-sm sm:p-5"
             onSubmit={(event) => {
                 event.preventDefault();
                 onSearch();
@@ -40,7 +40,7 @@ export function SystemSearchControls({
         >
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px_auto] lg:items-end">
                 <label className="min-w-0">
-                    <span className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-gray-800">
+                    <span className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-heading">
                         <Search className="h-4 w-4 text-emerald-600" />
                         ค้นหาข้อมูล
                     </span>
@@ -50,12 +50,12 @@ export function SystemSearchControls({
                         onChange={(event) => onQueryChange(event.target.value)}
                         placeholder="ชื่อโรงเรียน ชื่อบุคลากร อีเมล ชื่อนักเรียน รหัสนักเรียน..."
                         aria-describedby={searchHintId}
-                        className="w-full rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-control bg-surface px-4 py-3 text-sm font-medium text-heading outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
                     />
                 </label>
 
                 <fieldset className="min-w-0">
-                    <legend className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-gray-800">
+                    <legend className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-heading">
                         <SlidersHorizontal className="h-4 w-4 text-emerald-600" />
                         ประเภท
                     </legend>
@@ -70,7 +70,7 @@ export function SystemSearchControls({
                                     onChange={() => onEntityTypeChange(option.value)}
                                     className="peer sr-only"
                                 />
-                                <span className="flex min-h-11 items-center justify-center rounded-xl border border-emerald-100 bg-white px-3 text-center text-sm font-semibold text-gray-700 transition-base hover:border-emerald-300 hover:bg-emerald-50 peer-checked:border-[var(--brand-primary)] peer-checked:bg-[var(--brand-primary-soft)] peer-checked:text-emerald-900 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-200">
+                                <span className="flex min-h-11 items-center justify-center rounded-xl border border-emerald-100 bg-surface px-3 text-center text-sm font-semibold text-body transition-base hover:border-emerald-300 hover:bg-emerald-50 peer-checked:border-control peer-checked:bg-selection peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-focus">
                                     {option.label}
                                 </span>
                             </label>
@@ -88,7 +88,7 @@ export function SystemSearchControls({
                     {isPending ? "กำลังค้นหา" : "ค้นหา"}
                 </Button>
             </div>
-            <p id={searchHintId} className="mt-3 text-xs leading-5 text-gray-600">
+            <p id={searchHintId} className="mt-3 text-xs leading-5 text-body">
                 พิมพ์อย่างน้อย 2 ตัวอักษร ระบบจะค้นหาเฉพาะเมื่อกดค้นหา
             </p>
         </form>

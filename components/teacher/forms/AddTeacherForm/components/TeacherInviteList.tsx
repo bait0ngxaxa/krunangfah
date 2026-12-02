@@ -78,17 +78,17 @@ function InviteCard({
     }
 
     return (
-        <div className="p-4 bg-white rounded-xl border border-gray-100 transition-colors">
+        <div className="p-4 bg-surface rounded-xl border border-subtle transition-colors">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <div className="shrink-0 w-9 h-9 rounded-full bg-white border border-emerald-200 shadow-sm flex items-center justify-center">
+                    <div className="shrink-0 w-9 h-9 rounded-full bg-surface border border-emerald-200 shadow-sm flex items-center justify-center">
                         <User className="w-4 h-4 text-emerald-600" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-gray-800 truncate">
+                        <p className="text-sm font-bold text-heading truncate">
                             {invite.firstName} {invite.lastName}
                         </p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-muted-on-tint truncate">
                             {invite.email}
                         </p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
@@ -218,7 +218,7 @@ export function TeacherInviteList({
                 <SectionCardHeader
                     icon={ClipboardList}
                     className="text-lg"
-                    titleClassName="text-gray-800"
+                    titleClassName="text-heading"
                     title={`รายการคำเชิญครู (${invites.length})`}
                 />
                 {invites.length > 0 && (

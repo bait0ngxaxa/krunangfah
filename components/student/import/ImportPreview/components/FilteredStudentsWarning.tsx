@@ -46,7 +46,7 @@ function ExistingClassSummary({
     );
 
     return (
-        <div className="mb-3 rounded-md border border-amber-200 bg-white/70 p-3">
+        <div className="mb-3 rounded-md border border-amber-200 bg-surface/70 p-3">
             <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-amber-800">
                     ห้องที่มีอยู่ในระบบ {validClassNames.length} ห้อง
@@ -62,7 +62,7 @@ function ExistingClassSummary({
                 {visibleClassNames.map((className) => (
                     <span
                         key={className}
-                        className="rounded-md border border-amber-200 bg-white px-2 py-1 text-xs font-medium text-amber-800"
+                        className="rounded-md border border-amber-200 bg-surface px-2 py-1 text-xs font-medium text-amber-800"
                     >
                         {className}
                     </span>
@@ -78,7 +78,7 @@ function ExistingClassSummary({
                         {validClassNames.map((className) => (
                             <span
                                 key={className}
-                                className="rounded-md border border-amber-200 bg-white px-2 py-1 text-xs font-medium text-amber-800"
+                                className="rounded-md border border-amber-200 bg-surface px-2 py-1 text-xs font-medium text-amber-800"
                             >
                                 {className}
                             </span>

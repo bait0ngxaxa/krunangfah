@@ -27,10 +27,10 @@ export function RosterForm({
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="p-5 bg-white rounded-2xl border-2 border-[var(--brand-primary)]/50 shadow-sm space-y-4"
+            className="p-5 bg-surface rounded-2xl border-2 border-control shadow-sm space-y-4"
         >
             <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-bold text-[var(--brand-primary-hover)] flex items-center gap-1.5">
+                <span className="text-sm font-bold text-accent flex items-center gap-1.5">
                     {editingId ? (
                         <>
                             <Pencil className="w-4 h-4" />
@@ -46,7 +46,7 @@ export function RosterForm({
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                    className="text-gray-400 hover:text-body cursor-pointer"
                 >
                     <X className="w-4 h-4" />
                 </button>
@@ -59,7 +59,7 @@ export function RosterForm({
                         {...register("firstName")}
                         maxLength={INPUT_LIMITS.teacher.firstName}
                         placeholder="ชื่อ *"
-                        className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.firstName && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -72,7 +72,7 @@ export function RosterForm({
                         {...register("lastName")}
                         maxLength={INPUT_LIMITS.teacher.lastName}
                         placeholder="นามสกุล *"
-                        className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.lastName && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -87,7 +87,7 @@ export function RosterForm({
                         placeholder="อายุ *"
                         min={18}
                         max={100}
-                        className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.age && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -104,7 +104,7 @@ export function RosterForm({
                         {...register("email")}
                         type="email"
                         placeholder="อีเมล *"
-                        className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.email && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -115,7 +115,7 @@ export function RosterForm({
                 <div>
                     <select
                         {...register("userRole")}
-                        className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 transition-colors truncate"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading transition-colors truncate"
                     >
                         <option value="">ประเภทครู *</option>
                         {USER_ROLE_OPTIONS.map((r) => (
@@ -144,7 +144,7 @@ export function RosterForm({
                                     shouldValidate: true,
                                 })
                             }
-                            className="w-full px-4 py-2 border border-violet-200 rounded-xl text-sm outline-none focus:ring-4 focus:ring-violet-100/50 focus:border-violet-300 bg-white shadow-sm text-black transition-base truncate"
+                            className="w-full px-4 py-2 border border-violet-200 rounded-xl text-sm outline-none focus:ring-4 focus:ring-violet-100/50 focus:border-violet-300 bg-surface shadow-sm text-black transition-base truncate"
                         >
                             <option value="">เลือกห้องที่ปรึกษา *</option>
                             {schoolClasses.map((c) => (
@@ -165,7 +165,7 @@ export function RosterForm({
                             {...register("schoolRole")}
                             maxLength={INPUT_LIMITS.teacher.schoolRole}
                             placeholder="บทบาทในโรงเรียน *"
-                            className="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm outline-none focus:border-[var(--brand-primary)] bg-white text-gray-900 placeholder:text-gray-400"
+                            className="w-full px-3 py-2 border-2 border-control rounded-lg text-sm outline-none focus:border-focus bg-surface text-heading placeholder:text-muted-on-tint"
                         />
                         {errors.schoolRole && (
                             <p className="mt-0.5 text-xs text-red-500">
@@ -180,7 +180,7 @@ export function RosterForm({
                             {...register("schoolRole")}
                             maxLength={INPUT_LIMITS.teacher.schoolRole}
                             placeholder="บทบาทในโรงเรียน *"
-                            className="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm outline-none focus:border-[var(--brand-primary)] bg-white text-gray-900 placeholder:text-gray-400"
+                            className="w-full px-3 py-2 border-2 border-control rounded-lg text-sm outline-none focus:border-focus bg-surface text-heading placeholder:text-muted-on-tint"
                         />
                         {errors.schoolRole && (
                             <p className="mt-0.5 text-xs text-red-500">
@@ -195,11 +195,11 @@ export function RosterForm({
 
             {/* Row 4: Project Role (radio buttons) */}
             <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                <label className="block text-sm font-semibold text-body mb-2">
                     บทบาทในโครงการครูนางฟ้า{" "}
                     <span className="text-red-500">*</span>
                 </label>
-                <div className="flex flex-wrap gap-3 bg-white p-3 rounded-xl border-2 border-gray-100 shadow-sm">
+                <div className="flex flex-wrap gap-3 bg-surface p-3 rounded-xl border-2 border-subtle shadow-sm">
                     {PROJECT_ROLE_OPTIONS.map((role) => (
                         <label
                             key={role.value}
@@ -210,13 +210,13 @@ export function RosterForm({
                                     {...register("projectRole")}
                                     type="radio"
                                     value={role.value}
-                                    className="peer h-4 w-4 cursor-pointer appearance-none rounded-full border-2 border-gray-300 shadow-sm transition-base checked:border-[var(--brand-primary)] checked:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)]/50"
+                                    className="peer h-4 w-4 cursor-pointer appearance-none rounded-full border-2 border-control shadow-sm transition-base checked:border-control checked:bg-action hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                 />
-                                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform text-[var(--brand-on-primary)] opacity-0 peer-checked:opacity-100">
+                                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform text-on-action opacity-0 peer-checked:opacity-100">
                                     <Check className="h-2 w-2" />
                                 </span>
                             </div>
-                            <span className="text-sm text-gray-700 group-hover:text-[var(--brand-primary-hover)] transition-colors font-medium">
+                            <span className="text-sm text-body group-hover:text-accent transition-colors font-medium">
                                 {role.label}
                             </span>
                         </label>
@@ -232,7 +232,8 @@ export function RosterForm({
             <button
                 type="submit"
                 disabled={submitDisabled}
-                className="w-full flex items-center justify-center gap-2 py-2.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[var(--brand-on-primary)] rounded-xl text-sm font-bold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                aria-busy={isSubmitting}
+                className="ui-button ui-button--primary w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold transition-colors"
             >
                 {editingId ? (
                     <>

@@ -199,17 +199,17 @@ async function StudentsContent({
 
     if (shouldShowImportEmptyState) {
         return (
-            <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm md:p-12">
+            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-surface p-6 text-center shadow-sm md:p-12">
                 <div className="relative py-3 sm:py-8">
                     <div className="relative mx-auto mb-6 h-24 w-24">
                         <div className="relative flex h-full w-full items-center justify-center rounded-full bg-gray-100 shadow-sm ring-1 ring-gray-200/70">
                             <ClipboardList className="h-10 w-10 text-gray-400" />
                         </div>
                     </div>
-                    <h2 className="mb-3 break-words text-2xl font-bold tracking-tight text-slate-800">
+                    <h2 className="mb-3 break-words text-2xl font-bold tracking-tight text-heading">
                         ยังไม่มีข้อมูลนักเรียน
                     </h2>
-                    <p className="mx-auto mb-8 max-w-md break-words text-slate-500">
+                    <p className="mx-auto mb-8 max-w-md break-words text-muted-on-tint">
                         เริ่มต้นด้วยการนำเข้าข้อมูลนักเรียนจากไฟล์ Excel
                         เพื่อเริ่มติดตามและดูแลนักเรียนของคุณ
                     </p>

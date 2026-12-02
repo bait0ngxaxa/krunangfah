@@ -25,20 +25,20 @@ function OverviewCard({
     glowColor,
 }: OverviewCardProps) {
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-cyan-50/40 p-6 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-slate-50/60 to-cyan-50/40 p-6 shadow-summary">
             <div
                 className={`pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full glow-blob-k125 ${glowColor}`}
                 aria-hidden="true"
             />
             <div className="relative z-10 flex items-center gap-4">
-                <div className="rounded-2xl border border-white/80 bg-white/85 p-3 shadow-md ring-1 ring-slate-900/5">
+                <div className="rounded-2xl border border-white/80 bg-surface/85 p-3 shadow-md ring-1 ring-slate-900/5">
                     <Icon
                         className={`h-6 w-6 ${accentColor}`}
                         aria-hidden="true"
                     />
                 </div>
                 <div>
-                    <p className="text-sm font-bold tracking-wide uppercase text-slate-500">
+                    <p className="text-sm font-bold tracking-wide uppercase text-muted-on-tint">
                         {label}
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
@@ -60,7 +60,7 @@ export function SystemOverviewCards({
 }: SystemOverviewCardsProps): React.ReactNode {
     return (
         <div className="space-y-3">
-            <p className="text-sm font-semibold text-slate-600">
+            <p className="text-sm font-semibold text-body">
                 ภาพรวมการคัดกรองระบบ ({overview.academicYearLabel})
             </p>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

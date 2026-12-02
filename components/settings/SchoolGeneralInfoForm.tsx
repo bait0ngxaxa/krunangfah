@@ -17,7 +17,7 @@ interface SchoolGeneralInfoFormProps {
 }
 
 const INPUT_CLASS_NAME =
-    "w-full rounded-xl border-2 border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition-colors placeholder:text-gray-500 hover:border-gray-300 focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-not-allowed disabled:bg-gray-50";
+    "w-full rounded-xl border-2 border-control bg-surface px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-gray-50";
 
 export function SchoolGeneralInfoForm({
     school,
@@ -54,7 +54,7 @@ export function SchoolGeneralInfoForm({
             <div>
                 <label
                     htmlFor="school-name"
-                    className="mb-2 block text-sm font-semibold text-gray-800"
+                    className="mb-2 block text-sm font-semibold text-heading"
                 >
                     ชื่อโรงเรียน <span className="text-red-600">*</span>
                 </label>
@@ -78,7 +78,7 @@ export function SchoolGeneralInfoForm({
             <div>
                 <label
                     htmlFor="school-province"
-                    className="mb-2 block text-sm font-semibold text-gray-800"
+                    className="mb-2 block text-sm font-semibold text-heading"
                 >
                     จังหวัด
                 </label>

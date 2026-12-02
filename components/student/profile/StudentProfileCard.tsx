@@ -125,7 +125,7 @@ function buildDetailItems(
             label: "รหัสนักเรียน",
             value: student.studentId,
             icon: Hash,
-            tone: "border-slate-200 bg-slate-50 text-slate-700",
+            tone: "border-subtle bg-slate-50 text-slate-700",
         });
     }
     return items;
@@ -147,9 +147,9 @@ export function StudentProfileCard({
             : null;
     const risk = latestRiskLevel ? getRiskLevelConfig(latestRiskLevel) : null;
     const detailItems = buildDetailItems(profileStudent, canViewSchool);
-    const avatarBg = risk ? risk.bgSolid : "bg-[var(--brand-primary)]";
+    const avatarBg = risk ? risk.bgSolid : "bg-selection";
     // Risk fills keep their own text colour; only the cyan fallback changes.
-    const avatarText = risk ? "text-white" : "text-[var(--brand-on-primary)]";
+    const avatarText = risk ? "text-white" : "text-accent";
 
     function handleProfileSaved(updatedStudent: StudentProfileStudent): void {
         const nextStudent = {
@@ -161,7 +161,7 @@ export function StudentProfileCard({
     }
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_8px_rgba(15,23,42,0.04)]">
+        <section className="overflow-hidden rounded-2xl border border-subtle bg-surface shadow-profile">
             <div className="grid gap-4 p-4 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:p-7">
                 <div className="min-w-0">
                     <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 sm:items-start">
@@ -175,7 +175,7 @@ export function StudentProfileCard({
                         <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 items-start gap-3">
                                 <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-slate-500">
+                                    <p className="text-sm font-semibold text-muted-on-tint">
                                         ข้อมูลนักเรียน
                                     </p>
                                     <h1 className="mt-1 wrap-break-word text-pretty max-lg:wrap-anywhere text-2xl font-bold leading-tight text-slate-950 sm:text-3xl">
@@ -187,7 +187,7 @@ export function StudentProfileCard({
                                     <button
                                         type="button"
                                         onClick={() => setIsProfileEditOpen(true)}
-                                        className="inline-flex size-11 shrink-0 lg:size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                                        className="inline-flex size-11 shrink-0 lg:size-9 items-center justify-center rounded-lg border border-subtle bg-surface text-muted-on-tint transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                         aria-label="แก้ไขข้อมูลนักเรียน"
                                     >
                                         <Pencil
@@ -207,7 +207,7 @@ export function StudentProfileCard({
                     </div>
                 </div>
 
-                <div className="flex min-w-0 flex-col gap-3 border-t border-slate-100 pt-4 sm:gap-4 sm:pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                <div className="flex min-w-0 flex-col gap-3 border-t border-subtle pt-4 sm:gap-4 sm:pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                     {risk && latestResult && (
                         <>
                             <div className="flex flex-wrap items-center gap-3">
@@ -231,13 +231,13 @@ export function StudentProfileCard({
                             )}
 
                             <div className="space-y-2 text-sm">
-                                <div className="flex items-start gap-2 text-slate-600">
+                                <div className="flex items-start gap-2 text-body">
                                     <CalendarDays
                                         className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
                                         aria-hidden="true"
                                     />
                                     <div className="min-w-0 wrap-break-word">
-                                        <p className="font-semibold text-slate-800">
+                                        <p className="font-semibold text-heading">
                                             {formatAcademicYear(
                                                 latestResult.academicYear.year,
                                                 latestResult.academicYear
@@ -247,7 +247,7 @@ export function StudentProfileCard({
                                             ครั้งที่{" "}
                                             {latestResult.assessmentRound}
                                         </p>
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-muted-on-tint">
                                             {formatAssessmentDate(
                                                 latestResult.createdAt,
                                             )}
@@ -275,8 +275,8 @@ export function StudentProfileCard({
             )}
 
             {!latestResult && (
-                <div className="mx-4 mb-4 flex sm:mb-5 items-center gap-3 rounded-xl border border-dashed border-emerald-200 bg-emerald-50 px-4 py-3 text-slate-600 sm:mx-6 lg:mx-7">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-white text-emerald-700">
+                <div className="mx-4 mb-4 flex sm:mb-5 items-center gap-3 rounded-xl border border-dashed border-emerald-200 bg-emerald-50 px-4 py-3 text-body sm:mx-6 lg:mx-7">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-200 bg-surface text-emerald-700">
                         <FileText className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <p className="font-semibold">ยังไม่มีผลการคัดกรอง PHQ-A</p>

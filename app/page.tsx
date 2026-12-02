@@ -19,7 +19,7 @@ export default async function Home() {
     }
 
     return (
-        <div className="relative flex min-h-dvh flex-col overflow-clip bg-linear-to-b from-sky-300 via-sky-100 to-white lg:h-screen">
+        <div className="relative flex min-h-dvh flex-col overflow-clip bg-linear-to-b from-sky-300 via-sky-100 to-surface lg:h-screen">
             {/* Background image — decorative; no priority because the LCP element is the hero image.
                 object-cover in an h-screen box renders it max(100vw, 1400/912 × 100vh) wide, so sizes must
                 include the vh term or portrait screens get an upscaled, blurry candidate. */}
@@ -46,7 +46,7 @@ export default async function Home() {
                 <div className="flex justify-end lg:hidden w-full mb-6 animate-fade-in-down">
                     <Link
                         href="/signin"
-                        className="inline-flex items-center justify-center bg-white text-emerald-700 font-bold rounded-full border-2 border-emerald-400 hover:border-emerald-500 hover:bg-emerald-50 transition-base duration-300 active:scale-95 w-32 min-h-11 sm:w-40 sm:min-h-12 text-sm sm:text-base shadow-md"
+                        className="ui-button ui-button--secondary inline-flex items-center justify-center font-bold rounded-full border-2 transition-colors w-32 min-h-11 sm:w-40 sm:min-h-12 text-sm sm:text-base shadow-md"
                     >
                         เข้าสู่ระบบ
                     </Link>
@@ -56,9 +56,9 @@ export default async function Home() {
                 <div className="hidden lg:block absolute z-30 lg:top-[120px] xl:top-[152px] lg:right-[60px] xl:right-[77px] animate-fade-in-down">
                     <Link
                         href="/signin"
-                        className="inline-flex items-center justify-center bg-white text-emerald-700 font-bold rounded-full border-2 border-emerald-400 hover:border-emerald-500 hover:bg-emerald-50 transition-base duration-300 hover:-translate-y-1 lg:w-[180px] lg:h-[60px] xl:w-[232px] xl:h-[73px] lg:text-base xl:text-[1.125rem]"
+                        className="ui-button ui-button--secondary inline-flex items-center justify-center font-bold rounded-full border-2 transition-colors lg:w-[180px] lg:h-[60px] xl:w-[232px] xl:h-[73px] lg:text-base xl:text-[1.125rem]"
                         style={{
-                            filter: "drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.5))",
+                            filter: "drop-shadow(0px 4px 10px color-mix(in srgb, var(--palette-black) 50%, transparent))",
                         }}
                     >
                         เข้าสู่ระบบ
@@ -67,11 +67,11 @@ export default async function Home() {
 
                 {/* Heading */}
                 <div className="flex flex-col items-start mt-2 sm:mt-0 animate-fade-in-left">
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-gray-800 leading-tight mb-1 hero-title-depth">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-heading leading-tight mb-1 hero-title-depth">
                         ระบบดูแล
                     </h1>
                     <div className="mb-4">
-                        <p className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-700 leading-snug subtitle-dimensional">
+                        <p className="text-xl sm:text-2xl md:text-3xl font-bold text-body leading-snug subtitle-dimensional">
                             ช่วยเหลือนักเรียน
                         </p>
                     </div>
@@ -94,11 +94,11 @@ export default async function Home() {
             </main>
 
             {/* ─── Bottom Cloud / Fog Effect ─── */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 bg-linear-to-t from-white/80 via-white/40 to-transparent z-10 pointer-events-none" />
+            <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 bg-linear-to-t from-surface/80 via-surface/40 to-transparent z-10 pointer-events-none" />
 
             {/* Subtitle aligned with the main content */}
             <div className="relative z-20 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 lg:absolute lg:bottom-6 lg:left-16 lg:p-0">
-                <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
+                <p className="text-sm sm:text-base text-body font-medium leading-relaxed">
                     เพื่อการดูแลสุขภาพจิตนักเรียน
                 </p>
                 <p className="text-xs sm:text-sm text-gray-400 font-normal">

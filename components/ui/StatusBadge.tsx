@@ -27,7 +27,7 @@ function getStatusStyle(tone: StatusBadgeTone): BadgeStyle {
         case "used":
         case "accepted":
             return {
-                className: "bg-gray-100 text-gray-600",
+                className: "bg-gray-100 text-body",
                 icon: CheckCircle2,
             };
         case "expired":

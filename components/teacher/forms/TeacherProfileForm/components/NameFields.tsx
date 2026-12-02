@@ -10,7 +10,7 @@ export function NameFields({
             <div>
                 <label
                     htmlFor="firstName"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
+                    className="block text-sm font-semibold text-body mb-2"
                 >
                     ชื่อ <span className="text-red-500">*</span>
                 </label>
@@ -24,7 +24,7 @@ export function NameFields({
                         errors.firstName ? "firstName-error" : undefined
                     }
                     autoComplete="given-name"
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl hover:border-gray-300 focus:border-[var(--brand-primary)] transition-colors outline-none bg-white shadow-sm text-gray-900 placeholder:text-gray-400"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
                     placeholder="กรอกชื่อ"
                 />
                 {errors.firstName && (
@@ -40,7 +40,7 @@ export function NameFields({
             <div>
                 <label
                     htmlFor="lastName"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
+                    className="block text-sm font-semibold text-body mb-2"
                 >
                     สกุล <span className="text-red-500">*</span>
                 </label>
@@ -54,7 +54,7 @@ export function NameFields({
                         errors.lastName ? "lastName-error" : undefined
                     }
                     autoComplete="family-name"
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl hover:border-gray-300 focus:border-[var(--brand-primary)] transition-colors outline-none bg-white shadow-sm text-gray-900 placeholder:text-gray-400"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
                     placeholder="กรอกนามสกุล"
                 />
                 {errors.lastName && (

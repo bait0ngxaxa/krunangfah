@@ -119,7 +119,7 @@ export function StudentProfileSection({
             {referralHistory.length > 0 ? (
                 <section
                     aria-labelledby="student-referral-history-title"
-                    className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
+                    className="space-y-3 rounded-2xl border border-subtle bg-surface p-3 shadow-sm sm:p-4"
                 >
                     <div>
                         <h2
@@ -128,7 +128,7 @@ export function StudentProfileSection({
                         >
                             ประวัติการส่งต่อ
                         </h2>
-                        <p className="mt-1 text-sm text-slate-600">
+                        <p className="mt-1 text-sm text-body">
                             รายการเรียงจากล่าสุด และไม่สามารถแก้ไขประวัติเดิมได้
                         </p>
                     </div>

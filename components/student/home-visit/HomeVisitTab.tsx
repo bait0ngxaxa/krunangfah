@@ -118,13 +118,13 @@ export function HomeVisitTab({
     const recoveryBlocked = recovery.status === "pending" || recovery.status === "failed";
 
     return (
-        <div ref={section} className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm transition-base duration-300 hover:shadow-md md:p-8">
+        <div ref={section} className="relative overflow-hidden rounded-3xl border border-subtle bg-surface/95 p-6 shadow-sm transition-base duration-300 hover:shadow-md md:p-8">
             {/* Corner decoration */}
             <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-100/45 glow-blob-k125" />
 
             <h2 ref={heading} tabIndex={-1} className="relative mb-6 flex scroll-mt-24 items-center gap-2 text-2xl font-bold">
                 <Home className="w-6 h-6 text-emerald-500" aria-hidden="true" />
-                <span className="text-gray-800">
+                <span className="text-heading">
                     บันทึกการเยี่ยมบ้าน
                 </span>
                 {visibleVisits.length > 0 && (
@@ -154,16 +154,16 @@ export function HomeVisitTab({
 
             {/* Visit list */}
             {visibleVisits.length === 0 ? (
-                <div className="p-6 sm:p-12 text-center bg-white/50 rounded-xl border border-gray-100">
+                <div className="p-6 sm:p-12 text-center bg-surface/50 rounded-xl border border-subtle">
                     <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
                         <MapPin className="w-10 h-10 text-gray-400" aria-hidden="true" />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-800 mb-2">
+                    <h3 className="text-lg font-bold text-heading mb-2">
                         {isFilteredByAcademicYear
                             ? "ยังไม่มีบันทึกการเยี่ยมบ้านในปี/เทอมที่เลือก"
                             : "ยังไม่มีบันทึกการเยี่ยมบ้าน"}
                     </h3>
-                    <p className="text-gray-500 mb-6 font-medium">
+                    <p className="text-muted-on-tint mb-6 font-medium">
                         {isFilteredByAcademicYear
                             ? "ลองเลือกปีการศึกษาอื่น หรือเริ่มต้นบันทึกการเยี่ยมบ้านในช่วงนี้"
                             : "เริ่มต้นบันทึกการเยี่ยมบ้านเพื่อติดตามสภาพความเป็นอยู่ของนักเรียน"}

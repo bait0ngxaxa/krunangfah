@@ -83,7 +83,7 @@ describe("AnalyticsFilters", () => {
         });
 
         const card = container.firstElementChild;
-        expect(card?.classList.contains("bg-white")).toBe(true);
+        expect(card?.classList.contains("bg-surface")).toBe(true);
         expect(card?.getAttribute("aria-busy")).toBe("false");
         expect(container.querySelectorAll("div.rounded-2xl, div.rounded-3xl"))
             .toHaveLength(1);

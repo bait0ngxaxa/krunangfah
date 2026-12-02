@@ -150,7 +150,7 @@ export function EncouragementPage({
                     {mainMessages.map((message, index) => (
                         <p
                             key={index}
-                            className={`text-2xl md:text-4xl font-bold text-gray-800 transition-base duration-1000 motion-reduce:transition-none leading-normal ${
+                            className={`text-2xl md:text-4xl font-bold text-heading transition-base duration-1000 motion-reduce:transition-none leading-normal ${
                                 visibleLines.includes(index)
                                     ? "opacity-100 translate-y-0 blur-0"
                                     : "opacity-0 translate-y-8 blur-sm"
@@ -163,7 +163,7 @@ export function EncouragementPage({
 
                 {/* Tips Section */}
                 <div
-                    className={`mx-1 mb-6 sm:mx-4 sm:mb-12 transform rounded-3xl border border-gray-200/80 bg-white/90 p-4 sm:p-8 shadow-sm transition-base duration-1000 motion-reduce:transition-none hover:scale-[1.02] md:p-10 ${
+                    className={`mx-1 mb-6 sm:mx-4 sm:mb-12 transform rounded-3xl border border-subtle/80 bg-surface/90 p-4 sm:p-8 shadow-sm transition-base duration-1000 motion-reduce:transition-none hover:scale-[1.02] md:p-10 ${
                         showTips
                             ? "opacity-100 translate-y-0"
                             : "opacity-0 translate-y-8"
@@ -204,7 +204,7 @@ export function EncouragementPage({
                                     className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2.5 shrink-0"
                                     aria-hidden="true"
                                 />
-                                <p className="text-gray-700 text-lg md:text-xl font-medium leading-relaxed">
+                                <p className="text-body text-lg md:text-xl font-medium leading-relaxed">
                                     {message}
                                 </p>
                             </div>

@@ -27,39 +27,34 @@ interface ColorStyle {
 
 const COLOR_MAP = {
     yellow: {
-        bg: "bg-linear-to-b from-[#FCE954] to-[#F1C517]",
-        shadow: "shadow-[0_4px_8px_rgba(241,197,23,0.3)]",
-        border: "border-[#DFB511]",
+        bg: "bg-linear-to-b from-stat-yellow-light to-stat-yellow-mid",
+        shadow: "shadow-stat-yellow",
+        border: "border-stat-yellow-edge",
     },
     emerald: {
-        bg: "bg-linear-to-b from-[#A7F3D0] to-[#6EE7B7]",
-        shadow: "shadow-[0_4px_8px_rgba(110,231,183,0.3)]",
-        border: "border-[#34D399]",
-    },
-    green: {
-        bg: "bg-linear-to-b from-[#A7F3D0] to-[#6EE7B7]",
-        shadow: "shadow-[0_4px_8px_rgba(110,231,183,0.3)]",
-        border: "border-[#34D399]",
+        bg: "bg-linear-to-b from-stat-emerald-light to-stat-emerald-mid",
+        shadow: "shadow-stat-emerald",
+        border: "border-stat-emerald-edge",
     },
     blue: {
-        bg: "bg-linear-to-b from-[#BFDBFE] to-[#93C5FD]",
-        shadow: "shadow-[0_4px_8px_rgba(147,197,253,0.3)]",
-        border: "border-[#60A5FA]",
+        bg: "bg-linear-to-b from-stat-blue-light to-stat-blue-mid",
+        shadow: "shadow-stat-blue",
+        border: "border-stat-blue-edge",
     },
     pink: {
-        bg: "bg-linear-to-b from-[#FBCFE8] to-[#F9A8D4]",
-        shadow: "shadow-[0_4px_8px_rgba(249,168,212,0.3)]",
-        border: "border-[#F472B6]",
+        bg: "bg-linear-to-b from-stat-pink-light to-stat-pink-mid",
+        shadow: "shadow-stat-pink",
+        border: "border-stat-pink-edge",
     },
     purple: {
-        bg: "bg-linear-to-b from-[#DDD6FE] to-[#C4B5FD]",
-        shadow: "shadow-[0_4px_8px_rgba(196,181,253,0.3)]",
-        border: "border-[#A78BFA]",
+        bg: "bg-linear-to-b from-stat-purple-light to-stat-purple-mid",
+        shadow: "shadow-stat-purple",
+        border: "border-stat-purple-edge",
     },
     orange: {
-        bg: "bg-linear-to-b from-[#FED7AA] to-[#FDBA74]",
-        shadow: "shadow-[0_4px_8px_rgba(251,146,60,0.25)]",
-        border: "border-[#FB923C]",
+        bg: "bg-linear-to-b from-stat-orange-light to-stat-orange-mid",
+        shadow: "shadow-stat-orange",
+        border: "border-stat-orange-edge",
     },
 } as const;
 
@@ -68,9 +63,8 @@ function getColorStyle(color: string): ColorStyle {
         case "yellow":
             return COLOR_MAP.yellow;
         case "emerald":
-            return COLOR_MAP.emerald;
         case "green":
-            return COLOR_MAP.green;
+            return COLOR_MAP.emerald;
         case "blue":
             return COLOR_MAP.blue;
         case "pink":
@@ -102,9 +96,9 @@ export function DashboardHeader({
         : `ครู${teacherName.replace(/^ครู/, "")}`;
 
     return (
-        <div className="relative mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 sm:flex overflow-hidden rounded-3xl border-2 border-[var(--brand-primary)] bg-white p-4 shadow-[0_8px_24px_-4px_rgba(11,208,217,0.15)] sm:flex-row sm:items-start sm:gap-8 sm:p-7">
+        <div className="relative mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 sm:flex overflow-hidden rounded-3xl border-2 border-subtle bg-surface p-4 shadow-accent-banner sm:flex-row sm:items-start sm:gap-8 sm:p-7">
             {/* Left Avatar (Big image) */}
-            <div className="relative flex size-16 shrink-0 flex-none items-center justify-center overflow-hidden rounded-3xl bg-[#FDE24F] shadow-inner sm:h-[160px] sm:w-[160px]">
+            <div className="relative flex size-16 shrink-0 flex-none items-center justify-center overflow-hidden rounded-3xl bg-dashboard-mascot shadow-inner sm:h-[160px] sm:w-[160px]">
                 <Image
                     src="/image/dashboard/teacherprofile.png"
                     alt="รูปโปรไฟล์ครู"
@@ -121,18 +115,18 @@ export function DashboardHeader({
                 {/* Titles */}
                 <div className="min-w-0">
                     <h1 className="break-words pb-1 text-2xl font-extrabold leading-tight sm:text-3xl lg:text-[28px]">
-                        <span className="text-gray-900">{titlePrefix}</span>
-                        <span className="text-[var(--brand-primary)]">
+                        <span className="text-heading">{titlePrefix}</span>
+                        <span className="text-accent">
                             {titleHighlight}
                         </span>
                     </h1>
-                    <h2 className="mb-0.5 break-words text-lg font-bold leading-tight text-gray-800 sm:text-xl lg:text-2xl">
+                    <h2 className="mb-0.5 break-words text-lg font-bold leading-tight text-heading sm:text-xl lg:text-2xl">
                         {displayName}
                     </h2>
-                    <p className="mt-1 flex min-w-0 flex-col items-start text-base font-bold text-gray-800 sm:flex-row sm:items-start sm:gap-4 sm:text-lg">
+                    <p className="mt-1 flex min-w-0 flex-col items-start text-base font-bold text-heading sm:flex-row sm:items-start sm:gap-4 sm:text-lg">
                         <span className="min-w-0 break-words">{schoolName}</span>
                         {subtitle && (
-                            <span className="min-w-0 break-words text-[var(--brand-primary)]">
+                            <span className="min-w-0 break-words text-accent">
                                 {subtitle}
                             </span>
                         )}
@@ -142,7 +136,7 @@ export function DashboardHeader({
                 {extra && <div className="col-span-2 mt-2">{extra}</div>}
 
                 {/* Gray Separator Line */}
-                <hr className="col-span-2 my-3 w-full border-t-2 border-gray-200/80 sm:my-5" />
+                <hr className="col-span-2 my-3 w-full border-t-2 border-subtle/80 sm:my-5" />
 
                 {/* Badges / Stats */}
                 {stats && stats.length > 0 && (
@@ -162,14 +156,14 @@ export function DashboardHeader({
                                 >
                                     <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
                                         <Icon
-                                            className="h-3.5 w-3.5 shrink-0 text-gray-900 stroke-[2.5]"
+                                            className="h-3.5 w-3.5 shrink-0 text-heading stroke-[2.5]"
                                             aria-hidden="true"
                                         />
-                                        <span className="min-w-0 break-words text-center text-[11px] font-bold leading-tight text-gray-800">
+                                        <span className="min-w-0 break-words text-center text-[11px] font-bold leading-tight text-heading">
                                             {stat.label}
                                         </span>
                                     </div>
-                                    <span className="min-w-0 max-w-full wrap-anywhere text-center text-sm font-extrabold leading-tight tracking-tight text-gray-900">
+                                    <span className="min-w-0 max-w-full wrap-anywhere text-center text-sm font-extrabold leading-tight tracking-tight text-heading">
                                         {stat.value}
                                         {stat.unit && ` ${stat.unit}`}
                                     </span>

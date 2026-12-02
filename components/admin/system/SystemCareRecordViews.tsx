@@ -51,7 +51,7 @@ export function RecordSection({
     children: ReactNode;
 }) {
     return (
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
+        <div className="rounded-2xl border border-subtle bg-surface p-4">
             <div className="flex items-center justify-between gap-3">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-950">
                     {icon}
@@ -83,11 +83,11 @@ export function RecordRow({
     deleteLabel?: string;
 }) {
     return (
-        <article className="rounded-xl border border-gray-100 bg-gray-50 p-3">
+        <article className="rounded-xl border border-subtle bg-gray-50 p-3">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-sm font-semibold text-gray-950">{title}</p>
-                    <p className="mt-1 text-xs font-medium text-gray-600">{subtitle}</p>
+                    <p className="mt-1 text-xs font-medium text-body">{subtitle}</p>
                 </div>
                 {actions || onDelete ? (
                     <div className="flex shrink-0 gap-1">
@@ -106,8 +106,8 @@ export function RecordRow({
                     </div>
                 ) : null}
             </div>
-            <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-700">{body}</p>
-            {meta ? <p className="mt-2 text-xs font-medium text-gray-500">{meta}</p> : null}
+            <p className="mt-2 line-clamp-3 text-sm leading-6 text-body">{body}</p>
+            {meta ? <p className="mt-2 text-xs font-medium text-muted-on-tint">{meta}</p> : null}
             {children}
         </article>
     );
@@ -115,7 +115,7 @@ export function RecordRow({
 
 export function EmptyState() {
     return (
-        <p className="rounded-xl border border-dashed border-gray-200 bg-gray-50 p-3 text-sm font-medium text-gray-500">
+        <p className="rounded-xl border border-dashed border-subtle bg-gray-50 p-3 text-sm font-medium text-muted-on-tint">
             ยังไม่มีข้อมูล
         </p>
     );
@@ -154,7 +154,7 @@ export function DeleteReasonBox({
                     onChange={(event) => onChange(event.target.value)}
                     rows={3}
                     placeholder={reasonPlaceholder}
-                    className="mt-2 w-full resize-none rounded-xl border border-red-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none placeholder:text-gray-500 focus:border-red-300 focus:ring-2 focus:ring-red-100"
+                    className="mt-2 w-full resize-none rounded-xl border border-red-100 bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none placeholder:text-muted-on-tint focus:border-red-300 focus:ring-2 focus:ring-red-100"
                 />
             </label>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
@@ -180,13 +180,13 @@ function SummaryCard({
     detail: string;
 }) {
     return (
-        <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-gray-500">
+        <div className="rounded-xl border border-subtle bg-gray-50 p-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-on-tint">
                 <ClipboardList className="h-4 w-4" />
                 {label}
             </div>
             <p className="mt-2 text-lg font-semibold leading-6 text-gray-950">{value}</p>
-            <p className="mt-1 truncate text-xs font-medium text-gray-600">{detail}</p>
+            <p className="mt-1 truncate text-xs font-medium text-body">{detail}</p>
         </div>
     );
 }

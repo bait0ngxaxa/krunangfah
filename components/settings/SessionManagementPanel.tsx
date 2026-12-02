@@ -97,10 +97,10 @@ export function SessionManagementPanel({
         <div className="space-y-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h3 className="text-base font-semibold text-gray-900">
+                    <h3 className="text-base font-semibold text-heading">
                         อุปกรณ์ที่เข้าสู่ระบบอยู่
                     </h3>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-body mt-1">
                         ตรวจสอบและออกจากระบบอุปกรณ์ที่ไม่ได้ใช้งาน
                     </p>
                 </div>
@@ -131,12 +131,12 @@ export function SessionManagementPanel({
             </div>
 
             {isPending && (
-                <p role="status" className="text-sm text-gray-600">
+                <p role="status" className="text-sm text-body">
                     กำลังอัปเดตข้อมูล session…
                 </p>
             )}
 
-            <div aria-busy={isPending} className="divide-y divide-gray-100 rounded-xl border border-gray-100">
+            <div aria-busy={isPending} className="divide-y divide-subtle rounded-xl border border-subtle">
                 {sessions.map((session) => {
                     const DeviceIcon = getDeviceIcon(session.userAgentLabel);
                     return (
@@ -150,7 +150,7 @@ export function SessionManagementPanel({
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <p className="min-w-0 break-words font-semibold text-gray-900">
+                                        <p className="min-w-0 break-words font-semibold text-heading">
                                             {session.userAgentLabel}
                                         </p>
                                         {session.isCurrent && (
@@ -160,11 +160,11 @@ export function SessionManagementPanel({
                                             </span>
                                         )}
                                     </div>
-                                    <p className="mt-1 text-sm text-gray-600">
+                                    <p className="mt-1 text-sm text-body">
                                         ใช้งานล่าสุด{" "}
                                         {formatDate(session.lastActivityAt)}
                                     </p>
-                                    <p className="break-words text-xs text-gray-500">
+                                    <p className="break-words text-xs text-muted-on-tint">
                                         หมดอายุ {formatDate(session.expiresAt)}
                                         {session.lastIpPrefix
                                             ? ` · ${session.lastIpPrefix.includes("/") ? "เครือข่าย" : "IP"} ${session.lastIpPrefix}`
@@ -178,7 +178,7 @@ export function SessionManagementPanel({
                                     type="button"
                                     onClick={() => revokeSession(session.id)}
                                     disabled={isPending}
-                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-red-200 max-sm:min-h-11 px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="ui-button ui-button--danger inline-flex shrink-0 items-center justify-center gap-2 rounded-full border max-sm:min-h-11 px-4 py-2 text-sm font-semibold transition-colors"
                                 >
                                     <XCircle className="h-4 w-4" aria-hidden="true" />
                                     ออกจากระบบ

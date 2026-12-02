@@ -200,7 +200,7 @@ export function SystemOperationsCenter(): ReactElement {
                     <section
                         ref={resultsSection}
                         tabIndex={-1}
-                        className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm focus-visible:outline-2"
+                        className="rounded-2xl border border-emerald-100 bg-surface p-4 shadow-sm focus-visible:outline-2"
                         aria-labelledby="system-results-heading"
                     >
                         <div className="mb-4 flex items-center justify-between gap-3">
@@ -211,7 +211,7 @@ export function SystemOperationsCenter(): ReactElement {
                                 >
                                     ผลการค้นหา
                                 </h2>
-                                <p className="mt-0.5 text-xs leading-5 text-gray-600">
+                                <p className="mt-0.5 text-xs leading-5 text-body">
                                     เลือกรายการเพื่อเปิดรายละเอียด<span className="hidden xl:inline">ด้านขวา</span>
                                 </p>
                             </div>

@@ -46,19 +46,19 @@ function FlowStepRow({
             ? "border-emerald-200 bg-emerald-50 text-emerald-800"
             : state === "current"
               ? "border-cyan-200 bg-cyan-50 text-cyan-800"
-              : "border-slate-200 bg-white text-slate-600";
+              : "border-subtle bg-surface text-body";
 
     return (
         <button
             type="button"
             onClick={onSelect}
-            className={`flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 ${tone}`}
+            className={`flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${tone}`}
         >
             <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold">{title}</span>
-                    <span className="rounded-full bg-white/80 px-2 py-0.5 text-xs font-semibold">
+                    <span className="rounded-full bg-surface/80 px-2 py-0.5 text-xs font-semibold">
                         {stateLabel}
                     </span>
                 </span>
@@ -66,7 +66,7 @@ function FlowStepRow({
                     {description}
                 </span>
             </span>
-            <span className="shrink-0 rounded-lg bg-white/85 px-2 py-1 text-xs font-bold">
+            <span className="shrink-0 rounded-lg bg-surface/85 px-2 py-1 text-xs font-bold">
                 {meta}
             </span>
         </button>

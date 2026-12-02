@@ -22,7 +22,7 @@ export default async function AdminInvitesPage() {
     const invites = await getSchoolAdminInvites();
 
     return (
-        <div className="min-h-screen bg-linear-to-br from-emerald-50 via-white to-teal-50 px-4 py-6">
+        <div className="min-h-screen bg-linear-to-br from-emerald-50 via-surface to-teal-50 px-4 py-6">
             <div className="mx-auto max-w-4xl">
                 <BackButton href="/dashboard" label="กลับหน้าหลัก" />
 

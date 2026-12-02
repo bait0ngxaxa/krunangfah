@@ -1,18 +1,19 @@
 "use client";
 
+import { ButtonSpinner } from "@/components/ui/Button";
 import type { KeyboardEvent } from "react";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import type { SingleClassAdderProps } from "../types";
 
-const FIELD_LABEL = "text-xs font-semibold text-slate-600";
+const FIELD_LABEL = "text-xs font-semibold text-body";
 
 function nameHint(
     status: SingleClassAdderProps["nameStatus"],
     archiveCheck: SingleClassAdderProps["archiveCheck"],
 ): { text: string; className: string } | null {
     if (status === "existing") {
-        return { text: "มีห้องนี้อยู่แล้ว", className: "text-gray-500" };
+        return { text: "มีห้องนี้อยู่แล้ว", className: "text-muted-on-tint" };
     }
     if (status === "restore") {
         return {
@@ -22,7 +23,7 @@ function nameHint(
     }
     // Until the archive check lands, "new" may really be a restore.
     if (status === "new" && archiveCheck === "loading") {
-        return { text: "กำลังตรวจห้องในคลัง…", className: "text-gray-500" };
+        return { text: "กำลังตรวจห้องในคลัง…", className: "text-muted-on-tint" };
     }
     return null;
 }
@@ -48,12 +49,12 @@ export function SingleClassAdder({
     }
 
     return (
-        <div className="p-4 bg-white rounded-2xl border-2 border-gray-100">
+        <div className="p-4 bg-surface rounded-2xl border-2 border-subtle">
             <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg bg-white border border-[var(--brand-primary)] flex items-center justify-center">
-                    <Plus className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                <div className="w-7 h-7 rounded-lg bg-surface border border-control flex items-center justify-center">
+                    <Plus className="w-3.5 h-3.5 text-accent" />
                 </div>
-                <h3 className="text-sm font-bold text-gray-700">
+                <h3 className="text-sm font-bold text-body">
                     เพิ่มแบบกำหนดเอง
                 </h3>
             </div>
@@ -71,7 +72,7 @@ export function SingleClassAdder({
                         onKeyDown={submitOnEnter}
                         placeholder="เช่น ม.1/1, ป.6/2, ห้องพิเศษ..."
                         aria-describedby={hint ? "single-class-name-hint" : undefined}
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] outline-none bg-white text-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                        className="w-full px-4 py-2.5 border-2 border-control rounded-xl focus:border-focus outline-none bg-surface text-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                 </div>
                 <div className="grid w-full gap-1.5 sm:w-40">
@@ -90,20 +91,18 @@ export function SingleClassAdder({
                         onChange={(e) => setStudentCountValue(e.target.value)}
                         onKeyDown={submitOnEnter}
                         placeholder="เช่น 30"
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:border-[var(--brand-primary)] outline-none bg-white text-sm text-gray-900 placeholder:text-gray-400 transition-colors"
+                        className="w-full px-4 py-2.5 border-2 border-control rounded-xl focus:border-focus outline-none bg-surface text-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                 </div>
                 <button
                     type="button"
                     onClick={() => void handleAdd()}
                     disabled={isBlocked}
-                    className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-[var(--brand-on-primary)] rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-70"
+                    aria-busy={isAdding}
+                    className="ui-button ui-button--primary w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap"
                 >
                     {isAdding ? (
-                        <Loader2
-                            className="w-4 h-4 animate-spin"
-                            aria-hidden="true"
-                        />
+                        <ButtonSpinner />
                     ) : (
                         <Plus className="w-4 h-4" aria-hidden="true" />
                     )}

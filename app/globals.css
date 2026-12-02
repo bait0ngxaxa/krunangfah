@@ -6,31 +6,6 @@
 :root {
     /* Shared by the navbar, protected page padding, and sticky Analytics filters. */
     --navbar-height: 80px;
-    --brand-primary: #0bd0d9;
-    --brand-primary-hover: #09b8c0;
-    --brand-primary-soft: #e6fafb;
-    /* Text and icons on --brand-primary, its hover and cyan-400/500 fills:
-       white there is ~1.9-2.4:1, this is >= 4.5:1 (see contrast test). */
-    --brand-on-primary: #0f172a;
-    --btn-primary-from: var(--brand-primary);
-    --btn-primary-to: var(--brand-primary);
-    --btn-primary-from-hover: var(--brand-primary-hover);
-    --btn-primary-to-hover: var(--brand-primary-hover);
-    --btn-primary-border: var(--brand-primary);
-    --btn-secondary-bg: #ffffff;
-    --btn-secondary-bg-hover: #ecfdf5;
-    --btn-secondary-text: #0f766e;
-    --btn-secondary-text-hover: #065f46;
-    --btn-secondary-border: var(--art-title-light);
-    --btn-secondary-border-hover: var(--art-title-mid);
-    --btn-ghost-text: #0f766e;
-    --btn-ghost-bg-hover: #f0fdfa;
-    --btn-ghost-text-hover: #0f766e;
-    --btn-danger-bg: #ffffff;
-    --btn-danger-bg-hover: #fee2e2;
-    --btn-danger-text: #b91c1c;
-    --btn-danger-border: #fecaca;
-    --btn-danger-border-hover: #fca5a5;
 }
 
 @theme inline {
@@ -151,17 +126,19 @@ td:not([class*="text-"]) {
     color: var(--ui-body);
 }
 
-/* Global Form Elements Reset */
-input,
-select,
-textarea {
-    color: var(--ui-heading);
-}
+@layer base {
+    :where(input, select, textarea) {
+        color: var(--ui-heading);
+    }
 
-input::placeholder,
-textarea::placeholder {
-    color: var(--ui-muted-on-tint);
-    opacity: 1; /* Firefox fix */
+    :where(input):is([type="checkbox"], [type="radio"]) {
+        accent-color: var(--ui-action);
+    }
+
+    :where(input, textarea)::placeholder {
+        color: var(--ui-muted-on-tint);
+        opacity: 1;
+    }
 }
 
 /* Animations */

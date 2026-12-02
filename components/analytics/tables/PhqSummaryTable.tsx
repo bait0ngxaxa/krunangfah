@@ -14,16 +14,16 @@ export function PhqSummaryTable({ riskLevelSummary }: PhqSummaryTableProps) {
         .filter((item): item is RiskLevelSummary => item !== undefined);
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-emerald-50/40 p-3 sm:p-6 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/60 to-selection/40 p-3 sm:p-6 shadow-summary">
             <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
             <div className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-cyan-200/25 glow-blob-k150" />
-            <h2 className="relative mb-6 text-center text-xl font-extrabold tracking-tight text-slate-800">
+            <h2 className="relative mb-6 text-center text-xl font-extrabold tracking-tight text-heading">
                 ผลการคัดกรอง PHQ-A
             </h2>
-            <div role="region" aria-label="ผลการคัดกรอง PHQ-A" tabIndex={0} className="focus-visible:outline-2 focus-visible:-outline-offset-2 relative overflow-x-auto rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm">
+            <div role="region" aria-label="ผลการคัดกรอง PHQ-A" tabIndex={0} className="focus-visible:outline-2 focus-visible:-outline-offset-2 relative overflow-x-auto rounded-2xl border border-subtle/80 bg-surface/80 shadow-sm">
                 <table className="w-full" aria-label="ผลการคัดกรอง PHQ-A">
                     <thead>
-                        <tr className="bg-slate-50/80 border-b border-slate-200">
+                        <tr className="bg-slate-50/80 border-b border-subtle">
                             <th scope="col" className="px-6 py-4 text-left text-sm font-bold text-slate-700">
                                 จากนักเรียนที่คัด
                                 <br />
@@ -37,7 +37,7 @@ export function PhqSummaryTable({ riskLevelSummary }: PhqSummaryTableProps) {
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-subtle">
                         {orderedSummary.map((item) => {
                             const count = toSafeCount(item.count);
                             const referralCount = toSafeCount(item.referralCount);
@@ -67,7 +67,7 @@ export function PhqSummaryTable({ riskLevelSummary }: PhqSummaryTableProps) {
                                             {item.label}
                                         </span>
                                     </th>
-                                    <td className="px-3 py-4 text-center sm:px-6 text-xl font-bold text-gray-800">
+                                    <td className="px-3 py-4 text-center sm:px-6 text-xl font-bold text-heading">
                                         {count}
                                     </td>
                                     <td className="px-3 py-4 text-center sm:px-6">

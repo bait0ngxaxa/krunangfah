@@ -105,8 +105,8 @@ export function SystemCareRecordsPanel({ studentId }: { studentId: string }) {
             );
         }
         return (
-            <section className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
+            <section className="rounded-2xl border border-subtle bg-gray-50 p-4">
+                <div className="flex items-center gap-2 text-sm font-medium text-body">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     กำลังโหลดข้อมูลดูแลนักเรียน
                 </div>

@@ -47,23 +47,23 @@ export function ClassItemRow({
         <div
             ref={rowRef}
             className={`min-h-10 rounded-lg border px-3 py-2 ${
-                hasProblem ? "border-red-200" : "border-gray-100"
-            } ${isRecentlyAdded ? "bg-[var(--brand-primary-soft)]" : "bg-gray-50"}`}
+                hasProblem ? "border-red-200" : "border-subtle"
+            } ${isRecentlyAdded ? "bg-selection" : "bg-gray-50"}`}
         >
             <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 lg:flex-nowrap">
                 <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="min-w-0 wrap-anywhere text-sm font-bold text-gray-700 lg:truncate">
+                    <span className="min-w-0 wrap-anywhere text-sm font-bold text-body lg:truncate">
                         {schoolClass.name}
                     </span>
                     {isRecentlyAdded && (
-                        <span className="shrink-0 rounded-full bg-white px-1.5 text-xs font-semibold text-gray-600">
+                        <span className="shrink-0 rounded-full bg-surface px-1.5 text-xs font-semibold text-body">
                             เพิ่งเพิ่ม
                         </span>
                     )}
                 </span>
                 <div className="flex shrink-0 items-center gap-2">
                     {readOnly ? (
-                        <span className="text-xs font-semibold text-gray-500">
+                        <span className="text-xs font-semibold text-muted-on-tint">
                             {formatClassStudentCount(
                                 schoolClass.expectedStudentCount,
                             )}
@@ -143,10 +143,10 @@ function StudentCountInput({
                     event.currentTarget.blur();
                 }}
                 className={`w-14 rounded-lg border max-lg:min-h-11 ${
-                    isInvalid ? "border-red-300" : "border-gray-200"
-                } bg-white px-2 py-1 text-center text-xs font-semibold text-gray-700 outline-none focus:border-[var(--brand-primary)] disabled:bg-gray-100 disabled:text-gray-400`}
+                    isInvalid ? "border-red-300" : "border-subtle"
+                } bg-white px-2 py-1 text-center text-xs font-semibold text-gray-700 outline-none focus:border-focus disabled:bg-gray-100 disabled:text-gray-400`}
             />
-            <span className="text-xs font-semibold text-gray-500">คน</span>
+            <span className="text-xs font-semibold text-muted-on-tint">คน</span>
         </div>
     );
 }

@@ -54,14 +54,14 @@ export function WorksheetPreviewButton({
         <>
             {previewFile && (
                 <CareDialog
-                    className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] motion-safe:animate-zoom-in"
+                    className="care-dialog-form w-full sm:max-w-5xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-surface/95 shadow-dialog-large motion-safe:animate-zoom-in"
                     onDismiss={() => setPreviewFile(null)}
                     dismissOnBackdrop
                     aria-label={previewFile.name}
                 >
-                    <div className="flex items-center justify-between border-b border-gray-200 bg-white px-4 py-4 sm:px-8 sm:py-5">
-                        <h3 className="min-w-0 wrap-anywhere font-bold text-gray-800 flex items-center gap-3 text-lg">
-                            <span className="p-2 rounded-lg bg-white border border-emerald-200 text-emerald-600 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-subtle bg-surface px-4 py-4 sm:px-8 sm:py-5">
+                        <h3 className="min-w-0 wrap-anywhere font-bold text-heading flex items-center gap-3 text-lg">
+                            <span className="p-2 rounded-lg bg-surface border border-emerald-200 text-emerald-600 shadow-sm">
                                 <ImageIcon className="w-5 h-5" aria-hidden="true" />
                             </span>
                             {previewFile.name}
@@ -69,7 +69,7 @@ export function WorksheetPreviewButton({
                         <button
                             onClick={() => setPreviewFile(null)}
                             aria-label="ปิดหน้าต่างพรีวิวไฟล์"
-                            className="inline-flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-gray-700"
+                            className="inline-flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-subtle bg-surface text-muted-on-tint transition-base duration-300 hover:rotate-90 hover:bg-gray-100 hover:text-body"
                         >
                             <X className="w-5 h-5" aria-hidden="true" />
                         </button>

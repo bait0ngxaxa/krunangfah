@@ -43,19 +43,19 @@ export function SchoolClassesTabs({
                 </span>
             ),
             content: (
-                <div className="rounded-2xl border-2 border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border-2 border-subtle bg-surface p-5 shadow-sm sm:p-6">
                     <div className="mb-4 flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-white border border-[var(--brand-primary)] flex items-center justify-center shadow-sm">
+                        <div className="w-8 h-8 rounded-xl bg-surface border border-control flex items-center justify-center shadow-sm">
                             <UserCheck
-                                className="w-4 h-4 text-[var(--brand-primary)]"
+                                className="w-4 h-4 text-accent"
                                 aria-hidden="true"
                             />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="text-base font-bold text-gray-800">
+                            <h2 className="text-base font-bold text-heading">
                                 ครูที่ลงทะเบียนแล้ว
                             </h2>
-                            <p className="text-xs leading-5 text-gray-600">
+                            <p className="text-xs leading-5 text-body">
                                 {registeredTeachers.length} คน,
                                 แก้ไขห้องที่ปรึกษา / เปลี่ยนบทบาท
                             </p>
@@ -78,19 +78,19 @@ export function SchoolClassesTabs({
                 </span>
             ),
             content: (
-                <div className="rounded-2xl border-2 border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+                <div className="rounded-2xl border-2 border-subtle bg-surface p-5 shadow-sm sm:p-6">
                     <div className="mb-4 flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-white border border-amber-400 flex items-center justify-center shadow-sm">
+                        <div className="w-8 h-8 rounded-xl bg-surface border border-amber-400 flex items-center justify-center shadow-sm">
                             <Shield
                                 className="w-4 h-4 text-amber-500"
                                 aria-hidden="true"
                             />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="text-base font-bold text-gray-800">
+                            <h2 className="text-base font-bold text-heading">
                                 จัดการสิทธิ์ผู้ดูแล
                             </h2>
-                            <p className="text-xs leading-5 text-gray-600">
+                            <p className="text-xs leading-5 text-body">
                                 เพิ่มหรือถอดสิทธิ์แอดมิน ให้ผู้ดูแลคนอื่น
                             </p>
                         </div>
@@ -144,7 +144,7 @@ function SchoolUserOnboardingPanel({
                         ห้องที่ปรึกษาถูกต้องไหม และควรให้ใครช่วยดูแลข้อมูลโรงเรียน
                     </p>
                 </div>
-                <span className="w-fit shrink-0 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800">
+                <span className="w-fit shrink-0 rounded-full border border-emerald-200 bg-surface px-3 py-1.5 text-xs font-bold text-emerald-800">
                     ครูในระบบ {teacherCount} คน
                 </span>
             </div>
@@ -185,7 +185,7 @@ function SchoolUserGuideStep({
     description: string;
 }): ReactNode {
     return (
-        <div className="rounded-xl border border-emerald-100 bg-white p-3 text-emerald-900">
+        <div className="rounded-xl border border-emerald-100 bg-surface p-3 text-emerald-900">
             <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                     {icon}

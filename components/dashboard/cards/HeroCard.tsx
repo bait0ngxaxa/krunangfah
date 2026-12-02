@@ -34,9 +34,9 @@ export function HeroCard({
 
     if (isEmpty) {
         return (
-            <div className="relative flex items-center gap-4 overflow-hidden rounded-3xl border border-gray-200 bg-white/90 p-5 shadow-sm">
+            <div className="relative flex items-center gap-4 overflow-hidden rounded-3xl border border-subtle bg-surface/90 p-5 shadow-sm">
                 <div className="relative shrink-0">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-200 bg-linear-to-br from-gray-100 to-gray-200 shadow-inner">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-subtle bg-linear-to-br from-gray-100 to-gray-200 shadow-inner">
                         <Inbox
                             className="h-7 w-7 text-gray-400"
                             aria-hidden="true"
@@ -44,10 +44,10 @@ export function HeroCard({
                     </div>
                 </div>
                 <div className="relative min-w-0 flex-1">
-                    <h3 className="break-words font-bold text-gray-600">
+                    <h3 className="break-words font-bold text-body">
                         {emptyTitle ?? title}
                     </h3>
-                    <p className="mt-0.5 break-words text-sm leading-5 text-gray-500">
+                    <p className="mt-0.5 break-words text-sm leading-5 text-muted-on-tint">
                         {emptyDescription ??
                             "ยังไม่มีข้อมูล กรุณานำเข้าข้อมูลนักเรียน"}
                     </p>
@@ -61,8 +61,8 @@ export function HeroCard({
     const colors = {
         border: isEmerald ? "border-emerald-400" : "border-cyan-400",
         iconBg: isEmerald
-            ? "bg-white/95 border border-emerald-200 shadow-sm"
-            : "bg-white/95 border border-cyan-200 shadow-sm",
+            ? "bg-surface/95 border border-emerald-200 shadow-sm"
+            : "bg-surface/95 border border-cyan-200 shadow-sm",
         iconColor: isEmerald ? "text-emerald-600" : "text-cyan-600",
         badgeBg: isEmerald ? "bg-emerald-100" : "bg-cyan-100",
         badgeBorder: isEmerald ? "border-emerald-300" : "border-cyan-300",
@@ -76,7 +76,7 @@ export function HeroCard({
     return (
         <Link
             href={href}
-            className={`group relative flex min-h-11 w-full items-stretch rounded-3xl border-2 bg-white p-3 shadow-md sm:min-h-[160px] sm:p-6 ${colors.border}
+            className={`group relative flex min-h-11 w-full items-stretch rounded-3xl border-2 bg-surface p-3 shadow-md sm:min-h-[160px] sm:p-6 ${colors.border}
                 motion-safe:hover:-translate-y-1
                 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-cyan-400 focus-visible:outline-none
                 motion-safe:transition-transform motion-safe:duration-300
@@ -115,7 +115,7 @@ export function HeroCard({
                         </div>
                     )}
 
-                    <h3 className="mb-2 break-words text-[18px] font-extrabold leading-tight text-gray-900 sm:text-[22px]">
+                    <h3 className="mb-2 break-words text-[18px] font-extrabold leading-tight text-heading sm:text-[22px]">
                         {title}
                     </h3>
 
@@ -136,7 +136,7 @@ export function HeroCard({
                     )}
 
                     {!isEmerald && description && (
-                        <p className="break-words text-[14px] font-bold leading-snug text-gray-500 sm:text-[15px]">
+                        <p className="break-words text-[14px] font-bold leading-snug text-muted-on-tint sm:text-[15px]">
                             {description}
                         </p>
                     )}
@@ -144,7 +144,7 @@ export function HeroCard({
 
                 {isEmerald && description && (
                     <div className="flex min-w-0 items-center sm:justify-end sm:text-right">
-                        <p className="break-words sm:mr-2 sm:max-w-[140px] text-[13px] font-bold leading-snug text-gray-500">
+                        <p className="break-words sm:mr-2 sm:max-w-[140px] text-[13px] font-bold leading-snug text-muted-on-tint">
                             {description}
                         </p>
                     </div>

@@ -78,7 +78,7 @@ export function UserManagement({ initialData, schools }: UserManagementProps) {
             )}
 
             {/* Search */}
-            <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm">
+            <div className="relative flex items-center gap-3 overflow-hidden rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm">
                 <div className="absolute -top-8 -right-8 w-20 h-20 bg-linear-to-br from-emerald-200/30 to-green-300/20 rounded-full glow-blob-k250 pointer-events-none" />
                 <div className="relative p-2.5 bg-linear-to-br from-emerald-100 to-green-100 rounded-xl shadow-inner ring-1 ring-emerald-200/50 text-emerald-500">
                     {isValidating ? (
@@ -97,7 +97,7 @@ export function UserManagement({ initialData, schools }: UserManagementProps) {
                     placeholder="ค้นหาด้วยอีเมลหรือชื่อ..."
                     aria-label="ค้นหาผู้ใช้งานด้วยอีเมลหรือชื่อ"
                     aria-busy={isValidating}
-                    className="relative min-w-0 flex-1 rounded-xl border border-emerald-100 bg-white px-4 py-2.5 font-medium text-gray-800 outline-none transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200"
+                    className="relative min-w-0 flex-1 rounded-xl border border-control bg-surface px-4 py-2.5 font-medium text-heading outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
                 />
             </div>
 
@@ -146,7 +146,7 @@ function UserOnboardingPanel({
                         จากนั้นดูบทบาท โปรไฟล์ครู และห้องที่ปรึกษาก่อนแก้ไขหรือลบผู้ใช้
                     </p>
                 </div>
-                <span className="w-fit shrink-0 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800">
+                <span className="w-fit shrink-0 rounded-full border border-emerald-200 bg-surface px-3 py-1.5 text-xs font-bold text-emerald-800">
                     ทั้งหมด {totalUsers} บัญชี
                 </span>
             </div>
@@ -191,7 +191,7 @@ function UserGuideStep({
     description: string;
 }): ReactNode {
     return (
-        <div className="rounded-xl border border-emerald-100 bg-white p-3 text-emerald-900">
+        <div className="rounded-xl border border-emerald-100 bg-surface p-3 text-emerald-900">
             <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                     {icon}

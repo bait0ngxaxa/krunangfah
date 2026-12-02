@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonSpinner } from "@/components/ui/Button";
 import { ClipboardCheck, ArrowLeft, Check } from "lucide-react";
 import { SetupSummary } from "@/components/school/SetupSummary";
 import type { SummaryStepProps } from "../types";
@@ -15,16 +16,16 @@ export function SummaryStep({
     onFinish,
 }: SummaryStepProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:p-8">
             <div className="relative z-10 mb-6 flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#34D399] shadow-md">
-                    <ClipboardCheck className="h-5 w-5 text-white stroke-[2.5]" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-selection shadow-md">
+                    <ClipboardCheck className="h-5 w-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
-                    <h2 className="break-words text-lg font-bold text-gray-800">
+                    <h2 className="break-words text-lg font-bold text-heading">
                         สรุปข้อมูล
                     </h2>
-                    <p className="break-words text-sm text-gray-500">
+                    <p className="break-words text-sm text-muted-on-tint">
                         ตรวจสอบข้อมูลทั้งหมดก่อนเสร็จสิ้น
                     </p>
                 </div>
@@ -51,7 +52,7 @@ export function SummaryStep({
                     type="button"
                     onClick={onBack}
                     disabled={isProgressPending}
-                    className="flex min-w-0 items-center justify-center gap-2 rounded-xl border-2 border-gray-200 px-4 py-3 font-bold text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:opacity-50"
+                    className="ui-button ui-button--secondary flex min-w-0 items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 font-bold transition-colors"
                 >
                     <ArrowLeft className="h-4 w-4 shrink-0" />
                     <span className="min-w-0 break-words">ย้อนกลับ</span>
@@ -61,11 +62,11 @@ export function SummaryStep({
                     onClick={onFinish}
                     disabled={!canFinish || isProgressPending}
                     aria-busy={isProgressPending}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#34D399] px-4 py-3 font-bold text-white shadow-sm transition-colors hover:bg-[#10B981] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="ui-button ui-button--primary flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition-colors"
                 >
-                    <Check className="h-4 w-4 shrink-0" />
+                    {isProgressPending ? <ButtonSpinner /> : <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     <span className="min-w-0 break-words">
-                        เสร็จสิ้นและเข้าสู่ระบบ
+                        {isProgressPending ? "กำลังบันทึก…" : "เสร็จสิ้นและเข้าสู่ระบบ"}
                     </span>
                 </button>
             </div>

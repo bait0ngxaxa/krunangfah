@@ -66,7 +66,7 @@ export function ScheduleDateCell({
     // readOnly mode — แสดงวันที่อย่างเดียว ไม่ให้แก้ไข
     if (readOnly) {
         return currentDate ? (
-            <span className="text-gray-700 font-medium text-sm">
+            <span className="text-body font-medium text-sm">
                 {formatDateThai(currentDate)}
             </span>
         ) : (
@@ -83,7 +83,7 @@ export function ScheduleDateCell({
                     type="date"
                     value={dateValue}
                     onChange={(e) => setDateValue(e.target.value)}
-                    className="border border-emerald-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-36"
+                    className="border border-emerald-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-36"
                     disabled={isPending}
                 />
                 <button
@@ -142,7 +142,7 @@ export function ScheduleDateCell({
             title="เลือกวันนัดหมาย"
         >
             {currentDate ? (
-                <span className="text-gray-700 font-medium text-sm">
+                <span className="text-body font-medium text-sm">
                     {formatDateThai(currentDate)}
                 </span>
             ) : (

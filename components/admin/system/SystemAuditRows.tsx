@@ -102,7 +102,7 @@ function AuditEventFrame({
 }) {
     const className = tone === "emerald"
         ? "rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"
-        : "rounded-xl border border-gray-100 bg-gray-50 p-3";
+        : "rounded-xl border border-subtle bg-gray-50 p-3";
 
     return (
         <div className={className}>
@@ -116,10 +116,10 @@ function AuditEventFrame({
                     <p className="mt-1 break-words text-sm font-semibold text-gray-950">
                         {title}
                     </p>
-                    <p className="mt-1 break-words text-xs font-medium text-gray-700">
+                    <p className="mt-1 break-words text-xs font-medium text-body">
                         ทำรายการโดย {actorEmail ?? "ไม่พบอีเมลผู้ทำรายการ"}
                     </p>
-                    <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-gray-600">
+                    <p className="mt-1 line-clamp-2 break-words text-xs leading-5 text-body">
                         {reason}
                     </p>
                 </div>
@@ -145,13 +145,13 @@ function AuditExpandButton({
 }) {
     return (
         <div className="flex shrink-0 flex-col items-end gap-2">
-            <p className="text-right text-xs tabular-nums text-gray-500">
+            <p className="text-right text-xs tabular-nums text-muted-on-tint">
                 {createdAt.toLocaleString("th-TH")}
             </p>
             {onToggle ? (
                 <button
                     type="button"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition-base hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-subtle bg-surface text-body transition-base hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     aria-expanded={isOpen}
                     aria-label={isOpen ? "ซ่อนรายละเอียด" : "ดูรายละเอียด"}
                     onClick={onToggle}
@@ -203,7 +203,7 @@ function ChangeList({
             {changes.map((change) => (
                 <div
                     key={`${eventId}:${change.field}`}
-                    className="rounded-lg border border-emerald-100 bg-white px-2.5 py-2 text-xs text-gray-700"
+                    className="rounded-lg border border-emerald-100 bg-surface px-2.5 py-2 text-xs text-body"
                 >
                     <p className="font-semibold text-emerald-900">{change.label}</p>
                     <div className="mt-1 grid gap-1 sm:grid-cols-2">

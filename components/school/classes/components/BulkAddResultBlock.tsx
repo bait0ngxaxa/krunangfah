@@ -19,7 +19,7 @@ export function BulkAddResultBlock({
     return (
         <div
             role="status"
-            className="mt-2 space-y-1 rounded-xl bg-white border border-cyan-100 p-3 text-xs"
+            className="mt-2 space-y-1 rounded-xl bg-surface border border-cyan-100 p-3 text-xs"
         >
             {added.length > 0 && (
                 <p className="text-emerald-700">
@@ -32,7 +32,7 @@ export function BulkAddResultBlock({
                 </p>
             )}
             {existing.length > 0 && (
-                <p className="text-gray-500">
+                <p className="text-muted-on-tint">
                     มีอยู่แล้ว {existing.length} ห้อง (ไม่ได้แก้จำนวน):{" "}
                     {existing.join(", ")}
                 </p>

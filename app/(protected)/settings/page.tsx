@@ -45,11 +45,11 @@ export default async function SettingsPage() {
         <div className="min-h-screen bg-slate-50 px-4 py-6 sm:py-12">
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
-                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 mb-6 p-4 sm:mb-8 sm:p-6">
-                    <h1 className="text-2xl font-bold text-gray-900">
+                <div className="bg-surface rounded-2xl shadow-sm border-2 border-subtle mb-6 p-4 sm:mb-8 sm:p-6">
+                    <h1 className="text-2xl font-bold text-heading">
                         ตั้งค่าบัญชี
                     </h1>
-                    <p className="text-gray-600 mt-2">
+                    <p className="text-body mt-2">
                         จัดการข้อมูลบัญชีและการตั้งค่าที่คุณรับผิดชอบ
                     </p>
                 </div>
@@ -57,17 +57,17 @@ export default async function SettingsPage() {
                 {teacher && (
                     <section
                         id="teacher-general-information"
-                        className="mb-6 rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-8"
+                        className="mb-6 rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:mb-8 sm:p-8"
                     >
                         <div className="mb-6 flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--brand-primary)] bg-white text-[var(--brand-primary)]">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-control bg-surface text-accent">
                                 <UserRoundPen className="h-5 w-5" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-semibold text-gray-900">
+                                <h2 className="text-lg font-semibold text-heading">
                                     ข้อมูลทั่วไปของครู
                                 </h2>
-                                <p className="mt-1 text-sm text-gray-600">
+                                <p className="mt-1 text-sm text-body">
                                     แก้ไขข้อมูลส่วนตัวและบทบาทการทำงาน โดยไม่เปลี่ยนประเภทบัญชีหรือชั้นที่ปรึกษา
                                 </p>
                             </div>
@@ -79,17 +79,17 @@ export default async function SettingsPage() {
                 {school && (
                     <section
                         id="school-information"
-                        className="mb-6 rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-8"
+                        className="mb-6 rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:mb-8 sm:p-8"
                     >
                         <div className="mb-6 flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--brand-primary)] bg-white text-[var(--brand-primary)]">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-control bg-surface text-accent">
                                 <Building2 className="h-5 w-5" aria-hidden="true" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-semibold text-gray-900">
+                                <h2 className="text-lg font-semibold text-heading">
                                     ข้อมูลทั่วไปของโรงเรียน
                                 </h2>
-                                <p className="mt-1 text-sm text-gray-600">
+                                <p className="mt-1 text-sm text-body">
                                     ข้อมูลนี้จะแสดงในหน้าสรุปและส่วนที่อ้างอิงโรงเรียน
                                 </p>
                             </div>
@@ -99,20 +99,20 @@ export default async function SettingsPage() {
                 )}
 
                 {/* Password Change */}
-                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-4 sm:p-8">
+                <div className="bg-surface rounded-2xl shadow-sm border-2 border-subtle p-4 sm:p-8">
                     <div className="flex items-center gap-2 mb-6">
-                        <Lock className="w-5 h-5 text-gray-700" />
-                        <h2 className="text-lg font-semibold text-gray-900">
+                        <Lock className="w-5 h-5 text-body" />
+                        <h2 className="text-lg font-semibold text-heading">
                             เปลี่ยนรหัสผ่าน
                         </h2>
                     </div>
                     <SecuritySettingsForm />
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-4 mt-6 sm:mt-8 sm:p-8">
+                <div className="bg-surface rounded-2xl shadow-sm border-2 border-subtle p-4 mt-6 sm:mt-8 sm:p-8">
                     <div className="flex items-center gap-2 mb-6">
-                        <ShieldCheck className="w-5 h-5 text-gray-700" />
-                        <h2 className="text-lg font-semibold text-gray-900">
+                        <ShieldCheck className="w-5 h-5 text-body" />
+                        <h2 className="text-lg font-semibold text-heading">
                             ข้อมูล session
                         </h2>
                     </div>

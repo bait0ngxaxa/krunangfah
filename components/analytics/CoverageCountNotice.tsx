@@ -90,7 +90,7 @@ export function MissingPlannedCountNotice({
 }): React.ReactNode {
     return (
         <div className="mt-3 space-y-1.5 text-xs" role="note">
-            <p className="font-semibold text-slate-500">
+            <p className="font-semibold text-muted-on-tint">
                 ยังไม่ได้กำหนดจำนวนนักเรียน จึงคำนวณความครอบคลุมไม่ได้
             </p>
             <PlannedCountActionLine
@@ -113,7 +113,7 @@ export function SystemCountMismatchNote({
     }
 
     return (
-        <div className="space-y-1 text-sm text-slate-500" role="note">
+        <div className="space-y-1 text-sm text-muted-on-tint" role="note">
             {schoolsWithCountMismatch > 0 ? (
                 <p>
                     {`${schoolsWithCountMismatch} โรงเรียนมีจำนวนนักเรียนที่ตั้งไว้น้อยกว่าที่คัดกรองจริง ความครอบคลุมนับไม่เกินจำนวนที่ตั้งไว้ของแต่ละห้อง`}

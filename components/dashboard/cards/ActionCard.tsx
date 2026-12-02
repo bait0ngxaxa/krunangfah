@@ -25,7 +25,7 @@ const VARIANT_STYLES = {
     },
     outline: {
         gradient: "bg-gradient-to-r from-teal-300 via-emerald-300 to-teal-400",
-        btn: "bg-white hover:bg-emerald-50 text-emerald-600 border border-emerald-200 hover:border-emerald-300 shadow-sm",
+        btn: "bg-surface hover:bg-emerald-50 text-emerald-600 border border-emerald-200 hover:border-emerald-300 shadow-sm",
         iconBg: "bg-emerald-50 text-emerald-400",
     },
 };
@@ -52,7 +52,7 @@ export function ActionCard({
     const styles = getVariantStyles(variant);
 
     return (
-        <div className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-base duration-300 hover:shadow-md">
+        <div className="group overflow-hidden rounded-2xl border border-subtle bg-surface shadow-sm transition-base duration-300 hover:shadow-md">
             <div
                 className={`${styles.gradient} h-1 origin-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-y-125`}
             />
@@ -67,11 +67,11 @@ export function ActionCard({
                         </div>
                     )}
                     <div className="min-w-0">
-                        <h3 className="break-words text-base font-bold text-gray-800 transition-colors group-hover:text-emerald-600">
+                        <h3 className="break-words text-base font-bold text-heading transition-colors group-hover:text-emerald-600">
                             {title}
                         </h3>
                         {description && (
-                            <p className="mt-0.5 break-words text-sm text-gray-500">
+                            <p className="mt-0.5 break-words text-sm text-muted-on-tint">
                                 {description}
                             </p>
                         )}
@@ -79,7 +79,7 @@ export function ActionCard({
                 </div>
                 <Link
                     href={href}
-                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-sm font-bold transition-base duration-300 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 ${styles.btn}`}
+                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-center text-sm font-bold transition-base duration-300 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 ${styles.btn}`}
                 >
                     <span className="min-w-0 break-words">{buttonText}</span>
                     <ChevronRight

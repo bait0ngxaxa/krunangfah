@@ -13,7 +13,7 @@ export default function Loading() {
 
                 <div className="space-y-4 lg:space-y-6">
                     {/* Profile Card Skeleton */}
-                    <div className="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border-2 border-gray-100">
+                    <div className="bg-surface rounded-2xl shadow-sm p-4 sm:p-6 border-2 border-subtle">
                         <div className="flex items-center gap-4 mb-4">
                             <Skeleton className="size-12 shrink-0 rounded-2xl sm:size-16" />
                             <div className="min-w-0 flex-1">
@@ -32,7 +32,7 @@ export default function Loading() {
                     </div>
 
                     {/* Tabs Skeleton */}
-                    <div className="bg-white rounded-2xl shadow-sm p-4 sm:p-6 border-2 border-gray-100">
+                    <div className="bg-surface rounded-2xl shadow-sm p-4 sm:p-6 border-2 border-subtle">
                         <div className="mb-4 flex gap-2 sm:mb-6 sm:gap-4">
                             <Skeleton className="h-10 w-32 rounded-lg" />
                             <Skeleton className="h-10 w-40 rounded-lg" />

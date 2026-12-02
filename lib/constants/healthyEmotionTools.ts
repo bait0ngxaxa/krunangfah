@@ -118,17 +118,17 @@ export const COLOR_STYLES: Record<HealthyEmotionTool["color"], string> = {
     rose: "bg-rose-500",
 };
 
-/** Icon colour on each COLOR_STYLES fill; white is ~2.4:1 on cyan-500. */
+/** Foregrounds pair with each informational tool color above. */
 export const ICON_STYLES: Record<HealthyEmotionTool["color"], string> = {
-    pink: "text-white",
-    purple: "text-white",
-    blue: "text-white",
-    green: "text-white",
-    orange: "text-white",
-    cyan: "text-[var(--brand-on-primary)]",
-    indigo: "text-white",
-    teal: "text-white",
-    rose: "text-white",
+    pink: "text-heading",
+    purple: "text-on-action",
+    blue: "text-on-action",
+    green: "text-heading",
+    orange: "text-heading",
+    cyan: "text-heading",
+    indigo: "text-on-action",
+    teal: "text-heading",
+    rose: "text-heading",
 };
 
 export const BORDER_STYLES: Record<HealthyEmotionTool["color"], string> = {

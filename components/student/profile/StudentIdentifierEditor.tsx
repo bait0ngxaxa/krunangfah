@@ -75,7 +75,7 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
     }
 
     return (
-        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" aria-busy={pending}>
+        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-subtle bg-surface p-4" aria-busy={pending}>
             <p className="text-sm text-slate-700">
                 {identifier.masked ? `เลขปัจจุบัน ${identifier.masked}` : "ยังไม่มีเลขประจำตัว"}
             </p>
@@ -96,7 +96,7 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
                 aria-describedby={hintId}
                 aria-invalid={pasteRejected || (value !== "" && !canSaveIdentifier)}
                 autoComplete="off"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 sm:max-w-sm"
+                className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-slate-900 placeholder:text-muted-on-tint focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
             />
             <p id={hintId} className="text-xs text-slate-700">{NATIONAL_ID_ERROR_MESSAGE}</p>
             <label htmlFor={reasonId} className="block text-sm font-semibold text-slate-900">เหตุผลที่เปลี่ยนเลขประจำตัว</label>
@@ -106,7 +106,7 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
                 onChange={(event) => setReason(event.target.value)}
                 disabled={pending}
                 required
-                className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400 sm:max-w-sm"
+                className="block w-full rounded-xl border border-subtle bg-surface px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
             >
                 <option value="">เลือกเหตุผล</option>
                 {reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

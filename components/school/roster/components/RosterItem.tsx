@@ -16,17 +16,17 @@ export function RosterItem({
 
     return (
         <div
-            className={`flex items-center justify-between p-3 bg-white rounded-2xl shadow-sm border-2 transition-base group ${
+            className={`flex items-center justify-between p-3 bg-surface rounded-2xl shadow-sm border-2 transition-base group ${
                 isPending
                     ? "border-amber-200 bg-amber-50/30"
                     : isEditing
-                      ? "border-[var(--brand-primary)]"
-                      : "border-gray-100 hover:shadow-md hover:border-[var(--brand-primary)]/50"
+                      ? "border-control"
+                      : "border-subtle hover:shadow-md hover:border-control"
             }`}
         >
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-sm text-gray-800">
+                    <span className="font-semibold text-sm text-heading">
                         {teacher.firstName} {teacher.lastName}
                     </span>
                     {isPending && (

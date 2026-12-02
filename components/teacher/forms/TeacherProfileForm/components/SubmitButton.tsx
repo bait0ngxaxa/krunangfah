@@ -1,5 +1,5 @@
 import type { SubmitButtonProps } from "../types";
-import { buttonVariants } from "@/components/ui/Button";
+import { buttonVariants, ButtonSpinner } from "@/components/ui/Button";
 
 export function SubmitButton({
     isLoading,
@@ -17,10 +17,7 @@ export function SubmitButton({
         >
             {isLoading ? (
                 <span className="flex min-w-0 items-center justify-center gap-2">
-                    <span
-                        className="h-4 w-4 shrink-0 rounded-full border-2 border-[var(--brand-on-primary)]/50 border-t-[var(--brand-on-primary)] animate-spin"
-                        aria-hidden="true"
-                    />
+                    <ButtonSpinner />
                     กำลังบันทึก…
                 </span>
             ) : (

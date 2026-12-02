@@ -37,12 +37,12 @@ export function HomeVisitPhotoViewer({
                 type="button"
                 onClick={onClose}
                 aria-label="ปิดตัวแสดงรูปภาพ"
-                className="absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/45 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                className="absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/45 bg-surface/10 text-white backdrop-blur-sm transition-colors hover:bg-surface/20"
             >
                 <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
-            <div className="absolute top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 px-4 py-1.5 bg-white/10 rounded-full text-white text-sm font-medium">
+            <div className="absolute top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 px-4 py-1.5 bg-surface/10 rounded-full text-white text-sm font-medium">
                 {currentIndex + 1} / {photos.length}
             </div>
 
@@ -53,7 +53,7 @@ export function HomeVisitPhotoViewer({
                     }}
                     disabled={currentIndex === 0}
                     aria-label="รูปก่อนหน้า"
-                    className="absolute left-[max(1rem,env(safe-area-inset-left))] disabled:invisible inline-flex h-12 w-12 items-center justify-center rounded-xl border border-white/45 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                    className="absolute left-[max(1rem,env(safe-area-inset-left))] disabled:invisible inline-flex h-12 w-12 items-center justify-center rounded-xl border border-white/45 bg-surface/10 text-white backdrop-blur-sm transition-colors hover:bg-surface/20"
                 >
                     <ChevronLeft className="w-7 h-7" aria-hidden="true" />
                 </button>
@@ -65,7 +65,7 @@ export function HomeVisitPhotoViewer({
                     }}
                     disabled={currentIndex === photos.length - 1}
                     aria-label="รูปถัดไป"
-                    className="absolute right-[max(1rem,env(safe-area-inset-right))] disabled:invisible inline-flex h-12 w-12 items-center justify-center rounded-xl border border-white/45 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                    className="absolute right-[max(1rem,env(safe-area-inset-right))] disabled:invisible inline-flex h-12 w-12 items-center justify-center rounded-xl border border-white/45 bg-surface/10 text-white backdrop-blur-sm transition-colors hover:bg-surface/20"
                 >
                     <ChevronRight className="w-7 h-7" aria-hidden="true" />
                 </button>

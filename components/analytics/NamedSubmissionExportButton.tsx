@@ -301,7 +301,7 @@ export function NamedSubmissionExportButton({
             {disabled && !errorMessage ? (
                 <p
                     id={disabledReasonId}
-                    className="text-left text-xs sm:max-w-64 sm:text-right text-gray-600"
+                    className="text-left text-xs sm:max-w-64 sm:text-right text-body"
                 >
                     ไม่มีข้อมูลสำหรับส่งออกตามตัวกรองนี้
                 </p>

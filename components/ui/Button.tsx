@@ -66,11 +66,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
 Button.displayName = "Button";
 
-export function ButtonSpinner({ className }: { className?: string } = {}): ReactElement {
+export function ButtonSpinner({ className = "size-4" }: { className?: string } = {}): ReactElement {
     return (
         <Loader2
             aria-hidden="true"
-            className={cn("size-4 shrink-0 motion-safe:animate-spin", className)}
+            className={cn("shrink-0 motion-safe:animate-spin", className)}
         />
     );
 }

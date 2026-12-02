@@ -18,7 +18,7 @@ import {
     Building2,
     FolderKanban,
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 
 interface AddTeacherFormProps {
     roster: TeacherRosterItem[];
@@ -120,7 +120,7 @@ export function AddTeacherForm({
                 <div>
                     <label
                         htmlFor="teacher-roster-invite-select"
-                        className="block text-sm font-bold text-gray-700 mb-2"
+                        className="block text-sm font-bold text-body mb-2"
                     >
                         <Users
                             className="w-4 h-4 inline-block mr-1.5 -mt-0.5 text-emerald-500"
@@ -134,7 +134,7 @@ export function AddTeacherForm({
                         disabled={isLoading}
                         aria-invalid={hasValidationErrors}
                         onChange={(e) => onSelectRoster(e.target.value, roster)}
-                        className="w-full px-4 py-3 border border-emerald-200 rounded-xl focus:ring-4 focus:ring-emerald-100 focus:border-emerald-400 outline-none bg-white transition-base hover:border-emerald-300 text-black disabled:cursor-wait disabled:opacity-70"
+                        className="w-full px-4 py-3 border border-control rounded-xl focus:ring-4 focus:ring-focus focus:border-focus outline-none bg-surface transition-base hover:border-focus text-black disabled:cursor-wait disabled:opacity-70"
                     >
                         <option value="">— เลือกครู —</option>
                         {availableRoster.map((t) => (
@@ -154,7 +154,7 @@ export function AddTeacherForm({
                         className="w-8 h-8 text-gray-300 mx-auto mb-2"
                         aria-hidden="true"
                     />
-                    <p className="text-sm text-gray-500 font-medium">
+                    <p className="text-sm text-muted-on-tint font-medium">
                         {emptyRosterTitle}
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
@@ -165,7 +165,7 @@ export function AddTeacherForm({
 
             {/* Selected Teacher Info Display */}
             {selectedTeacher && (
-                <div className="p-4 bg-white border border-emerald-100 rounded-xl space-y-3">
+                <div className="p-4 bg-surface border border-emerald-100 rounded-xl space-y-3">
                     <p className="text-sm font-semibold text-emerald-800">
                         ตรวจสอบข้อมูลครูก่อนสร้างคำเชิญ
                     </p>
@@ -174,7 +174,7 @@ export function AddTeacherForm({
                             className="w-4 h-4 text-green-500"
                             aria-hidden="true"
                         />
-                        <span className="text-sm font-bold text-gray-700">
+                        <span className="text-sm font-bold text-body">
                             ข้อมูลครูที่เลือก
                         </span>
                     </div>
@@ -189,7 +189,7 @@ export function AddTeacherForm({
                                 <span className="text-xs text-gray-400">
                                     ชื่อ-นามสกุล
                                 </span>
-                                <p className="break-words font-semibold text-gray-800">
+                                <p className="break-words font-semibold text-heading">
                                     {selectedTeacher.firstName}{" "}
                                     {selectedTeacher.lastName}
                                 </p>
@@ -204,7 +204,7 @@ export function AddTeacherForm({
                                 <span className="text-xs text-gray-400">
                                     อายุ
                                 </span>
-                                <p className="font-semibold text-gray-800">
+                                <p className="font-semibold text-heading">
                                     {selectedTeacher.age} ปี
                                 </p>
                             </div>
@@ -218,7 +218,7 @@ export function AddTeacherForm({
                                 <span className="text-xs text-gray-400">
                                     ประเภทครู
                                 </span>
-                                <p className="break-words font-semibold text-gray-800">
+                                <p className="break-words font-semibold text-heading">
                                     {USER_ROLE_LABELS[
                                         selectedTeacher.userRole
                                     ] ?? selectedTeacher.userRole}
@@ -237,7 +237,7 @@ export function AddTeacherForm({
                                         ? "ห้องที่ปรึกษา"
                                         : "สิทธิ์"}
                                 </span>
-                                <p className="break-words font-semibold text-gray-800">
+                                <p className="break-words font-semibold text-heading">
                                     {selectedTeacher.advisoryClass}
                                 </p>
                             </div>
@@ -251,7 +251,7 @@ export function AddTeacherForm({
                                 <span className="text-xs text-gray-400">
                                     บทบาทในโรงเรียน
                                 </span>
-                                <p className="break-words font-semibold text-gray-800">
+                                <p className="break-words font-semibold text-heading">
                                     {selectedTeacher.schoolRole}
                                 </p>
                             </div>
@@ -265,7 +265,7 @@ export function AddTeacherForm({
                                 <span className="text-xs text-gray-400">
                                     บทบาทในโครงการ
                                 </span>
-                                <p className="break-words font-semibold text-gray-800">
+                                <p className="break-words font-semibold text-heading">
                                     {PROJECT_ROLE_LABELS[
                                         selectedTeacher.projectRole
                                     ] ?? selectedTeacher.projectRole}
@@ -274,7 +274,7 @@ export function AddTeacherForm({
                         </div>
                     </div>
 
-                    <div className="flex min-w-0 items-center gap-1.5 text-sm text-gray-500">
+                    <div className="flex min-w-0 items-center gap-1.5 text-sm text-muted-on-tint">
                         <Mail
                             className="w-3.5 h-3.5 shrink-0 text-emerald-400"
                             aria-hidden="true"
@@ -302,16 +302,14 @@ export function AddTeacherForm({
                     <Button
                         type="submit"
                         disabled={isLoading}
+                        aria-busy={isLoading}
                         variant="primary"
                         size="lg"
                         className="flex-1"
                     >
                         {isLoading ? (
                                 <span className="flex items-center justify-center gap-2">
-                                <span
-                                    className="w-4 h-4 border-2 border-[var(--brand-on-primary)]/50 border-t-[var(--brand-on-primary)] rounded-full animate-spin"
-                                    aria-hidden="true"
-                                />
+                                <ButtonSpinner />
                                 กำลังสร้างคำเชิญ…
                             </span>
                         ) : (

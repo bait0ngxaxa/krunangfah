@@ -29,31 +29,31 @@ function getRiskChipColors(level: RiskLevel): {
             return {
                 active: "bg-red-100 text-red-700 border-red-300 ring-1 ring-red-200",
                 inactive:
-                    "bg-white text-slate-600 border-slate-200 hover:bg-red-50 hover:border-red-200 hover:text-red-600",
+                    "bg-surface text-body border-subtle hover:bg-red-50 hover:border-red-200 hover:text-red-600",
             };
         case "orange":
             return {
                 active: "bg-orange-100 text-orange-700 border-orange-300 ring-1 ring-orange-200",
                 inactive:
-                    "bg-white text-slate-600 border-slate-200 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600",
+                    "bg-surface text-body border-subtle hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600",
             };
         case "yellow":
             return {
                 active: "bg-yellow-100 text-yellow-700 border-yellow-300 ring-1 ring-yellow-200",
                 inactive:
-                    "bg-white text-slate-600 border-slate-200 hover:bg-yellow-50 hover:border-yellow-200 hover:text-yellow-600",
+                    "bg-surface text-body border-subtle hover:bg-yellow-50 hover:border-yellow-200 hover:text-yellow-600",
             };
         case "green":
             return {
                 active: "bg-emerald-100 text-emerald-700 border-emerald-300 ring-1 ring-emerald-200",
                 inactive:
-                    "bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600",
+                    "bg-surface text-body border-subtle hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600",
             };
         case "blue":
             return {
                 active: "bg-blue-100 text-blue-700 border-blue-300 ring-1 ring-blue-200",
                 inactive:
-                    "bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600",
+                    "bg-surface text-body border-subtle hover:bg-blue-50 hover:border-blue-200 hover:text-blue-600",
             };
     }
 }
@@ -101,7 +101,7 @@ export function StudentFilterBar({
         unscreenedChip?.active !== true;
 
     return (
-        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5">
+        <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-surface/90 shadow-surface-panel ring-1 ring-slate-900/5">
             <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-indigo-300/30 to-transparent" />
 
             <div className="relative z-10 px-3 py-3 lg:px-5 lg:py-4">
@@ -109,7 +109,7 @@ export function StudentFilterBar({
                     <div className="rounded-xl border border-indigo-100 bg-linear-to-br from-indigo-50 to-violet-50 p-2 text-indigo-600 shadow-sm">
                         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                     </div>
-                    <span className="min-w-0 break-words text-[15px] font-extrabold tracking-tight text-slate-800">
+                    <span className="min-w-0 break-words text-[15px] font-extrabold tracking-tight text-heading">
                         กรองระดับความเสี่ยง
                     </span>
                 </div>
@@ -119,10 +119,10 @@ export function StudentFilterBar({
                         type="button"
                         onClick={() => onRiskFilterChange("all")}
                         aria-pressed={isAllSelected}
-                        className={`inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
+                        className={`inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                             isAllSelected
                                 ? "bg-slate-800 text-white border-slate-700 ring-1 ring-slate-600"
-                                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300"
+                                : "bg-surface text-body border-subtle hover:bg-slate-50 hover:border-slate-300"
                         }`}
                     >
                         ทั้งหมด
@@ -143,7 +143,7 @@ export function StudentFilterBar({
                                 type="button"
                                 onClick={() => onRiskFilterChange(level)}
                                 aria-pressed={isActive}
-                                className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
+                                className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                                     isActive ? colors.active : colors.inactive
                                 }`}
                             >
@@ -151,7 +151,7 @@ export function StudentFilterBar({
                                 <span className="min-w-0 break-words">{config.label}</span>
                                 <span
                                     className={`ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                                        isActive ? "bg-white/50" : "bg-slate-100"
+                                        isActive ? "bg-surface/50" : "bg-slate-100"
                                     }`}
                                 >
                                     {formatCount(count)}
@@ -169,10 +169,10 @@ export function StudentFilterBar({
                             type="button"
                             onClick={onReferredToggle}
                             aria-pressed={showReferredOnly}
-                            className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-200 ${
+                            className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                                 showReferredOnly
                                     ? "bg-purple-100 text-purple-700 border-purple-300 ring-1 ring-purple-200"
-                                    : "bg-white text-slate-600 border-slate-200 hover:bg-purple-50 hover:border-purple-200 hover:text-purple-600"
+                                    : "bg-surface text-body border-subtle hover:bg-purple-50 hover:border-purple-200 hover:text-purple-600"
                             }`}
                         >
                             <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function StudentFilterBar({
                             <span
                                 className={`ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
                                     showReferredOnly
-                                        ? "bg-white/50"
+                                        ? "bg-surface/50"
                                         : "bg-slate-100"
                                 }`}
                             >
@@ -194,10 +194,10 @@ export function StudentFilterBar({
                             type="button"
                             onClick={onUnscreenedToggle}
                             aria-pressed={unscreenedChip.active}
-                            className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 ${
+                            className={`inline-flex min-h-11 lg:min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                                 unscreenedChip.active
                                     ? "bg-amber-100 text-amber-700 border-amber-300 ring-1 ring-amber-200"
-                                    : "bg-white text-slate-600 border-slate-200 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-700"
+                                    : "bg-surface text-body border-subtle hover:bg-amber-50 hover:border-amber-200 hover:text-amber-700"
                             }`}
                         >
                             <CalendarX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

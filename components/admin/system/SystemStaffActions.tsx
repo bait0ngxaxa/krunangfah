@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Loader2, ShieldCheck, UserCog } from "lucide-react";
+import { ShieldCheck, UserCog } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { TeacherAdvisoryClassForm } from "@/components/teacher/forms/TeacherAdvisoryClassForm";
 import { updateStaffAssignment } from "@/lib/actions/staff-assignment.actions";
 import { ADMIN_ADVISORY_CLASS } from "@/lib/constants/advisory-class";
@@ -88,14 +88,14 @@ export function SystemStaffActions({
     return (
         <section className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
             <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 ring-1 ring-emerald-100">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-emerald-700 ring-1 ring-emerald-100">
                     <UserCog className="h-4 w-4" />
                 </div>
                 <div>
                     <h3 className="text-base font-semibold text-gray-950">
                         จัดการบัญชีบุคลากร
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-gray-700">
+                    <p className="mt-1 text-sm leading-6 text-body">
                         แก้บทบาทบัญชีและการเข้าถึงของบุคลากรจากผลค้นหาเดียว
                     </p>
                 </div>
@@ -103,7 +103,7 @@ export function SystemStaffActions({
 
             <div className="mt-4 grid gap-3 md:grid-cols-2">
                 <label className="block">
-                    <span className="text-xs font-medium text-gray-700">
+                    <span className="text-xs font-medium text-body">
                         บทบาทบัญชี
                     </span>
                     <select
@@ -115,7 +115,7 @@ export function SystemStaffActions({
                             })
                         }
                         disabled={!canChangeRole || isPending}
-                        className="mt-1 w-full rounded-xl border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-gray-900 outline-none transition-base focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
+                        className="mt-1 w-full rounded-xl border border-control bg-surface px-3 py-2 text-sm font-medium text-heading outline-none transition-base focus:border-focus focus:ring-2 focus:ring-focus disabled:bg-gray-50"
                     >
                         {roleOptions.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -126,6 +126,7 @@ export function SystemStaffActions({
                 </label>
                 <div className="flex items-end">
                     <Button
+                        aria-busy={isPending}
                         type="button"
                         variant="secondary"
                         fullWidth
@@ -137,7 +138,7 @@ export function SystemStaffActions({
                         }
                         onClick={handleRoleChange}
                     >
-                        {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                        {isPending ? <ButtonSpinner /> : null}
                         <ShieldCheck className="h-4 w-4" />
                         เปลี่ยนบทบาท
                     </Button>
@@ -145,7 +146,7 @@ export function SystemStaffActions({
             </div>
 
             {canEditTeacher && selectedRole !== "class_teacher" ? (
-                <div className="mt-4 rounded-xl border border-emerald-100 bg-white px-3 py-2 text-xs leading-5 text-emerald-800">
+                <div className="mt-4 rounded-xl border border-emerald-100 bg-surface px-3 py-2 text-xs leading-5 text-emerald-800">
                     {selectedRole === "primary_school_admin"
                         ? "ผู้ดูแลโรงเรียนเป็นบัญชีหลักของโรงเรียน มีสิทธิ์ดูแลทุกห้องและไม่ต้องเลือกห้องที่ปรึกษา"
                         : "ครูนางฟ้ามีสิทธิ์ดูแลนักเรียนทุกห้อง แต่ไม่ใช่ผู้ดูแลโรงเรียนหลัก จึงไม่จัดการห้องเรียนและบัญชีครู"}
@@ -168,7 +169,7 @@ export function SystemStaffActions({
             ) : null}
 
             {needsClassBeforeRoleChange ? (
-                <p className="mt-2 text-xs leading-5 text-gray-600">
+                <p className="mt-2 text-xs leading-5 text-body">
                     เลือกห้องที่ปรึกษาแล้วบันทึกด้านล่างเพื่อเปลี่ยนเป็นครูประจำชั้น
                 </p>
             ) : null}

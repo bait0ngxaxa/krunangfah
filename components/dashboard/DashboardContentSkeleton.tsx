@@ -11,7 +11,7 @@ export function DashboardContentSkeleton(): ReactElement {
             role="status"
             aria-label="กำลังโหลดแดชบอร์ด"
         >
-            <div className="relative overflow-hidden bg-white">
+            <div className="relative overflow-hidden bg-surface">
                 <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:px-6 lg:min-h-[220px] lg:max-w-4xl lg:items-end lg:px-8 lg:pb-8 lg:pt-10">
                     <div className="w-full space-y-4">
                         <Skeleton className="h-10 w-64 max-w-[78%] rounded-2xl" />
@@ -26,7 +26,7 @@ export function DashboardContentSkeleton(): ReactElement {
             </div>
 
             <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+                <div className="rounded-2xl border border-subtle/80 bg-surface p-5 shadow-sm">
                     <div className="space-y-5">
                         <div className="flex items-center gap-4">
                             <Skeleton className="h-16 w-16 shrink-0 rounded-2xl" />
@@ -50,7 +50,7 @@ export function DashboardContentSkeleton(): ReactElement {
                     {[1, 2, 3, 4].map((item) => (
                         <div
                             key={item}
-                            className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
+                            className="rounded-2xl border border-subtle/80 bg-surface p-5 shadow-sm"
                         >
                             <div className="flex items-center gap-4">
                                 <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />

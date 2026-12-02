@@ -10,7 +10,7 @@ export default function Loading() {
         >
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* Header */}
-                <div className="bg-white rounded-2xl shadow-sm p-6 border-2 border-gray-100">
+                <div className="bg-surface rounded-2xl shadow-sm p-6 border-2 border-subtle">
                     <Skeleton className="mb-2 h-8 w-64 rounded" />
                     <Skeleton className="h-4 w-96 rounded" />
                 </div>
@@ -20,7 +20,7 @@ export default function Loading() {
                     {[1, 2, 3].map((i) => (
                         <div
                             key={i}
-                            className="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-6"
+                            className="bg-surface rounded-2xl shadow-sm border-2 border-subtle p-6"
                         >
                             <div className="flex items-center gap-3">
                                 <Skeleton className="h-14 w-14 rounded-lg" />

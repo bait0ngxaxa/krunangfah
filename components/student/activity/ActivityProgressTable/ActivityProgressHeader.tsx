@@ -48,7 +48,7 @@ export function ActivityProgressHeader({
     return (
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
             <div className="flex items-center gap-4">
-                <div className="p-2.5 rounded-xl bg-white border border-emerald-200 shadow-sm flex items-center justify-center">
+                <div className="p-2.5 rounded-xl bg-surface border border-emerald-200 shadow-sm flex items-center justify-center">
                     <FileText className="w-7 h-7 text-emerald-600" aria-hidden="true" />
                 </div>
                 <div>
@@ -67,7 +67,7 @@ export function ActivityProgressHeader({
                         </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                        <span className="text-gray-500 text-sm font-medium">
+                        <span className="text-muted-on-tint text-sm font-medium">
                             ความคืบหน้า:
                         </span>
                         <div className="h-2 w-24 bg-gray-100 rounded-full overflow-hidden">
@@ -81,7 +81,7 @@ export function ActivityProgressHeader({
                                 aria-valuenow={completedCount}
                             />
                         </div>
-                        <span className="text-xs text-gray-500 font-bold">
+                        <span className="text-xs text-muted-on-tint font-bold">
                             {completedCount}/{totalCount}
                         </span>
                     </div>

@@ -60,7 +60,7 @@ function StepCard({
     const buttonClasses = `group inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white shadow-sm transition-base hover:-translate-y-0.5 hover:shadow-md ${bgClass}`;
 
     return (
-        <div className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 p-6 shadow-sm transition-base hover:-translate-y-0.5 hover:shadow-md">
+        <div className="relative overflow-hidden rounded-2xl border border-subtle/80 bg-surface/90 p-6 shadow-sm transition-base hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-start gap-4">
                 {/* Step Number Badge */}
                 <div
@@ -72,11 +72,11 @@ function StepCard({
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                         {icon}
-                        <h3 className="text-lg font-bold text-gray-800">
+                        <h3 className="text-lg font-bold text-heading">
                             {title}
                         </h3>
                     </div>
-                    <p className="mb-4 text-sm text-gray-500">{description}</p>
+                    <p className="mb-4 text-sm text-muted-on-tint">{description}</p>
 
                     {href ? (
                         <Link href={href} className={buttonClasses}>
@@ -134,7 +134,7 @@ export function ConversationView({
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
-                <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white to-slate-50 p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-8">
+                <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface to-slate-50 p-6 shadow-content md:p-8">
                     <HelpPageHeader
                         studentName={studentName}
                         config={config}

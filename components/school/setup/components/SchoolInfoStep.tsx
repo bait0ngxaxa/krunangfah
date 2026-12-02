@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonSpinner } from "@/components/ui/Button";
 import { Building2, ArrowRight } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import type { SchoolInfoStepProps } from "../types";
@@ -12,16 +13,16 @@ export function SchoolInfoStep({
     onSubmit,
 }: SchoolInfoStepProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:p-8">
             <div className="relative z-10 mb-6 flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--brand-primary)] bg-white shadow-md">
-                    <Building2 className="h-5 w-5 text-[var(--brand-primary)] stroke-[2.5]" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-control bg-surface shadow-md">
+                    <Building2 className="h-5 w-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
-                    <h2 className="break-words text-lg font-bold text-gray-800">
+                    <h2 className="break-words text-lg font-bold text-heading">
                         ข้อมูลโรงเรียน
                     </h2>
-                    <p className="break-words text-sm text-gray-500">
+                    <p className="break-words text-sm text-muted-on-tint">
                         กรอกชื่อและที่ตั้งโรงเรียน
                     </p>
                 </div>
@@ -31,7 +32,7 @@ export function SchoolInfoStep({
                 <div>
                     <label
                         htmlFor="school-name"
-                        className="mb-2 block text-sm font-semibold text-gray-700"
+                        className="mb-2 block text-sm font-semibold text-body"
                     >
                         ชื่อโรงเรียน{" "}
                         <span className="text-red-500">*</span>
@@ -47,7 +48,7 @@ export function SchoolInfoStep({
                             errors.name ? "school-name-error" : undefined
                         }
                         autoComplete="organization"
-                        className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:border-gray-300 focus:border-[var(--brand-primary)]"
+                        className="w-full rounded-xl border-2 border-control px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus"
                         disabled={isSubmitting}
                     />
                     {errors.name && (
@@ -63,7 +64,7 @@ export function SchoolInfoStep({
                 <div>
                     <label
                         htmlFor="school-province"
-                        className="mb-2 block text-sm font-semibold text-gray-700"
+                        className="mb-2 block text-sm font-semibold text-body"
                     >
                         จังหวัด{" "}
                         <span className="text-gray-400 font-normal">
@@ -81,7 +82,7 @@ export function SchoolInfoStep({
                             errors.province ? "school-province-error" : undefined
                         }
                         autoComplete="address-level1"
-                        className="w-full rounded-xl border-2 border-gray-200 px-4 py-3 text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:border-gray-300 focus:border-[var(--brand-primary)]"
+                        className="w-full rounded-xl border-2 border-control px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus"
                         disabled={isSubmitting}
                     />
                     {errors.province && (
@@ -107,12 +108,12 @@ export function SchoolInfoStep({
                     type="submit"
                     disabled={isSubmitting}
                     aria-busy={isSubmitting}
-                    className="flex w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="ui-button ui-button--primary flex w-full min-w-0 items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition-colors"
                 >
                     <span className="min-w-0 break-words">
                         {isSubmitting ? "กำลังบันทึก…" : "ถัดไป"}
                     </span>
-                    {!isSubmitting && <ArrowRight className="h-4 w-4" />}
+                    {isSubmitting ? <ButtonSpinner /> : <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 </button>
             </form>
         </div>

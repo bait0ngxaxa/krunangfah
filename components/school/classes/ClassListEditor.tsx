@@ -107,7 +107,7 @@ export function ClassListEditor({
                 <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
                     <label
                         htmlFor="class-term"
-                        className="mb-2 block text-sm font-bold text-gray-700"
+                        className="mb-2 block text-sm font-bold text-body"
                     >
                         จำนวนห้องสำหรับปี/เทอม
                     </label>
@@ -118,7 +118,7 @@ export function ClassListEditor({
                             handleAcademicYearChange(event.target.value)
                         }
                         disabled={isTermPending || lockAcademicYearSelection}
-                        className="w-full rounded-xl border border-emerald-100 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-control bg-surface px-3 py-2 text-sm font-semibold text-body shadow-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                     >
                         {academicYears.map((year) => (
                             <option key={year.id} value={year.id}>
@@ -127,7 +127,7 @@ export function ClassListEditor({
                             </option>
                         ))}
                     </select>
-                    <p className="mt-2 text-xs leading-5 text-gray-500">
+                    <p className="mt-2 text-xs leading-5 text-muted-on-tint">
                         การเพิ่ม/แก้จำนวนนักเรียนจะบันทึกกับ
                         {` ${targetTermLabel ?? "เทอมที่เลือก"}`}
                     </p>
