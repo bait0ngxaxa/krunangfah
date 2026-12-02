@@ -12,7 +12,7 @@ export function SubmitButton({
             className={buttonVariants({
                 variant: "primary",
                 fullWidth: true,
-                className: "min-w-0 px-4 py-3.5 font-bold shadow-sm",
+                className: "min-w-0 px-4 py-3.5 font-bold",
             })}
         >
             {isLoading ? (

@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import {
     ClipboardCheck,
     Check,
-    Loader2,
     ArrowRight,
     Brain,
     Globe,
 } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/Button";
 import { BackButton } from "@/components/ui/BackButton";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import { toast } from "sonner";
@@ -278,15 +278,12 @@ export function TeacherAssessmentForm({
                         type="button"
                         onClick={handleSubmit}
                         disabled={!canSubmit || submitting}
-                        className={`w-full py-5 rounded-2xl font-bold text-xl transition-base flex items-center justify-center gap-3 hover:-translate-y-1 active:scale-[0.98] ${
-                            canSubmit
-                                ? `${assessmentColors.button} text-white shadow-sm ${assessmentColors.buttonHover}`
-                                : "bg-gray-100 text-gray-400 cursor-not-allowed shadow-none border border-subtle"
-                        }`}
+                        aria-busy={submitting}
+                        className="ui-button ui-button--primary flex w-full items-center justify-center gap-3 rounded-2xl border py-5 text-xl font-bold transition-colors"
                     >
                         {submitting ? (
                             <>
-                                <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
+                                <ButtonSpinner className="size-6" />
                                 กำลังบันทึกข้อมูล…
                             </>
                         ) : (
