@@ -227,7 +227,7 @@ export function TeacherReferralModal({
                                     className={`flex items-center gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-base ${
                                         selectedTeacherId === teacher.userId
                                             ? "border-control bg-selection shadow-md"
-                                            : "border-subtle bg-gray-50 hover:border-gray-300"
+                                            : "border-control bg-canvas hover:border-focus"
                                     }`}
                                 >
                                     <input

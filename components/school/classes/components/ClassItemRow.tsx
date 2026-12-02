@@ -143,8 +143,8 @@ function StudentCountInput({
                     event.currentTarget.blur();
                 }}
                 className={`w-14 rounded-lg border max-lg:min-h-11 ${
-                    isInvalid ? "border-red-300" : "border-subtle"
-                } bg-white px-2 py-1 text-center text-xs font-semibold text-gray-700 outline-none focus:border-focus disabled:bg-gray-100 disabled:text-gray-400`}
+                    isInvalid ? "border-danger focus:border-danger" : "border-control focus:border-focus"
+                } bg-surface px-2 py-1 text-center text-xs font-semibold text-heading outline-none focus:ring-2 focus:ring-focus disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text`}
             />
             <span className="text-xs font-semibold text-muted-on-tint">คน</span>
         </div>

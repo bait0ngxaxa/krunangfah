@@ -86,10 +86,10 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
 
     return (
         <form onSubmit={submit} className="space-y-3 rounded-2xl border border-subtle bg-surface p-4" aria-busy={pending}>
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-body">
                 {identifier.masked ? `เลขปัจจุบัน ${identifier.masked}` : "ยังไม่มีเลขประจำตัว"}
             </p>
-            <label htmlFor={inputId} className="block text-sm font-semibold text-slate-900">เลขประจำตัวประชาชน / G-Code</label>
+            <label htmlFor={inputId} className="block text-sm font-semibold text-heading">เลขประจำตัวประชาชน / G-Code</label>
             <input
                 id={inputId}
                 value={value}
@@ -106,22 +106,22 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
                 aria-describedby={hintId}
                 aria-invalid={pasteRejected || (value !== "" && !canSaveIdentifier)}
                 autoComplete="off"
-                className="w-full rounded-xl border border-subtle px-3 py-2 text-sm text-slate-900 placeholder:text-muted-on-tint focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
+                className="w-full rounded-xl border border-control hover:border-focus focus:border-focus disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text px-3 py-2 text-sm text-heading placeholder:text-muted-on-tint aria-invalid:border-danger focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
             />
-            <p id={hintId} className="text-xs text-slate-700">{NATIONAL_ID_ERROR_MESSAGE}</p>
-            <label htmlFor={reasonId} className="block text-sm font-semibold text-slate-900">เหตุผลที่เปลี่ยนเลขประจำตัว</label>
+            <p id={hintId} className="text-xs text-body">{NATIONAL_ID_ERROR_MESSAGE}</p>
+            <label htmlFor={reasonId} className="block text-sm font-semibold text-heading">เหตุผลที่เปลี่ยนเลขประจำตัว</label>
             <select
                 id={reasonId}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 disabled={pending}
                 required
-                className="block w-full rounded-xl border border-subtle bg-surface px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
+                className="block w-full rounded-xl border border-control hover:border-focus focus:border-focus disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text bg-surface px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
             >
                 <option value="">เลือกเหตุผล</option>
                 {reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
-            {confirmClear && <p className="text-sm text-slate-700">ยืนยันการล้างเลขประจำตัวของนักเรียนคนนี้</p>}
+            {confirmClear && <p className="text-sm text-body">ยืนยันการล้างเลขประจำตัวของนักเรียนคนนี้</p>}
             <div className="flex flex-wrap gap-2">
                 {confirmClear ? (
                     <Button type="button" variant="secondary" disabled={pending || !hasReason} aria-busy={pending} onClick={() => save(null)}>

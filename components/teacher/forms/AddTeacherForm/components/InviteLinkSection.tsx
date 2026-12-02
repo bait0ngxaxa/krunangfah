@@ -79,7 +79,7 @@ export function InviteLinkSection({
                             readOnly
                             value={inviteLink}
                             aria-label="Link สำหรับครูผู้ดูแล"
-                            className="flex-1 px-3 py-2 text-sm border-2 border-green-100 rounded-lg bg-surface text-body focus:outline-none focus:ring-2 focus:ring-green-200 focus:border-green-400 min-w-0"
+                            className="flex-1 px-3 py-2 text-sm border-2 border-control rounded-lg bg-surface text-body focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus min-w-0"
                         />
                         <Button
                             type="button"

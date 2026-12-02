@@ -154,7 +154,7 @@ export function DeleteReasonBox({
                     onChange={(event) => onChange(event.target.value)}
                     rows={3}
                     placeholder={reasonPlaceholder}
-                    className="mt-2 w-full resize-none rounded-xl border border-red-100 bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none placeholder:text-muted-on-tint focus:border-red-300 focus:ring-2 focus:ring-red-100"
+                    className="mt-2 w-full resize-none rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none placeholder:text-muted-on-tint focus:border-focus focus:ring-2 focus:ring-focus"
                 />
             </label>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">

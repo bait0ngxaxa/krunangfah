@@ -70,7 +70,7 @@ export function ScheduleDateCell({
                     type="date"
                     value={dateValue}
                     onChange={(e) => setDateValue(e.target.value)}
-                    className="border border-emerald-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-36"
+                    className="border border-control hover:border-focus focus:border-focus rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-36"
                     disabled={isPending}
                 />
                 <button

@@ -129,7 +129,7 @@ export function InviteCreateForm({ onCreated }: InviteCreateFormProps) {
                             aria-describedby={
                                 errors.email ? "invite-email-error" : undefined
                             }
-                            className="w-full px-4 py-3 border-2 border-control hover:border-focus focus:border-focus rounded-xl outline-none text-heading placeholder:text-muted-on-tint transition-colors"
+                            className="w-full px-4 py-3 border-2 border-control hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus rounded-xl outline-none text-heading placeholder:text-muted-on-tint transition-colors"
                             disabled={isSubmitting}
                         />
                         {errors.email && (
@@ -145,7 +145,7 @@ export function InviteCreateForm({ onCreated }: InviteCreateFormProps) {
                         <select
                             {...register("role")}
                             aria-label="บทบาทของคำเชิญ"
-                            className="w-full px-4 py-3 border-2 border-control hover:border-focus focus:border-focus rounded-xl outline-none text-heading cursor-pointer transition-colors"
+                            className="w-full px-4 py-3 border-2 border-control hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus rounded-xl outline-none text-heading cursor-pointer transition-colors"
                             disabled={isSubmitting}
                         >
                             <option value="school_admin">แอดมินโรงเรียน</option>
@@ -199,7 +199,7 @@ export function InviteCreateForm({ onCreated }: InviteCreateFormProps) {
                             readOnly
                             value={inviteUrl}
                             aria-label="ลิงก์คำเชิญที่สร้างแล้ว"
-                            className="min-w-0 flex-1 rounded-lg border border-green-200 bg-surface px-3 py-2 text-sm text-body outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-200"
+                            className="min-w-0 flex-1 rounded-lg border border-control bg-surface px-3 py-2 text-sm text-body outline-none transition-colors focus:border-focus focus:ring-2 focus:ring-focus"
                         />
                         <Button
                             type="button"

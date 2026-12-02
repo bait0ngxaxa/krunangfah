@@ -70,7 +70,7 @@ export function SystemSearchControls({
                                     onChange={() => onEntityTypeChange(option.value)}
                                     className="peer sr-only"
                                 />
-                                <span className="flex min-h-11 items-center justify-center rounded-xl border border-emerald-100 bg-surface px-3 text-center text-sm font-semibold text-body transition-base hover:border-emerald-300 hover:bg-emerald-50 peer-checked:border-control peer-checked:bg-selection peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-focus">
+                                <span className="flex min-h-11 items-center justify-center rounded-xl border border-control bg-surface px-3 text-center text-sm font-semibold text-body transition-base hover:border-focus hover:bg-selection peer-checked:border-focus peer-checked:bg-selection peer-checked:text-accent peer-focus-visible:ring-2 peer-focus-visible:ring-focus">
                                     {option.label}
                                 </span>
                             </label>

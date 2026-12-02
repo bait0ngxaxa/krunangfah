@@ -72,7 +72,7 @@ export function SingleClassAdder({
                         onKeyDown={submitOnEnter}
                         placeholder="เช่น ม.1/1, ป.6/2, ห้องพิเศษ..."
                         aria-describedby={hint ? "single-class-name-hint" : undefined}
-                        className="w-full px-4 py-2.5 border-2 border-control rounded-xl focus:border-focus outline-none bg-surface text-sm text-heading placeholder:text-muted-on-tint transition-colors"
+                        className="w-full px-4 py-2.5 border-2 border-control rounded-xl focus:border-focus focus:ring-2 focus:ring-focus outline-none bg-surface text-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                 </div>
                 <div className="grid w-full gap-1.5 sm:w-40">
@@ -91,7 +91,7 @@ export function SingleClassAdder({
                         onChange={(e) => setStudentCountValue(e.target.value)}
                         onKeyDown={submitOnEnter}
                         placeholder="เช่น 30"
-                        className="w-full px-4 py-2.5 border-2 border-control rounded-xl focus:border-focus outline-none bg-surface text-sm text-heading placeholder:text-muted-on-tint transition-colors"
+                        className="w-full px-4 py-2.5 border-2 border-control rounded-xl focus:border-focus focus:ring-2 focus:ring-focus outline-none bg-surface text-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                 </div>
                 <button

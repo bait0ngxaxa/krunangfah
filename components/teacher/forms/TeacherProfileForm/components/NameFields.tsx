@@ -24,7 +24,7 @@ export function NameFields({
                         errors.firstName ? "firstName-error" : undefined
                     }
                     autoComplete="given-name"
-                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
                     placeholder="กรอกชื่อ"
                 />
                 {errors.firstName && (
@@ -54,7 +54,7 @@ export function NameFields({
                         errors.lastName ? "lastName-error" : undefined
                     }
                     autoComplete="family-name"
-                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
                     placeholder="กรอกนามสกุล"
                 />
                 {errors.lastName && (

@@ -364,13 +364,14 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                 }}
                 className={`
                     border-2 border-dashed rounded-2xl p-6 sm:p-12 text-center cursor-pointer
-                    transition-base duration-300 transform
+                    transition-base duration-300 transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
                     ${
-                        isDragging
-                            ? "border-emerald-500 bg-emerald-50 scale-102 shadow-lg shadow-emerald-100"
-                            : "border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-md"
+                        isLoading
+                            ? "border-control bg-selection cursor-wait"
+                            : isDragging
+                                ? "border-focus bg-selection scale-102 shadow-lg"
+                                : "border-control hover:border-focus hover:bg-selection hover:shadow-md"
                     }
-                    ${isLoading ? "cursor-wait opacity-80" : ""}
                 `}
             >
                 <input

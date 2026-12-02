@@ -228,7 +228,6 @@ export function TeacherInviteList({
                         label="ค้นหารายการคำเชิญครู"
                         placeholder="ค้นหาชื่อ อีเมล บทบาท หรือห้องประจำชั้น"
                         resultSummary={resultSummary}
-                        borderClassName="border-emerald-100"
                     />
                 )}
             </div>
@@ -266,8 +265,7 @@ export function TeacherInviteList({
                     {totalPages > 1 && (
                         <TableMetaRow
                             className="flex-col items-stretch gap-3 sm:flex-row sm:items-center"
-                            borderClassName="border-emerald-100"
-                            controlsClassName="justify-between sm:justify-end"
+                                controlsClassName="justify-between sm:justify-end"
                             summary={
                                 <>
                                     แสดง {start + 1}–

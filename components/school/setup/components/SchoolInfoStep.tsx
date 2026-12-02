@@ -48,7 +48,7 @@ export function SchoolInfoStep({
                             errors.name ? "school-name-error" : undefined
                         }
                         autoComplete="organization"
-                        className="w-full rounded-xl border-2 border-control px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus"
+                        className="w-full rounded-xl border-2 border-control px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
                         disabled={isSubmitting}
                     />
                     {errors.name && (
@@ -82,7 +82,7 @@ export function SchoolInfoStep({
                             errors.province ? "school-province-error" : undefined
                         }
                         autoComplete="address-level1"
-                        className="w-full rounded-xl border-2 border-control px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus"
+                        className="w-full rounded-xl border-2 border-control px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
                         disabled={isSubmitting}
                     />
                     {errors.province && (

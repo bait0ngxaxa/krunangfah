@@ -147,7 +147,7 @@ function ConfirmationField({
                 value={confirmation}
                 onChange={(event) => onChange(event.target.value)}
                 autoComplete="off"
-                className="mt-2 w-full rounded-xl border border-red-200 px-3 py-2 text-sm text-heading outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                className="mt-2 w-full rounded-xl border border-control px-3 py-2 text-sm text-heading outline-none focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );

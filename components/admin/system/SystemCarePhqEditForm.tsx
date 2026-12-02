@@ -311,7 +311,7 @@ function CheckboxField({
                 type="checkbox"
                 checked={checked}
                 onChange={(event) => onChange(event.target.checked)}
-                className="h-4 w-4 rounded border-emerald-200 text-emerald-600 focus:ring-focus"
+                className="h-4 w-4 rounded accent-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
             {label}
         </label>

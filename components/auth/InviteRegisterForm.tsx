@@ -136,7 +136,7 @@ export function InviteRegisterForm({
                     readOnly
                     value={email}
                     aria-label="อีเมลจากคำเชิญ"
-                    className="w-full rounded-full border-2 border-emerald-100 bg-gray-50 px-4 py-3.5 text-body outline-none focus-visible:ring-4 focus-visible:ring-focus"
+                    className="w-full rounded-full border-2 border-control bg-canvas px-4 py-3.5 text-body outline-none focus-visible:ring-4 focus-visible:ring-focus"
                 />
             </div>
 

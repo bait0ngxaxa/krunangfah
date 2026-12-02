@@ -154,7 +154,7 @@ export function ReferralFormModal({
                         className={`flex items-center gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-base ${
                             selectedOption === "refer"
                                 ? "border-emerald-400 bg-emerald-50 shadow-md"
-                                : "border-subtle bg-gray-50 hover:border-gray-300"
+                                : "border-control bg-canvas hover:border-focus"
                         }`}
                     >
                         <input
@@ -220,7 +220,7 @@ export function ReferralFormModal({
                         className={`flex items-center gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-base ${
                             selectedOption === "follow_up"
                                 ? "border-blue-400 bg-blue-50 shadow-md"
-                                : "border-subtle bg-gray-50 hover:border-gray-300"
+                                : "border-control bg-canvas hover:border-focus"
                         }`}
                     >
                         <input

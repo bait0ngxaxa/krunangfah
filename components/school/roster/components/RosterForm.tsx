@@ -59,7 +59,7 @@ export function RosterForm({
                         {...register("firstName")}
                         maxLength={INPUT_LIMITS.teacher.firstName}
                         placeholder="ชื่อ *"
-                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.firstName && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -72,7 +72,7 @@ export function RosterForm({
                         {...register("lastName")}
                         maxLength={INPUT_LIMITS.teacher.lastName}
                         placeholder="นามสกุล *"
-                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.lastName && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -87,7 +87,7 @@ export function RosterForm({
                         placeholder="อายุ *"
                         min={18}
                         max={100}
-                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.age && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -104,7 +104,7 @@ export function RosterForm({
                         {...register("email")}
                         type="email"
                         placeholder="อีเมล *"
-                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors"
                     />
                     {errors.email && (
                         <p className="mt-0.5 text-xs text-red-500">
@@ -115,7 +115,7 @@ export function RosterForm({
                 <div>
                     <select
                         {...register("userRole")}
-                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading transition-colors truncate"
+                        className="w-full px-4 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading transition-colors truncate"
                     >
                         <option value="">ประเภทครู *</option>
                         {USER_ROLE_OPTIONS.map((r) => (
@@ -144,7 +144,7 @@ export function RosterForm({
                                     shouldValidate: true,
                                 })
                             }
-                            className="w-full px-4 py-2 border border-violet-200 rounded-xl text-sm outline-none focus:ring-4 focus:ring-violet-100/50 focus:border-violet-300 bg-surface shadow-sm text-black transition-base truncate"
+                            className="w-full px-4 py-2 border border-control rounded-xl text-sm outline-none focus:ring-2 focus:ring-focus focus:border-focus bg-surface shadow-sm text-heading transition-base truncate"
                         >
                             <option value="">เลือกห้องที่ปรึกษา *</option>
                             {schoolClasses.map((c) => (
@@ -165,7 +165,7 @@ export function RosterForm({
                             {...register("schoolRole")}
                             maxLength={INPUT_LIMITS.teacher.schoolRole}
                             placeholder="บทบาทในโรงเรียน *"
-                            className="w-full px-3 py-2 border-2 border-control rounded-lg text-sm outline-none focus:border-focus bg-surface text-heading placeholder:text-muted-on-tint"
+                            className="w-full px-3 py-2 border-2 border-control rounded-lg text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface text-heading placeholder:text-muted-on-tint"
                         />
                         {errors.schoolRole && (
                             <p className="mt-0.5 text-xs text-red-500">
@@ -180,7 +180,7 @@ export function RosterForm({
                             {...register("schoolRole")}
                             maxLength={INPUT_LIMITS.teacher.schoolRole}
                             placeholder="บทบาทในโรงเรียน *"
-                            className="w-full px-3 py-2 border-2 border-control rounded-lg text-sm outline-none focus:border-focus bg-surface text-heading placeholder:text-muted-on-tint"
+                            className="w-full px-3 py-2 border-2 border-control rounded-lg text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface text-heading placeholder:text-muted-on-tint"
                         />
                         {errors.schoolRole && (
                             <p className="mt-0.5 text-xs text-red-500">

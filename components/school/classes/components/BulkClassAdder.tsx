@@ -10,7 +10,7 @@ import { BulkAddResultBlock } from "./BulkAddResultBlock";
 
 const FIELD_LABEL = "text-xs font-semibold text-body";
 const FIELD_INPUT =
-    "w-full px-3 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors";
+    "w-full px-3 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors";
 
 export function BulkClassAdder({
     bulkGrade,
