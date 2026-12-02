@@ -76,7 +76,53 @@ Use `ButtonSpinner` for decorative loading feedback. It inherits `currentColor`,
 
 Existing risk mappings can render white icons/text on bright risk fills. For example, white on the green chart/risk color `#34D399` is about 1.92:1. Assess each clinical rendering with its label, background and chart legend before adjusting these palettes. Editorial illustration gradients and contextual role or business badges may use Tailwind colors where the hue identifies the content. Default card surface, generic dividers, placeholder text and control focus belong to the theme.
 
+## Pending action ownership
+
+For a single-action form, use the existing request state on the button that submits it. Set native `disabled` for validation and mutual exclusion, and set `aria-busy` only when that button owns the active operation. A busy region can describe a changing list or form, but the button still needs its own `aria-busy`.
+
+```tsx
+<Button
+    disabled={isPending || !canSave}
+    aria-busy={isPending && operation === "save"}
+    variant="primary"
+    type="submit"
+>
+    {isPending && operation === "save" ? <ButtonSpinner /> : <Save aria-hidden="true" />}
+    {isPending && operation === "save" ? "กำลังบันทึก…" : "บันทึก"}
+</Button>
+<Button disabled={isPending} variant="secondary" type="button" onClick={onCancel}>
+    ยกเลิก
+</Button>
+```
+
+The session panel records the active operation and session ID when it starts the existing transition. The transition continues to control mutual exclusion and recovery. Refresh, revoke-one and revoke-others each own their pending presentation. Triggers that only open a confirmation stay disabled while the dialog confirmation runs. `ButtonSpinner` supplies an inherited foreground, hides the graphic from assistive technology and respects reduced motion.
+
+Give shared buttons consumer-level layout utilities such as `min-h-11`, `w-full`, or `rounded-full`. Background, foreground, border color, gradient and opacity belong to the variant. The utility-layer rules ensure the pending or disabled fill, border and text take precedence over regular consumer utilities. The shared state rules also suppress elevation and movement in both states. An unavailable pagination link can use the shared classes on a non-interactive `span` with `aria-disabled="true"`. A working pagination link keeps its `href`.
+
+## Control boundaries and focus
+
+Use `border-control` for text inputs, selects, edit cells, custom selector boundaries and drag-and-drop targets when the border identifies the control. This border has 4.02:1 contrast against white. Reserve `border-subtle` for separation around panels, rows and other decorative surfaces. When a class removes the native outline, provide a visible focus ring. Keep validation styling explicit, for example `aria-invalid:border-danger` on student identifiers. For native radios and checkboxes, use the native control with the action accent and a visible keyboard focus indicator. For hidden native inputs, style the visible proxy, including peer focus and selection. [WCAG 2.2 non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
+## Color usage guard and exception inventory
+
+[The usage tests](../../tests/unit/utils/design-token-usage.test.ts) scan first-party code in `app`, `components`, `hooks` and `lib`. They read static string and template parts using the TypeScript parser. This covers static JSX attributes, class constants, multiline strings, conditionals and `cn()` arguments. The guard detects raw color literals, Tailwind palette colors, arbitrary color classes, legacy aliases and opacity-based disabled or busy rules. It also examines author-supplied overrides in shared button class attributes.
+
+[The exception inventory](../../tests/unit/utils/design-token-exceptions.tsv) records an exact source path, rationale category, count and token. A second use in the same file or a use in another file fails unless the corresponding count is explicitly changed. Removing a use also requires reducing its count. Tests never rewrite the inventory.
+
+| Category | Policy |
+| --- | --- |
+| `risk` | Permanent. Clinical categories use their existing authoritative palette. |
+| `chart` | Permanent for chart series, axes and related status presentations that depend on visual distinction. |
+| `curriculum` | Permanent. Educational tool colors identify distinct categories. |
+| `mask` | Permanent. The numeric alpha samples describe glow-mask geometry. |
+| `email` | Permanent. Email clients render the inline stylesheet independently of the web theme. |
+| `existing` | Transitional. This caps still-contextual or locally authored usages at their reviewed counts. Examples include contextual badges, illustrated sections and the responsive photo action's reveal styles. Migrate generic styles using existing roles as these consumers change. |
+
+Change only the affected inventory row when an exception is added, moved or removed. Explain the context in review and record new permanent categories here. Static fragments can expose hardcoded inputs to a CSS class expression. The guard cannot evaluate values only assembled at runtime or tell that one exact occurrence moved within a file while the count stayed the same. Review the actual rendered state for those cases. Artwork in static assets is outside these first-party source directories.
+
 ## Verification
+
+[PR #45 remediation captures and computed styles](design-token-remediation-pr45/README.md) show pending ownership, confirmation, pagination and interactive field boundaries across four viewports.
 
 | Implemented pairing | Contrast |
 | --- | --- |
