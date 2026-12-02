@@ -14,7 +14,7 @@ export function RosterList({
 
     return (
         <div className="space-y-2">
-            <p className="text-xs text-gray-500 font-medium">
+            <p className="text-xs text-muted-on-tint font-medium">
                 รายชื่อครูทั้งหมด ({roster.length} คน
                 {pendingCount > 0 && ` • รอตอบรับ ${pendingCount} คน`})
             </p>

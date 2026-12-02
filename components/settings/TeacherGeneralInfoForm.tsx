@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { updateMyTeacherGeneralInfo } from "@/lib/actions/teacher-general-info.actions";
 import { PROJECT_ROLE_OPTIONS } from "@/lib/constants/roles";
 import {
@@ -18,7 +18,7 @@ interface TeacherGeneralInfoFormProps {
 }
 
 const INPUT_CLASS_NAME =
-    "w-full rounded-xl border-2 border-gray-200 bg-white px-4 py-3 text-gray-900 outline-none transition-colors placeholder:text-gray-500 hover:border-gray-300 focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-not-allowed disabled:bg-gray-50";
+    "w-full rounded-xl border-2 border-control bg-surface px-4 py-3 text-heading outline-none transition-colors placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface";
 
 export function TeacherGeneralInfoForm({
     teacher,
@@ -88,7 +88,7 @@ export function TeacherGeneralInfoForm({
             <div>
                 <label
                     htmlFor="teacher-project-role"
-                    className="mb-2 block text-sm font-semibold text-gray-800"
+                    className="mb-2 block text-sm font-semibold text-heading"
                 >
                     บทบาทหน้าที่ในโครงการครูนางฟ้า <span className="text-red-600">*</span>
                 </label>
@@ -120,9 +120,10 @@ export function TeacherGeneralInfoForm({
                 variant="primary"
                 size="lg"
                 disabled={isSubmitting || !isDirty}
+                aria-busy={isSubmitting}
                 className="w-full sm:w-auto"
             >
-                <Save className="h-4 w-4" aria-hidden="true" />
+                {isSubmitting ? <ButtonSpinner /> : <Save className="h-4 w-4" aria-hidden="true" />}
                 {isSubmitting ? "กำลังบันทึก…" : "บันทึกข้อมูลทั่วไป"}
             </Button>
         </form>
@@ -158,7 +159,7 @@ function TextField({
 
     return (
         <div>
-            <label htmlFor={id} className="mb-2 block text-sm font-semibold text-gray-800">
+            <label htmlFor={id} className="mb-2 block text-sm font-semibold text-heading">
                 {label} <span className="text-red-600">*</span>
             </label>
             <input

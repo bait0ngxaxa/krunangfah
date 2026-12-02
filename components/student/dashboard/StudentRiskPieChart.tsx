@@ -15,7 +15,7 @@ const RiskPieChart = dynamic(
         ssr: false,
         loading: () => (
             <div
-                className="flex min-h-[300px] items-center justify-center rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+                className="flex min-h-[300px] items-center justify-center rounded-2xl border border-subtle bg-surface p-6 shadow-sm"
                 role="status"
                 aria-label="กำลังโหลดกราฟสรุปภาพรวมนักเรียน"
             >

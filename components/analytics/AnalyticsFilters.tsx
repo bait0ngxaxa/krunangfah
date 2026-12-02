@@ -186,7 +186,7 @@ export function AnalyticsFilters({
 
     return (
         <div
-            className={`rounded-3xl bg-white p-3 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)] transition-opacity sm:p-4${isPending ? " opacity-70" : ""}`}
+            className={`rounded-3xl bg-surface p-3 shadow-summary transition-opacity sm:p-4${isPending ? " opacity-70" : ""}`}
             aria-busy={isPending}
             aria-live="polite"
         >
@@ -256,7 +256,7 @@ export function AnalyticsFilters({
             </div>
 
             {showClassFilter && showLegacyClassNote && !isOverview ? (
-                <p className="mt-3 text-xs text-slate-500">{LEGACY_CLASS_NOTE}</p>
+                <p className="mt-3 text-xs text-muted-on-tint">{LEGACY_CLASS_NOTE}</p>
             ) : null}
 
             {canManageNamedSubmissionExport || hasActiveFilters ? (

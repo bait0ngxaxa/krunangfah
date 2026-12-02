@@ -17,7 +17,7 @@ interface NavbarGreenBarProps {
  * Provides the green div + logo. Each page/layout passes its own right-side content as children.
  *
  * Design spec (Figma):
- * - Background: #00DB87
+ * - Background: brand Jade
  * - Height: 80px
  * - Border-radius: 0px 0px 24px 30px
  * - Top offset: -24px (hidden behind viewport top)
@@ -38,13 +38,11 @@ export function NavbarGreenBar({
             <div
                 className={`relative flex w-full min-w-0 items-center motion-safe:transition-shadow motion-safe:duration-300 ${protectedShell ? "protected-shell-bar" : ""}`}
                 style={{
-                    background:
-                        "linear-gradient(180deg, #00DB87 0%, #00C67A 100%)",
+                    background: "var(--nav-gradient)",
                     height: "var(--navbar-height)",
                     borderRadius: "0px 0px 24px 30px",
-                    borderBottom: "1px solid rgba(0, 0, 0, 0.05)",
-                    boxShadow:
-                        "0 10px 30px -5px rgba(0, 219, 135, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+                    borderBottom: "1px solid var(--nav-edge)",
+                    boxShadow: "var(--nav-shadow)",
                 }}
             >
                 {/* 3D Inner Highlight / Shadow */}
@@ -52,15 +50,14 @@ export function NavbarGreenBar({
                     className="absolute inset-0 pointer-events-none"
                     style={{
                         borderRadius: "0px 0px 24px 26px",
-                        boxShadow:
-                            "inset 0 -3px 10px rgba(0, 0, 0, 0.1), inset 0 2px 10px rgba(255, 255, 255, 0.3)",
+                        boxShadow: "var(--nav-inset)",
                     }}
                 />
                 {/* Logo — fills full navbar height */}
                 <div className="flex h-full shrink-0 items-end pl-0">
                     <Link
                         href={logoHref}
-                        className="group flex h-full items-end rounded-br-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-500"
+                        className="group flex h-full items-end rounded-br-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-brand"
                         aria-label="ไปหน้าหลัก"
                     >
                         <Image

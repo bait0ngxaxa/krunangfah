@@ -23,13 +23,13 @@ export function ActivitySequenceComplete({
     const activityProgressRoute = studentRoute(studentId, { ...returnContext, tab: STUDENT_DETAIL_TABS.activities });
 
     return (
-        <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
+        <div className="min-h-screen bg-canvas px-3 py-4 sm:px-4 sm:py-8">
             <div className="mx-auto max-w-3xl">
                 <BackButton
                     href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
-                <main className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-8">
+                <main className="rounded-2xl border border-emerald-200 bg-surface p-4 shadow-sm sm:p-8">
                     <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
@@ -38,10 +38,10 @@ export function ActivitySequenceComplete({
                             <p className="text-sm font-semibold text-emerald-700">
                                 ทำกิจกรรมครบแล้ว
                             </p>
-                            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
+                            <h1 className="mt-1 text-2xl font-bold text-heading sm:text-3xl">
                                 {assessmentPeriodLabel}
                             </h1>
-                            <p className="mt-2 text-pretty text-slate-600">
+                            <p className="mt-2 text-pretty text-body">
                                 {studentName} ทำกิจกรรมครบทั้ง {completedCount} กิจกรรมแล้ว
                             </p>
                         </div>

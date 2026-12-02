@@ -112,8 +112,8 @@ export function ActivityCompletionPage({
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-3xl p-4 sm:p-8 border-2 border-gray-100 shadow-sm mb-8">
-                        <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4 tracking-tight">
+                    <div className="bg-surface rounded-3xl p-4 sm:p-8 border-2 border-subtle shadow-sm mb-8">
+                        <h1 className="text-4xl md:text-5xl font-bold text-heading mb-4 tracking-tight">
                             ขอบคุณที่ชวนเด็กทำ
                         </h1>
                         <p
@@ -127,25 +127,25 @@ export function ActivityCompletionPage({
                 {/* Schedule Section - Only show if there's a next activity */}
                 {hasNextActivity && nextActivityName && (
                     <div
-                        className={`mt-8 bg-white rounded-3xl p-4 sm:p-8 shadow-sm border-2 border-gray-100 pointer-events-auto hover:shadow-md transition-base duration-1000 motion-reduce:transition-none ${
+                        className={`mt-8 bg-surface rounded-3xl p-4 sm:p-8 shadow-sm border-2 border-subtle pointer-events-auto hover:shadow-md transition-base duration-1000 motion-reduce:transition-none ${
                             scheduleVisible
                                 ? "opacity-100 translate-y-0"
                                 : "opacity-0 translate-y-8"
                         }`}
                     >
                         <div className="flex items-center justify-center gap-3 mb-6">
-                            <div className={`w-12 h-12 rounded-2xl bg-white border ${config.borderColor} shadow-sm flex items-center justify-center ${config.textColor} rotate-3`}>
+                            <div className={`w-12 h-12 rounded-2xl bg-surface border ${config.borderColor} shadow-sm flex items-center justify-center ${config.textColor} rotate-3`}>
                                 <Calendar className="w-6 h-6" aria-hidden="true" />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <p className="text-xl text-gray-600">
+                            <p className="text-xl text-body">
                                 อีก{" "}
                                 <span className={`font-bold text-2xl ${config.textColor}`}>
                                     1 สัปดาห์
                                 </span>
                             </p>
-                            <p className="text-xl text-gray-800">
+                            <p className="text-xl text-heading">
                                 มาชวนเด็กทำ
                                 <span
                                     className={`block mt-2 text-2xl font-bold ${config.textColor}`}
@@ -162,7 +162,7 @@ export function ActivityCompletionPage({
                 {/* All activities completed message */}
                 {!hasNextActivity && (
                     <div
-                        className={`mt-8 bg-white rounded-3xl p-4 sm:p-8 shadow-sm border-2 border-gray-100 pointer-events-auto transition-base duration-1000 motion-reduce:transition-none ${
+                        className={`mt-8 bg-surface rounded-3xl p-4 sm:p-8 shadow-sm border-2 border-subtle pointer-events-auto transition-base duration-1000 motion-reduce:transition-none ${
                             scheduleVisible
                                 ? "opacity-100 translate-y-0"
                                 : "opacity-0 translate-y-8"
@@ -174,10 +174,10 @@ export function ActivityCompletionPage({
                                 aria-hidden="true"
                             />
                         </div>
-                        <p className="text-2xl text-gray-800 mb-2 font-bold">
+                        <p className="text-2xl text-heading mb-2 font-bold">
                             <span className={config.textColor}>ยินดีด้วย!</span>
                         </p>
-                        <p className="text-xl text-gray-600">
+                        <p className="text-xl text-body">
                             ทำกิจกรรมครบทุกกิจกรรมแล้ว
                             {assessmentPeriodLabel && (
                                 <span className={`mt-2 block text-base font-medium ${config.textColor}`}>
@@ -208,12 +208,12 @@ export function ActivityCompletionPage({
 
                 {/* Student name */}
                 <p
-                    className={`mt-8 text-gray-500 font-medium transition-base duration-1000 motion-reduce:transition-none ${
+                    className={`mt-8 text-muted-on-tint font-medium transition-base duration-1000 motion-reduce:transition-none ${
                         finalButtonVisible ? "opacity-100" : "opacity-0"
                     }`}
                 >
                     สำหรับ:{" "}
-                    <span className="text-gray-800 font-bold">
+                    <span className="text-heading font-bold">
                         {studentName}
                     </span>
                 </p>

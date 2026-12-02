@@ -27,7 +27,7 @@ export function ResultTermTags({
 
     return (
         <>
-            <span className="shrink-0 text-[11px] font-medium tabular-nums text-slate-400">
+            <span className="shrink-0 text-[11px] font-medium tabular-nums text-muted-on-tint">
                 {label}
             </span>
             {showFlag ? (

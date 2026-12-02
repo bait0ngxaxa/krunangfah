@@ -1,7 +1,7 @@
 "use client";
 
 import { Save, X } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { PHQA_SCORE_OPTIONS } from "@/lib/constants/phq-score-labels";
 import type { SystemPhqRecord } from "@/lib/actions/system-admin/types";
 import {
@@ -185,7 +185,7 @@ function HospitalNameField({
             <input
                 value={value}
                 onChange={(event) => onChange("hospitalName", event.target.value)}
-                className="mt-2 w-full rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none placeholder:text-gray-500 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
+                className="mt-2 w-full rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none placeholder:text-muted-on-tint focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );
@@ -208,7 +208,7 @@ function ReasonField({
                 onChange={(event) => onChange("reason", event.target.value)}
                 rows={3}
                 placeholder="เช่น แก้คะแนน PHQ จากเอกสารต้นฉบับ"
-                className="mt-2 w-full resize-none rounded-xl border border-emerald-100 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none placeholder:text-gray-500 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
+                className="mt-2 w-full resize-none rounded-xl border border-control bg-surface px-3 py-2.5 text-sm font-medium text-heading outline-none placeholder:text-muted-on-tint focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );
@@ -229,8 +229,8 @@ function FormActions({
                 <X className="h-4 w-4" />
                 ยกเลิก
             </Button>
-            <Button type="button" variant="primary" disabled={isPending} onClick={onSave}>
-                <Save className="h-4 w-4" />
+            <Button type="button" variant="primary" disabled={isPending} onClick={onSave} aria-busy={isPending}>
+                {isPending ? <ButtonSpinner /> : <Save className="h-4 w-4" />}
                 บันทึกผล PHQ
             </Button>
         </div>
@@ -252,7 +252,7 @@ function ScoreSelect({
             <select
                 value={value}
                 onChange={(event) => onChange(Number(event.target.value))}
-                className="mt-1 w-full rounded-xl border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-gray-900 outline-none focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
+                className="mt-1 w-full rounded-xl border border-control bg-surface px-3 py-2 text-sm font-medium text-heading outline-none focus:border-focus focus:ring-2 focus:ring-focus"
             >
                 {PHQA_SCORE_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -306,12 +306,12 @@ function CheckboxField({
     onChange: (checked: boolean) => void;
 }) {
     return (
-        <label className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2 text-sm font-medium text-emerald-950">
+        <label className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-surface px-3 py-2 text-sm font-medium text-emerald-950">
             <input
                 type="checkbox"
                 checked={checked}
                 onChange={(event) => onChange(event.target.checked)}
-                className="h-4 w-4 rounded border-emerald-200 text-emerald-600 focus:ring-emerald-200"
+                className="h-4 w-4 rounded accent-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
             {label}
         </label>

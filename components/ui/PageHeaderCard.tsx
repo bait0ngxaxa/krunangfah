@@ -23,21 +23,21 @@ function getVariantStyle(variant: HeaderVariant): VariantStyle {
     if (variant === "brand") {
         return {
             container:
-                "relative bg-white rounded-4xl border-2 border-[var(--brand-primary)] shadow-sm p-5 sm:p-6 overflow-hidden group",
-            accent: "absolute -top-12 -right-12 w-28 h-28 bg-[var(--brand-primary)]/10 rounded-full glow-blob-k225 pointer-events-none",
+                "relative bg-surface rounded-4xl border-2 border-subtle shadow-sm p-5 sm:p-6 overflow-hidden group",
+            accent: "absolute -top-12 -right-12 w-28 h-28 bg-action/10 rounded-full glow-blob-k225 pointer-events-none",
             iconWrap:
-                "w-12 h-12 rounded-2xl bg-white border-2 border-[var(--brand-primary)] flex items-center justify-center shadow-md group-hover:-translate-y-1 transition-transform duration-300",
-            icon: "w-6 h-6 text-[var(--brand-primary)] stroke-[2.5]",
+                "w-12 h-12 rounded-2xl bg-surface border-2 border-control flex items-center justify-center shadow-md group-hover:-translate-y-1 transition-transform duration-300",
+            icon: "w-6 h-6 text-accent stroke-[2.5]",
         };
     }
 
     return {
         container:
-            "relative bg-white rounded-2xl border-2 border-gray-100 shadow-sm p-5 sm:p-6 overflow-hidden group",
+            "relative bg-surface rounded-2xl border-2 border-subtle shadow-sm p-5 sm:p-6 overflow-hidden group",
         accent: "",
         iconWrap:
-            "w-12 h-12 rounded-2xl bg-white border-2 border-[var(--brand-primary)] flex items-center justify-center shadow-sm transition-colors duration-200 group-hover:bg-[var(--brand-primary-soft)]",
-        icon: "w-6 h-6 text-[var(--brand-primary)]",
+            "w-12 h-12 rounded-2xl bg-surface border-2 border-control flex items-center justify-center shadow-sm transition-colors duration-200 group-hover:bg-selection",
+        icon: "w-6 h-6 text-accent",
     };
 }
 
@@ -62,11 +62,11 @@ export function PageHeaderCard({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                    <h1 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">
+                    <h1 className="text-lg sm:text-xl font-extrabold text-heading tracking-tight">
                         {title}
                     </h1>
                     {description && (
-                        <p className="text-sm text-gray-500">{description}</p>
+                        <p className="text-sm text-muted-on-tint">{description}</p>
                     )}
                 </div>
             </div>

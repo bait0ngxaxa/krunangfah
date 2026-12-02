@@ -22,11 +22,11 @@ export function TableMetaRow({
         <div
             className={cn(
                 "flex items-center justify-between mt-4 pt-3 border-t",
-                borderClassName ?? "border-gray-100",
+                borderClassName ?? "border-subtle",
                 className,
             )}
         >
-            <p className={cn("text-xs text-gray-500", summaryClassName)}>
+            <p className={cn("text-xs text-muted-on-tint", summaryClassName)}>
                 {summary}
             </p>
             <div className={cn("flex items-center gap-2", controlsClassName)}>

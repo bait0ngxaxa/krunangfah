@@ -140,7 +140,7 @@ async function DashboardContent({ session }: { session: Session }) {
         dashboardResult.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงข้อมูลหน้าหลัก
             </p>
         );
@@ -177,13 +177,13 @@ async function DashboardContent({ session }: { session: Session }) {
         return (
             <div className="max-w-4xl mx-auto relative z-10 px-4 sm:px-6 lg:px-8 py-6">
                 <div className="text-center py-8">
-                    <div className="inline-flex items-center justify-center p-3 bg-white/60 rounded-2xl shadow-lg ring-1 ring-white/60 mb-5">
+                    <div className="inline-flex items-center justify-center p-3 bg-surface/60 rounded-2xl shadow-lg ring-1 ring-white/60 mb-5">
                         <Sparkles className="w-8 h-8 text-pink-400" />
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-3">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-heading mb-3">
                         ยินดีต้อนรับสู่โครงการครูนางฟ้า
                     </h1>
-                    <p className="text-base text-gray-500 mb-8">
+                    <p className="text-base text-muted-on-tint mb-8">
                         กรุณากรอกข้อมูลครูเพื่อเริ่มใช้งานระบบ
                     </p>
                     <ActionCard
@@ -213,7 +213,7 @@ async function DashboardContent({ session }: { session: Session }) {
         currentAcademicYearResult.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงข้อมูลปีการศึกษา
             </p>
         );
@@ -246,7 +246,7 @@ async function DashboardContent({ session }: { session: Session }) {
                 imageContainerClassName="relative z-10 mx-auto flex w-52 max-w-full items-end pointer-events-none sm:w-72 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-[680px] lg:-translate-x-1/2"
                 showBackButton={false}
                 actionNode={
-                    <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-emerald-300 bg-emerald-400 px-4 py-2 text-sm font-bold text-white shadow-md">
+                    <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-control bg-jade px-4 py-2 text-sm font-bold text-on-brand shadow-md">
                         <CalendarDays className="h-5 w-5 shrink-0" />
                         <span className="min-w-0 break-words">
                             ปี {academicYearText}

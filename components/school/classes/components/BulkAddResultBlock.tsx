@@ -19,7 +19,7 @@ export function BulkAddResultBlock({
     return (
         <div
             role="status"
-            className="mt-2 space-y-1 rounded-xl bg-white border border-cyan-100 p-3 text-xs"
+            className="mt-2 space-y-1 rounded-xl bg-surface border border-cyan-100 p-3 text-xs"
         >
             {added.length > 0 && (
                 <p className="text-emerald-700">
@@ -32,7 +32,7 @@ export function BulkAddResultBlock({
                 </p>
             )}
             {existing.length > 0 && (
-                <p className="text-gray-500">
+                <p className="text-muted-on-tint">
                     มีอยู่แล้ว {existing.length} ห้อง (ไม่ได้แก้จำนวน):{" "}
                     {existing.join(", ")}
                 </p>
@@ -51,7 +51,7 @@ export function BulkAddResultBlock({
                         type="button"
                         onClick={() => void onRetryFailed()}
                         disabled={isRetrying}
-                        className="mt-1 font-semibold text-red-700 underline-offset-2 hover:underline cursor-pointer disabled:cursor-not-allowed disabled:text-gray-400"
+                        className="mt-1 font-semibold text-red-700 underline-offset-2 hover:underline cursor-pointer disabled:cursor-not-allowed disabled:text-disabled-text"
                     >
                         ลองเพิ่มห้องที่ไม่สำเร็จอีกครั้ง
                     </button>

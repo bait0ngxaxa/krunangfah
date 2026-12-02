@@ -23,10 +23,10 @@ export function SearchResultState({
         return (
             <div className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center">
                 <Search className="mx-auto h-8 w-8 text-emerald-600" />
-                <h2 className="mt-3 text-base font-bold text-gray-900">
+                <h2 className="mt-3 text-base font-bold text-heading">
                     เริ่มจากค้นหาข้อมูลที่ต้องจัดการ
                 </h2>
-                <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-gray-600">
+                <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-body">
                     หน้านี้จะไม่ดึงรายชื่อทั้งหมดอัตโนมัติ เพื่อกันการเปิดข้อมูลเกินจำเป็นและลดภาระฐานข้อมูล
                 </p>
             </div>
@@ -35,14 +35,14 @@ export function SearchResultState({
 
     if (resultCount === 0) {
         return (
-            <div className="rounded-xl border border-dashed border-gray-200 p-8 text-center text-sm text-gray-600">
+            <div className="rounded-xl border border-dashed border-subtle p-8 text-center text-sm text-body">
                 ไม่พบข้อมูลที่ตรงกับเงื่อนไข
             </div>
         );
     }
 
     return (
-        <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+        <div className="rounded-xl border border-subtle bg-canvas px-4 py-3 text-sm text-body">
             พบ {resultCount} รายการ
         </div>
     );

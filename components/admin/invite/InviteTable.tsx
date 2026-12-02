@@ -74,18 +74,18 @@ function InviteCard({
     }
 
     return (
-        <div className="p-4 bg-white rounded-xl border border-gray-100 hover:border-gray-200 transition-colors">
+        <div className="p-4 bg-surface rounded-xl border border-subtle hover:border-subtle transition-colors">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                     <div className="shrink-0 w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center">
                         <Mail
-                            className="w-4 h-4 text-gray-600"
+                            className="w-4 h-4 text-body"
                             aria-hidden="true"
                         />
                     </div>
                     <div className="min-w-0 flex-1">
                         <p
-                            className="break-all text-sm font-bold leading-5 text-gray-800"
+                            className="break-all text-sm font-bold leading-5 text-heading"
                             title={invite.email}
                             dir="auto"
                         >
@@ -125,7 +125,7 @@ function InviteCard({
                     <span>{actionError}</span>
                 </p>
             )}
-            <div className="mt-3 flex flex-col gap-1.5 border-t border-gray-50 pt-3 text-[11px] leading-5 text-gray-600 sm:flex-row sm:items-center sm:gap-4">
+            <div className="mt-3 flex flex-col gap-1.5 border-t border-gray-50 pt-3 text-[11px] leading-5 text-body sm:flex-row sm:items-center sm:gap-4">
                 <span>
                     สร้างเมื่อ{" "}
                     {formatInviteDate(invite.createdAt)}

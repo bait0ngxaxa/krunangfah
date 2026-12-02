@@ -32,10 +32,10 @@ export function TrendHistoryTooltip({ active, payload }: TooltipProps) {
     if (!active || !isTrendHistoryPoint(point)) return null;
 
     return (
-        <div className="rounded-2xl border border-slate-300 bg-white/95 p-3 text-xs shadow-md">
-            <p className="mb-1.5 font-bold text-slate-700">เทอม: {point.period}</p>
+        <div className="rounded-2xl border border-slate-300 bg-surface/95 p-3 text-xs shadow-md">
+            <p className="mb-1.5 font-bold text-body">เทอม: {point.period}</p>
             {point.n === 0 ? (
-                <p className="text-slate-500">ไม่มีผลคัดกรองในเทอมนี้</p>
+                <p className="text-muted-on-tint">ไม่มีผลคัดกรองในเทอมนี้</p>
             ) : (
                 <>
                     <ul className="space-y-0.5">
@@ -45,7 +45,7 @@ export function TrendHistoryTooltip({ active, payload }: TooltipProps) {
                             </li>
                         ))}
                     </ul>
-                    <p className="mt-1.5 font-semibold text-slate-600">
+                    <p className="mt-1.5 font-semibold text-body">
                         {`คัดกรองทั้งหมด ${point.n} คน`}
                     </p>
                 </>
@@ -65,11 +65,11 @@ export function TrendHistoryChart({
 
     return (
         <>
-            <p className="relative mb-1 text-center text-xs font-semibold text-slate-500">
+            <p className="relative mb-1 text-center text-xs font-semibold text-muted-on-tint">
                 {`ผลคัดกรองครั้งที่ ${history.round} ของแต่ละเทอม`}
             </p>
             {termsWithResults < 2 ? (
-                <p className="relative mb-2 text-center text-xs text-slate-500" role="note">
+                <p className="relative mb-2 text-center text-xs text-muted-on-tint" role="note">
                     {`มีข้อมูลเพียง ${termsWithResults} เทอม`}
                 </p>
             ) : null}

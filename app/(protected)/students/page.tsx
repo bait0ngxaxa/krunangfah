@@ -42,7 +42,7 @@ export default async function MyStudentsPage({
     const isAdmin = userRole === "system_admin";
 
     return (
-        <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+        <div className="min-h-screen bg-canvas relative overflow-hidden">
             <PageBanner
                 title="นักเรียนทั้งหมด"
                 subtitle={
@@ -136,7 +136,7 @@ async function StudentsContent({
         dashboardResult.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงข้อมูลนักเรียน
             </p>
         );
@@ -154,7 +154,7 @@ async function StudentsContent({
         schoolsResult?.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงรายชื่อโรงเรียน
             </p>
         );
@@ -172,7 +172,7 @@ async function StudentsContent({
         referredOutResult?.status === "not_found"
     ) {
         return (
-            <p role="alert" className="py-10 text-center text-slate-700">
+            <p role="alert" className="py-10 text-center text-body">
                 ไม่มีสิทธิ์เข้าถึงข้อมูลการส่งต่อ
             </p>
         );
@@ -199,17 +199,17 @@ async function StudentsContent({
 
     if (shouldShowImportEmptyState) {
         return (
-            <div className="relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm md:p-12">
+            <div className="relative overflow-hidden rounded-2xl border border-subtle bg-surface p-6 text-center shadow-sm md:p-12">
                 <div className="relative py-3 sm:py-8">
                     <div className="relative mx-auto mb-6 h-24 w-24">
-                        <div className="relative flex h-full w-full items-center justify-center rounded-full bg-gray-100 shadow-sm ring-1 ring-gray-200/70">
-                            <ClipboardList className="h-10 w-10 text-gray-400" />
+                        <div className="relative flex h-full w-full items-center justify-center rounded-full bg-canvas shadow-sm ring-1 ring-subtle/70">
+                            <ClipboardList className="h-10 w-10 text-muted-on-tint" />
                         </div>
                     </div>
-                    <h2 className="mb-3 break-words text-2xl font-bold tracking-tight text-slate-800">
+                    <h2 className="mb-3 break-words text-2xl font-bold tracking-tight text-heading">
                         ยังไม่มีข้อมูลนักเรียน
                     </h2>
-                    <p className="mx-auto mb-8 max-w-md break-words text-slate-500">
+                    <p className="mx-auto mb-8 max-w-md break-words text-muted-on-tint">
                         เริ่มต้นด้วยการนำเข้าข้อมูลนักเรียนจากไฟล์ Excel
                         เพื่อเริ่มติดตามและดูแลนักเรียนของคุณ
                     </p>

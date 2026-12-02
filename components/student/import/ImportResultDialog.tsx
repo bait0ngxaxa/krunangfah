@@ -42,8 +42,8 @@ function StudentResultList({
 
     if (students.length === 0) {
         return (
-            <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-6 text-center">
-                <p className="text-sm text-gray-500">{emptyText}</p>
+            <div className="rounded-xl border border-subtle bg-canvas px-4 py-6 text-center">
+                <p className="text-sm text-muted-on-tint">{emptyText}</p>
             </div>
         );
     }
@@ -110,14 +110,14 @@ export function ImportResultDialog({
 
     const modal = (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-3 backdrop-blur-sm sm:p-6"
             style={{ overscrollBehavior: "contain" }}
             onClick={onClose}
         >
             <div
                 ref={modalRef}
                 tabIndex={-1}
-                className={`relative grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl motion-safe:animate-in grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border bg-white shadow-xl motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-3rem)] ${isPartial ? "border-amber-100" : "border-emerald-100"}`}
+                className={`relative grid max-h-[calc(100dvh-2rem)] w-full max-w-4xl motion-safe:animate-in grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border bg-surface shadow-xl motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-3rem)] ${isPartial ? "border-amber-100" : "border-emerald-100"}`}
                 role="alertdialog"
                 aria-modal="true"
                 aria-labelledby="import-result-title"
@@ -156,43 +156,43 @@ export function ImportResultDialog({
                         type="button"
                         onClick={onClose}
                         aria-label="ปิดผลการนำเข้าและอยู่หน้านำเข้า"
-                        className={`absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg transition-base focus-visible:outline-none focus-visible:ring-2 ${isPartial ? "text-amber-800 hover:bg-amber-100 focus-visible:ring-amber-200" : "text-emerald-800 hover:bg-emerald-100 focus-visible:ring-emerald-200"}`}
+                        className={`absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg transition-base focus-visible:outline-none focus-visible:ring-2 ${isPartial ? "text-amber-800 hover:bg-amber-100 focus-visible:ring-focus" : "text-emerald-800 hover:bg-emerald-100 focus-visible:ring-focus"}`}
                     >
                         <X className="h-4 w-4" />
                     </button>
                 </div>
                 <div role="region" aria-label="รายละเอียดผลการนำเข้า" tabIndex={0} className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 sm:py-5">
                     <div className="grid gap-4">
-                        <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm sm:grid-cols-3">
+                        <div className="grid gap-3 rounded-xl border border-subtle bg-canvas p-3 text-sm sm:grid-cols-3">
                             <div className="flex min-w-0 items-start gap-2">
-                                <Users className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                                <Users className="mt-0.5 h-4 w-4 shrink-0 text-muted-on-tint" />
                                 <div className="min-w-0">
-                                    <span className="block text-xs text-slate-500">
+                                    <span className="block text-xs text-muted-on-tint">
                                         ห้องเรียน
                                     </span>
-                                    <span className="block break-words font-bold text-gray-800">
+                                    <span className="block break-words font-bold text-heading">
                                         {classLabel}
                                     </span>
                                 </div>
                             </div>
                             <div className="flex min-w-0 items-start gap-2">
-                                <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                                <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-muted-on-tint" />
                                 <div className="min-w-0">
-                                    <span className="block text-xs text-slate-500">
+                                    <span className="block text-xs text-muted-on-tint">
                                         ปีการศึกษา
                                     </span>
-                                    <span className="block break-words font-bold text-gray-800">
+                                    <span className="block break-words font-bold text-heading">
                                         {context.academicYearLabel || "ไม่ระบุ"}
                                     </span>
                                 </div>
                             </div>
                             <div className="flex min-w-0 items-start gap-2">
-                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-on-tint" />
                                 <div className="min-w-0">
-                                    <span className="block text-xs text-slate-500">
+                                    <span className="block text-xs text-muted-on-tint">
                                         รอบการประเมิน
                                     </span>
-                                    <span className="block break-words font-bold text-gray-800">
+                                    <span className="block break-words font-bold text-heading">
                                         ครั้งที่ {context.assessmentRound}
                                     </span>
                                 </div>
@@ -208,7 +208,7 @@ export function ImportResultDialog({
                                 >
                                     สร้างนักเรียนใหม่
                                 </span>
-                                <span className="font-bold text-gray-800">
+                                <span className="font-bold text-heading">
                                     {result.createdStudents ?? 0} คน
                                 </span>
                             </div>
@@ -218,7 +218,7 @@ export function ImportResultDialog({
                                 >
                                     อัปเดตนักเรียนเดิม
                                 </span>
-                                <span className="font-bold text-gray-800">
+                                <span className="font-bold text-heading">
                                     {result.updatedStudents ?? 0} คน
                                 </span>
                             </div>
@@ -228,7 +228,7 @@ export function ImportResultDialog({
                                 >
                                     เพิ่มผล PHQ
                                 </span>
-                                <span className="font-bold text-gray-800">
+                                <span className="font-bold text-heading">
                                     {result.phqCreated ?? result.imported ?? 0} คน
                                 </span>
                             </div>
@@ -238,7 +238,7 @@ export function ImportResultDialog({
                                 >
                                     ข้ามเพราะรอบซ้ำ
                                 </span>
-                                <span className="font-bold text-gray-800">
+                                <span className="font-bold text-heading">
                                     {result.duplicateRoundsSkipped ?? 0} คน
                                 </span>
                             </div>
@@ -248,14 +248,14 @@ export function ImportResultDialog({
                                 >
                                     ข้อมูลระบุตัวตนขัดแย้ง
                                 </span>
-                                <span className="font-bold text-gray-800">
+                                <span className="font-bold text-heading">
                                     {result.identityConflicts ?? 0} คน
                                 </span>
                             </div>
                         </div>
 
                         {(result.masterDataPreserved ?? 0) > 0 && (
-                            <p className="break-words rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                            <p className="break-words rounded-xl border border-subtle bg-canvas px-3 py-2 text-sm text-body">
                                 ไม่ได้อัปเดตข้อมูลนักเรียน {result.masterDataPreserved} คน
                                 เพราะไฟล์เป็นข้อมูลเทอม/รอบที่เก่ากว่าข้อมูลล่าสุดในระบบ
                             </p>
@@ -291,7 +291,7 @@ export function ImportResultDialog({
                         </div>
                     </div>
                 </div>
-                <div className="flex flex-col gap-2 border-t border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+                <div className="flex flex-col gap-2 border-t border-subtle px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
                     <Button
                         type="button"
                         onClick={onGoHome}

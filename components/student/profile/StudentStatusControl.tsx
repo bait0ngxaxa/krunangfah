@@ -36,7 +36,7 @@ const STATUS_STYLES: Record<StudentStatusValue, StatusStyle> = {
 };
 
 const FALLBACK_STYLE: StatusStyle = {
-    badge: "border-gray-200 bg-gray-50 text-gray-600",
+    badge: "border-subtle bg-canvas text-body",
     dot: "bg-gray-400",
 };
 
@@ -119,7 +119,7 @@ export function StudentStatusControl({
                     <button
                         type="button"
                         onClick={() => setIsEditing(true)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 shadow-sm transition-all hover:border-emerald-300 hover:text-emerald-600 hover:shadow-md focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:outline-none"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-subtle bg-surface text-muted-on-tint shadow-sm transition-all hover:border-emerald-300 hover:text-emerald-600 hover:shadow-md focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
                         aria-label="แก้ไขสถานะ"
                     >
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -132,18 +132,18 @@ export function StudentStatusControl({
     // Edit view
     return (
         <div
-            className="rounded-2xl border border-emerald-200 bg-white/90 p-3 shadow-sm"
+            className="rounded-2xl border border-emerald-200 bg-surface/90 p-3 shadow-sm"
             aria-busy={isPending}
         >
             <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-500">
+                <span className="text-xs font-bold text-muted-on-tint">
                     เปลี่ยนสถานะนักเรียน
                 </span>
                 <button
                     type="button"
                     onClick={handleCancel}
                     disabled={isPending}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-gray-300 focus-visible:outline-none"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-on-tint transition-colors hover:bg-selection hover:text-body focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
                     aria-label="ยกเลิก"
                 >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -157,7 +157,7 @@ export function StudentStatusControl({
                     onChange={(event) =>
                         setSelectedStatus(event.target.value)
                     }
-                    className="min-h-9 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-sm focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    className="min-h-9 flex-1 rounded-xl border border-control bg-surface px-3 py-1.5 text-sm font-semibold text-body shadow-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
                     disabled={isPending}
                 >
                     {STUDENT_STATUS_OPTIONS.map((option) => (
@@ -170,12 +170,13 @@ export function StudentStatusControl({
                     type="button"
                     onClick={handleSave}
                     disabled={!hasChanged || isPending}
-                    className="min-h-9 rounded-xl border border-emerald-200 bg-emerald-600 px-4 py-1.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                    aria-busy={isPending}
+                    className="ui-button ui-button--primary min-h-9 rounded-xl border px-4 py-1.5 text-sm font-bold transition-colors"
                 >
                     {isPending ? "กำลังบันทึก..." : "บันทึก"}
                 </button>
             </div>
-            <p className="mt-2 text-xs leading-5 text-gray-400">
+            <p className="mt-2 text-xs leading-5 text-muted-on-tint">
                 ลาออก/ย้ายออก จะปรับจำนวนนักเรียนที่นับในปีการศึกษาปัจจุบัน
             </p>
         </div>

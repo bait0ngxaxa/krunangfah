@@ -41,8 +41,7 @@ export function SecuritySettingsForm() {
                 className={buttonVariants({
                     variant: "primary",
                     fullWidth: true,
-                    className:
-                        "py-3.5 px-4 text-lg font-bold shadow-sm focus:ring-4 focus:ring-[var(--brand-primary)]/30",
+                    className: "py-3.5 px-4 text-lg font-bold",
                 })}
             >
                 {isLoading ? "กำลังเปลี่ยนรหัสผ่าน…" : "เปลี่ยนรหัสผ่าน"}

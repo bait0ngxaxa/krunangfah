@@ -1,8 +1,8 @@
+import { ButtonSpinner } from "@/components/ui/Button";
 import {
     Upload,
     CheckCircle2,
     Eye,
-    Loader2,
     FileText,
     X,
     ArrowRight,
@@ -96,7 +96,7 @@ export function UploadSection({
                     <h3
                         className={`text-base font-bold ${uploadColors.textDark} flex items-center gap-2`}
                     >
-                        <div className="p-1.5 bg-white rounded-lg shadow-sm">
+                        <div className="p-1.5 bg-surface rounded-lg shadow-sm">
                             <Upload className="w-4 h-4" />
                         </div>
                         อัปโหลดใบงาน
@@ -118,11 +118,11 @@ export function UploadSection({
                         {currentProgress.worksheetUploads.map((upload) => (
                             <div
                                 key={upload.id}
-                                className={`flex max-sm:flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border-2 ${uploadColors.itemBorder} hover:shadow-md transition-base group`}
+                                className={`flex max-sm:flex-wrap items-center justify-between gap-2 bg-surface p-3 rounded-xl border-2 ${uploadColors.itemBorder} hover:shadow-md transition-base group`}
                             >
                                 <div className="flex items-center gap-3 overflow-hidden">
-                                    <FileText className="w-6 h-6 text-gray-500" />
-                                    <span className="text-gray-700 font-bold wrap-anywhere sm:truncate group-hover:text-gray-900 transition-colors">
+                                    <FileText className="w-6 h-6 text-muted-on-tint" />
+                                    <span className="text-body font-bold wrap-anywhere sm:truncate group-hover:text-heading transition-colors">
                                         {upload.fileName}
                                     </span>
                                 </div>
@@ -171,11 +171,12 @@ export function UploadSection({
                         <button
                             onClick={() => onFileSelect(currentProgress.id)}
                             disabled={uploading === currentProgress.id}
-                            className={`w-full py-3 ${uploadColors.button} text-white rounded-xl font-bold text-sm ${uploadColors.buttonHover} transition-base shadow-md hover:shadow-lg hover:-translate-y-0.5 flex items-center justify-center gap-2 disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none`}
+                            aria-busy={uploading === currentProgress.id && !canRetryUpload}
+                            className="ui-button ui-button--primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-colors"
                         >
-                            {uploading === currentProgress.id ? (
+                            {uploading === currentProgress.id && !canRetryUpload ? (
                                 <>
-                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                    <ButtonSpinner className="size-5" />
                                     <span>กำลังอัปโหลด…</span>
                                 </>
                             ) : (
@@ -198,9 +199,11 @@ export function UploadSection({
                             <button
                                 onClick={onRetryUpload}
                                 disabled={uploading === currentProgress.id}
-                                className="mt-2 min-h-11 lg:min-h-0 w-full rounded-xl border border-amber-300 bg-amber-50 py-2 text-sm font-bold text-amber-800 transition-base hover:bg-amber-100 disabled:opacity-50"
+                                aria-busy={uploading === currentProgress.id}
+                                className="ui-button ui-button--secondary mt-2 min-h-11 lg:min-h-0 w-full rounded-xl border py-2 text-sm font-bold transition-colors"
                             >
-                                ลองอัปโหลดไฟล์เดิมอีกครั้ง
+                                {uploading === currentProgress.id && <ButtonSpinner />}
+                                {uploading === currentProgress.id ? "กำลังอัปโหลด…" : "ลองอัปโหลดไฟล์เดิมอีกครั้ง"}
                             </button>
                         )}
                     </>
@@ -213,16 +216,17 @@ export function UploadSection({
                             <CheckCircle2 className="w-5 h-5" />
                             อัปโหลดใบงานครบแล้ว!
                         </div>
-                        <p className="text-gray-500 text-sm text-center">
+                        <p className="text-muted-on-tint text-sm text-center">
                             ตรวจสอบไฟล์ แล้วกดยืนยันเพื่อจบกิจกรรม
                         </p>
                         <button
                             onClick={onConfirmComplete}
                             disabled={confirmingComplete || Boolean(uploading)}
-                            className={`flex w-full items-center justify-center gap-2 rounded-xl ${uploadColors.button} px-6 py-3 text-lg font-bold text-white transition-base hover:-translate-y-0.5 ${uploadColors.buttonHover} hover:shadow-md disabled:opacity-60`}
+                            aria-busy={confirmingComplete}
+                            className="ui-button ui-button--primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-lg font-bold transition-colors"
                         >
                             {confirmingComplete ? (
-                                <><Loader2 className="w-5 h-5 motion-safe:animate-spin" /> กำลังบันทึก…</>
+                                <><ButtonSpinner className="size-5" /> กำลังบันทึก…</>
                             ) : (
                                 <>ยืนยันจบกิจกรรม <ArrowRight className="w-5 h-5" /></>
                             )}

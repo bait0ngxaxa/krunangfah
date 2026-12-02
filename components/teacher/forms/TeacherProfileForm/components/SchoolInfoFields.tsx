@@ -10,7 +10,7 @@ export function SchoolInfoFields({
             <div>
                 <label
                     htmlFor="age"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
+                    className="block text-sm font-semibold text-body mb-2"
                 >
                     อายุ <span className="text-red-500">*</span>
                 </label>
@@ -22,7 +22,7 @@ export function SchoolInfoFields({
                     inputMode="numeric"
                     aria-invalid={!!errors.age}
                     aria-describedby={errors.age ? "age-error" : undefined}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl hover:border-gray-300 focus:border-[var(--brand-primary)] transition-colors outline-none bg-white shadow-sm text-gray-900 placeholder:text-gray-400"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
                     placeholder="กรอกอายุ"
                 />
                 {errors.age && (
@@ -38,7 +38,7 @@ export function SchoolInfoFields({
             <div>
                 <label
                     htmlFor="schoolRole"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
+                    className="block text-sm font-semibold text-body mb-2"
                 >
                     บทบาทหน้าที่ในโรงเรียน{" "}
                     <span className="text-red-500">*</span>
@@ -52,7 +52,7 @@ export function SchoolInfoFields({
                     aria-describedby={
                         errors.schoolRole ? "schoolRole-error" : undefined
                     }
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl hover:border-gray-300 focus:border-[var(--brand-primary)] transition-colors outline-none bg-white shadow-sm text-gray-900 placeholder:text-gray-400"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus transition-colors outline-none bg-surface shadow-sm text-heading placeholder:text-muted-on-tint"
                     placeholder="เช่น ครูประจำชั้น, หัวหน้ากลุ่มสาระ"
                 />
                 {errors.schoolRole && (

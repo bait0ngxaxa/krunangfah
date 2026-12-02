@@ -1,7 +1,7 @@
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { ImpactGrid } from "./ImpactGrid";
 import {
     getManagedPreviewTitle,
@@ -14,6 +14,7 @@ export function ActionDialog({
     preview,
     reason,
     isPending,
+    confirming = isPending,
     onReasonChange,
     onCancel,
     onConfirm,
@@ -22,6 +23,7 @@ export function ActionDialog({
     preview: ManagedPreview | null;
     reason: string;
     isPending: boolean;
+    confirming?: boolean;
     onReasonChange: (value: string) => void;
     onCancel: () => void;
     onConfirm: () => void;
@@ -58,7 +60,7 @@ export function ActionDialog({
 
     return (
         <CareDialog
-            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-5"
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-surface p-4 shadow-xl sm:p-5"
             onDismiss={onCancel}
             dismissOnEscape={!isPending}
             role="alertdialog"
@@ -76,21 +78,21 @@ export function ActionDialog({
                 <div>
                     <h2
                         id={titleId}
-                        className="text-lg font-bold text-gray-900"
+                        className="text-lg font-bold text-heading"
                     >
                         {pendingAction.title}
                     </h2>
-                    <p id={descriptionId} className="mt-1 text-sm text-gray-600">
+                    <p id={descriptionId} className="mt-1 text-sm text-body">
                         {targetTitle} · {targetDetails}
                     </p>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <p className="mt-1 text-sm text-body">
                         ตรวจผลกระทบ ใส่เหตุผล แล้วกดยืนยัน
                     </p>
                 </div>
             </div>
             {isDelete ? (
                 <div className="mt-4 space-y-3">
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-sm font-semibold text-heading">
                         ผลกระทบล่าสุดจากฐานข้อมูล
                     </p>
                     <ImpactGrid impact={preview.impact} targetType={preview.type} />
@@ -100,7 +102,7 @@ export function ActionDialog({
                 </div>
             ) : null}
             <label className="mt-4 block">
-                <span className="text-sm font-bold text-gray-800">
+                <span className="text-sm font-bold text-heading">
                     {reasonLabel}
                 </span>
                 <textarea
@@ -109,7 +111,7 @@ export function ActionDialog({
                     maxLength={1000}
                     onChange={(event) => onReasonChange(event.target.value)}
                     placeholder={reasonPlaceholder}
-                    className="mt-2 min-h-28 w-full resize-none rounded-xl border border-emerald-100 p-3 text-base text-gray-900 outline-none lg:text-sm transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
+                    className="mt-2 min-h-28 w-full resize-none rounded-xl border border-control p-3 text-base text-heading outline-none lg:text-sm transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
                 />
             </label>
             <div className="mt-4 flex flex-wrap justify-end gap-2 max-lg:[&_button]:min-h-11">
@@ -126,9 +128,10 @@ export function ActionDialog({
                     variant={isDelete ? "danger" : "primary"}
                     onClick={onConfirm}
                     disabled={disabled}
+                    aria-busy={confirming}
                 >
-                    {isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                    {confirming ? (
+                        <ButtonSpinner />
                     ) : null}
                     {pendingAction.title}
                 </Button>

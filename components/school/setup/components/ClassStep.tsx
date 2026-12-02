@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonSpinner } from "@/components/ui/Button";
 import { LayoutGrid, ArrowRight, AlertTriangle } from "lucide-react";
 import { ClassListEditor } from "@/components/school/classes";
 import type { ClassStepProps } from "../types";
@@ -12,16 +13,16 @@ export function ClassStep({
     onNext,
 }: ClassStepProps) {
     return (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:p-8">
             <div className="relative z-10 mb-6 flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-[var(--brand-primary)] bg-white shadow-md">
-                    <LayoutGrid className="h-5 w-5 text-[var(--brand-primary)] stroke-[2.5]" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-control bg-surface shadow-md">
+                    <LayoutGrid className="h-5 w-5 text-accent stroke-[2.5]" />
                 </div>
                 <div className="min-w-0">
-                    <h2 className="break-words text-lg font-bold text-gray-800">
+                    <h2 className="break-words text-lg font-bold text-heading">
                         ห้องเรียน
                     </h2>
-                    <p className="break-words text-sm text-gray-500">
+                    <p className="break-words text-sm text-muted-on-tint">
                         เพิ่มห้องเรียนของโรงเรียน
                         (สามารถแก้ไขได้ภายหลัง)
                     </p>
@@ -57,14 +58,14 @@ export function ClassStep({
                     onClick={onNext}
                     disabled={!currentAcademicYear || isProgressPending}
                     aria-busy={isProgressPending}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-3 font-bold text-[var(--brand-on-primary)] shadow-sm transition-colors hover:bg-[var(--brand-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="ui-button ui-button--primary flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition-colors"
                 >
-                    <span className="min-w-0 break-words">ถัดไป</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
+                    <span className="min-w-0 break-words">{isProgressPending ? "กำลังบันทึก…" : "ถัดไป"}</span>
+                    {isProgressPending ? <ButtonSpinner /> : <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 </button>
             </div>
             {classes.length === 0 && (
-                <p className="mt-2 text-center text-xs leading-5 text-gray-500">
+                <p className="mt-2 text-center text-xs leading-5 text-muted-on-tint">
                     ข้ามได้ โดยเพิ่มห้องเรียนที่{" "}
                     <span className="text-emerald-500">
                         จัดการห้องเรียน

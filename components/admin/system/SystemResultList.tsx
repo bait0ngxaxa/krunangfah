@@ -43,18 +43,18 @@ export function SystemResultList({
                     type="button"
                     onClick={() => onSelect(entity)}
                     aria-pressed={selectedId === entity.id}
-                    className={`w-full rounded-xl border p-3 text-left transition-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 ${
+                    className={`w-full rounded-xl border p-3 text-left transition-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                         selectedId === entity.id
                             ? "border-emerald-300 bg-emerald-50 shadow-sm"
-                            : "border-gray-100 bg-white hover:border-emerald-200 hover:bg-emerald-50/50"
+                            : "border-subtle bg-surface hover:border-emerald-200 hover:bg-emerald-50/50"
                     }`}
                 >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                            <p className="wrap-anywhere text-sm font-semibold leading-5 text-gray-950">
+                            <p className="wrap-anywhere text-sm font-semibold leading-5 text-heading">
                                 {getPrimaryLabel(entity)}
                             </p>
-                            <p className="mt-1 break-words text-xs leading-5 text-gray-600">
+                            <p className="mt-1 break-words text-xs leading-5 text-body">
                                 {getSecondaryLabel(entity)}
                             </p>
                         </div>
@@ -76,7 +76,7 @@ function ResultSkeleton() {
             {[0, 1, 2, 3].map((item) => (
                 <div
                     key={item}
-                    className="rounded-xl border border-gray-100 bg-white p-3"
+                    className="rounded-xl border border-subtle bg-surface p-3"
                 >
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
@@ -100,8 +100,8 @@ function ResultMessage({
 }) {
     return (
         <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-200 bg-emerald-50/50 p-6 text-center">
-            <h2 className="text-base font-semibold text-gray-950">{title}</h2>
-            <p className="mt-1 max-w-sm text-sm leading-6 text-gray-600">
+            <h2 className="text-base font-semibold text-heading">{title}</h2>
+            <p className="mt-1 max-w-sm text-sm leading-6 text-body">
                 {description}
             </p>
         </div>

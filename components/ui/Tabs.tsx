@@ -111,7 +111,7 @@ export function Tabs({ tabs, defaultTab, syncWithUrl = false, wrapOnMobile = fal
         <div className="w-full">
             {tabs.length > 1 && (
                 <div
-                    className={`flex gap-2 mb-6 p-1.5 bg-white rounded-2xl border-2 border-gray-100 shadow-sm overflow-x-auto scrollbar-hide ${wrapOnMobile ? "max-sm:mb-4 max-sm:flex-wrap" : ""}`}
+                    className={`flex gap-2 mb-6 p-1.5 bg-surface rounded-2xl border-2 border-subtle shadow-sm overflow-x-auto scrollbar-hide ${wrapOnMobile ? "max-sm:mb-4 max-sm:flex-wrap" : ""}`}
                     role="tablist"
                     aria-orientation="horizontal"
                 >
@@ -133,13 +133,13 @@ export function Tabs({ tabs, defaultTab, syncWithUrl = false, wrapOnMobile = fal
                             ${wrapOnMobile ? "min-w-0 max-sm:min-h-11 max-sm:flex-[1_1_auto] max-sm:whitespace-normal sm:min-w-fit sm:whitespace-nowrap motion-reduce:transition-none" : "min-w-fit whitespace-nowrap"}
                             ${
                                 resolvedActiveTab === tab.id
-                                    ? "text-emerald-700 bg-white border-emerald-200 shadow-sm ring-1 ring-emerald-100"
-                                    : "text-gray-600 bg-linear-to-b from-white to-gray-50 border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] hover:-translate-y-0.5 hover:bg-white hover:text-emerald-700 hover:border-emerald-200 hover:shadow-[0_6px_14px_-8px_rgba(0,0,0,0.25)] active:translate-y-0 active:scale-[0.99]"
+                                    ? "text-accent bg-selection border-control shadow-sm"
+                                    : "text-body bg-surface border-subtle hover:bg-selection hover:text-accent hover:border-control"
                             }
                         `}
                         >
                             {resolvedActiveTab === tab.id && (
-                                <span className="absolute inset-x-3 top-1 h-0.5 rounded-full bg-linear-to-r from-emerald-400 to-teal-400" />
+                                <span className="absolute inset-x-3 top-1 h-0.5 rounded-full bg-action" />
                             )}
                             <span className="relative z-10 drop-shadow-sm">
                                 {tab.label}

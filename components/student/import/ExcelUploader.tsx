@@ -6,7 +6,7 @@ import {
     MAX_IMPORT_ROW_COUNT,
 } from "@/lib/constants/import";
 import { PHQA_SCORE_OPTIONS } from "@/lib/constants/phq-score-labels";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { ImportErrorModal } from "@/components/student/import/ImportErrorModal";
 import {
     CheckCircle2,
@@ -252,14 +252,14 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
 
     return (
         <div className="space-y-4">
-            <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-emerald-100 bg-surface p-5 shadow-sm">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                             <FileSpreadsheet className="h-5 w-5" />
                         </div>
                         <div>
-                            <h3 className="text-base font-bold text-gray-800">
+                            <h3 className="text-base font-bold text-heading">
                                 เตรียมไฟล์นำเข้าข้อมูลนักเรียน
                             </h3>
                             <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -268,7 +268,7 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                                         <FileSpreadsheet className="h-4 w-4" />
                                         ใช้ Google Form
                                     </div>
-                                    <ol className="space-y-1 text-sm leading-6 text-gray-600">
+                                    <ol className="space-y-1 text-sm leading-6 text-body">
                                         <li>1. เปิดชีตคำตอบของ Google Form</li>
                                         <li>
                                             2. เลือก File → Download →
@@ -283,7 +283,7 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                                         <ListChecks className="h-4 w-4" />
                                         กรอกเองจาก template
                                     </div>
-                                    <ol className="space-y-1 text-sm leading-6 text-gray-600">
+                                    <ol className="space-y-1 text-sm leading-6 text-body">
                                         <li>1. ดาวน์โหลด template Excel</li>
                                         <li>
                                             2. กรอกข้อมูลและเลือกข้อความคำตอบ
@@ -293,10 +293,10 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                                     </ol>
                                 </div>
                             </div>
-                            <p className="mt-2 text-xs text-gray-600">
+                            <p className="mt-2 text-xs text-body">
                                 {STUDENT_ID_TEMPLATE_HINT}
                             </p>
-                            <p className="mt-2 text-xs text-gray-600">
+                            <p className="mt-2 text-xs text-body">
                                 {NATIONAL_ID_TEMPLATE_HINT}
                             </p>
                         </div>
@@ -308,10 +308,11 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                             variant="primary"
                             onClick={handleTemplateDownload}
                             disabled={isTemplateLoading}
+                            aria-busy={isTemplateLoading}
                             fullWidth
                         >
                             {isTemplateLoading ? (
-                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--brand-on-primary)]/40 border-b-[var(--brand-on-primary)]" />
+                                <ButtonSpinner />
                             ) : (
                                 <Download className="h-4 w-4" />
                             )}
@@ -319,8 +320,8 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                                 ? "กำลังเตรียม template…"
                                 : "ดาวน์โหลด template Excel"}
                         </Button>
-                        <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-                            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-gray-800">
+                        <div className="rounded-xl border border-subtle bg-canvas p-3">
+                            <div className="mb-2 flex items-center gap-2 text-sm font-bold text-heading">
                                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                                 คอลัมน์ที่จำเป็นต้องมีในไฟล์
                             </div>
@@ -328,7 +329,7 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                                 {REQUIRED_COLUMNS_UI.map((column) => (
                                     <span
                                         key={column}
-                                        className="rounded-md border border-gray-200 bg-white px-2 py-1 text-xs font-medium text-gray-600"
+                                        className="rounded-md border border-subtle bg-surface px-2 py-1 text-xs font-medium text-body"
                                     >
                                         {column}
                                     </span>
@@ -363,13 +364,14 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                 }}
                 className={`
                     border-2 border-dashed rounded-2xl p-6 sm:p-12 text-center cursor-pointer
-                    transition-base duration-300 transform
+                    transition-base duration-300 transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
                     ${
-                        isDragging
-                            ? "border-emerald-500 bg-emerald-50 scale-102 shadow-lg shadow-emerald-100"
-                            : "border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-md"
+                        isLoading
+                            ? "border-control bg-selection cursor-wait"
+                            : isDragging
+                                ? "border-focus bg-selection scale-102 shadow-lg"
+                                : "border-control hover:border-focus hover:bg-selection hover:shadow-md"
                     }
-                    ${isLoading ? "cursor-wait opacity-80" : ""}
                 `}
             >
                 <input
@@ -384,7 +386,7 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                 {isLoading ? (
                     <div className="flex flex-col items-center gap-4">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500" />
-                        <p className="text-gray-600 font-medium">
+                        <p className="text-body font-medium">
                             กำลังอ่านไฟล์…
                         </p>
                     </div>
@@ -398,10 +400,10 @@ export function ExcelUploader({ onDataParsed }: ExcelUploaderProps) {
                             />
                         </div>
                         <div>
-                            <p className="text-xl font-bold text-gray-700 mb-2">
+                            <p className="text-xl font-bold text-body mb-2">
                                 อัปโหลดไฟล์ Excel จาก Google Form หรือ template
                             </p>
-                            <p className="text-sm text-gray-500 bg-white px-4 py-1 rounded-full border border-emerald-100 inline-block">
+                            <p className="text-sm text-muted-on-tint bg-surface px-4 py-1 rounded-full border border-emerald-100 inline-block">
                                 ลากไฟล์ .xlsx มาวาง หรือคลิกเพื่อเลือกไฟล์
                             </p>
                         </div>

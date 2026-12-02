@@ -44,6 +44,9 @@ function getRiskCount(riskCounts: StudentGroupCounts, level: RiskLevel): number 
     }
 }
 
+const PAGE_LINK_CLASS =
+    "ui-button ui-button--secondary inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere px-4 py-2 text-sm font-semibold transition-colors";
+
 interface ScreeningSummaryProps {
     displayedStudentCount: number;
     filteredStudentCount: number;
@@ -96,7 +99,7 @@ export function ScreeningSummary({
 
     return (
         <div className="space-y-3 lg:space-y-5">
-            <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-[0_8px_30px_rgb(0,0,0,0.08)] ring-1 ring-slate-900/5">
+            <div className="relative overflow-hidden rounded-2xl border border-surface/80 bg-surface/90 shadow-surface-panel ring-1 ring-on-brand/5">
                 <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-emerald-300/30 to-transparent" />
 
                 <div className="relative z-10 flex flex-col gap-3 px-3 py-3 sm:flex-row lg:px-5 lg:py-4 sm:items-center sm:justify-between">
@@ -108,10 +111,10 @@ export function ScreeningSummary({
                             />
                         </div>
                         <div className="min-w-0">
-                            <h3 className="break-words text-[15px] font-extrabold tracking-tight text-slate-800">
+                            <h3 className="break-words text-[15px] font-extrabold tracking-tight text-heading">
                                 สรุปผลการคัดกรอง
                             </h3>
-                            <p className="mt-0.5 break-words text-xs font-medium text-slate-500">
+                            <p className="mt-0.5 break-words text-xs font-medium text-muted-on-tint">
                                 {selectedClass === "all"
                                     ? classes.length === 1
                                         ? `ห้อง ${classes[0]}`
@@ -150,9 +153,9 @@ export function ScreeningSummary({
             {pagination.totalPages > 1 ? (
                 <nav
                     aria-label="การแบ่งหน้ารายชื่อนักเรียน"
-                    className="flex flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:flex-row sm:items-center sm:justify-between lg:gap-3 lg:py-4"
+                    className="flex flex-col gap-2 rounded-2xl border border-subtle/80 bg-surface/90 px-4 py-3 shadow-screening sm:flex-row sm:items-center sm:justify-between lg:gap-3 lg:py-4"
                 >
-                    <p className="break-words text-sm font-medium text-slate-500">
+                    <p className="break-words text-sm font-medium text-muted-on-tint">
                         หน้า {formatCount(pagination.page)} จาก{" "}
                         {formatCount(pagination.totalPages)}
                     </p>
@@ -161,13 +164,13 @@ export function ScreeningSummary({
                             <Link
                                 href={buildStudentListHref(filters, pagination.page - 1)}
                                 scroll={false}
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                                className={PAGE_LINK_CLASS}
                             >
                                 ก่อนหน้า
                             </Link>
                         ) : (
                             <span
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
+                                className={PAGE_LINK_CLASS}
                                 aria-disabled="true"
                             >
                                 ก่อนหน้า
@@ -178,13 +181,13 @@ export function ScreeningSummary({
                             <Link
                                 href={buildStudentListHref(filters, pagination.page + 1)}
                                 scroll={false}
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                                className={PAGE_LINK_CLASS}
                             >
                                 ถัดไป
                             </Link>
                         ) : (
                             <span
-                                className="inline-flex min-h-11 items-center justify-center rounded-full border text-center wrap-anywhere border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400"
+                                className={PAGE_LINK_CLASS}
                                 aria-disabled="true"
                             >
                                 ถัดไป

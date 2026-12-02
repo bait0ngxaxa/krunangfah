@@ -59,19 +59,19 @@ export function ProgressIndicator({
     const activeCircleStyle = getRiskLevelConfig(riskLevel).circleActive;
 
     return (
-        <div className="mb-6 sm:mb-10 rounded-3xl border border-gray-200/80 bg-white/90 p-3 sm:p-6 shadow-sm sm:p-8">
+        <div className="mb-6 sm:mb-10 rounded-3xl border border-subtle/80 bg-surface/90 p-3 sm:p-6 shadow-sm sm:p-8">
             <h3 className="text-xl font-bold mb-5 sm:mb-10 flex items-center gap-2">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-subtle bg-surface text-body shadow-sm">
                     <BarChart3 className="w-6 h-6" />
                 </div>
-                <span className="text-gray-900">ความคืบหน้า</span>
+                <span className="text-heading">ความคืบหน้า</span>
             </h3>
 
             {/* Desktop: Horizontal Timeline (md+) */}
             <div className="hidden md:block relative">
                 <div className="absolute left-5 right-5 top-[17px] z-0 h-1.5 overflow-hidden rounded-full bg-gray-100">
                     <div
-                        className="h-full rounded-full bg-[#34D399] shadow-sm transition-base duration-1000 ease-out"
+                        className="h-full rounded-full bg-success shadow-sm transition-base duration-1000 ease-out"
                         style={{ width: `${progressPercentage}%` }}
                     />
                 </div>
@@ -92,12 +92,12 @@ export function ProgressIndicator({
                         const isActiveLabel = isCompleted || isCurrent;
 
                         let circleClass =
-                            "bg-white border-2 border-gray-200 text-gray-300";
+                            "bg-surface border-2 border-subtle text-gray-300";
                         if (isCompleted) {
                             circleClass =
-                                "bg-[#34D399] border-transparent text-white shadow-sm scale-110";
+                                "bg-success border-transparent text-success-text shadow-sm scale-110";
                         } else if (isCurrent) {
-                            circleClass = `bg-white border-4 ${activeCircleStyle} shadow-lg ring-4 scale-110`;
+                            circleClass = `bg-surface border-4 ${activeCircleStyle} shadow-lg ring-4 scale-110`;
                         }
 
                         return (
@@ -123,7 +123,7 @@ export function ProgressIndicator({
                                     className={`text-center transition-base duration-300 flex flex-col items-center ${isCurrent ? "scale-105" : ""} ${isActiveLabel ? "opacity-100" : "opacity-60 group-hover:opacity-100"}`}
                                 >
                                     <span
-                                        className={`text-xs font-bold mb-1.5 ${isActiveLabel ? "text-gray-800" : "text-gray-500"}`}
+                                        className={`text-xs font-bold mb-1.5 ${isActiveLabel ? "text-heading" : "text-muted-on-tint"}`}
                                     >
                                         กิจกรรมที่ {displayIndex}
                                     </span>
@@ -134,7 +134,7 @@ export function ProgressIndicator({
                                                 ? "bg-green-100 text-green-700 border border-green-100"
                                                 : isCurrent
                                                   ? "border border-amber-100 bg-amber-100 text-amber-700"
-                                                  : "bg-gray-100 text-gray-500 border border-gray-100"
+                                                  : "bg-gray-100 text-muted-on-tint border border-subtle"
                                         }`}
                                     >
                                         {isCompleted
@@ -145,7 +145,7 @@ export function ProgressIndicator({
                                     </span>
 
                                     <span
-                                        className={`text-[10px] leading-tight line-clamp-2 max-w-[90px] text-center ${isActiveLabel ? "text-gray-600 font-bold" : "text-gray-400"}`}
+                                        className={`text-[10px] leading-tight line-clamp-2 max-w-[90px] text-center ${isActiveLabel ? "text-body font-bold" : "text-muted-on-tint"}`}
                                     >
                                         {getActivityLabel(activity.title)}
                                     </span>
@@ -160,7 +160,7 @@ export function ProgressIndicator({
             <div className="md:hidden relative">
                 <div className="absolute bottom-5 left-[18px] top-5 z-0 w-1 overflow-hidden rounded-full bg-gray-100">
                     <div
-                        className="w-full rounded-full bg-[#34D399] transition-base duration-1000 ease-out"
+                        className="w-full rounded-full bg-success transition-base duration-1000 ease-out"
                         style={{ height: `${progressPercentage}%` }}
                     />
                 </div>
@@ -181,12 +181,12 @@ export function ProgressIndicator({
                         const isActiveLabel = isCompleted || isCurrent;
 
                         let circleClass =
-                            "bg-white border-2 border-gray-200 text-gray-300";
+                            "bg-surface border-2 border-subtle text-gray-300";
                         if (isCompleted) {
                             circleClass =
-                                "bg-[#34D399] border-transparent text-white shadow-sm";
+                                "bg-success border-transparent text-success-text shadow-sm";
                         } else if (isCurrent) {
-                            circleClass = `bg-white border-3 ${activeCircleStyle} shadow-md ring-3`;
+                            circleClass = `bg-surface border-3 ${activeCircleStyle} shadow-md ring-3`;
                         }
 
                         return (
@@ -215,7 +215,7 @@ export function ProgressIndicator({
                                 >
                                     <div className="min-w-0">
                                         <span
-                                            className={`text-sm font-bold block ${isActiveLabel ? "text-gray-800" : "text-gray-500"}`}
+                                            className={`text-sm font-bold block ${isActiveLabel ? "text-heading" : "text-muted-on-tint"}`}
                                         >
                                             กิจกรรมที่ {displayIndex}:{" "}
                                             <span className="font-medium">
@@ -231,7 +231,7 @@ export function ProgressIndicator({
                                                 ? "bg-green-100 text-green-700"
                                                 : isCurrent
                                                   ? "bg-yellow-100 text-yellow-700"
-                                                  : "bg-gray-100 text-gray-400"
+                                                  : "bg-gray-100 text-muted-on-tint"
                                         }`}
                                     >
                                         {isCompleted

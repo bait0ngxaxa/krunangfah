@@ -51,6 +51,7 @@ export function SystemDataManagementSection({
         useState<PendingDataManagementAction | null>(null);
     const [reason, setReason] = useState("");
     const [isPending, startTransition] = useTransition();
+    const [confirmRequested, setConfirmRequested] = useState(false);
     const entityKey = entity.type + ":" + entity.id;
     const targetType = entity.type;
     const targetId = entity.id;
@@ -65,6 +66,7 @@ export function SystemDataManagementSection({
         let active = true;
         startTransition(async () => {
             if (!active || activeEntityKey.current !== entityKey) return;
+            setConfirmRequested(false);
             setPreview(null);
             setPendingAction(null);
             setReason("");
@@ -111,6 +113,7 @@ export function SystemDataManagementSection({
             currentPreview,
             reason,
         );
+        setConfirmRequested(true);
         startTransition(async () => {
             const result = await runDataManagementAction(
                 action.targetType,
@@ -156,21 +159,21 @@ export function SystemDataManagementSection({
     return (
         <section className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
             <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 ring-1 ring-emerald-100">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-emerald-700 ring-1 ring-emerald-100">
                     <DatabaseZap className="h-4 w-4" />
                 </div>
                 <div>
-                    <h3 className="text-base font-semibold text-gray-950">
+                    <h3 className="text-base font-semibold text-heading">
                         จัดการข้อมูล
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-gray-700">
+                    <p className="mt-1 text-sm leading-6 text-body">
                         ตรวจผลกระทบและดำเนินการโดยไม่ออกจากศูนย์ดูแลระบบ
                     </p>
                 </div>
             </div>
 
             {isPending && !currentPreview ? (
-                <div className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+                <div className="mt-4 flex items-center gap-2 text-sm text-body">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     กำลังโหลดผลกระทบ
                 </div>
@@ -189,6 +192,7 @@ export function SystemDataManagementSection({
 
             <ActionDialog
                 pendingAction={pendingAction}
+                confirming={isPending && confirmRequested}
                 preview={currentPreview}
                 reason={reason}
                 isPending={isPending}
@@ -255,7 +259,7 @@ export function DataActionButtons({
                     ต้องเปิดใช้งานข้อมูลก่อน จึงจะตั้งเป็นข้อมูลทดสอบได้
                 </p>
             ) : null}
-            <div className="rounded-xl border border-red-100 bg-white p-3">
+            <div className="rounded-xl border border-red-100 bg-surface p-3">
                 <div className="flex items-start gap-2 text-red-800">
                     <ShieldAlert className="mt-0.5 h-4 w-4" />
                     <p className="text-xs leading-5">
@@ -284,12 +288,12 @@ export function DataActionButtons({
 function RecentEvents({ preview }: { preview: ManagedPreview }) {
     return (
         <div>
-            <h4 className="text-sm font-semibold text-gray-950">
+            <h4 className="text-sm font-semibold text-heading">
                 ประวัติการจัดการข้อมูล
             </h4>
             <div className="mt-2 space-y-2">
                 {preview.recentEvents.length === 0 ? (
-                    <p className="text-sm text-gray-600">ยังไม่มีประวัติ</p>
+                    <p className="text-sm text-body">ยังไม่มีประวัติ</p>
                 ) : (
                     preview.recentEvents.map((event) => (
                         <EventRow key={event.id} event={event} compact />

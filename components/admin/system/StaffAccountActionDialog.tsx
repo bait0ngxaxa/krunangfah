@@ -1,7 +1,7 @@
-import { ArchiveRestore, Loader2, ShieldAlert } from "lucide-react";
+import { ArchiveRestore, ShieldAlert } from "lucide-react";
 import { type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 
 export type StaffAccountDialogAction =
     | "disable"
@@ -30,7 +30,7 @@ export function StaffAccountActionDialog(
 
     return (
         <CareDialog
-            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-5"
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-surface p-4 shadow-xl sm:p-5"
             onDismiss={props.onCancel}
             dismissOnEscape={!props.isPending}
             role={isPermanentDelete ? "alertdialog" : "dialog"}
@@ -91,13 +91,13 @@ function DialogHeader({
             <div>
                 <h2
                     id="staff-account-action-title"
-                    className="text-lg font-bold text-gray-900"
+                    className="text-lg font-bold text-heading"
                 >
                     {title}
                 </h2>
                 <p
                     id="staff-account-action-description"
-                    className="mt-1 text-sm text-gray-600"
+                    className="mt-1 text-sm text-body"
                 >
                     {description}
                 </p>
@@ -115,14 +115,14 @@ function ReasonField({
 }) {
     return (
         <label className="mt-5 block">
-            <span className="text-sm font-bold text-gray-800">
+            <span className="text-sm font-bold text-heading">
                 เหตุผลการจัดการบัญชี
             </span>
             <textarea
                 value={reason}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder="ระบุเหตุผลเพื่อให้ตรวจสอบย้อนหลังได้"
-                className="mt-2 min-h-28 w-full resize-none rounded-xl border border-emerald-100 p-3 text-base text-gray-900 outline-none lg:text-sm transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
+                className="mt-2 min-h-28 w-full resize-none rounded-xl border border-control p-3 text-base text-heading outline-none lg:text-sm transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );
@@ -147,7 +147,7 @@ function ConfirmationField({
                 value={confirmation}
                 onChange={(event) => onChange(event.target.value)}
                 autoComplete="off"
-                className="mt-2 w-full rounded-xl border border-red-200 px-3 py-2 text-sm text-gray-900 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+                className="mt-2 w-full rounded-xl border border-control px-3 py-2 text-sm text-heading outline-none focus:border-focus focus:ring-2 focus:ring-focus"
             />
         </label>
     );
@@ -175,8 +175,8 @@ function DialogButtons({
                 ยกเลิก
             </Button>
             <Button type="button" variant={isDisable || isPermanentDelete ? "danger" : "primary"}
-                disabled={disabled} onClick={onConfirm}>
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                disabled={disabled} aria-busy={isPending} onClick={onConfirm}>
+                {isPending ? <ButtonSpinner /> : null}
                 {isDisable ? "ปิดบัญชี" : isPermanentDelete ? "ลบถาวร" : "กู้คืนบัญชี"}
             </Button>
         </div>

@@ -78,7 +78,7 @@ export default async function ConversationGuidelinesPage({
     const studentName = `${student.firstName} ${student.lastName}`;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-6">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-6">
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
                 <div className="absolute top-10 right-10 w-64 h-64 bg-emerald-100 rounded-full glow-blob-k200 opacity-40" />
                 <div className="absolute bottom-10 left-10 w-64 h-64 bg-teal-100 rounded-full glow-blob-k200 opacity-40" />
@@ -92,7 +92,7 @@ export default async function ConversationGuidelinesPage({
                     label="กลับหน้าขั้นตอนการช่วยเหลือ"
                 />
 
-                <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-8">
+                <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/70 to-selection/40 p-6 shadow-content md:p-8">
                     <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-linear-to-br from-emerald-200/45 to-teal-300/35 glow-blob-k350" />
                     <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-teal-300/30 to-transparent" />
 
@@ -105,35 +105,35 @@ export default async function ConversationGuidelinesPage({
                         title="หลักการพูดคุยกับนักเรียน"
                     />
 
-                    <div className="mb-8 rounded-2xl border border-gray-200/80 bg-white/80 p-8 shadow-sm">
+                    <div className="mb-8 rounded-2xl border border-subtle/80 bg-surface/80 p-8 shadow-sm">
                         <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                            <ClipboardList className="w-6 h-6 text-gray-700" />
+                            <ClipboardList className="w-6 h-6 text-body" />
                             <span className="bg-linear-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
                                 แนวทางการช่วยเหลือ
                             </span>
                         </h2>
-                        <ul className="space-y-4 text-gray-700">
-                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-white/50 transition-colors border border-transparent hover:border-gray-100">
+                        <ul className="space-y-4 text-body">
+                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-surface/50 transition-colors border border-transparent hover:border-subtle">
                                 <Handshake className={`w-6 h-6 ${config.textColor} shrink-0 mt-0.5`} />
                                 <span className="font-medium text-lg">
                                     สร้างความสัมพันธ์ที่ดีและความไว้วางใจกับนักเรียน
                                 </span>
                             </li>
-                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-white/50 transition-colors border border-transparent hover:border-gray-100">
+                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-surface/50 transition-colors border border-transparent hover:border-subtle">
                                 <Ear className={`w-6 h-6 ${config.textColor} shrink-0 mt-0.5`} />
                                 <span className="font-medium text-lg">
                                     รับฟังด้วยความเข้าใจ
                                     ไม่ตัดสินหรือวิพากษ์วิจารณ์
                                 </span>
                             </li>
-                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-white/50 transition-colors border border-transparent hover:border-gray-100">
+                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-surface/50 transition-colors border border-transparent hover:border-subtle">
                                 <Lightbulb className={`w-6 h-6 ${config.textColor} shrink-0 mt-0.5`} />
                                 <span className="font-medium text-lg">
                                     ให้ข้อมูลและทางเลือกที่เหมาะสม
                                     ไม่บังคับให้ตัดสินใจ
                                 </span>
                             </li>
-                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-white/50 transition-colors border border-transparent hover:border-gray-100">
+                            <li className="flex items-start gap-4 p-4 rounded-xl hover:bg-surface/50 transition-colors border border-transparent hover:border-subtle">
                                 <Hospital className={`w-6 h-6 ${config.textColor} shrink-0 mt-0.5`} />
                                 <span className="font-medium text-lg">
                                     ประสานงานกับผู้เชี่ยวชาญด้านสุขภาพจิตเมื่อจำเป็น

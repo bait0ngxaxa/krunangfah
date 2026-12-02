@@ -12,10 +12,10 @@ const OPTIONS: ReadonlyArray<{ mode: TrendMode; label: string }> = [
 ];
 
 const PILL_BASE =
-    "inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200";
+    "inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-xs font-bold shadow-xs transition-base duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 const PILL_ACTIVE = "bg-slate-800 text-white border-slate-700 ring-1 ring-slate-600";
 const PILL_INACTIVE =
-    "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300";
+    "bg-surface text-body border-subtle hover:bg-selection hover:border-slate-300";
 
 /** Switches only the trend chart; every other URL param is kept. */
 export function TrendModeToggle({ mode }: { mode: TrendMode }): ReactElement {

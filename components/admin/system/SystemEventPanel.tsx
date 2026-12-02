@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { Clock3, History } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { searchSystemAuditTimeline } from "@/lib/actions/system-admin.actions";
 import type { SystemAuditTimelineCursor } from "@/lib/actions/system-admin/types";
@@ -36,10 +36,13 @@ export function SystemEventPanel() {
     const [hasLoaded, setHasLoaded] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
+    const [operation, setOperation] = useState<"replace" | "append" | "retry" | null>(null);
     const requestIdRef = useRef(0);
+    const retryRequest = useRef<number | null>(null);
 
     const loadEvents = useCallback(
-        (mode: "replace" | "append") => {
+        (mode: "replace" | "append" | "retry") => {
+            if (mode === "retry" && retryRequest.current === requestIdRef.current) return;
             const dateError = getDateRangeError(dateFrom, dateTo);
             if (dateError) {
                 setErrorMessage(dateError);
@@ -47,7 +50,9 @@ export function SystemEventPanel() {
             }
             const requestId = requestIdRef.current + 1;
             requestIdRef.current = requestId;
-            setErrorMessage(null);
+            if (mode === "retry") retryRequest.current = requestId;
+            else setErrorMessage(null);
+            setOperation(mode);
             startTransition(async () => {
                 try {
                     const response = await searchSystemAuditTimeline({
@@ -64,6 +69,7 @@ export function SystemEventPanel() {
                         setHasLoaded(true);
                         return;
                     }
+                    if (mode === "retry") setErrorMessage(null);
                     setTimeline((current) =>
                         mode === "append"
                             ? [...current, ...response.events]
@@ -75,6 +81,9 @@ export function SystemEventPanel() {
                     if (requestId !== requestIdRef.current) return;
                     setErrorMessage("โหลดประวัติไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
                     setHasLoaded(true);
+                } finally {
+                    if (retryRequest.current === requestId) retryRequest.current = null;
+                    if (requestId === requestIdRef.current) setOperation(null);
                 }
             });
         },
@@ -106,7 +115,7 @@ export function SystemEventPanel() {
 
     return (
         <section
-            className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm"
+            className="rounded-2xl border border-emerald-100 bg-surface p-4 shadow-sm"
             aria-labelledby="system-audit-heading"
         >
             <div className="flex flex-col gap-3">
@@ -122,6 +131,7 @@ export function SystemEventPanel() {
                     onEventKindChange={setEventKind}
                     onDateFromChange={setDateFrom}
                     onDateToChange={setDateTo}
+                    busy={isPending && operation === "replace"}
                     onSubmit={() => loadEvents("replace")}
                 />
             </div>
@@ -132,8 +142,10 @@ export function SystemEventPanel() {
                     hasMore={Boolean(nextCursor)}
                     isPending={isPending}
                     errorMessage={errorMessage}
+                    loadingMore={isPending && operation === "append"}
+                    retrying={isPending && operation === "retry"}
                     onLoadMore={() => loadEvents("append")}
-                    onRetry={() => loadEvents("replace")}
+                    onRetry={() => loadEvents("retry")}
                 />
             ) : null}
         </section>
@@ -147,12 +159,12 @@ function AuditPanelHeader() {
                 <Clock3 className="h-4 w-4 text-emerald-600" />
                 <h2
                     id="system-audit-heading"
-                    className="text-base font-semibold text-gray-950"
+                    className="text-base font-semibold text-heading"
                 >
                     ประวัติรวม
                 </h2>
             </div>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-body">
                 แสดงรายการล่าสุดทันที และค้นหาเหตุการณ์ย้อนหลังได้เมื่อต้องการ
             </p>
         </div>
@@ -165,13 +177,17 @@ function AuditResultList({
     isPending,
     errorMessage,
     onLoadMore,
+    loadingMore,
     onRetry,
+    retrying,
 }: {
     timeline: AuditTimelineItem[];
     hasMore: boolean;
     isPending: boolean;
     errorMessage: string | null;
     onLoadMore: () => void;
+    loadingMore: boolean;
+    retrying: boolean;
     onRetry: () => void;
 }) {
     return (
@@ -181,9 +197,9 @@ function AuditResultList({
                     <AuditTimelineRow key={`${item.kind}:${item.event.id}`} item={item} />
                 ))}
                 {errorMessage ? (
-                    <AuditErrorState message={errorMessage} onRetry={onRetry} />
+                    <AuditErrorState message={errorMessage} onRetry={onRetry} disabled={isPending} retrying={retrying} />
                 ) : null}
-                {isPending && timeline.length === 0 ? <AuditLoadingState /> : null}
+                {isPending && !retrying && timeline.length === 0 ? <AuditLoadingState /> : null}
                 {!isPending && !errorMessage && timeline.length === 0 ? (
                     <AuditEmptyState />
                 ) : null}
@@ -195,9 +211,10 @@ function AuditResultList({
                     size="sm"
                     fullWidth
                     disabled={isPending}
+                    aria-busy={loadingMore}
                     onClick={onLoadMore}
                 >
-                    {isPending ? "กำลังโหลด" : "โหลดประวัติเพิ่ม"}
+                    {loadingMore ? "กำลังโหลด" : "โหลดประวัติเพิ่ม"}
                 </Button>
             ) : null}
         </div>
@@ -206,8 +223,8 @@ function AuditResultList({
 
 function AuditEmptyState() {
     return (
-        <div className="rounded-xl border border-dashed border-gray-200 p-4 text-sm text-gray-600">
-            <div className="flex items-center gap-2 font-semibold text-gray-800">
+        <div className="rounded-xl border border-dashed border-subtle p-4 text-sm text-body">
+            <div className="flex items-center gap-2 font-semibold text-heading">
                 <History className="h-4 w-4 text-emerald-600" />
                 ไม่พบประวัติที่ตรงกับเงื่อนไข
             </div>
@@ -221,9 +238,13 @@ function AuditEmptyState() {
 function AuditErrorState({
     message,
     onRetry,
+    disabled,
+    retrying,
 }: {
     message: string;
     onRetry: () => void;
+    disabled: boolean;
+    retrying: boolean;
 }) {
     return (
         <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
@@ -234,8 +255,11 @@ function AuditErrorState({
                 size="sm"
                 className="mt-3"
                 onClick={onRetry}
+                disabled={disabled}
+                aria-busy={retrying}
             >
-                โหลดประวัติอีกครั้ง
+                {retrying && <ButtonSpinner />}
+                {retrying ? "กำลังโหลดประวัติ…" : "โหลดประวัติอีกครั้ง"}
             </Button>
         </div>
     );
@@ -247,7 +271,7 @@ function AuditLoadingState() {
             {[0, 1, 2].map((item) => (
                 <div
                     key={item}
-                    className="h-24 rounded-xl border border-gray-100 bg-gray-50 p-3"
+                    className="h-24 rounded-xl border border-subtle bg-canvas p-3"
                 >
                     <Skeleton className="h-3 w-24 rounded-full" />
                     <Skeleton className="mt-3 h-4 w-3/4 rounded-full" />

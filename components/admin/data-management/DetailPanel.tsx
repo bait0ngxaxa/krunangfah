@@ -38,7 +38,7 @@ export function DetailPanel({
                         <p className="text-xs font-semibold text-emerald-700">
                             {preview.type === "school" ? "โรงเรียน" : "นักเรียน"}
                         </p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">
+                        <h2 className="mt-1 text-xl font-bold text-heading">
                             {title}
                         </h2>
                     </div>
@@ -47,7 +47,7 @@ export function DetailPanel({
                         isTestData={preview.isTestData}
                     />
                 </div>
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-body">
                     {preview.type === "school"
                         ? preview.province ?? "ไม่ระบุจังหวัด"
                         : `${preview.school.name} · ${preview.class} · รหัส ${preview.studentId}`}
@@ -114,12 +114,12 @@ export function DetailPanel({
             </div>
 
             <div>
-                <h3 className="text-sm font-bold text-gray-900">
+                <h3 className="text-sm font-bold text-heading">
                     ประวัติล่าสุด
                 </h3>
                 <div className="mt-2 space-y-2">
                     {preview.recentEvents.length === 0 ? (
-                        <p className="text-sm text-gray-500">ยังไม่มีประวัติ</p>
+                        <p className="text-sm text-muted-on-tint">ยังไม่มีประวัติ</p>
                     ) : (
                         preview.recentEvents.map((event) => (
                             <EventRow key={event.id} event={event} compact />

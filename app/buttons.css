@@ -1,0 +1,85 @@
+/* Shared by Button, action links, and native buttons with custom geometry. */
+@layer components {
+    .ui-button {
+        color: var(--btn-text);
+        background-color: var(--btn-bg);
+        border-color: var(--btn-border);
+        cursor: pointer;
+    }
+
+    .ui-button--primary {
+        --btn-text: var(--ui-on-action);
+        --btn-bg: var(--ui-action);
+        --btn-border: transparent;
+        --btn-hover: var(--ui-action-hover);
+        --btn-active: var(--ui-action-active);
+        --btn-loading: var(--ui-action-loading);
+    }
+
+    .ui-button--secondary,
+    .ui-button--ghost {
+        --btn-text: var(--ui-accent);
+        --btn-bg: var(--ui-surface);
+        --btn-border: var(--ui-control);
+        --btn-hover: var(--ui-selection);
+        --btn-active: var(--ui-selection-pressed);
+        --btn-loading: var(--ui-selection);
+    }
+
+    .ui-button--ghost {
+        --btn-bg: transparent;
+        --btn-border: transparent;
+    }
+
+    .ui-button--danger {
+        --btn-text: var(--ui-danger);
+        --btn-bg: var(--ui-surface);
+        --btn-border: var(--ui-danger);
+        --btn-hover: var(--ui-danger-soft);
+        --btn-active: var(--ui-danger-pressed);
+        --btn-loading: var(--ui-danger-soft);
+    }
+
+    .ui-button:focus-visible {
+        outline: 2px solid var(--ui-focus);
+        outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+        .ui-button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
+            background-color: var(--btn-hover);
+        }
+    }
+
+    .ui-button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
+        background-color: var(--btn-active);
+    }
+
+}
+
+@layer utilities {
+    .ui-button:disabled:not([aria-busy="true"]),
+    .ui-button[aria-disabled="true"]:not([aria-busy="true"]) {
+        background-color: var(--ui-disabled-surface);
+        border-color: var(--ui-disabled-border);
+        color: var(--ui-disabled-text);
+        cursor: not-allowed;
+        box-shadow: none;
+        opacity: 1;
+        transform: none;
+        translate: none;
+        scale: none;
+    }
+
+    .ui-button[aria-busy="true"] {
+        background-color: var(--btn-loading);
+        border-color: var(--btn-border);
+        color: var(--btn-text);
+        cursor: wait;
+        box-shadow: none;
+        opacity: 1;
+        transform: none;
+        translate: none;
+        scale: none;
+    }
+}

@@ -31,8 +31,8 @@ interface PHQHistoryTableProps {
 export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
     if (pagination.total === 0) {
         return (
-            <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white p-5 md:p-8 text-center shadow-sm">
-                <p className="relative text-gray-500">
+            <div className="relative overflow-hidden rounded-3xl border border-subtle bg-surface p-5 md:p-8 text-center shadow-sm">
+                <p className="relative text-muted-on-tint">
                     ยังไม่มีประวัติการคัดกรอง
                 </p>
             </div>
@@ -40,43 +40,43 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
     }
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-4 shadow-sm transition-base duration-300 md:p-8">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle bg-surface/95 p-4 shadow-sm transition-base duration-300 md:p-8">
             <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-100/45 glow-blob-k125" />
             <h2 className="relative text-2xl font-bold mb-4 flex items-center gap-3 md:mb-6">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-200 bg-white text-[var(--brand-primary)] shadow-sm">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-200 bg-surface text-accent shadow-sm">
                     <ClipboardList className="w-5 h-5" aria-hidden="true" />
                 </span>
-                <span className="wrap-break-word text-gray-800">
+                <span className="wrap-break-word text-heading">
                     ประวัติการคัดกรองสุขภาพจิต
                 </span>
             </h2>
 
             {/* Desktop Table */}
-            <div className="hidden overflow-x-auto rounded-2xl border border-gray-200 md:block">
+            <div className="hidden overflow-x-auto rounded-2xl border border-subtle md:block">
                 <table
                     className="w-full"
                     aria-label="ประวัติการคัดกรองสุขภาพจิต"
                 >
                     <thead>
-                        <tr className="border-b border-gray-200 bg-slate-50/90">
-                            <th className="text-left py-4 px-6 font-bold text-gray-700">
+                        <tr className="border-b border-subtle bg-canvas/90">
+                            <th className="text-left py-4 px-6 font-bold text-body">
                                 ปีการศึกษา/เทอม/ครั้งที่
                             </th>
-                            <th className="text-center py-4 px-6 font-bold text-gray-700">
+                            <th className="text-center py-4 px-6 font-bold text-body">
                                 คะแนนรวม
                             </th>
-                            <th className="text-left py-4 px-6 font-bold text-gray-700">
+                            <th className="text-left py-4 px-6 font-bold text-body">
                                 ระดับความเสี่ยง
                             </th>
-                            <th className="text-center py-4 px-6 font-bold text-gray-700">
+                            <th className="text-center py-4 px-6 font-bold text-body">
                                 หมายเหตุ
                             </th>
-                            <th className="text-left py-4 px-6 font-bold text-gray-700">
+                            <th className="text-left py-4 px-6 font-bold text-body">
                                 วันที่
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-subtle">
                         {results.map((result) => {
                             const risk = getRiskLevelConfig(
                                 result.riskLevel as RiskLevel,
@@ -86,16 +86,16 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                             return (
                                 <tr
                                     key={result.id}
-                                    className="transition-colors hover:bg-slate-50/80"
+                                    className="transition-colors hover:bg-selection/80"
                                 >
-                                    <td className="py-4 px-6 font-semibold text-gray-700">
+                                    <td className="py-4 px-6 font-semibold text-body">
                                         {formatAcademicYear(
                                             result.academicYear.year,
                                             result.academicYear.semester,
                                         )}{" "}
                                         ครั้งที่ {result.assessmentRound}
                                     </td>
-                                    <td className="py-4 px-6 text-center font-bold text-gray-800 tabular-nums">
+                                    <td className="py-4 px-6 text-center font-bold text-heading tabular-nums">
                                         {result.totalScore}
                                     </td>
                                     <td className="py-4 px-6">
@@ -127,7 +127,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                                             </div>
                                         )}
                                     </td>
-                                    <td className="py-4 px-6 text-gray-600">
+                                    <td className="py-4 px-6 text-body">
                                         {new Date(
                                             result.createdAt,
                                         ).toLocaleDateString("th-TH", {
@@ -154,11 +154,11 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                     return (
                         <div
                             key={result.id}
-                            className="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm transition-base hover:shadow-md"
+                            className="rounded-2xl border border-subtle bg-surface p-3 shadow-sm transition-base hover:shadow-md"
                         >
                             <div className="mb-3 wrap-anywhere">
                                 <div>
-                                    <div className="mb-1 text-sm font-medium text-slate-500">
+                                    <div className="mb-1 text-sm font-medium text-muted-on-tint">
                                         {formatAcademicYear(
                                             result.academicYear.year,
                                             result.academicYear.semester,
@@ -166,7 +166,7 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                                         )}{" "}
                                         ครั้งที่ {result.assessmentRound}
                                     </div>
-                                    <div className="font-bold text-gray-800">
+                                    <div className="font-bold text-heading">
                                         {new Date(
                                             result.createdAt,
                                         ).toLocaleDateString("th-TH", {
@@ -194,11 +194,11 @@ export function PHQHistoryTable({ results, pagination }: PHQHistoryTableProps) {
                                 </div>
                             )}
                             <div className="space-y-2">
-                                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl bg-gray-50 px-3 py-2">
-                                    <span className="text-sm text-gray-600 font-medium">
+                                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl bg-canvas px-3 py-2">
+                                    <span className="text-sm text-body font-medium">
                                         คะแนนรวม
                                     </span>
-                                    <span className="font-bold text-gray-900 text-lg tabular-nums">
+                                    <span className="font-bold text-heading text-lg tabular-nums">
                                         {result.totalScore}
                                     </span>
                                 </div>

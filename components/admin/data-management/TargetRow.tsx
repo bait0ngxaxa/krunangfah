@@ -28,7 +28,7 @@ export function TargetRow({
             className={`w-full rounded-xl border p-4 text-left transition ${
                 selected
                     ? "border-emerald-300 bg-emerald-50"
-                    : "border-gray-100 bg-white hover:border-emerald-200 hover:bg-emerald-50/60"
+                    : "border-subtle bg-surface hover:border-emerald-200 hover:bg-emerald-50/60"
             }`}
         >
             <div className="flex items-start gap-3">
@@ -37,7 +37,7 @@ export function TargetRow({
                 </span>
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-sm font-bold text-gray-900">
+                        <h3 className="truncate text-sm font-bold text-heading">
                             {title}
                         </h3>
                         <StatusPills
@@ -45,9 +45,9 @@ export function TargetRow({
                             isTestData={target.isTestData}
                         />
                     </div>
-                    <p className="mt-1 text-sm text-gray-600">{subtitle}</p>
+                    <p className="mt-1 text-sm text-body">{subtitle}</p>
                     {target.type === "student" && target.nationalIdMasked ? (
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-muted-on-tint">
                             เลขบัตร {target.nationalIdMasked}
                         </p>
                     ) : null}

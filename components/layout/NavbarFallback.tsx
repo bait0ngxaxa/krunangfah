@@ -10,11 +10,11 @@ export function NavbarFallback(): React.ReactElement {
     return (
         <>
             <div
-                className="protected-shell-header fixed inset-x-0 top-0 z-50 bg-white shadow-sm"
+                className="protected-shell-header fixed inset-x-0 top-0 z-50 bg-surface shadow-sm"
                 role="status"
                 aria-label="กำลังโหลดแถบนำทาง"
             >
-                <div className="mx-auto flex h-[var(--navbar-height)] max-w-7xl items-center justify-between gap-4 border-b border-gray-200 px-4">
+                <div className="mx-auto flex h-[var(--navbar-height)] max-w-7xl items-center justify-between gap-4 border-b border-subtle px-4">
                     <Skeleton className="h-10 w-28 shrink-0 rounded-full lg:h-11 lg:w-44" />
                     {"label" in route && (
                         <span className="text-sm leading-tight font-semibold text-emerald-950 lg:hidden">

@@ -74,7 +74,7 @@ export function ActivityWorkspace({
                 onClose={() => setPreviewFile(null)}
             />
 
-            <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
+            <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-8">
                 <div className="max-w-4xl mx-auto relative z-10">
                     <WorkspaceHeader
                         studentId={studentId}
@@ -84,7 +84,7 @@ export function ActivityWorkspace({
                         config={config}
                     />
 
-                    <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-3 sm:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-8">
+                    <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/70 to-selection/40 p-3 sm:p-6 shadow-content md:p-8">
                         <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
                         <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-cyan-200/25 glow-blob-k162" />
                         {/* Action Buttons */}
@@ -162,7 +162,7 @@ export function ActivityWorkspace({
                         ) : null}
 
                         {/* Conversation Button */}
-                        <div className="mt-8 border-t border-slate-200/80 pt-6">
+                        <div className="mt-8 border-t border-subtle/80 pt-6">
                             <Link
                                 href={studentHelpConversationRoute(
                                     studentId,

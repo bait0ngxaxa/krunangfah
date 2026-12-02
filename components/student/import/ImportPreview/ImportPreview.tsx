@@ -60,8 +60,8 @@ export function ImportPreview({
 
     return (
         <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm md:p-6">
-                <h3 className="mb-5 flex min-w-0 items-center gap-2 text-lg font-bold text-gray-800">
+            <div className="rounded-2xl border border-subtle bg-surface p-5 shadow-sm md:p-6">
+                <h3 className="mb-5 flex min-w-0 items-center gap-2 text-lg font-bold text-heading">
                     <BarChart3 className="w-6 h-6 text-emerald-500" />
                     <span className="min-w-0 break-words">
                         สรุปข้อมูลที่จะนำเข้า

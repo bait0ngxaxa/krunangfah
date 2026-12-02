@@ -54,17 +54,17 @@ function SectionCard({
         <section
             id={id}
             tabIndex={-1}
-            className="scroll-mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm focus-visible:outline-2 sm:p-6 lg:scroll-mt-32"
+            className="scroll-mt-4 rounded-2xl border border-subtle bg-surface p-4 shadow-sm focus-visible:outline-2 sm:p-6 lg:scroll-mt-32"
         >
             <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl bg-[var(--brand-primary)] flex items-center justify-center shadow-sm text-[var(--brand-on-primary)]">
+                <div className="w-8 h-8 rounded-xl bg-action flex items-center justify-center shadow-sm text-on-action">
                     {icon}
                 </div>
                 <div>
-                    <h2 className="text-base font-bold text-gray-800">
+                    <h2 className="text-base font-bold text-heading">
                         {title}
                     </h2>
-                    <p className="text-xs text-gray-400">{subtitle}</p>
+                    <p className="text-xs text-muted-on-tint">{subtitle}</p>
                 </div>
             </div>
             {children}
@@ -150,7 +150,7 @@ export function TeacherSetupTabs({
                     title="สร้างลิงก์เชิญครู"
                     subtitle="เลือกครูจากข้อมูลที่มี แล้วส่งลิงก์ให้ครูตั้งรหัสผ่าน"
                 >
-                    <p className="text-gray-600 mb-6 sm:mb-8 bg-emerald-50/50 p-4 rounded-xl border border-gray-100 flex items-start gap-2 text-sm sm:text-base">
+                    <p className="text-body mb-6 sm:mb-8 bg-emerald-50/50 p-4 rounded-xl border border-subtle flex items-start gap-2 text-sm sm:text-base">
                         <Info
                             className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0"
                             aria-hidden="true"
@@ -177,7 +177,7 @@ export function TeacherSetupTabs({
 
     return (
         <div className="space-y-6">
-            <nav aria-label="จัดการครู" className="lg:sticky lg:top-3 lg:z-30 rounded-2xl border border-gray-100 bg-white/95 px-2 py-2 shadow-sm">
+            <nav aria-label="จัดการครู" className="lg:sticky lg:top-3 lg:z-30 rounded-2xl border border-subtle bg-surface/95 px-2 py-2 shadow-sm">
                 <div className="flex flex-wrap items-stretch gap-2 lg:flex-nowrap lg:items-center lg:overflow-x-auto">
                     {FLOW_SECTIONS.map((section) => {
                         const isActive = activeSection === section.id;

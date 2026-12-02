@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { UploadSection } from "@/components/activity/ActivityWorkspace/components/UploadSection";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -427,11 +428,17 @@ it("does not apply a late home visit recovery after leaving the tab", async () =
 
 it("retains the home visit across a failed photo upload and retries with the same request ID", async () => {
     vi.mocked(createHomeVisit).mockResolvedValue({ status: "success", visitId: "saved-visit" });
-    vi.mocked(uploadHomeVisitPhoto).mockResolvedValue({
-        success: false,
-        message: "ลองอีกครั้ง",
-        retryable: true,
-    });
+    type UploadResult = Awaited<ReturnType<typeof uploadHomeVisitPhoto>>;
+    const initialUpload = Promise.withResolvers<UploadResult>();
+    const retryUpload = Promise.withResolvers<UploadResult>();
+    vi.mocked(uploadHomeVisitPhoto)
+        .mockReturnValueOnce(initialUpload.promise)
+        .mockReturnValueOnce(retryUpload.promise)
+        .mockResolvedValueOnce({
+            success: true,
+            photo: { id: "photo", fileName: "synthetic.png", fileUrl: "/fixture.png" },
+            message: "อัปโหลดสำเร็จ",
+        });
     const onClose = vi.fn();
     const onSuccess = vi.fn();
     const { container } = render(
@@ -448,16 +455,35 @@ it("retains the home visit across a failed photo upload and retries with the sam
     expect(createHomeVisit).toHaveBeenCalledTimes(1);
     const picker = container.querySelector("input[type=file]");
     if (!picker) throw new Error("Photo picker missing");
+    const tile = screen.getByRole("button", { name: "เพิ่มรูป" });
+    expect(tile).toHaveProperty("disabled", false);
     fireEvent.change(picker, { target: { files: [new File(["test"], "synthetic.png", { type: "image/png" })] } });
-    const retry = await screen.findByRole("button", { name: "ลองอัปโหลดรูปเดิมอีกครั้ง" });
+    expect(screen.getByRole("button", { name: "กำลังอัปโหลด…", busy: true })).toBe(tile);
+    expect(tile).toHaveProperty("disabled", true);
+    expect(tile.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+
+    await act(async () => initialUpload.resolve({ success: false, message: "ลองอีกครั้ง", retryable: true }));
+    expect(screen.getByRole("alert").textContent).toBe("ลองอีกครั้ง");
+    expect(screen.getByRole("button", { name: "เพิ่มรูป", busy: false })).toHaveProperty("disabled", false);
+    const retry = screen.getByRole("button", { name: "ลองอัปโหลดรูปเดิมอีกครั้ง" });
     fireEvent.click(retry);
     fireEvent.click(retry);
-    expect(await screen.findByRole("alert")).toBeDefined();
+    expect(screen.getByRole("button", { name: "กำลังอัปโหลดรูปภาพ…", busy: true })).toBe(retry);
+    expect(retry).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "เพิ่มรูป", busy: false })).toHaveProperty("disabled", true);
+    await act(async () => retryUpload.reject(new Error("อัปโหลดขัดข้อง")));
+    expect(screen.getByRole("alert").textContent).toBe("อัปโหลดขัดข้อง");
     expect(uploadHomeVisitPhoto).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "ลองอัปโหลดรูปเดิมอีกครั้ง", busy: false }));
+    await screen.findByRole("img", { name: "synthetic.png" });
+    expect(screen.getByRole("button", { name: "เพิ่มรูป", busy: false })).toHaveProperty("disabled", false);
+    expect(screen.queryByRole("button", { name: "ลองอัปโหลดรูปเดิมอีกครั้ง" })).toBeNull();
     const calls = vi.mocked(uploadHomeVisitPhoto).mock.calls;
-    expect(calls.map(([visitId]) => visitId)).toEqual(["saved-visit", "saved-visit"]);
-    expect(calls[0][1].get("uploadRequestId")).toBeTruthy();
-    expect(calls[0][1].get("uploadRequestId")).toBe(calls[1][1].get("uploadRequestId"));
+    expect(calls.map(([visitId]) => visitId)).toEqual(["saved-visit", "saved-visit", "saved-visit"]);
+    const requestIds = calls.map(([, data]) => data.get("uploadRequestId"));
+    expect(requestIds[0]).toBeTruthy();
+    expect(requestIds).toEqual([requestIds[0], requestIds[0], requestIds[0]]);
     expect(createHomeVisit).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "เสร็จสิ้น" }));
@@ -602,4 +628,34 @@ it.each(["success", "rejection"] as const)("lets a teacher leave during a pendin
     });
     expect(push).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
+});
+
+it("keeps a worksheet retry busy while the new-file action is unavailable", () => {
+    const retry = vi.fn(async () => {});
+    const onFileSelect = vi.fn();
+    const props = {
+        currentProgress: { id: "fixture", activityNumber: 1, status: "in_progress", scheduledDate: null, worksheetUploads: [] },
+        currentActivityNumber: 1,
+        riskLevel: "yellow" as const,
+        canRetryUpload: true,
+        confirmingComplete: false,
+        onFileSelect,
+        onRetryUpload: retry,
+        onRemove: vi.fn(async () => null),
+        onConfirmComplete: vi.fn(async () => {}),
+        onPreview: vi.fn(),
+    };
+    const { rerender } = render(<UploadSection {...props} uploading={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "ลองอัปโหลดไฟล์เดิมอีกครั้ง" }));
+    rerender(<UploadSection {...props} uploading="fixture" />);
+    const pending = screen.getByRole<HTMLButtonElement>("button", { name: "กำลังอัปโหลด…" });
+    const picker = screen.getByRole<HTMLButtonElement>("button", { name: /อัปโหลดใบงานที่/ });
+    expect(pending.disabled).toBe(true);
+    expect(pending.getAttribute("aria-busy")).toBe("true");
+    expect(picker.disabled).toBe(true);
+    expect(picker.getAttribute("aria-busy")).toBe("false");
+    fireEvent.click(pending);
+    fireEvent.click(picker);
+    expect(retry).toHaveBeenCalledOnce();
+    expect(onFileSelect).not.toHaveBeenCalled();
 });

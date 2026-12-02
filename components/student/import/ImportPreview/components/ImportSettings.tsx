@@ -37,7 +37,7 @@ export function ImportSettings({
         <div className="space-y-4">
             <div className="grid gap-5 rounded-2xl border border-emerald-100 bg-emerald-50/30 p-4 md:grid-cols-2 md:p-5">
                 <div className="space-y-2">
-                    <label htmlFor={yearId} className="ml-1 block text-sm font-bold text-gray-700">
+                    <label htmlFor={yearId} className="ml-1 block text-sm font-bold text-body">
                         ปีการศึกษา
                     </label>
                     <div className="relative">
@@ -46,7 +46,7 @@ export function ImportSettings({
                             value={selectedYearId}
                             onChange={(e) => onYearChange(e.target.value)}
                             disabled={isLoading || !hasAcademicYears}
-                            className="w-full appearance-none rounded-xl border border-emerald-100 bg-white px-4 py-3 font-medium text-gray-700 outline-none transition-base focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500"
+                            className="w-full appearance-none rounded-xl border border-control bg-surface px-4 py-3 font-medium text-body outline-none transition-base focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text"
                         >
                             <option value="">
                                 {isLoading
@@ -67,7 +67,7 @@ export function ImportSettings({
                 </div>
 
                 <div className="space-y-2">
-                    <label htmlFor={roundId} className="ml-1 block text-sm font-bold text-gray-700">
+                    <label htmlFor={roundId} className="ml-1 block text-sm font-bold text-body">
                         รอบการประเมิน
                     </label>
                     <div className="relative">
@@ -78,7 +78,7 @@ export function ImportSettings({
                                 onRoundChange(Number(e.target.value))
                             }
                             disabled={isLoading || !selectedYearId}
-                            className="w-full appearance-none rounded-xl border border-emerald-100 bg-white px-4 py-3 font-medium text-gray-700 outline-none transition-base focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500"
+                            className="w-full appearance-none rounded-xl border border-control bg-surface px-4 py-3 font-medium text-body outline-none transition-base focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text"
                         >
                             <option value={1}>ครั้งที่ 1</option>
                             <option

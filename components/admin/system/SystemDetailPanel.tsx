@@ -56,14 +56,14 @@ export function SystemDetailPanel({
 
     if (!entity) {
         return (
-            <aside className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-200 bg-white/80 p-6 text-center">
+            <aside className="flex min-h-[520px] flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-200 bg-surface/80 p-6 text-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
                     <ShieldCheck className="h-8 w-8" />
                 </div>
-                <h2 className="mt-4 text-lg font-semibold text-gray-950">
+                <h2 className="mt-4 text-lg font-semibold text-heading">
                     เลือกข้อมูลเพื่อดูรายละเอียด
                 </h2>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-gray-600">
+                <p className="mt-2 max-w-sm text-sm leading-6 text-body">
                     ค้นหาแล้วเลือกข้อมูลจากคอลัมน์ซ้าย เพื่อดูรายละเอียด แก้ไขข้อมูล และตรวจประวัติที่เกี่ยวข้อง
                 </p>
             </aside>
@@ -72,17 +72,17 @@ export function SystemDetailPanel({
 
     return (
         <aside className="min-w-0 space-y-5">
-            <section className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-emerald-100 bg-surface p-5 shadow-sm">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
                             <EntityIcon type={entity.type} />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="break-words text-2xl font-semibold leading-tight text-gray-950">
+                            <h2 className="break-words text-2xl font-semibold leading-tight text-heading">
                                 {getTitle(entity)}
                             </h2>
-                            <p className="mt-1 break-words text-sm leading-6 text-gray-600">
+                            <p className="mt-1 break-words text-sm leading-6 text-body">
                                 {getSubtitle(entity)}
                             </p>
                         </div>
@@ -96,7 +96,7 @@ export function SystemDetailPanel({
                     </div>
                 </div>
 
-                <div className="mt-5 border-t border-gray-100 pt-5">
+                <div className="mt-5 border-t border-subtle pt-5">
                     {entity.type === "staff" ? (
                         <StaffDetailSections entity={entity} />
                     ) : (
@@ -283,7 +283,7 @@ function StaffDetailSections({
         <div className="space-y-5">
             {getStaffDetailSections(entity).map((section) => (
                 <section key={section.title}>
-                    <h3 className="mb-2 text-sm font-semibold text-gray-950">
+                    <h3 className="mb-2 text-sm font-semibold text-heading">
                         {section.title}
                     </h3>
                     <DetailGrid items={section.items} />
@@ -299,12 +299,12 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
             {items.map((item) => (
                 <div
                     key={item.label}
-                    className="min-w-0 border-b border-gray-100 pb-3"
+                    className="min-w-0 border-b border-subtle pb-3"
                 >
-                    <dt className="text-xs font-medium text-gray-600">
+                    <dt className="text-xs font-medium text-body">
                         {item.label}
                     </dt>
-                    <dd className="mt-1 break-words text-sm font-semibold leading-6 text-gray-950">
+                    <dd className="mt-1 break-words text-sm font-semibold leading-6 text-heading">
                         {item.value}
                     </dd>
                 </div>

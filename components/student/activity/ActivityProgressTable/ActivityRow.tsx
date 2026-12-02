@@ -18,7 +18,7 @@ function StatusBadge({ status }: { status: string }) {
     const badgeClass = isCompleted
         ? "bg-green-50 text-green-700 border border-green-200"
         : isLocked
-          ? "bg-gray-50 text-gray-500 border border-gray-200"
+          ? "bg-canvas text-muted-on-tint border border-subtle"
           : "bg-yellow-50 text-yellow-700 border border-yellow-200";
 
     const label = isCompleted ? "เสร็จแล้ว" : isLocked ? "ล็อค" : "กำลังทำ";
@@ -44,7 +44,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
     );
 
     const iconBgColor = isLocked
-        ? "bg-gray-100 text-gray-400"
+        ? "bg-gray-100 text-muted-on-tint"
         : isCompleted
           ? "bg-green-100 text-green-600"
           : "bg-emerald-100 text-emerald-600";
@@ -86,7 +86,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
                         <div className="flex-1 md:flex-none">
                             <span
                                 className={`font-bold block text-lg md:text-sm ${
-                                    isLocked ? "text-gray-400" : "text-gray-800"
+                                    isLocked ? "text-muted-on-tint" : "text-heading"
                                 }`}
                             >
                                 {activityName}
@@ -102,7 +102,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
                 {/* Column 2: Scheduled Date */}
                 <td className="block md:table-cell md:px-6 md:py-5 mb-2 md:mb-0">
                     <div className="flex items-center justify-between md:block">
-                        <span className="font-medium md:hidden text-gray-500 text-sm">
+                        <span className="font-medium md:hidden text-muted-on-tint text-sm">
                             วันที่:{" "}
                         </span>
                         <StatusAwareScheduleDateCell
@@ -117,10 +117,10 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
                 {/* Column 3: Teacher */}
                 <td className="block md:table-cell md:px-6 md:py-5 mb-4 md:mb-0">
                     <div className="flex items-center justify-between md:block">
-                        <span className="font-medium md:hidden text-gray-500 text-sm">
+                        <span className="font-medium md:hidden text-muted-on-tint text-sm">
                             ครู:{" "}
                         </span>
-                        <span className="text-gray-700 text-sm">
+                        <span className="text-body text-sm">
                             {progress.teacher?.teacher
                                 ? `${progress.teacher.teacher.firstName} ${progress.teacher.teacher.lastName}`
                                 : "-"}
@@ -129,7 +129,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
                 </td>
 
                 {/* Column 4: Status / Action */}
-                <td className="block md:table-cell md:px-6 md:py-5 md:text-left border-t border-gray-100 md:border-none pt-4 md:pt-0">
+                <td className="block md:table-cell md:px-6 md:py-5 md:text-left border-t border-subtle md:border-none pt-4 md:pt-0">
                     {/* Desktop: Show status badge or preview button */}
                     <div className="hidden md:flex justify-start">
                         {isLocked ? (
@@ -158,7 +158,7 @@ export function ActivityRow({ progress, index, readOnly = false }: ActivityRowPr
 
                     {/* Mobile: Show assessment detail inline */}
                     {hasAssessment && (
-                        <div className="md:hidden mt-4 border-t border-gray-100 pt-3">
+                        <div className="md:hidden mt-4 border-t border-subtle pt-3">
                             <AssessmentDetail progress={progress} />
                         </div>
                     )}

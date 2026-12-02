@@ -1,15 +1,16 @@
 "use client";
 
-import { Loader2, Zap } from "lucide-react";
+import { ButtonSpinner } from "@/components/ui/Button";
+import { Zap } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import { MAX_BULK_ROOMS } from "../bulk-class-plan";
 import type { BulkClassAdderProps } from "../types";
 import { BulkAddPreviewList } from "./BulkAddPreviewList";
 import { BulkAddResultBlock } from "./BulkAddResultBlock";
 
-const FIELD_LABEL = "text-xs font-semibold text-slate-600";
+const FIELD_LABEL = "text-xs font-semibold text-body";
 const FIELD_INPUT =
-    "w-full px-3 py-2 border-2 border-gray-200 rounded-xl text-sm outline-none focus:border-[var(--brand-primary)] bg-white shadow-sm text-gray-900 placeholder:text-gray-400 transition-colors";
+    "w-full px-3 py-2 border-2 border-control rounded-xl text-sm outline-none focus:border-focus focus:ring-2 focus:ring-focus bg-surface shadow-sm text-heading placeholder:text-muted-on-tint transition-colors";
 
 export function BulkClassAdder({
     bulkGrade,
@@ -34,14 +35,14 @@ export function BulkClassAdder({
     return (
         <div className="p-4 bg-cyan-50/40 rounded-2xl border-2 border-cyan-100">
             <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg bg-white border border-cyan-500 flex items-center justify-center">
-                    <Zap className="w-3.5 h-3.5 text-cyan-500" />
+                <div className="w-7 h-7 rounded-lg bg-surface border border-control flex items-center justify-center">
+                    <Zap className="w-3.5 h-3.5 text-accent" />
                 </div>
                 <div>
-                    <h3 className="text-sm font-bold text-gray-700">
+                    <h3 className="text-sm font-bold text-body">
                         เพิ่มแบบทีเดียวหลายห้อง
                     </h3>
-                    <p className="text-[11px] text-gray-400">
+                    <p className="text-[11px] text-muted-on-tint">
                         ใส่ระดับชั้น + จำนวนทับ
                         แล้วระบบสร้างห้องเรียนให้เลย
                     </p>
@@ -99,13 +100,11 @@ export function BulkClassAdder({
                     type="button"
                     onClick={() => void handleBulkAdd()}
                     disabled={isAdding || writeCount === 0}
-                    className="flex items-center justify-center gap-1.5 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-[var(--brand-on-primary)] rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-sm disabled:cursor-not-allowed disabled:opacity-70"
+                    aria-busy={isAdding}
+                    className="ui-button ui-button--primary flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap"
                 >
                     {isAdding && (
-                        <Loader2
-                            className="w-4 h-4 animate-spin"
-                            aria-hidden="true"
-                        />
+                        <ButtonSpinner />
                     )}
                     {isAdding ? "กำลังสร้าง…" : idleLabel}
                 </button>

@@ -7,7 +7,6 @@ import {
     MessageCircle,
     AlertTriangle,
     Info,
-    Loader2,
     Save,
     X,
     CalendarDays,
@@ -21,7 +20,7 @@ import {
     type CounselingSessionInput,
 } from "@/lib/validations/counseling.validation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 
 interface AddCounselingModalProps {
     studentId: string;
@@ -158,22 +157,22 @@ export function AddCounselingModal({
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-gray-900 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] motion-safe:animate-fade-in-up"
+            className="care-dialog-form w-full sm:max-w-2xl open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             onDismiss={dismiss}
             dismissOnEscape={!(formData.counselorName || formData.summary || formData.sessionDate !== initialDate)}
         >
-            <div className="border-b border-gray-200 bg-white px-4 py-3 sm:px-8 sm:py-6">
+            <div className="border-b border-subtle bg-surface px-4 py-3 sm:px-8 sm:py-6">
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h3
                             id={titleId}
-                            className="flex items-center gap-3 text-xl font-bold text-gray-900 sm:text-2xl"
+                            className="flex items-center gap-3 text-xl font-bold text-heading sm:text-2xl"
                         >
                             <MessageCircle className="h-6 w-6 text-emerald-600" />
                             เพิ่มบันทึกการให้คำปรึกษา
                         </h3>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-muted-on-tint">
                             บันทึกรายละเอียดการพูดคุยเพื่อติดตามความคืบหน้าของนักเรียน
                         </p>
                     </div>
@@ -181,7 +180,7 @@ export function AddCounselingModal({
                         type="button"
                         onClick={dismiss}
                         disabled={isSubmitting}
-                        className="inline-flex h-11 w-11 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
+                        className="ui-button ui-button--secondary inline-flex h-11 w-11 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-xl border transition-colors"
                         aria-label="ปิดหน้าต่าง"
                     >
                         <X className="h-4 w-4" />
@@ -194,10 +193,10 @@ export function AddCounselingModal({
                 onSubmit={handleSubmit}
                 className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-8"
             >
-                <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="rounded-2xl border border-subtle bg-surface p-4 shadow-sm">
                     <label
                         htmlFor={`${titleId}-sessionDate`}
-                        className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-gray-700"
+                        className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-body"
                     >
                         <CalendarDays className="h-4 w-4 text-emerald-600" />
                         วันที่ <span className="text-emerald-500">*</span>
@@ -217,14 +216,14 @@ export function AddCounselingModal({
                                 sessionDate: e.target.value,
                             })
                         }
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 outline-none transition-base hover:border-emerald-300 focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-control bg-canvas px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
                     />
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="rounded-2xl border border-subtle bg-surface p-4 shadow-sm">
                     <label
                         htmlFor={`${titleId}-counselorName`}
-                        className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-gray-700"
+                        className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-body"
                     >
                         <User className="h-4 w-4 text-emerald-600" />
                         ครูที่พูดคุย{" "}
@@ -247,14 +246,14 @@ export function AddCounselingModal({
                                 counselorName: e.target.value,
                             })
                         }
-                        className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 outline-none transition-base hover:border-emerald-300 focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-control bg-canvas px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
                     />
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="rounded-2xl border border-subtle bg-surface p-4 shadow-sm">
                     <label
                         htmlFor={`${titleId}-summary`}
-                        className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-gray-700"
+                        className="mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-body"
                     >
                         <FileText className="h-4 w-4 text-emerald-600" />
                         สรุปประเด็นที่พูดคุย{" "}
@@ -277,14 +276,14 @@ export function AddCounselingModal({
                                 summary: e.target.value,
                             })
                         }
-                        className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-medium text-gray-800 outline-none transition-base hover:border-emerald-300 focus:border-emerald-400 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+                        className="w-full resize-none rounded-xl border border-control bg-canvas px-4 py-3 font-medium text-heading outline-none transition-base hover:border-focus focus:border-focus focus:bg-surface focus:ring-4 focus:ring-focus"
                     />
                     <div className="mt-2 flex items-start justify-between gap-2">
-                        <p className="flex items-center gap-1 text-xs text-gray-500">
-                            <Info className="h-4 w-4 shrink-0 text-gray-400" />
+                        <p className="flex items-center gap-1 text-xs text-muted-on-tint">
+                            <Info className="h-4 w-4 shrink-0 text-muted-on-tint" />
                             ระบุปัญหาที่พบและแนวทางช่วยเหลือที่ตกลงร่วมกัน
                         </p>
-                        <span className="shrink-0 text-xs font-medium text-gray-400">
+                        <span className="shrink-0 text-xs font-medium text-muted-on-tint">
                             {formData.summary.length} ตัวอักษร
                         </span>
                     </div>
@@ -302,7 +301,7 @@ export function AddCounselingModal({
                     </div>
                 )}
 
-                <div className="flex gap-4 border-t border-gray-100 pt-4">
+                <div className="flex gap-4 border-t border-subtle pt-4">
                     <Button
                         ref={cancelButton}
                         type="button"
@@ -318,13 +317,14 @@ export function AddCounselingModal({
                         ref={submitButton}
                         type="submit"
                         disabled={isSubmitting || blocked || submission.kind === "finished"}
+                        aria-busy={isSubmitting}
                         variant="primary"
                         size="lg"
                         className="flex-1"
                     >
                         {isSubmitting ? (
                             <>
-                                <Loader2 className="h-5 w-5 motion-safe:animate-spin" />
+                                <ButtonSpinner className="size-5" />
                                 กำลังบันทึก…
                             </>
                         ) : (

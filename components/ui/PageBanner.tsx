@@ -38,7 +38,7 @@ export function PageBanner({
     imageDimensions = { width: 600, height: 500 },
     imageSizes = "(min-width: 1024px) 680px, (min-width: 640px) 560px, 280px",
     bgClassName = "bg-emerald-50",
-    borderClassName = "border-[#008F5D]",
+    borderClassName = "border-subtle",
     bgImage = "/image/login_bg.webp",
     actionNode,
     showBackButton = true,
@@ -62,19 +62,19 @@ export function PageBanner({
 
             <div className={`relative z-20 max-w-7xl mx-auto w-full h-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start gap-4${compactMobile && showBackButton ? " sm:max-lg:flex-col" : ""}`}>
                 {/* Content Layer */}
-                <div className={`text-gray-900 relative z-20 ${compactMobile ? "max-lg:min-w-0 max-lg:w-full max-lg:wrap-anywhere" : ""}`}>
+                <div className={`text-heading relative z-20 ${compactMobile ? "max-lg:min-w-0 max-lg:w-full max-lg:wrap-anywhere" : ""}`}>
                     {Icon && (
                         <Icon
-                            className="w-10 h-10 sm:w-16 sm:h-16 mb-2 sm:mb-4 text-gray-900"
+                            className="w-10 h-10 sm:w-16 sm:h-16 mb-2 sm:mb-4 text-heading"
                             aria-hidden="true"
                         />
                     )}
-                    <h1 className="text-[28px] sm:text-[42px] font-extrabold mb-2 sm:mb-3 tracking-tight leading-none text-gray-900">
+                    <h1 className="text-[28px] sm:text-[42px] font-extrabold mb-2 sm:mb-3 tracking-tight leading-none text-heading">
                         {title}
                     </h1>
 
                     {subtitle && (
-                        <div className="font-bold text-sm sm:text-lg leading-snug text-gray-800">
+                        <div className="font-bold text-sm sm:text-lg leading-snug text-heading">
                             {subtitle}
                         </div>
                     )}
@@ -89,7 +89,7 @@ export function PageBanner({
                     <div className="w-full sm:w-auto flex justify-end sm:justify-start">
                         <Link
                             href={backUrl}
-                            className={`inline-flex items-center gap-1.5 px-3 sm:px-6 py-1.5 sm:py-2.5 bg-[#FFE1ED] border-2 border-[#FFB7D5] text-[#FF5A92] rounded-full font-bold text-xs sm:text-base hover:bg-[#FFD1E3] transition-colors shadow-sm relative z-30 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-pink-300 focus-visible:outline-none ${compactMobile ? "max-lg:min-h-11 max-lg:max-w-full max-lg:wrap-anywhere" : ""}`}
+                            className={`inline-flex items-center gap-1.5 px-3 sm:px-6 py-1.5 sm:py-2.5 ui-button ui-button--secondary border-2 rounded-full font-bold text-xs sm:text-base transition-colors shadow-sm relative z-30 ${compactMobile ? "max-lg:min-h-11 max-lg:max-w-full max-lg:wrap-anywhere" : ""}`}
                         >
                             <ArrowLeft
                                 className={`w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-3 ${compactMobile ? "max-lg:shrink-0" : ""}`}

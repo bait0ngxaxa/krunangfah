@@ -10,7 +10,7 @@ export function ProjectFields({
             <div>
                 <label
                     htmlFor="projectRole"
-                    className="block text-sm font-semibold text-gray-700 mb-2"
+                    className="block text-sm font-semibold text-body mb-2"
                 >
                     บทบาทหน้าที่ในโครงการครูนางฟ้า{" "}
                     <span className="text-red-500">*</span>
@@ -22,7 +22,7 @@ export function ProjectFields({
                     aria-describedby={
                         errors.projectRole ? "projectRole-error" : undefined
                     }
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl hover:border-gray-300 focus:border-[var(--brand-primary)] transition-colors outline-none bg-white shadow-sm text-gray-900"
+                    className="w-full px-4 py-3 border-2 border-control rounded-xl hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus transition-colors outline-none bg-surface shadow-sm text-heading"
                 >
                     <option value="">เลือกบทบาท</option>
                     {PROJECT_ROLES.map((role) => (

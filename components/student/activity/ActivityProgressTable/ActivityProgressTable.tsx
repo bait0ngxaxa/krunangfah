@@ -69,8 +69,8 @@ export async function ActivityProgressTable({
     const progressData = result.data;
     if (result.status === "empty") {
         return (
-            <div className="rounded-2xl border border-gray-200 bg-white p-6">
-                <p className="text-center text-gray-600">
+            <div className="rounded-2xl border border-subtle bg-surface p-6">
+                <p className="text-center text-body">
                     ยังไม่มีข้อมูลกิจกรรมสำหรับผลประเมินนี้
                 </p>
             </div>
@@ -82,7 +82,7 @@ export async function ActivityProgressTable({
     );
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-6 shadow-sm transition-base duration-300 hover:shadow-md md:p-8">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle bg-surface/95 p-6 shadow-sm transition-base duration-300 hover:shadow-md md:p-8">
             <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-emerald-100/40 glow-blob-k125" />
             <ActivityProgressHeader
                 studentId={studentId}
@@ -97,10 +97,10 @@ export async function ActivityProgressTable({
                 actionLockedMessage={actionLockedMessage}
             />
 
-            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-subtle bg-surface">
                 <table className="w-full" aria-label="กิจกรรมช่วยเหลือนักเรียน">
                     <thead className="hidden md:table-header-group">
-                        <tr className="border-b border-gray-200 bg-slate-50/90 text-gray-700">
+                        <tr className="border-b border-subtle bg-canvas/90 text-body">
                             <th className="px-6 py-4 text-left font-bold">
                                 กิจกรรมที่ต้องทำ
                             </th>
@@ -116,7 +116,7 @@ export async function ActivityProgressTable({
                         </tr>
                     </thead>
 
-                    <tbody className="block divide-y divide-gray-100 md:table-row-group">
+                    <tbody className="block divide-y divide-subtle md:table-row-group">
                         {progressData.map((progress, index) => (
                             <ActivityRow
                                 key={progress.id}

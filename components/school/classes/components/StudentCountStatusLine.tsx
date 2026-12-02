@@ -54,7 +54,7 @@ function StatusContent({
             return null;
         case "saving":
             return (
-                <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                <p className="mt-1 flex items-center gap-1 text-xs text-muted-on-tint">
                     <Loader2
                         className="h-3 w-3 animate-spin"
                         aria-hidden="true"

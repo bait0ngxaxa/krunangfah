@@ -74,7 +74,7 @@ function UserCard({
     }
 
     return (
-        <div className="p-4 bg-white rounded-xl border border-gray-100 hover:border-gray-200 transition-colors">
+        <div className="p-4 bg-surface rounded-xl border border-subtle hover:border-subtle transition-colors">
             <div className="flex items-start gap-3">
                 {/* Avatar */}
                 <div className="shrink-0 w-10 h-10 rounded-full bg-linear-to-br from-emerald-100 to-teal-100 flex items-center justify-center ring-1 ring-emerald-200/50">
@@ -92,7 +92,7 @@ function UserCard({
                         <div className="min-w-0">
                             {user.teacherName && (
                                 <p
-                                    className="break-words text-sm font-bold leading-5 text-gray-800"
+                                    className="break-words text-sm font-bold leading-5 text-heading"
                                     title={user.teacherName}
                                     dir="auto"
                                 >
@@ -100,7 +100,7 @@ function UserCard({
                                 </p>
                             )}
                             <p
-                                className="break-all text-xs leading-5 text-gray-600"
+                                className="break-all text-xs leading-5 text-body"
                                 title={user.email}
                                 dir="auto"
                             >
@@ -119,7 +119,7 @@ function UserCard({
                             <ProfileBadge hasProfile={user.hasTeacherProfile} />
                         )}
                         {user.advisoryClass && (
-                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-gray-100 bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-gray-700">
+                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-subtle bg-canvas px-2 py-0.5 text-[10px] font-semibold text-body">
                                 <GraduationCap
                                     className="h-3 w-3 shrink-0"
                                     aria-hidden="true"
@@ -162,7 +162,7 @@ function UserCard({
 
                     {/* Footer */}
                     <div className="mt-2.5 flex flex-col gap-2 border-t border-gray-50 pt-2.5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-5 text-gray-600">
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-5 text-body">
                             {user.schoolName && (
                                 <span className="inline-flex min-w-0 items-center gap-1">
                                     <School

@@ -125,7 +125,7 @@ function InviteMetric({
     value: number;
 }): ReactNode {
     return (
-        <span className="rounded-full border border-cyan-200 bg-white px-3 py-1.5 text-xs font-bold text-cyan-800">
+        <span className="rounded-full border border-cyan-200 bg-surface px-3 py-1.5 text-xs font-bold text-cyan-800">
             {label}: {value}
         </span>
     );
@@ -141,7 +141,7 @@ function InviteStep({
     description: string;
 }): ReactNode {
     return (
-        <li className="rounded-xl border border-cyan-100 bg-white p-3 text-cyan-900">
+        <li className="rounded-xl border border-cyan-100 bg-surface p-3 text-cyan-900">
             <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
                     {icon}

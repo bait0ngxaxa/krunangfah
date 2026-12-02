@@ -82,11 +82,11 @@ export default async function GuidelinesPage({
     const studentName = `${student.firstName} ${student.lastName}`;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-6">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-6">
             <div className="max-w-4xl mx-auto">
                 <BackButton href={backHref} prefetch={false} label="กลับหน้าใบงาน" />
 
-                <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/70 to-emerald-50/40 p-4 sm:p-6 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] md:p-8">
+                <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/70 to-selection/40 p-4 sm:p-6 shadow-content md:p-8">
                     <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-linear-to-br from-emerald-200/45 to-teal-300/35 glow-blob-k350" />
                     <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-teal-300/30 to-transparent" />
 
@@ -97,7 +97,7 @@ export default async function GuidelinesPage({
                         title="หลักการใช้ใบงาน"
                     />
 
-                    <div className="rounded-2xl border border-gray-200/80 bg-white/80 p-4 sm:p-6 shadow-sm md:p-8">
+                    <div className="rounded-2xl border border-subtle/80 bg-surface/80 p-4 sm:p-6 shadow-sm md:p-8">
                         <div
                             className={`mb-6 rounded-2xl border px-5 py-4 ${config.borderColor} ${config.lightBg}`}
                         >
@@ -112,10 +112,10 @@ export default async function GuidelinesPage({
                             </p>
                         </div>
 
-                        <h2 className="mb-4 text-xl font-bold text-gray-800">
+                        <h2 className="mb-4 text-xl font-bold text-heading">
                             วิธีการใช้ใบงาน
                         </h2>
-                        <ol className="space-y-3 text-gray-700">
+                        <ol className="space-y-3 text-body">
                             <li>อ่านคำแนะนำในแต่ละกิจกรรมอย่างละเอียด</li>
                             <li>ทำใบงานตามลำดับที่กำหนด</li>
                             <li>ใช้เวลาคิดและสำรวจตัวเองอย่างจริงจัง</li>
@@ -123,7 +123,7 @@ export default async function GuidelinesPage({
                         </ol>
                     </div>
 
-                    <div className="mt-8 border-t border-gray-200 pt-6">
+                    <div className="mt-8 border-t border-subtle pt-6">
                         {canStartActivities ? (
                             <Link
                                 href={startHref}

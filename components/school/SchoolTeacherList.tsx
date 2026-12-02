@@ -64,7 +64,7 @@ function TeacherCard({
     }
 
     return (
-        <div className="rounded-xl border border-gray-100 bg-white p-4 transition-colors">
+        <div className="rounded-xl border border-subtle bg-surface p-4 transition-colors">
             <div className="flex items-start gap-3">
                 <div className="shrink-0 w-9 h-9 rounded-full bg-linear-to-br from-emerald-100 to-teal-100 flex items-center justify-center ring-1 ring-emerald-200/50">
                     <span
@@ -78,18 +78,18 @@ function TeacherCard({
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                             <p
-                                className="break-words text-sm font-bold leading-5 text-gray-800"
+                                className="break-words text-sm font-bold leading-5 text-heading"
                                 title={displayName}
                             >
                                 {displayName}
                                 {isSelf && (
-                                    <span className="ml-1 text-xs text-gray-600">
+                                    <span className="ml-1 text-xs text-body">
                                         (คุณ)
                                     </span>
                                 )}
                             </p>
                             <p
-                                className="break-all text-xs leading-5 text-gray-600"
+                                className="break-all text-xs leading-5 text-body"
                                 dir="auto"
                                 title={teacher.email}
                             >
@@ -104,7 +104,7 @@ function TeacherCard({
 
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                         {teacher.advisoryClass && (
-                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-gray-100 bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-gray-700">
+                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full border border-subtle bg-canvas px-2 py-0.5 text-[10px] font-semibold text-body">
                                 <GraduationCap
                                     className="h-3 w-3 shrink-0"
                                     aria-hidden="true"
@@ -211,13 +211,13 @@ export function SchoolTeacherList({
             {teachers.length === 0 ? (
                 <div className="p-8 text-center bg-emerald-50/50 rounded-xl border-2 border-dashed border-emerald-200">
                     <Users
-                        className="w-8 h-8 text-gray-500 mx-auto mb-2"
+                        className="w-8 h-8 text-muted-on-tint mx-auto mb-2"
                         aria-hidden="true"
                     />
-                    <p className="font-bold text-gray-700">
+                    <p className="font-bold text-body">
                         ยังไม่มีครูที่ลงทะเบียนแล้ว
                     </p>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <p className="mt-1 text-sm text-body">
                         ครูจะปรากฏที่นี่หลังจากรับคำเชิญและสร้างโปรไฟล์
                     </p>
                 </div>

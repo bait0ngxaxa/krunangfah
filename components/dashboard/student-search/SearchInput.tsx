@@ -22,13 +22,13 @@ export function SearchInput({
 
     return (
         <div className="mb-5">
-            <label htmlFor={inputId} className="mb-2 block break-words text-sm text-gray-600 lg:sr-only">
+            <label htmlFor={inputId} className="mb-2 block break-words text-sm text-body lg:sr-only">
                 {placeholder}
             </label>
             <div className="group relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
                     <Search
-                        className="h-5 w-5 text-gray-400 transition-colors group-focus-within:text-emerald-500"
+                        className="h-5 w-5 text-muted-on-tint transition-colors group-focus-within:text-emerald-500"
                         aria-hidden="true"
                     />
                 </div>
@@ -41,7 +41,7 @@ export function SearchInput({
                     placeholder={placeholder}
                     maxLength={100}
                     autoComplete="off"
-                    className="min-h-12 w-full min-w-0 rounded-xl border border-emerald-100 bg-white/60 py-3.5 pl-12 pr-14 text-base lg:text-sm text-gray-800 shadow-sm outline-none transition-base hover:border-emerald-200 hover:shadow-md focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200 placeholder:text-gray-500 max-lg:placeholder:text-transparent!"
+                    className="min-h-12 w-full min-w-0 rounded-xl border border-control bg-surface/60 py-3.5 pl-12 pr-14 text-base lg:text-sm text-heading shadow-sm outline-none transition-base hover:border-focus hover:shadow-md focus:border-focus focus:ring-2 focus:ring-focus placeholder:text-muted-on-tint max-lg:placeholder:text-transparent!"
                 />
                 {isSearching ? (
                     <div
@@ -63,7 +63,7 @@ export function SearchInput({
                                 inputRef.current?.focus();
                                 onQueryChange("");
                             }}
-                            className="absolute right-2 top-1/2 inline-flex size-11 lg:size-10 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition-base hover:bg-emerald-50 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                            className="absolute right-2 top-1/2 inline-flex size-11 lg:size-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-on-tint transition-base hover:bg-emerald-50 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             <span className="sr-only">ล้างคำค้นหา</span>
                             <X className="h-4 w-4" aria-hidden="true" />

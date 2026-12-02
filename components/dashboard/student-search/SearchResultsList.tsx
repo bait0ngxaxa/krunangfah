@@ -72,7 +72,7 @@ export function SearchResultsList({
                 aria-live="polite"
                 aria-atomic="true"
             >
-                <span className="text-xs text-gray-500 font-medium">
+                <span className="text-xs text-muted-on-tint font-medium">
                     ผลการค้นหา
                 </span>
                 <span className="text-xs text-emerald-600 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full">
@@ -81,7 +81,7 @@ export function SearchResultsList({
             </div>
 
             {/* Results List */}
-            <div className="bg-white/60 rounded-2xl border border-emerald-100/60 ring-1 ring-emerald-50 overflow-hidden shadow-sm">
+            <div className="bg-surface/60 rounded-2xl border border-emerald-100/60 ring-1 ring-emerald-50 overflow-hidden shadow-sm">
                 <div className="relative">
                     <div
                         ref={panelRef}
@@ -94,7 +94,7 @@ export function SearchResultsList({
                     >
                         <div
                             ref={listRef}
-                            className="divide-y divide-gray-100/80"
+                            className="divide-y divide-subtle/80"
                             role="list"
                         >
                             {results.map((student) => (
@@ -112,7 +112,7 @@ export function SearchResultsList({
                     {/* Scroll fade indicator */}
                     {isScrollable && showFade && (
                         <div
-                            className="absolute bottom-0 left-0 right-0 hidden h-12 lg:block bg-linear-to-b from-transparent to-white pointer-events-none"
+                            className="absolute bottom-0 left-0 right-0 hidden h-12 lg:block bg-linear-to-b from-transparent to-surface pointer-events-none"
                             aria-hidden="true"
                         />
                     )}

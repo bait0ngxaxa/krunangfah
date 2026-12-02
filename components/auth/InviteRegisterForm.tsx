@@ -126,7 +126,7 @@ export function InviteRegisterForm({
             <div>
                 <label
                     htmlFor="email"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     อีเมล
                 </label>
@@ -136,7 +136,7 @@ export function InviteRegisterForm({
                     readOnly
                     value={email}
                     aria-label="อีเมลจากคำเชิญ"
-                    className="w-full rounded-full border-2 border-emerald-100 bg-gray-50 px-4 py-3.5 text-gray-600 outline-none focus-visible:ring-4 focus-visible:ring-emerald-100"
+                    className="w-full rounded-full border-2 border-control bg-canvas px-4 py-3.5 text-body outline-none focus-visible:ring-4 focus-visible:ring-focus"
                 />
             </div>
 
@@ -144,7 +144,7 @@ export function InviteRegisterForm({
             <div>
                 <label
                     htmlFor="password"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     รหัสผ่าน
                 </label>
@@ -165,7 +165,7 @@ export function InviteRegisterForm({
                     <p
                         id="invite-password-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.password.message}
                     </p>
@@ -176,7 +176,7 @@ export function InviteRegisterForm({
             <div>
                 <label
                     htmlFor="confirmPassword"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     ยืนยันรหัสผ่าน
                 </label>
@@ -199,7 +199,7 @@ export function InviteRegisterForm({
                     <p
                         id="invite-confirm-password-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.confirmPassword.message}
                     </p>
@@ -208,11 +208,11 @@ export function InviteRegisterForm({
 
             {serverError && (
                 <div
-                    className="rounded-xl border border-red-200 bg-red-50 p-3"
+                    className="rounded-xl border border-danger/30 bg-danger-soft p-3"
                     role="status"
                     aria-live="polite"
                 >
-                    <p className="flex items-start gap-1.5 text-sm text-red-600">
+                    <p className="flex items-start gap-1.5 text-sm text-danger">
                         <AlertCircle
                             className="mt-0.5 h-4 w-4 shrink-0"
                             aria-hidden="true"

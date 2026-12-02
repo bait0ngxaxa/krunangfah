@@ -164,9 +164,9 @@ function StudentEditForm({ entity, onSaved, onCancel }: SystemEditFormProps) {
             />
             {identifier === null ? (
                 <div className="space-y-1">
-                    <p className="text-xs text-gray-700">{student.nationalIdMasked ?? "ยังไม่มีเลขประจำตัว"}</p>
-                    <Button type="button" variant="secondary" onClick={loadIdentifier} disabled={isPending || identifierPending}>
-                        เปิดเลขประจำตัวเพื่อแก้ไข
+                    <p className="text-xs text-body">{student.nationalIdMasked ?? "ยังไม่มีเลขประจำตัว"}</p>
+                    <Button type="button" variant="secondary" onClick={loadIdentifier} disabled={isPending || identifierPending} aria-busy={identifierPending}>
+                        {identifierPending ? "กำลังโหลดเลขประจำตัว…" : "เปิดเลขประจำตัวเพื่อแก้ไข"}
                     </Button>
                 </div>
             ) : (

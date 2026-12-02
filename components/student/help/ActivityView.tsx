@@ -40,13 +40,13 @@ function ActivityCountBadge({
     return (
         <div className="mb-8 flex justify-center">
             <div
-                className={`flex w-full items-center justify-center gap-3 rounded-2xl border border-gray-200/70 px-4 py-3 text-center shadow-sm sm:w-auto sm:px-8 sm:py-4 ${config.lightBg}`}
+                className={`flex w-full items-center justify-center gap-3 rounded-2xl border border-subtle/70 px-4 py-3 text-center shadow-sm sm:w-auto sm:px-8 sm:py-4 ${config.lightBg}`}
             >
                 <Target
                     className={`h-6 w-6 shrink-0 ${config.textColor}`}
                     aria-hidden="true"
                 />
-                <span className="text-base font-bold text-gray-800 sm:text-lg">
+                <span className="text-base font-bold text-heading sm:text-lg">
                     ต้องทำทั้งหมด {activityCount} กิจกรรม
                 </span>
             </div>
@@ -56,7 +56,7 @@ function ActivityCountBadge({
 
 function OnboardingSteps({ config }: { config: ColorTheme }) {
     return (
-        <div className="mb-8 border-y border-slate-200/80 py-5">
+        <div className="mb-8 border-y border-subtle/80 py-5">
             <div className="grid gap-4 sm:grid-cols-3">
                 <div className="flex min-w-0 gap-3">
                     <div
@@ -65,8 +65,8 @@ function OnboardingSteps({ config }: { config: ColorTheme }) {
                         <Target className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                        <p className="font-bold text-gray-800">เช็กกิจกรรม</p>
-                        <p className="text-sm leading-6 text-gray-600">
+                        <p className="font-bold text-heading">เช็กกิจกรรม</p>
+                        <p className="text-sm leading-6 text-body">
                             ดูจำนวนกิจกรรมที่เหมาะกับระดับคัดกรองนี้
                         </p>
                     </div>
@@ -78,8 +78,8 @@ function OnboardingSteps({ config }: { config: ColorTheme }) {
                         <FileText className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                        <p className="font-bold text-gray-800">เตรียมใบงาน</p>
-                        <p className="text-sm leading-6 text-gray-600">
+                        <p className="font-bold text-heading">เตรียมใบงาน</p>
+                        <p className="text-sm leading-6 text-body">
                             เปิดดูตัวอย่างก่อนพิมพ์หรือส่งให้นักเรียน
                         </p>
                     </div>
@@ -91,8 +91,8 @@ function OnboardingSteps({ config }: { config: ColorTheme }) {
                         <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                        <p className="font-bold text-gray-800">บันทึกต่อ</p>
-                        <p className="text-sm leading-6 text-gray-600">
+                        <p className="font-bold text-heading">บันทึกต่อ</p>
+                        <p className="text-sm leading-6 text-body">
                             เริ่มกิจกรรมแล้วอัปโหลดใบงานเมื่อทำเสร็จ
                         </p>
                     </div>
@@ -168,7 +168,7 @@ function StartActivityAction({
         <Link
             href={studentHelpStartRoute(studentId, phqResultId, returnContext)}
             prefetch={false}
-            className={`group flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl px-6 py-4 text-base font-bold shadow-md transition-base hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 sm:w-auto sm:px-10 sm:text-xl ${config.bg} ${config.foreground}`}
+            className={`group flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl px-6 py-4 text-base font-bold shadow-md transition-base hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:w-auto sm:px-10 sm:text-xl ${config.bg} ${config.foreground}`}
         >
             <Rocket
                 className="h-6 w-6 shrink-0 transition-transform group-hover:scale-110"
@@ -192,14 +192,14 @@ export function ActivityView({
     const activityCount = activities.length;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-slate-50 px-3 py-4 sm:px-4 sm:py-8">
+        <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-8">
             <div className="relative z-10 mx-auto max-w-5xl">
                 <BackButton
                     href={studentRoute(studentId, returnContext)}
                     label="กลับหน้าข้อมูลนักเรียน"
                 />
 
-                <div className="relative overflow-hidden rounded-2xl border border-gray-200/80 bg-linear-to-br from-white to-slate-50 p-4 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] sm:rounded-3xl sm:p-6 md:p-8">
+                <div className="relative overflow-hidden rounded-2xl border border-subtle/80 bg-linear-to-br from-surface to-canvas p-4 shadow-content sm:rounded-3xl sm:p-6 md:p-8">
                     <HelpPageHeader studentName={studentName} config={config} />
 
                     <ActivityCountBadge

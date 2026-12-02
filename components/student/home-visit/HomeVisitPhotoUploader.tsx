@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactElement } from "react";
-import { Camera, Loader2, X, ImageIcon } from "lucide-react";
+import { Camera, X, ImageIcon } from "lucide-react";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
     IMAGE_FILE_INPUT_ACCEPT,
@@ -20,7 +20,7 @@ import {
 import type { HomeVisitPhotoData } from "@/lib/actions/home-visit.actions";
 import { HomeVisitPhotoViewer } from "./HomeVisitPhotoViewer";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface HomeVisitPhotoUploaderProps {
@@ -63,6 +63,7 @@ export function HomeVisitPhotoUploader({
         null,
     );
     const [deletingPhoto, setDeletingPhoto] = useState(false);
+    const isNewUploadPending = uploading && !pendingUpload;
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const setMutationPending = (pending: boolean): void => {
@@ -201,7 +202,7 @@ export function HomeVisitPhotoUploader({
 
     return (
         <div>
-            <p className="block text-sm font-bold text-gray-700 mb-2">
+            <p className="block text-sm font-bold text-body mb-2">
                 รูปภาพ ({photos.length}/{MAX_PHOTOS})
             </p>
 
@@ -213,7 +214,7 @@ export function HomeVisitPhotoUploader({
                     >
                         <button
                             type="button"
-                            className="block h-full w-full overflow-hidden rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                            className="block h-full w-full overflow-hidden rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                             onClick={(event) => {
                                 event.currentTarget.focus();
                                 setViewerIndex(index);
@@ -254,25 +255,24 @@ export function HomeVisitPhotoUploader({
                             if (!mutationLock.current) fileInputRef.current?.click();
                         }}
                         disabled={uploading || deletingPhoto}
+                        aria-busy={isNewUploadPending}
                         variant="secondary"
                         size="md"
-                        className="aspect-square h-auto border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-100/50 flex flex-col gap-1"
+                        className="aspect-square h-auto min-w-0 border-2 border-dashed flex flex-col gap-1 max-sm:px-1 max-sm:py-1"
                     >
-                        {uploading ? (
-                            <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                        {isNewUploadPending ? (
+                            <ButtonSpinner className="size-6" />
                         ) : (
-                            <>
-                                <Camera className="w-6 h-6 text-emerald-400" />
-                                <span className="text-xs text-emerald-600 font-medium">
-                                    เพิ่มรูป
-                                </span>
-                            </>
+                            <Camera className="size-6 shrink-0" aria-hidden="true" />
                         )}
+                        <span className="min-w-0 text-center text-xs leading-tight font-medium wrap-anywhere">
+                            {isNewUploadPending ? "กำลังอัปโหลด…" : "เพิ่มรูป"}
+                        </span>
                     </Button>
                 )}
 
                 {photos.length === 0 && readOnly && (
-                    <div className="col-span-full flex flex-col items-center justify-center py-6 text-gray-400">
+                    <div className="col-span-full flex flex-col items-center justify-center py-6 text-muted-on-tint">
                         <ImageIcon className="w-8 h-8 mb-1" />
                         <span className="text-sm">ไม่มีรูปภาพ</span>
                     </div>
@@ -291,11 +291,13 @@ export function HomeVisitPhotoUploader({
                     type="button"
                     onClick={handleRetryUpload}
                     disabled={uploading || deletingPhoto}
+                    aria-busy={uploading}
                     variant="secondary"
                     size="sm"
-                    className="mt-3 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                    className="mt-3"
                 >
-                    ลองอัปโหลดรูปเดิมอีกครั้ง
+                    {uploading && <ButtonSpinner />}
+                    {uploading ? "กำลังอัปโหลดรูปภาพ…" : "ลองอัปโหลดรูปเดิมอีกครั้ง"}
                 </Button>
             )}
 

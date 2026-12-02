@@ -25,7 +25,7 @@ export function QuickActionCard({
     return (
         <Link
             href={href}
-            className="group relative flex min-h-11 items-stretch rounded-3xl border-2 border-[var(--brand-primary)] bg-white p-3 shadow-[0_4px_12px_rgba(11,208,217,0.1)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 sm:min-h-[140px] sm:p-5"
+            className="group relative flex min-h-11 items-stretch rounded-3xl border-2 border-subtle bg-surface p-3 shadow-accent-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:min-h-[140px] sm:p-5"
         >
             {/* Left Image Spacer */}
             {imageSrc && (
@@ -48,7 +48,7 @@ export function QuickActionCard({
                 className={`relative z-0 flex min-w-0 flex-1 flex-col justify-center ${!imageSrc ? "pl-1" : "pl-2 sm:pl-8"} pr-8 sm:pr-10`}
             >
                 <div className="mb-2">
-                    <div className="inline-flex rounded-xl border-2 border-[var(--brand-primary)] bg-white p-2.5 text-[var(--brand-primary)] shadow-md">
+                    <div className="inline-flex rounded-xl border-2 border-control bg-surface p-2.5 text-accent shadow-md">
                         <Icon
                             className="h-6 w-6 stroke-[2.5]"
                             aria-hidden="true"
@@ -56,11 +56,11 @@ export function QuickActionCard({
                     </div>
                 </div>
 
-                <h3 className="mb-1 break-words text-base font-extrabold leading-tight text-gray-900 sm:text-[17px]">
+                <h3 className="mb-1 break-words text-base font-extrabold leading-tight text-heading sm:text-[17px]">
                     {title}
                 </h3>
                 {description && (
-                    <p className="break-words text-[13px] font-bold leading-snug text-gray-500 sm:text-sm">
+                    <p className="break-words text-[13px] font-bold leading-snug text-muted-on-tint sm:text-sm">
                         {description}
                     </p>
                 )}
@@ -73,7 +73,7 @@ export function QuickActionCard({
             </div>
 
             {/* Bottom Right Circle */}
-            <div className="absolute bottom-3 right-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--brand-primary)] bg-white text-[var(--brand-primary)] shadow-lg transition-colors group-hover:border-[var(--brand-primary-hover)] group-hover:text-[var(--brand-primary-hover)] motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:brightness-95 sm:bottom-5 sm:right-5">
+            <div className="absolute bottom-3 right-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-control bg-surface text-accent shadow-lg transition-colors group-hover:border-focus group-hover:text-accent motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:brightness-95 sm:bottom-5 sm:right-5">
                 <ChevronDown
                     className="h-4 w-4 stroke-3 sm:h-5 sm:w-5"
                     aria-hidden="true"

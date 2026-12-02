@@ -150,7 +150,7 @@ export function SignInForm({
             <div>
                 <label
                     htmlFor="email"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     อีเมล
                 </label>
@@ -171,7 +171,7 @@ export function SignInForm({
                     <p
                         id="email-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.email.message}
                     </p>
@@ -181,7 +181,7 @@ export function SignInForm({
             <div>
                 <label
                     htmlFor="password"
-                    className="block text-base font-medium text-gray-700 mb-2"
+                    className="block text-base font-medium text-body mb-2"
                 >
                     รหัสผ่าน
                 </label>
@@ -202,7 +202,7 @@ export function SignInForm({
                     <p
                         id="password-error"
                         role="alert"
-                        className="mt-1.5 text-sm font-medium text-red-600"
+                        className="mt-1.5 text-sm font-medium text-danger"
                     >
                         {errors.password.message}
                     </p>
@@ -219,11 +219,11 @@ export function SignInForm({
 
             {error && (
                 <div
-                    className="rounded-xl border border-red-200 bg-red-50 p-3"
+                    className="rounded-xl border border-danger/30 bg-danger-soft p-3"
                     role="status"
                     aria-live="polite"
                 >
-                    <p className="flex items-start gap-1.5 text-sm text-red-600">
+                    <p className="flex items-start gap-1.5 text-sm text-danger">
                         <AlertCircle
                             className="mt-0.5 h-4 w-4 shrink-0"
                             aria-hidden="true"
@@ -244,7 +244,7 @@ export function SignInForm({
                 </button>
             </div>
 
-            <p className="text-center text-sm text-gray-500 pt-1">
+            <p className="text-center text-sm text-muted-on-tint pt-1">
                 ยังไม่มีบัญชี? ติดต่อผู้ดูแล
             </p>
         </form>

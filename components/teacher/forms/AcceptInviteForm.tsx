@@ -70,15 +70,15 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
     return (
         <div className="space-y-6">
             {/* Info Card */}
-            <div className="relative rounded-2xl border-2 border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-                <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <div className="relative rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:p-6">
+                <h3 className="font-bold text-heading mb-4 flex items-center gap-2">
                     <HandHelping
                         className="w-5 h-5 text-emerald-500"
                         aria-hidden="true"
                     />
                     ข้อมูลของคุณ
                 </h3>
-                <div className="space-y-2 text-gray-700">
+                <div className="space-y-2 text-body">
                     <p className="flex flex-col gap-y-0.5 sm:flex-row sm:items-start sm:gap-2">
                         <span className="w-16 shrink-0 font-semibold text-emerald-700">
                             ชื่อ:
@@ -130,7 +130,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                 <div>
                     <label
                         htmlFor="teacher-invite-password"
-                        className="block text-sm font-bold text-gray-700 mb-2"
+                        className="block text-sm font-bold text-body mb-2"
                     >
                         ตั้งรหัสผ่าน <span className="text-red-500">*</span>
                     </label>
@@ -146,7 +146,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                                 ? "teacher-invite-password-error"
                                 : undefined
                         }
-                        className="w-full rounded-xl border border-emerald-200 px-4 py-3 outline-none transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="w-full rounded-xl border border-control px-4 py-3 outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                         placeholder="อย่างน้อย 6 ตัวอักษร"
                     />
                     {errors.password && (
@@ -163,7 +163,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                 <div>
                     <label
                         htmlFor="teacher-invite-confirm-password"
-                        className="block text-sm font-bold text-gray-700 mb-2"
+                        className="block text-sm font-bold text-body mb-2"
                     >
                         ยืนยันรหัสผ่าน <span className="text-red-500">*</span>
                     </label>
@@ -179,7 +179,7 @@ export function AcceptInviteForm({ token, inviteData }: AcceptInviteFormProps) {
                                 ? "teacher-invite-confirm-password-error"
                                 : undefined
                         }
-                        className="w-full rounded-xl border border-emerald-200 px-4 py-3 outline-none transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="w-full rounded-xl border border-control px-4 py-3 outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-4 focus:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
                         placeholder="กรอกรหัสผ่านอีกครั้ง"
                     />
                     {errors.confirmPassword && (

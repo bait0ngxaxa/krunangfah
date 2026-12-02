@@ -13,13 +13,13 @@ export function StudentDashboardSkeleton() {
             aria-label="กำลังโหลดแดชบอร์ดนักเรียน"
         >
             {/* Class filter skeleton */}
-            <div className="bg-white rounded-xl shadow-md p-4">
+            <div className="bg-surface rounded-xl shadow-md p-4">
                 <Skeleton className="mb-2 h-4 w-24 rounded" />
                 <Skeleton className="h-11 w-64 max-w-full rounded-lg lg:h-10" />
             </div>
 
             {/* Pie chart skeleton */}
-            <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="bg-surface rounded-xl shadow-md p-6">
                 <Skeleton className="mx-auto mb-4 h-6 w-48 max-w-full rounded lg:mb-6" />
                 <div className="flex justify-center">
                     <Skeleton className="h-48 w-48 rounded-full" />
@@ -35,7 +35,7 @@ export function StudentDashboardSkeleton() {
             </div>
 
             {/* Student groups skeleton */}
-            <div className="bg-white p-4 rounded-xl border-2 border-gray-100 shadow-sm">
+            <div className="bg-surface p-4 rounded-xl border-2 border-subtle shadow-sm">
                 <Skeleton className="h-6 w-64 max-w-full rounded" />
             </div>
 
@@ -43,7 +43,7 @@ export function StudentDashboardSkeleton() {
             {[1, 2, 3].map((i) => (
                 <div
                     key={i}
-                    className="bg-white rounded-xl shadow-md p-4 space-y-3"
+                    className="bg-surface rounded-xl shadow-md p-4 space-y-3"
                 >
                     <div className="flex items-center gap-3">
                         <Skeleton className="h-4 w-4 rounded" />

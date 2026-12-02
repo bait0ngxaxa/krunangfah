@@ -16,14 +16,14 @@ export function WorksheetGallery({
     return (
         <div className="mb-6 sm:mb-10">
             <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <ImageIcon className="w-6 h-6 text-gray-700" />
-                <span className="text-gray-900">ใบงาน{activityTitle}</span>
+                <ImageIcon className="w-6 h-6 text-body" />
+                <span className="text-heading">ใบงาน{activityTitle}</span>
             </h2>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8 mb-6">
                 {worksheets.map((worksheet, wIndex) => (
                     <div key={wIndex} className="relative group">
-                        <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-base transform motion-safe:group-hover:scale-[1.02] group-hover:shadow-md motion-safe:group-hover:rotate-1">
+                        <div className="overflow-hidden rounded-2xl border border-subtle/80 bg-surface shadow-sm transition-base transform motion-safe:group-hover:scale-[1.02] group-hover:shadow-md motion-safe:group-hover:rotate-1">
                             <Image
                                 src={worksheet}
                                 alt={`${activityTitle} ใบงาน ${wIndex + 1}`}
@@ -34,7 +34,7 @@ export function WorksheetGallery({
                                 className="w-full h-auto object-cover"
                             />
                         </div>
-                        <div className="absolute right-4 top-4 z-10 rounded-full border border-gray-200 bg-white/95 px-4 py-1.5 font-bold text-gray-700 shadow-sm">
+                        <div className="absolute right-4 top-4 z-10 rounded-full border border-subtle bg-surface/95 px-4 py-1.5 font-bold text-body shadow-sm">
                             ใบที่ {wIndex + 1}
                         </div>
                     </div>

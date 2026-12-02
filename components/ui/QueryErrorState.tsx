@@ -2,13 +2,16 @@
 
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button } from "./Button";
+import type { ReactElement } from "react";
+import { Button, ButtonSpinner } from "./Button";
 
 interface QueryErrorStateProps {
     requestId?: string;
     title?: string;
     message?: string;
     onRetry?: () => void;
+    isRetrying?: boolean;
+    disabled?: boolean;
 }
 
 export function QueryErrorState({
@@ -16,8 +19,17 @@ export function QueryErrorState({
     title = "โหลดข้อมูลไม่สำเร็จ",
     message = "ข้อมูลอาจยังอยู่ครบ กรุณาลองโหลดอีกครั้งก่อนดำเนินการต่อ",
     onRetry,
-}: QueryErrorStateProps) {
+    isRetrying = false,
+    disabled = false,
+}: QueryErrorStateProps): ReactElement {
     const router = useRouter();
+    const retryUnavailable = disabled || isRetrying;
+
+    const handleRetry = (): void => {
+        if (retryUnavailable) return;
+        if (onRetry) onRetry();
+        else router.refresh();
+    };
 
     return (
         <section
@@ -42,10 +54,12 @@ export function QueryErrorState({
                         type="button"
                         variant="secondary"
                         size="sm"
-                        onClick={onRetry ?? (() => router.refresh())}
+                        disabled={retryUnavailable}
+                        aria-busy={isRetrying}
+                        onClick={handleRetry}
                     >
-                        <RefreshCw className="h-4 w-4" />
-                        โหลดข้อมูลอีกครั้ง
+                        {isRetrying ? <ButtonSpinner /> : <RefreshCw className="size-4" aria-hidden="true" />}
+                        {isRetrying ? "กำลังโหลดข้อมูล…" : "โหลดข้อมูลอีกครั้ง"}
                     </Button>
                 </div>
             </div>

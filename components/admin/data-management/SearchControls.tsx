@@ -1,5 +1,5 @@
-import { Loader2, Search } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Search } from "lucide-react";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import {
     MIN_DATA_MANAGEMENT_QUERY_LENGTH,
     type DataManagementDataState,
@@ -12,6 +12,7 @@ interface SearchControlsProps {
     targetType: "all" | ManagedTargetType;
     dataState: DataManagementDataState;
     isPending: boolean;
+    busy: boolean;
     canSearch: boolean;
     onQueryChange: (value: string) => void;
     onTargetTypeChange: (value: "all" | ManagedTargetType) => void;
@@ -24,6 +25,7 @@ export function SearchControls({
     targetType,
     dataState,
     isPending,
+    busy,
     canSearch,
     onQueryChange,
     onTargetTypeChange,
@@ -45,16 +47,17 @@ export function SearchControls({
                         value={query}
                         onChange={(event) => onQueryChange(event.target.value)}
                         placeholder="ค้นหาโรงเรียน ชื่อนักเรียน รหัสนักเรียน หรือเลขบัตรประชาชน"
-                        className="w-full rounded-xl border border-emerald-100 bg-emerald-50/50 py-3 pl-10 pr-4 text-sm font-medium text-gray-900 outline-none transition focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-control bg-emerald-50/50 py-3 pl-10 pr-4 text-sm font-medium text-heading outline-none transition focus:border-focus focus:bg-surface focus:ring-2 focus:ring-focus"
                     />
                 </label>
                 <Button
                     type="submit"
                     disabled={isPending || !canSearch}
+                    aria-busy={busy}
                     variant="primary"
                 >
-                    {isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                    {busy ? (
+                        <ButtonSpinner />
                     ) : (
                         <Search className="h-4 w-4" />
                     )}
@@ -89,7 +92,7 @@ export function SearchControls({
                 />
             </div>
             {!canSearch ? (
-                <p className="mt-3 text-xs text-gray-600">
+                <p className="mt-3 text-xs text-body">
                     ค้นหาด้วยคำอย่างน้อย {MIN_DATA_MANAGEMENT_QUERY_LENGTH} ตัวอักษร หรือเลือกสถานะ “ปิดใช้งาน” / “ข้อมูลทดสอบ”
                 </p>
             ) : null}

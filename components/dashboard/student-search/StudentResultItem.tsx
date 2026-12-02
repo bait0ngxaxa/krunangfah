@@ -21,7 +21,7 @@ export function StudentResultItem({
         : null;
     const avatarClass = risk
         ? `${risk.bgColor} ${risk.textColor} border ${risk.borderColor}`
-        : "bg-slate-100 text-slate-600 border border-slate-200";
+        : "bg-slate-100 text-body border border-subtle";
     const displayName =
         `${student.firstName} ${student.lastName}`.trim() || "ไม่ระบุชื่อ";
     const avatarInitial = displayName.charAt(0);
@@ -30,7 +30,7 @@ export function StudentResultItem({
         <button
             type="button"
             onClick={() => onClick(student.id)}
-            className="group flex w-full max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:scroll-mb-2 items-center justify-between gap-2 px-3 py-3.5 sm:gap-3 text-left transition-base hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-300 sm:px-5"
+            className="group flex w-full max-lg:grid max-lg:grid-cols-[minmax(0,1fr)_auto] max-lg:scroll-mb-2 items-center justify-between gap-2 px-3 py-3.5 sm:gap-3 text-left transition-base hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus sm:px-5"
         >
             {/* Student Info */}
             <div className="flex min-w-0 items-center gap-3 max-lg:col-start-1 max-lg:row-start-1">
@@ -40,7 +40,7 @@ export function StudentResultItem({
                     {avatarInitial}
                 </div>
                 <div className="min-w-0 flex-1">
-                    <h4 className="break-words text-sm font-bold text-gray-800 transition-colors group-hover:text-emerald-700">
+                    <h4 className="break-words text-sm font-bold text-heading transition-colors group-hover:text-emerald-700">
                         {displayName}
                     </h4>
                     <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
@@ -53,12 +53,12 @@ export function StudentResultItem({
                             </span>
                         )}
                         {student.studentId && (
-                            <span className="max-w-full break-words text-xs text-gray-500">
+                            <span className="max-w-full break-words text-xs text-muted-on-tint">
                                 #{student.studentId}
                             </span>
                         )}
                         {canViewNationalId && student.nationalId && (
-                            <span className="max-w-full break-words text-xs font-medium text-slate-500">
+                            <span className="max-w-full break-words text-xs font-medium text-muted-on-tint">
                                 เลขบัตร {student.nationalId}
                             </span>
                         )}

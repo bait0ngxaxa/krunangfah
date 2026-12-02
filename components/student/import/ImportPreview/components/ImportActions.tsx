@@ -2,7 +2,7 @@ import { type ReactElement, type Ref, useCallback, useRef, useState } from "reac
 import { createPortal } from "react-dom";
 import { AlertTriangle, Info } from "lucide-react";
 import type { IncompleteActivityInfo } from "@/lib/actions/student/types";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import type { ImportWarningStudent, ZeroScoreWarningInfo } from "../types";
 import { useImportErrorModalEffects } from "../../useImportErrorModalEffects";
 import { NumericStudentIdWarning } from "./NumericStudentIdWarning";
@@ -80,14 +80,14 @@ export function ImportActions({
             {/* Confirmation Modal */}
             {showConfirm && createPortal(
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm sm:p-4"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-3 backdrop-blur-sm sm:p-4"
                     style={{ overscrollBehavior: "contain" }}
                     onClick={handleCancelConfirm}
                 >
                     <div
                         ref={modalRef}
                         tabIndex={-1}
-                        className="grid max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-[0_24px_60px_-20px_rgba(15,23,42,0.65)] motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-2rem)]"
+                        className="grid max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border border-amber-100 bg-surface shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 duration-200 sm:max-h-[calc(100dvh-2rem)]"
                         role="alertdialog"
                         aria-modal="true"
                         aria-labelledby="import-confirm-title"
@@ -124,26 +124,26 @@ export function ImportActions({
                         <div tabIndex={0} role="region" aria-label="รายละเอียดการนำเข้า" className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 sm:py-5">
                             <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                                 <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2">
-                                    <span className="block text-xs text-gray-500">
+                                    <span className="block text-xs text-muted-on-tint">
                                         ปีการศึกษา
                                     </span>
-                                    <span className="block break-words font-bold text-gray-800">
+                                    <span className="block break-words font-bold text-heading">
                                         {academicYearLabel || "ยังไม่ได้เลือก"}
                                     </span>
                                 </div>
                                 <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2">
-                                    <span className="block text-xs text-gray-500">
+                                    <span className="block text-xs text-muted-on-tint">
                                         รอบการประเมิน
                                     </span>
-                                    <span className="font-bold text-gray-800">
+                                    <span className="font-bold text-heading">
                                         ครั้งที่ {assessmentRound}
                                     </span>
                                 </div>
                                 <div className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2">
-                                    <span className="block text-xs text-gray-500">
+                                    <span className="block text-xs text-muted-on-tint">
                                         จำนวนนักเรียน
                                     </span>
-                                    <span className="font-bold text-gray-800">
+                                    <span className="font-bold text-heading">
                                         {studentCount} คน
                                     </span>
                                 </div>
@@ -206,7 +206,7 @@ export function ImportActions({
                                 </div>
                             )}
                         </div>
-                        <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+                        <div className="flex flex-wrap justify-end gap-2 border-t border-subtle px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
                             <Button
                                 type="button"
                                 onClick={handleCancelConfirm}
@@ -220,6 +220,7 @@ export function ImportActions({
                                 type="button"
                                 onClick={handleConfirm}
                                 disabled={!canSave || isLoading}
+                                aria-busy={isLoading}
                                 variant="primary"
                                 size="sm"
                                 className="min-h-11 flex-1 px-3 py-2 sm:flex-none sm:px-5 lg:min-h-0"
@@ -249,13 +250,14 @@ export function ImportActions({
                     type="button"
                     onClick={handleSaveClick}
                     disabled={!canSave || isLoading}
+                    aria-busy={isLoading && !showConfirm}
                     variant="primary"
                     size="lg"
-                    className="px-8 active:scale-[0.98]"
+                    className="px-8"
                 >
-                    {isLoading ? (
+                    {isLoading && !showConfirm ? (
                         <>
-                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[var(--brand-on-primary)]" />
+                            <ButtonSpinner className="size-5" />
                             กำลังนำเข้า…
                         </>
                     ) : (

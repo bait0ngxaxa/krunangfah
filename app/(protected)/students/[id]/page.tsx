@@ -26,7 +26,7 @@ const PHQTrendChart = dynamic(
     {
         loading: () => (
             <div
-                className="flex h-[300px] items-center justify-center rounded-2xl border border-gray-200 bg-white p-4 md:p-6"
+                className="flex h-[300px] items-center justify-center rounded-2xl border border-subtle bg-surface p-4 md:p-6"
                 role="status"
                 aria-label="กำลังโหลดกราฟ"
             >
@@ -115,7 +115,7 @@ export default async function StudentDetailPage({
     const selectedRound = round === "1" || round === "2" ? round : undefined;
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-50 via-white to-emerald-50/40 px-4 py-4 lg:py-6">
+        <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-50 via-surface to-emerald-50/40 px-4 py-4 lg:py-6">
             <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
                 <div className="absolute -top-16 -right-12 h-72 w-72 rounded-full bg-emerald-100/60 glow-blob-k225" />
                 <div className="absolute bottom-8 -left-16 h-72 w-72 rounded-full bg-cyan-100/45 glow-blob-k225" />
@@ -185,7 +185,7 @@ async function StudentDetailContent({
         notFound();
     }
     if (studentResult.status === "forbidden") {
-        return <p className="py-10 text-center text-slate-700">ไม่มีสิทธิ์เข้าถึงข้อมูลนักเรียนนี้</p>;
+        return <p className="py-10 text-center text-body">ไม่มีสิทธิ์เข้าถึงข้อมูลนักเรียนนี้</p>;
     }
     const student = studentResult.data;
 
@@ -263,7 +263,7 @@ async function StudentDetailContent({
         counselingResult.status === "forbidden" ||
         homeVisitResult.status === "forbidden"
     ) {
-        return <p className="py-10 text-center text-slate-700">ไม่มีสิทธิ์เข้าถึงบันทึกการดูแลนี้</p>;
+        return <p className="py-10 text-center text-body">ไม่มีสิทธิ์เข้าถึงบันทึกการดูแลนี้</p>;
     }
     if (
         counselingResult.status === "not_found" ||
@@ -386,7 +386,7 @@ async function StudentDetailContent({
             id: STUDENT_DETAIL_TABS.phq,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
-                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
+                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-subtle bg-surface text-body shadow-sm">
                         <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                     ผลการคัดกรอง
@@ -398,7 +398,7 @@ async function StudentDetailContent({
             id: STUDENT_DETAIL_TABS.activities,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
-                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
+                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-subtle bg-surface text-body shadow-sm">
                         {displaysActivityWorkflow ? (
                             <Target className="w-3.5 h-3.5" aria-hidden="true" />
                         ) : (
@@ -419,7 +419,7 @@ async function StudentDetailContent({
             id: STUDENT_DETAIL_TABS.homeVisits,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
-                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm">
+                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-subtle bg-surface text-body shadow-sm">
                         <Home className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                     เยี่ยมบ้าน
@@ -471,7 +471,7 @@ function StudentDetailSkeleton() {
             role="status"
             aria-label="กำลังโหลดข้อมูลนักเรียน"
         >
-            <div className="rounded-3xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
+            <div className="rounded-3xl border border-subtle bg-surface p-4 sm:p-6 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                     <Skeleton className="size-12 shrink-0 rounded-2xl sm:size-16" />
                     <div className="min-w-0 flex-1">
@@ -489,7 +489,7 @@ function StudentDetailSkeleton() {
                 </div>
             </div>
 
-            <div className="rounded-3xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
+            <div className="rounded-3xl border border-subtle bg-surface p-4 sm:p-6 shadow-sm">
                 <div className="mb-4 flex gap-2 sm:mb-6 sm:gap-4">
                     <Skeleton className="h-10 w-32 rounded-lg" />
                     <Skeleton className="h-10 w-40 rounded-lg" />

@@ -21,12 +21,12 @@ export function ListSearchField({
     label,
     resultSummary,
     onChange,
-    borderClassName = "border-gray-200",
+    borderClassName = "border-control",
 }: ListSearchFieldProps): ReactNode {
     return (
         <label className="relative block">
             <span className="sr-only">{label}</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
             <input
                 type="search"
                 value={value}
@@ -34,7 +34,7 @@ export function ListSearchField({
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={placeholder}
                 className={cn(
-                    "w-full rounded-xl border bg-white py-2.5 pl-9 pr-3 text-sm font-medium text-gray-900 outline-none transition-base placeholder:text-gray-500 hover:border-emerald-300 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100",
+                    "w-full rounded-xl border bg-surface py-2.5 pl-9 pr-3 text-sm font-medium text-heading outline-none transition-base placeholder:text-muted-on-tint hover:border-focus focus:border-focus focus:ring-2 focus:ring-focus",
                     borderClassName,
                 )}
             />

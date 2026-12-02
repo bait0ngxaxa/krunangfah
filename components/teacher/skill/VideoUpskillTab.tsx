@@ -37,7 +37,7 @@ export function VideoUpskillTab() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm relative overflow-hidden group">
+            <div className="bg-surface rounded-2xl p-6 border-2 border-subtle shadow-sm relative overflow-hidden group">
                 <div className="relative z-10">
                     <h2 className="mb-2 flex min-w-0 items-start gap-2 text-2xl font-bold text-emerald-700">
                         <BookOpen
@@ -48,7 +48,7 @@ export function VideoUpskillTab() {
                             อัพสกิลคุณครูผ่านวิดีโอ
                         </span>
                     </h2>
-                    <p className="max-w-3xl text-sm font-medium leading-6 text-gray-700 sm:text-base">
+                    <p className="max-w-3xl text-sm font-medium leading-6 text-body sm:text-base">
                         เรียนรู้เทคนิคและความรู้สำหรับการดูแลสุขภาพจิตนักเรียนผ่านวิดีโอบทเรียน
                     </p>
                 </div>
@@ -59,7 +59,7 @@ export function VideoUpskillTab() {
                 {UPSKILL_VIDEOS.map((video) => (
                     <div
                         key={video.id}
-                        className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-base duration-300 overflow-hidden border-2 border-gray-100 hover:-translate-y-1 flex flex-col"
+                        className="bg-surface rounded-2xl shadow-sm hover:shadow-md transition-base duration-300 overflow-hidden border-2 border-subtle hover:-translate-y-1 flex flex-col"
                     >
                         {/* Video Embed */}
                         <div className="aspect-video w-full bg-gray-100 relative shrink-0">
@@ -77,7 +77,7 @@ export function VideoUpskillTab() {
                         {/* Video Info */}
                         <div className="p-4 sm:p-6 relative overflow-hidden flex-1 flex flex-col">
                             <div className="relative z-10 mb-3 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
-                                <h3 className="min-w-0 break-words text-lg font-bold leading-7 text-gray-800 xl:text-xl">
+                                <h3 className="min-w-0 break-words text-lg font-bold leading-7 text-heading xl:text-xl">
                                     {video.title}
                                 </h3>
                                 <span className="flex shrink-0 items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 shadow-sm sm:text-sm">
@@ -88,7 +88,7 @@ export function VideoUpskillTab() {
                                     {video.duration}
                                 </span>
                             </div>
-                            <p className="relative z-10 text-sm leading-6 text-gray-700 xl:text-base">
+                            <p className="relative z-10 text-sm leading-6 text-body xl:text-base">
                                 {video.description}
                             </p>
                         </div>
@@ -97,15 +97,15 @@ export function VideoUpskillTab() {
             </div>
 
             {/* Additional Resources */}
-            <div className="bg-white rounded-2xl p-6 border-2 border-blue-100 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+            <div className="bg-surface rounded-2xl p-6 border-2 border-blue-100 shadow-sm">
+                <h3 className="text-lg font-bold text-heading mb-3 flex items-center gap-2">
                     <Lightbulb
                         className="w-5 h-5 text-blue-500"
                         aria-hidden="true"
                     />
                     <span>เพิ่มเติม</span>
                 </h3>
-                <ul className="space-y-3 text-gray-700">
+                <ul className="space-y-3 text-body">
                     <li className="flex items-start bg-blue-50/50 p-3 rounded-xl border border-blue-100/50">
                         <Info
                             className="mr-2 mt-0.5 h-4 w-4 shrink-0 text-blue-600"

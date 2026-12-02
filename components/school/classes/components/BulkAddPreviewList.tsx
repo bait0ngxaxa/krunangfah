@@ -33,17 +33,17 @@ export function BulkAddPreviewList({
     return (
         <div className="mt-2 space-y-1.5 pl-1 text-xs">
             {targetTermLabel && (
-                <p className="text-gray-500">จะบันทึกลงใน {targetTermLabel}</p>
+                <p className="text-muted-on-tint">จะบันทึกลงใน {targetTermLabel}</p>
             )}
             <PreviewGroup
                 label="ใหม่"
                 names={newNames}
-                chipClassName="bg-[var(--brand-primary-soft)] border-cyan-200 text-gray-700"
+                chipClassName="bg-selection border-cyan-200 text-body"
             />
             <PreviewGroup
                 label="มีอยู่แล้ว · ข้าม"
                 names={existing}
-                chipClassName="bg-gray-50 border-gray-200 text-gray-500"
+                chipClassName="bg-canvas border-subtle text-muted-on-tint"
             />
             <PreviewGroup
                 label="เคยลบไว้ · จะกู้คืนพร้อมข้อมูลเทอมก่อน"
@@ -51,10 +51,10 @@ export function BulkAddPreviewList({
                 chipClassName="bg-amber-50 text-amber-800 border-amber-200"
             />
             {archiveCheck === "loading" && (
-                <p className="text-gray-500">กำลังตรวจห้องในคลัง…</p>
+                <p className="text-muted-on-tint">กำลังตรวจห้องในคลัง…</p>
             )}
             {archiveCheck === "unavailable" && (
-                <p className="text-gray-500">
+                <p className="text-muted-on-tint">
                     ตรวจห้องในคลังไม่ได้ ห้องที่เคยลบอาจถูกกู้คืน
                 </p>
             )}
@@ -75,7 +75,7 @@ function PreviewGroup({
 
     return (
         <div>
-            <p className="mb-1 font-semibold text-gray-600">
+            <p className="mb-1 font-semibold text-body">
                 {label} ({names.length})
             </p>
             <ul aria-label={label} className="flex flex-wrap gap-1">

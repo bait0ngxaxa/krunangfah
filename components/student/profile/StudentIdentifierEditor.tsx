@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent, type ReactElement } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import {
     STUDENT_IDENTIFIER_CLEAR_REASON_OPTION,
     STUDENT_IDENTIFIER_EDIT_REASON_OPTIONS,
@@ -36,24 +36,33 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
     }
 
     function load(): void {
+        if (pending) return;
         startTransition(async () => {
-            const result = await getStudentIdentifierForEdit(studentId);
-            if (result.success) setIdentifier(result);
-            else toast.error(result.message);
+            try {
+                const result = await getStudentIdentifierForEdit(studentId);
+                if (result.success) setIdentifier(result);
+                else toast.error(result.message);
+            } catch {
+                toast.error("ไม่สามารถโหลดข้อมูลเลขประจำตัวได้");
+            }
         });
     }
 
     function save(nationalId: string | null): void {
         if (!identifier || pending || !hasReason) return;
         startTransition(async () => {
-            const result = await updateStudentIdentifier(studentId, {
-                nationalId, expectedUpdatedAt: identifier.updatedAt, reason,
-            }, { activePhqResultId });
-            if (result.success) {
-                close();
-                toast.success(result.message);
-            } else {
-                toast.error(result.message);
+            try {
+                const result = await updateStudentIdentifier(studentId, {
+                    nationalId, expectedUpdatedAt: identifier.updatedAt, reason,
+                }, { activePhqResultId });
+                if (result.success) {
+                    close();
+                    toast.success(result.message);
+                } else {
+                    toast.error(result.message);
+                }
+            } catch {
+                toast.error("ไม่สามารถบันทึกเลขประจำตัวได้ กรุณาลองใหม่อีกครั้ง");
             }
         });
     }
@@ -69,17 +78,18 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
     }
 
     if (!identifier) {
-        return <Button type="button" variant="secondary" disabled={pending} onClick={load}>
+        return <Button type="button" variant="secondary" disabled={pending} aria-busy={pending} onClick={load}>
+            {pending && <ButtonSpinner />}
             {pending ? "กำลังโหลดเลขประจำตัว…" : "จัดการเลขประจำตัว"}
         </Button>;
     }
 
     return (
-        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" aria-busy={pending}>
-            <p className="text-sm text-slate-700">
+        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-subtle bg-surface p-4" aria-busy={pending}>
+            <p className="text-sm text-body">
                 {identifier.masked ? `เลขปัจจุบัน ${identifier.masked}` : "ยังไม่มีเลขประจำตัว"}
             </p>
-            <label htmlFor={inputId} className="block text-sm font-semibold text-slate-900">เลขประจำตัวประชาชน / G-Code</label>
+            <label htmlFor={inputId} className="block text-sm font-semibold text-heading">เลขประจำตัวประชาชน / G-Code</label>
             <input
                 id={inputId}
                 value={value}
@@ -96,28 +106,34 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
                 aria-describedby={hintId}
                 aria-invalid={pasteRejected || (value !== "" && !canSaveIdentifier)}
                 autoComplete="off"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400 sm:max-w-sm"
+                className="w-full rounded-xl border border-control hover:border-focus focus:border-focus disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text px-3 py-2 text-sm text-heading placeholder:text-muted-on-tint aria-invalid:border-danger focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
             />
-            <p id={hintId} className="text-xs text-slate-700">{NATIONAL_ID_ERROR_MESSAGE}</p>
-            <label htmlFor={reasonId} className="block text-sm font-semibold text-slate-900">เหตุผลที่เปลี่ยนเลขประจำตัว</label>
+            <p id={hintId} className="text-xs text-body">{NATIONAL_ID_ERROR_MESSAGE}</p>
+            <label htmlFor={reasonId} className="block text-sm font-semibold text-heading">เหตุผลที่เปลี่ยนเลขประจำตัว</label>
             <select
                 id={reasonId}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 disabled={pending}
                 required
-                className="block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400 sm:max-w-sm"
+                className="block w-full rounded-xl border border-control hover:border-focus focus:border-focus disabled:border-disabled-border disabled:bg-disabled-surface disabled:text-disabled-text bg-surface px-3 py-2 text-sm text-heading focus:outline-none focus:ring-2 focus:ring-focus sm:max-w-sm"
             >
                 <option value="">เลือกเหตุผล</option>
                 {reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
-            {confirmClear && <p className="text-sm text-slate-700">ยืนยันการล้างเลขประจำตัวของนักเรียนคนนี้</p>}
+            {confirmClear && <p className="text-sm text-body">ยืนยันการล้างเลขประจำตัวของนักเรียนคนนี้</p>}
             <div className="flex flex-wrap gap-2">
                 {confirmClear ? (
-                    <Button type="button" variant="secondary" disabled={pending || !hasReason} onClick={() => save(null)}>ยืนยันการล้างเลข</Button>
+                    <Button type="button" variant="secondary" disabled={pending || !hasReason} aria-busy={pending} onClick={() => save(null)}>
+                        {pending && <ButtonSpinner />}
+                        {pending ? "กำลังล้างเลขประจำตัว…" : "ยืนยันการล้างเลข"}
+                    </Button>
                 ) : (
                     <>
-                        <Button type="submit" variant="primary" disabled={pending || !hasReason || !canSaveIdentifier}>บันทึกเลขประจำตัว</Button>
+                        <Button type="submit" variant="primary" disabled={pending || !hasReason || !canSaveIdentifier} aria-busy={pending}>
+                            {pending && <ButtonSpinner />}
+                            {pending ? "กำลังบันทึกเลขประจำตัว…" : "บันทึกเลขประจำตัว"}
+                        </Button>
                         {identifier.masked && <Button type="button" variant="secondary" disabled={pending} onClick={() => {
                             setReason("");
                             setConfirmClear(true);

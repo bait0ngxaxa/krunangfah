@@ -51,7 +51,7 @@ export default async function SignInPage({
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
-                    <div className="bg-white rounded-2xl shadow-md overflow-hidden inline-flex items-center">
+                    <div className="bg-surface rounded-2xl shadow-md overflow-hidden inline-flex items-center">
                         <Image
                             src="/image/homepage/icon 1.png"
                             alt="ครูนางฟ้า"

@@ -16,7 +16,7 @@ const GENDER_OPTIONS = [
 ] as const;
 
 const INPUT_CLASS =
-    "h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm transition-colors placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
+    "h-10 w-full rounded-xl border border-control bg-surface px-3 text-sm font-semibold text-heading shadow-sm transition-colors placeholder:text-muted-on-tint focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text";
 
 const ICON_CLASS =
     "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 text-emerald-700";
@@ -53,7 +53,7 @@ function FieldLabel({
     return (
         <label
             htmlFor={htmlFor}
-            className="flex items-center gap-2 text-sm font-bold text-slate-700"
+            className="flex items-center gap-2 text-sm font-bold text-body"
         >
             <span className={ICON_CLASS}>
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -227,12 +227,12 @@ function SchoolFieldControls({
 
 export function StudentProfileFields(props: FormControlsProps) {
     return (
-        <section className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+        <section className="rounded-2xl border border-subtle bg-canvas/60 p-3 sm:p-4">
             <div className="mb-3 flex items-center gap-2">
                 <span className={ICON_CLASS}>
                     <UserRound className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <h2 className="text-base font-extrabold text-slate-900">
+                <h2 className="text-base font-extrabold text-heading">
                     แก้ไขข้อมูลนักเรียน
                 </h2>
             </div>

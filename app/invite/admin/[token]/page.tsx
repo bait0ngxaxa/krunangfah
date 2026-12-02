@@ -81,10 +81,10 @@ export default async function AdminInvitePage({
                                 aria-hidden="true"
                             />
                         </div>
-                        <h1 className="text-2xl font-bold text-gray-800 mb-3">
+                        <h1 className="text-2xl font-bold text-heading mb-3">
                             ลิงก์ไม่ถูกต้อง
                         </h1>
-                        <p className="mb-6 break-words text-gray-600">
+                        <p className="mb-6 break-words text-body">
                             {errorMessage}
                         </p>
                         <Link
@@ -125,7 +125,7 @@ export default async function AdminInvitePage({
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
-                    <div className="bg-white rounded-2xl shadow-md overflow-hidden inline-flex items-center">
+                    <div className="bg-surface rounded-2xl shadow-md overflow-hidden inline-flex items-center">
                         <Image
                             src="/image/homepage/icon 1.png"
                             alt="ครูนางฟ้า"
@@ -138,11 +138,11 @@ export default async function AdminInvitePage({
 
                 {/* Info Text */}
                 <div className="text-center mb-6">
-                    <div className="bg-white/70 backdrop-blur-sm px-6 py-4 rounded-2xl inline-block shadow-sm border border-gray-100">
-                        <h1 className="mb-1 break-words text-xl font-bold text-gray-800 sm:text-2xl">
+                    <div className="bg-surface/70 backdrop-blur-sm px-6 py-4 rounded-2xl inline-block shadow-sm border border-subtle">
+                        <h1 className="mb-1 break-words text-xl font-bold text-heading sm:text-2xl">
                             สร้างบัญชี {getRoleLabel(role)}
                         </h1>
-                        <p className="text-sm font-medium leading-6 text-gray-700">
+                        <p className="text-sm font-medium leading-6 text-body">
                             คุณได้รับคำเชิญให้เข้าร่วมระบบ กรุณาตั้งรหัสผ่าน
                         </p>
                     </div>

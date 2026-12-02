@@ -63,6 +63,7 @@ export function DataManagementCenter() {
         useState<PendingDataManagementAction | null>(null);
     const [reason, setReason] = useState("");
     const [isPending, startTransition] = useTransition();
+    const [operation, setOperation] = useState<"search" | "more" | "preview" | "confirm">("search");
     const previewRequestId = useRef(0);
 
     const targets = useMemo<ManagedTarget[]>(
@@ -84,6 +85,7 @@ export function DataManagementCenter() {
             toast.info("ใส่คำค้นอย่างน้อย 2 ตัวอักษร หรือเลือกสถานะข้อมูลทดสอบ/ปิดใช้งาน");
             return;
         }
+        setOperation("search");
         startTransition(async () => {
             const next = await searchDataManagement({ query, targetType, dataState });
             if (requestId !== previewRequestId.current) return;
@@ -95,6 +97,7 @@ export function DataManagementCenter() {
     const loadMore = useCallback(() => {
         if (!canSearch || !hasMore) return;
         const nextTargetType = getNextTargetType(results, targetType);
+        setOperation("more");
         startTransition(async () => {
             const next = await searchDataManagement({
                 query,
@@ -116,6 +119,7 @@ export function DataManagementCenter() {
         setPendingAction(null);
         setReason("");
         setPreview(null);
+        setOperation("preview");
         startTransition(async () => {
             const next = await getDataManagementPreview(target.type, target.id);
             const history = await listDataManagementEvents();
@@ -161,6 +165,7 @@ export function DataManagementCenter() {
             reason,
         );
         const requestId = previewRequestId.current;
+        setOperation("confirm");
         startTransition(async () => {
             const result = await runDataManagementAction(
                 action.targetType,
@@ -213,7 +218,7 @@ export function DataManagementCenter() {
 
     return (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <section className="rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm">
+            <section className="rounded-2xl border border-emerald-100 bg-surface p-4 shadow-sm">
                 <SearchControls
                     query={query}
                     targetType={targetType}
@@ -223,6 +228,7 @@ export function DataManagementCenter() {
                     onQueryChange={setQuery}
                     onTargetTypeChange={setTargetType}
                     onDataStateChange={setDataState}
+                    busy={isPending && operation === "search"}
                     onSearch={refreshSearch}
                 />
                 <div className="mt-5">
@@ -245,7 +251,7 @@ export function DataManagementCenter() {
                     ) : null}
                     {hasSearched && targets.length > 0 ? (
                         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-on-tint">
                                 แสดงผลลัพธ์แบบแบ่งหน้า ถ้าไม่เจอข้อมูลให้เพิ่มคำค้นให้เฉพาะขึ้น
                             </p>
                             {hasMore ? (
@@ -254,6 +260,7 @@ export function DataManagementCenter() {
                                     variant="secondary"
                                     size="sm"
                                     disabled={isPending}
+                                    aria-busy={isPending && operation === "more"}
                                     onClick={loadMore}
                                 >
                                     โหลดเพิ่ม
@@ -264,7 +271,7 @@ export function DataManagementCenter() {
                 </div>
             </section>
 
-            <aside className="min-h-[560px] rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm">
+            <aside className="min-h-[560px] rounded-2xl border border-emerald-100 bg-surface p-4 shadow-sm">
                 {preview ? (
                     <DetailPanel preview={preview} onAction={openAction} />
                 ) : (
@@ -275,6 +282,7 @@ export function DataManagementCenter() {
             <HistoryPanel events={events} />
             <ActionDialog
                 pendingAction={pendingAction}
+                confirming={isPending && operation === "confirm"}
                 preview={preview}
                 reason={reason}
                 isPending={isPending}

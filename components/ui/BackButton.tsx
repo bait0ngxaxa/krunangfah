@@ -21,7 +21,7 @@ export function BackButton({
             <Link
                 href={href}
                 prefetch={prefetch}
-                className="group inline-flex items-center gap-2 text-gray-500 hover:text-emerald-600 font-medium transition-base hover:bg-white/80 hover:shadow-sm px-4 py-2 rounded-full border border-transparent hover:border-emerald-200 focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:outline-none"
+                className="group inline-flex items-center gap-2 text-muted-on-tint hover:text-emerald-600 font-medium transition-base hover:bg-surface/80 hover:shadow-sm px-4 py-2 rounded-full border border-transparent hover:border-emerald-200 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
             >
                 <ArrowLeft
                     className="w-5 h-5 group-hover:-translate-x-1 transition-transform"

@@ -52,7 +52,7 @@ export default async function ResetPasswordPage({
             >
                 {/* Logo badge */}
                 <div className="mb-5 sm:mb-6">
-                    <div className="bg-white rounded-2xl shadow-md overflow-hidden inline-flex items-center">
+                    <div className="bg-surface rounded-2xl shadow-md overflow-hidden inline-flex items-center">
                         <Image
                             src="/image/homepage/icon 1.png"
                             alt="ครูนางฟ้า"
@@ -67,7 +67,7 @@ export default async function ResetPasswordPage({
                     <h2 className="text-xl sm:text-2xl font-bold text-emerald-800 mb-2">
                         ตั้งรหัสผ่านใหม่
                     </h2>
-                    <p className="text-sm text-gray-600 mb-6">
+                    <p className="text-sm text-body mb-6">
                         กรุณากรอกรหัสผ่านใหม่ของคุณ
                     </p>
 
@@ -75,16 +75,16 @@ export default async function ResetPasswordPage({
                         <ResetPasswordForm token={token} />
                     ) : (
                         <div className="text-center space-y-4">
-                            <div className="mx-auto w-16 h-16 bg-red-50 rounded-full flex items-center justify-center">
+                            <div className="mx-auto w-16 h-16 bg-danger-soft rounded-full flex items-center justify-center">
                                 <AlertTriangle
                                     className="w-8 h-8 text-red-500"
                                     aria-hidden="true"
                                 />
                             </div>
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-lg font-semibold text-heading">
                                 ลิงก์ไม่ถูกต้อง
                             </h3>
-                            <p className="text-sm leading-6 text-gray-600">
+                            <p className="text-sm leading-6 text-body">
                                 ไม่พบโทเค็นสำหรับรีเซ็ตรหัสผ่าน กรุณาขอลิงก์ใหม่
                             </p>
                             <Link

@@ -8,8 +8,10 @@ import {
     revokeOtherSessions,
     revokeSessionById,
 } from "@/lib/actions/session-management.actions";
-import { buttonVariants } from "@/components/ui/Button";
+import { ButtonSpinner, buttonVariants } from "@/components/ui/Button";
 import type { ManagedSession } from "@/types/profile.types";
+
+type SessionOperation = { kind: "refresh" | "others" } | { kind: "revoke"; sessionId: string };
 
 interface SessionManagementPanelProps {
     initialSessions: ManagedSession[];
@@ -34,9 +36,13 @@ export function SessionManagementPanel({
     const [sessions, setSessions] = useState(initialSessions);
     const [isPending, startTransition] = useTransition();
 
-    function runSessionAction(action: () => Promise<void>): void {
+    const [operation, setOperation] = useState<SessionOperation | null>(null);
+    const active = isPending ? operation : null;
+
+    function runSessionAction(owner: SessionOperation, action: () => Promise<void>): void {
         if (isPending) return;
 
+        setOperation(owner);
         startTransition(async () => {
             try {
                 await action();
@@ -47,7 +53,7 @@ export function SessionManagementPanel({
     }
 
     function refreshSessions(): void {
-        runSessionAction(async () => {
+        runSessionAction({ kind: "refresh" }, async () => {
             const result = await listMySessions();
             if (result.status === "transient_error") {
                 toast.error(
@@ -67,7 +73,7 @@ export function SessionManagementPanel({
     }
 
     function revokeSession(sessionId: string): void {
-        runSessionAction(async () => {
+        runSessionAction({ kind: "revoke", sessionId }, async () => {
             const result = await revokeSessionById(sessionId);
             if (!result.success) {
                 toast.error(result.message);
@@ -79,7 +85,7 @@ export function SessionManagementPanel({
     }
 
     function revokeOthers(): void {
-        runSessionAction(async () => {
+        runSessionAction({ kind: "others" }, async () => {
             const result = await revokeOtherSessions();
             if (!result.success) {
                 toast.error(result.message);
@@ -97,10 +103,10 @@ export function SessionManagementPanel({
         <div className="space-y-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h3 className="text-base font-semibold text-gray-900">
+                    <h3 className="text-base font-semibold text-heading">
                         อุปกรณ์ที่เข้าสู่ระบบอยู่
                     </h3>
-                    <p className="text-sm text-gray-600 mt-1">
+                    <p className="text-sm text-body mt-1">
                         ตรวจสอบและออกจากระบบอุปกรณ์ที่ไม่ได้ใช้งาน
                     </p>
                 </div>
@@ -109,35 +115,40 @@ export function SessionManagementPanel({
                         type="button"
                         onClick={refreshSessions}
                         disabled={isPending}
+                        aria-busy={active?.kind === "refresh"}
                         className={buttonVariants({
                             variant: "secondary",
                             className: "px-4 py-2 text-sm max-sm:min-h-11",
                         })}
                     >
+                        {active?.kind === "refresh" && <ButtonSpinner />}
                         รีเฟรช
                     </button>
                     <button
                         type="button"
                         onClick={revokeOthers}
                         disabled={isPending || otherSessionCount === 0}
+                        aria-busy={active?.kind === "others"}
                         className={buttonVariants({
                             variant: "danger",
                             className: "px-4 py-2 text-sm max-sm:min-h-11",
                         })}
                     >
+                        {active?.kind === "others" && <ButtonSpinner />}
                         ออกจากระบบอุปกรณ์อื่น
                     </button>
                 </div>
             </div>
 
             {isPending && (
-                <p role="status" className="text-sm text-gray-600">
+                <p role="status" className="text-sm text-body">
                     กำลังอัปเดตข้อมูล session…
                 </p>
             )}
 
-            <div aria-busy={isPending} className="divide-y divide-gray-100 rounded-xl border border-gray-100">
+            <div aria-busy={isPending} className="divide-y divide-subtle rounded-xl border border-subtle">
                 {sessions.map((session) => {
+                    const revoking = active?.kind === "revoke" && active.sessionId === session.id;
                     const DeviceIcon = getDeviceIcon(session.userAgentLabel);
                     return (
                         <div
@@ -150,7 +161,7 @@ export function SessionManagementPanel({
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <p className="min-w-0 break-words font-semibold text-gray-900">
+                                        <p className="min-w-0 break-words font-semibold text-heading">
                                             {session.userAgentLabel}
                                         </p>
                                         {session.isCurrent && (
@@ -160,11 +171,11 @@ export function SessionManagementPanel({
                                             </span>
                                         )}
                                     </div>
-                                    <p className="mt-1 text-sm text-gray-600">
+                                    <p className="mt-1 text-sm text-body">
                                         ใช้งานล่าสุด{" "}
                                         {formatDate(session.lastActivityAt)}
                                     </p>
-                                    <p className="break-words text-xs text-gray-500">
+                                    <p className="break-words text-xs text-muted-on-tint">
                                         หมดอายุ {formatDate(session.expiresAt)}
                                         {session.lastIpPrefix
                                             ? ` · ${session.lastIpPrefix.includes("/") ? "เครือข่าย" : "IP"} ${session.lastIpPrefix}`
@@ -178,9 +189,10 @@ export function SessionManagementPanel({
                                     type="button"
                                     onClick={() => revokeSession(session.id)}
                                     disabled={isPending}
-                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-red-200 max-sm:min-h-11 px-4 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                    aria-busy={revoking}
+                                    className="ui-button ui-button--danger inline-flex shrink-0 items-center justify-center gap-2 rounded-full border max-sm:min-h-11 px-4 py-2 text-sm font-semibold transition-colors"
                                 >
-                                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                                    {revoking ? <ButtonSpinner /> : <XCircle className="h-4 w-4" aria-hidden="true" />}
                                     ออกจากระบบ
                                 </button>
                             )}

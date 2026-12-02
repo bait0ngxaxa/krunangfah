@@ -47,14 +47,14 @@ export function WorkspaceHeader({
                     </div>
                 </div>
 
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+                <h1 className="text-3xl md:text-4xl font-bold text-heading mb-3">
                     {activityTitle}
                 </h1>
 
                 <div
-                    className={`inline-flex items-center gap-2 rounded-full border bg-white/90 px-4 py-2 shadow-sm ${config.borderColor}`}
+                    className={`inline-flex items-center gap-2 rounded-full border bg-surface/90 px-4 py-2 shadow-sm ${config.borderColor}`}
                 >
-                    <span className="font-bold text-gray-700">
+                    <span className="font-bold text-body">
                         {studentName}
                     </span>
                     <span className={config.separatorColor}>•</span>

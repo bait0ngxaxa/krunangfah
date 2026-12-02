@@ -16,7 +16,7 @@ import {
 } from "@/lib/actions/referral.actions";
 import { toast } from "sonner";
 import type { TeacherPickerOption } from "@/types/referral.types";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 
 interface TeacherReferralModalProps {
@@ -151,22 +151,22 @@ export function TeacherReferralModal({
 
     return (
         <CareDialog
-            className="care-dialog-form w-full sm:max-w-lg open:flex flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/95 text-gray-900 shadow-[0_30px_80px_-24px_rgba(15,23,42,0.65)] motion-safe:animate-fade-in-up"
+            className="care-dialog-form w-full sm:max-w-lg open:flex flex-col overflow-hidden rounded-3xl border border-surface/60 bg-surface/95 text-heading shadow-dialog-large motion-safe:animate-fade-in-up"
             aria-labelledby={titleId}
             onDismiss={dismiss}
             dismissOnEscape={!(selectedTeacherId)}
         >
-            <div className="border-b border-gray-200 bg-white px-4 py-3 sm:px-8 sm:py-6">
+            <div className="border-b border-subtle bg-surface px-4 py-3 sm:px-8 sm:py-6">
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h3
                             id={titleId}
-                            className="flex items-center gap-3 text-xl font-bold text-gray-900 sm:text-2xl"
+                            className="flex items-center gap-3 text-xl font-bold text-heading sm:text-2xl"
                         >
                             <UserCheck className="w-6 h-6 text-emerald-600" />
                             ส่งต่อนักเรียน
                         </h3>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-muted-on-tint">
                             {studentName}
                         </p>
                     </div>
@@ -174,7 +174,7 @@ export function TeacherReferralModal({
                         type="button"
                         onClick={dismiss}
                         disabled={isSubmitting}
-                        className="inline-flex h-11 w-11 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
+                        className="ui-button ui-button--secondary inline-flex h-11 w-11 shrink-0 lg:h-9 lg:w-9 items-center justify-center rounded-xl border transition-colors"
                         aria-label="ปิดหน้าต่าง"
                     >
                         <X className="h-4 w-4" />
@@ -195,12 +195,12 @@ export function TeacherReferralModal({
                 )}
 
                 <div className="space-y-3">
-                    <label className="block text-sm font-bold text-gray-700 mb-3">
+                    <label className="block text-sm font-bold text-body mb-3">
                         เลือกครูที่ต้องการส่งต่อ
                     </label>
 
                     {isLoading ? (
-                        <div className="flex items-center justify-center py-8 text-gray-400">
+                        <div className="flex items-center justify-center py-8 text-muted-on-tint">
                             <Loader2 className="w-6 h-6 motion-safe:animate-spin mr-2" />
                             กำลังโหลดรายชื่อครู…
                         </div>
@@ -213,7 +213,7 @@ export function TeacherReferralModal({
                     ) : queryDenied ? (
                         <p role="alert" className="text-sm text-orange-700">ไม่มีสิทธิ์เข้าถึงรายชื่อครู</p>
                     ) : teachers.length === 0 ? (
-                        <div className="flex flex-col items-center py-8 text-gray-400">
+                        <div className="flex flex-col items-center py-8 text-muted-on-tint">
                             <Users className="w-10 h-10 mb-2 opacity-50" />
                             <p className="text-sm font-medium">
                                 ไม่พบครูในโรงเรียน
@@ -226,8 +226,8 @@ export function TeacherReferralModal({
                                     key={teacher.userId}
                                     className={`flex items-center gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-base ${
                                         selectedTeacherId === teacher.userId
-                                            ? "border-[var(--brand-primary)] bg-cyan-50 shadow-md"
-                                            : "border-gray-200 bg-gray-50 hover:border-gray-300"
+                                            ? "border-control bg-selection shadow-md"
+                                            : "border-control bg-canvas hover:border-focus"
                                     }`}
                                 >
                                     <input
@@ -244,14 +244,14 @@ export function TeacherReferralModal({
                                             )
                                         }
                                         disabled={isSubmitting}
-                                        className="w-5 h-5 shrink-0 text-[var(--brand-primary)] accent-[var(--brand-primary)]"
+                                        className="w-5 h-5 shrink-0 text-accent accent-action"
                                     />
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center text-[var(--brand-primary)] font-bold text-sm shrink-0">
+                                        <div className="w-10 h-10 rounded-xl bg-selection flex items-center justify-center text-accent font-bold text-sm shrink-0">
                                             {teacher.name.charAt(0)}
                                         </div>
                                         <div className="min-w-0">
-                                            <p className="font-bold text-gray-800 wrap-anywhere">
+                                            <p className="font-bold text-heading wrap-anywhere">
                                                 {teacher.name}
                                             </p>
                                         </div>
@@ -262,7 +262,7 @@ export function TeacherReferralModal({
                     )}
                 </div>
 
-                <div className="flex flex-wrap gap-3 pt-4 border-t border-gray-100 sm:gap-4">
+                <div className="flex flex-wrap gap-3 pt-4 border-t border-subtle sm:gap-4">
                     <Button
                         type="button"
                         onClick={dismiss}
@@ -276,13 +276,14 @@ export function TeacherReferralModal({
                     <Button
                         type="submit"
                         disabled={isSubmitting || !selectedTeacherId}
+                        aria-busy={isSubmitting}
                         variant="primary"
                         size="lg"
                         className="flex-1"
                     >
                         {isSubmitting ? (
                             <>
-                                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                                <ButtonSpinner className="size-5" />
                                 กำลังส่งต่อ…
                             </>
                         ) : (

@@ -32,7 +32,7 @@ function CustomLegend() {
                         style={{ backgroundColor: level.color }}
                         aria-hidden="true"
                     />
-                    <span className="text-gray-700">{level.label}</span>
+                    <span className="text-body">{level.label}</span>
                 </div>
             ))}
         </div>
@@ -46,19 +46,19 @@ export function RiskLevelByGradeChart({
 
     if (gradeRiskData.length === 0) {
         return (
-            <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-emerald-50/40 p-8 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)]">
+            <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/60 to-selection/40 p-8 shadow-summary">
                 <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
                 <div className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-cyan-200/25 glow-blob-k150" />
 
-                <h2 className="relative mb-4 text-center text-xl font-bold text-slate-800">
+                <h2 className="relative mb-4 text-center text-xl font-bold text-heading">
                     ข้อมูลนักเรียนแยกตามระดับชั้น
                 </h2>
-                <div className="relative flex flex-col items-center gap-3 text-gray-400">
+                <div className="relative flex flex-col items-center gap-3 text-muted-on-tint">
                     <div className="relative w-16 h-16">
                         <div className="absolute inset-0 rounded-full bg-emerald-300/35 blur-lg" />
-                        <div className="relative flex h-full w-full items-center justify-center rounded-full bg-white/85 ring-1 ring-gray-200/70">
+                        <div className="relative flex h-full w-full items-center justify-center rounded-full bg-surface/85 ring-1 ring-gray-200/70">
                             <BarChart3
-                                className="w-8 h-8 text-gray-400"
+                                className="w-8 h-8 text-muted-on-tint"
                                 aria-hidden="true"
                             />
                         </div>
@@ -70,11 +70,11 @@ export function RiskLevelByGradeChart({
     }
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-gray-200/80 bg-linear-to-br from-white via-slate-50/60 to-emerald-50/40 px-2 py-4 shadow-[0_16px_35px_-22px_rgba(15,23,42,0.45)] sm:p-6">
+        <div className="relative overflow-hidden rounded-3xl border border-subtle/80 bg-linear-to-br from-surface via-canvas/60 to-selection/40 px-2 py-4 shadow-summary sm:p-6">
             <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-emerald-200/35 glow-blob-k138" />
             <div className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-cyan-200/25 glow-blob-k150" />
 
-            <h2 className="relative mb-4 text-center text-lg font-bold text-slate-800 sm:mb-6 sm:text-xl">
+            <h2 className="relative mb-4 text-center text-lg font-bold text-heading sm:mb-6 sm:text-xl">
                 ข้อมูลนักเรียนแยกตามระดับชั้น
             </h2>
             <CustomLegend />

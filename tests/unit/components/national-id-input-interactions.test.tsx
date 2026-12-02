@@ -103,7 +103,9 @@ describe("national ID input interactions", () => {
         const user = userEvent.setup();
         render(<StudentIdentifierEditor studentId="student-1" activePhqResultId="phq-1" />);
         await user.click(screen.getByRole("button", { name: "จัดการเลขประจำตัว" }));
-        expect(screen.getByRole<HTMLButtonElement>("button", { name: "กำลังโหลดเลขประจำตัว…" }).disabled).toBe(true);
+        const load = screen.getByRole<HTMLButtonElement>("button", { name: "กำลังโหลดเลขประจำตัว…" });
+        expect(load.disabled).toBe(true);
+        expect(load.getAttribute("aria-busy")).toBe("true");
 
         await act(async () => finishLoad({ success: false, message: "ไม่สามารถโหลดข้อมูลเลขประจำตัวได้" }));
         expect(toast.error).toHaveBeenCalledWith("ไม่สามารถโหลดข้อมูลเลขประจำตัวได้");
@@ -146,6 +148,32 @@ describe("national ID input interactions", () => {
         input.setSelectionRange(4, 8);
         await user.paste("43-21");
         expect(input.value).toBe("G123432189012");
+    });
+
+    it.each(["save", "clear"] as const)("keeps only the identifier %s action busy and restores it after rejection", async (mode) => {
+        const request = Promise.withResolvers<Awaited<ReturnType<typeof updateStudentIdentifier>>>();
+        vi.mocked(updateStudentIdentifier).mockReturnValueOnce(request.promise);
+        const user = userEvent.setup();
+        const input = await openIdentifierEditor(user);
+        const reason = screen.getByRole("combobox", { name: "เหตุผลที่เปลี่ยนเลขประจำตัว" });
+        if (mode === "clear") {
+            await user.click(screen.getByRole("button", { name: "ล้างเลขประจำตัว" }));
+        } else {
+            await user.type(input, "G123456789012");
+        }
+        await user.selectOptions(reason, mode === "clear" ? "VERIFIED_REMOVAL" : "CORRECTION");
+        const button = screen.getByRole<HTMLButtonElement>("button", { name: mode === "clear" ? "ยืนยันการล้างเลข" : "บันทึกเลขประจำตัว" });
+        await user.click(button);
+        expect(button.disabled).toBe(true);
+        expect(button.getAttribute("aria-busy")).toBe("true");
+        const cancel = screen.getByRole<HTMLButtonElement>("button", { name: "ยกเลิก" });
+        expect(cancel.disabled).toBe(true);
+        expect(cancel.getAttribute("aria-busy")).not.toBe("true");
+        await user.click(button);
+        expect(updateStudentIdentifier).toHaveBeenCalledOnce();
+        await act(async () => request.reject(new Error("offline")));
+        expect(button.disabled).toBe(false);
+        expect(button.getAttribute("aria-busy")).toBe("false");
     });
 
     it("asks for explicit confirmation before sending a null identifier", async () => {
