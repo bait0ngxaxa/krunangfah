@@ -856,8 +856,6 @@ components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	shared-butto
 components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	shared-button override lg:group-hover:opacity-100
 components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	shared-button override lg:opacity-0
 components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	utility border-emerald-200
-components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	utility text-emerald-400
-components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	utility text-emerald-600
 components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	utility text-emerald-800
 components/student/home-visit/HomeVisitPhotoUploader.tsx	existing	1	utility text-red-700
 components/student/home-visit/HomeVisitPhotoViewer.tsx	existing	1	utility bg-black/90
