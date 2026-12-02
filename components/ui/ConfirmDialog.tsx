@@ -75,10 +75,10 @@ export function ConfirmDialog({
                         aria-busy={isLoading}
                         variant="danger"
                         size="md"
-                        className="flex-1"
+                        className="flex-1 max-[360px]:px-1"
                     >
                         {isLoading ? (
-                            <span className="flex items-center justify-center gap-2">
+                            <span className="flex min-w-0 items-center justify-center gap-1 sm:gap-2">
                                 <ButtonSpinner />
                                 กำลังดำเนินการ…
                             </span>

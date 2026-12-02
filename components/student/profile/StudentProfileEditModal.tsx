@@ -241,6 +241,7 @@ function ModalFooter({
                 variant="primary"
                 disabled={isPending || !canSubmit}
                 aria-busy={isPending}
+                className="sm:min-w-36"
             >
                 {isPending ? <ButtonSpinner /> : <Save className="h-4 w-4" aria-hidden="true" />}
                 {isPending ? "กำลังบันทึก..." : "บันทึก"}
