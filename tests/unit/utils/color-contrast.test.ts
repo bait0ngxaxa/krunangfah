@@ -39,12 +39,17 @@ describe("contrastRatio", () => {
 
 describe("design color tokens", () => {
     it("resolves every alias and references only defined variables", () => {
-        for (const [name, value] of tokens) {
-            cssToken(name);
+        function checkReferences(name: string, trail = new Set<string>()): void {
+            const value = tokens.get(name);
+            if (!value) throw new Error(`Missing color token: ${name}`);
+            if (trail.has(name)) throw new Error(`Circular color alias: ${[...trail, name].join(" → ")}`);
+            const next = new Set([...trail, name]);
             for (const [, reference] of value.matchAll(/var\((--[\w-]+)\)/g)) {
-                expect(tokens.has(reference), reference).toBe(true);
+                checkReferences(reference, next);
             }
         }
+
+        for (const name of tokens.keys()) checkReferences(name);
     });
 
     it.each([
