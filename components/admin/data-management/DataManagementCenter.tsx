@@ -63,6 +63,7 @@ export function DataManagementCenter() {
         useState<PendingDataManagementAction | null>(null);
     const [reason, setReason] = useState("");
     const [isPending, startTransition] = useTransition();
+    const [operation, setOperation] = useState<"search" | "more" | "preview" | "confirm">("search");
     const previewRequestId = useRef(0);
 
     const targets = useMemo<ManagedTarget[]>(
@@ -84,6 +85,7 @@ export function DataManagementCenter() {
             toast.info("ใส่คำค้นอย่างน้อย 2 ตัวอักษร หรือเลือกสถานะข้อมูลทดสอบ/ปิดใช้งาน");
             return;
         }
+        setOperation("search");
         startTransition(async () => {
             const next = await searchDataManagement({ query, targetType, dataState });
             if (requestId !== previewRequestId.current) return;
@@ -95,6 +97,7 @@ export function DataManagementCenter() {
     const loadMore = useCallback(() => {
         if (!canSearch || !hasMore) return;
         const nextTargetType = getNextTargetType(results, targetType);
+        setOperation("more");
         startTransition(async () => {
             const next = await searchDataManagement({
                 query,
@@ -116,6 +119,7 @@ export function DataManagementCenter() {
         setPendingAction(null);
         setReason("");
         setPreview(null);
+        setOperation("preview");
         startTransition(async () => {
             const next = await getDataManagementPreview(target.type, target.id);
             const history = await listDataManagementEvents();
@@ -161,6 +165,7 @@ export function DataManagementCenter() {
             reason,
         );
         const requestId = previewRequestId.current;
+        setOperation("confirm");
         startTransition(async () => {
             const result = await runDataManagementAction(
                 action.targetType,
@@ -223,6 +228,7 @@ export function DataManagementCenter() {
                     onQueryChange={setQuery}
                     onTargetTypeChange={setTargetType}
                     onDataStateChange={setDataState}
+                    busy={isPending && operation === "search"}
                     onSearch={refreshSearch}
                 />
                 <div className="mt-5">
@@ -254,6 +260,7 @@ export function DataManagementCenter() {
                                     variant="secondary"
                                     size="sm"
                                     disabled={isPending}
+                                    aria-busy={isPending && operation === "more"}
                                     onClick={loadMore}
                                 >
                                     โหลดเพิ่ม
@@ -275,6 +282,7 @@ export function DataManagementCenter() {
             <HistoryPanel events={events} />
             <ActionDialog
                 pendingAction={pendingAction}
+                confirming={isPending && operation === "confirm"}
                 preview={preview}
                 reason={reason}
                 isPending={isPending}

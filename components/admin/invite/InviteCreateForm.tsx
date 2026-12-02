@@ -156,6 +156,7 @@ export function InviteCreateForm({ onCreated }: InviteCreateFormProps) {
                         type="submit"
                         disabled={isSubmitting}
                         variant="primary"
+                        aria-busy={isSubmitting}
                         size="lg"
                         className="min-h-11 sm:whitespace-nowrap lg:min-h-0"
                     >

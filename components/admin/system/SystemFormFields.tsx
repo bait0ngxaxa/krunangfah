@@ -2,7 +2,7 @@
 
 import type { ClipboardEventHandler, HTMLAttributes, ReactNode } from "react";
 import { Save } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 
 export interface SelectOption {
     value: string;
@@ -38,8 +38,9 @@ export function FormShell({
                     variant="primary"
                     disabled={isPending}
                     onClick={onSave}
+                    aria-busy={isPending}
                 >
-                    <Save className="h-4 w-4" />
+                    {isPending ? <ButtonSpinner /> : <Save className="h-4 w-4" />}
                     {isPending ? "กำลังบันทึก" : "บันทึกการแก้ไข"}
                 </Button>
             </div>

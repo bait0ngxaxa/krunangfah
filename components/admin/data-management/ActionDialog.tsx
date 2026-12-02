@@ -1,7 +1,7 @@
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { ImpactGrid } from "./ImpactGrid";
 import {
     getManagedPreviewTitle,
@@ -14,6 +14,7 @@ export function ActionDialog({
     preview,
     reason,
     isPending,
+    confirming = isPending,
     onReasonChange,
     onCancel,
     onConfirm,
@@ -22,6 +23,7 @@ export function ActionDialog({
     preview: ManagedPreview | null;
     reason: string;
     isPending: boolean;
+    confirming?: boolean;
     onReasonChange: (value: string) => void;
     onCancel: () => void;
     onConfirm: () => void;
@@ -126,9 +128,10 @@ export function ActionDialog({
                     variant={isDelete ? "danger" : "primary"}
                     onClick={onConfirm}
                     disabled={disabled}
+                    aria-busy={confirming}
                 >
-                    {isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                    {confirming ? (
+                        <ButtonSpinner />
                     ) : null}
                     {pendingAction.title}
                 </Button>

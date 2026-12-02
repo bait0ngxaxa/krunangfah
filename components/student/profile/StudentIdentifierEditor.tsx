@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition, type FormEvent, type ReactElement } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import {
     STUDENT_IDENTIFIER_CLEAR_REASON_OPTION,
     STUDENT_IDENTIFIER_EDIT_REASON_OPTIONS,
@@ -36,24 +36,33 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
     }
 
     function load(): void {
+        if (pending) return;
         startTransition(async () => {
-            const result = await getStudentIdentifierForEdit(studentId);
-            if (result.success) setIdentifier(result);
-            else toast.error(result.message);
+            try {
+                const result = await getStudentIdentifierForEdit(studentId);
+                if (result.success) setIdentifier(result);
+                else toast.error(result.message);
+            } catch {
+                toast.error("ไม่สามารถโหลดข้อมูลเลขประจำตัวได้");
+            }
         });
     }
 
     function save(nationalId: string | null): void {
         if (!identifier || pending || !hasReason) return;
         startTransition(async () => {
-            const result = await updateStudentIdentifier(studentId, {
-                nationalId, expectedUpdatedAt: identifier.updatedAt, reason,
-            }, { activePhqResultId });
-            if (result.success) {
-                close();
-                toast.success(result.message);
-            } else {
-                toast.error(result.message);
+            try {
+                const result = await updateStudentIdentifier(studentId, {
+                    nationalId, expectedUpdatedAt: identifier.updatedAt, reason,
+                }, { activePhqResultId });
+                if (result.success) {
+                    close();
+                    toast.success(result.message);
+                } else {
+                    toast.error(result.message);
+                }
+            } catch {
+                toast.error("ไม่สามารถบันทึกเลขประจำตัวได้ กรุณาลองใหม่อีกครั้ง");
             }
         });
     }
@@ -69,7 +78,8 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
     }
 
     if (!identifier) {
-        return <Button type="button" variant="secondary" disabled={pending} onClick={load}>
+        return <Button type="button" variant="secondary" disabled={pending} aria-busy={pending} onClick={load}>
+            {pending && <ButtonSpinner />}
             {pending ? "กำลังโหลดเลขประจำตัว…" : "จัดการเลขประจำตัว"}
         </Button>;
     }
@@ -114,10 +124,16 @@ export function StudentIdentifierEditor({ studentId, activePhqResultId }: {
             {confirmClear && <p className="text-sm text-slate-700">ยืนยันการล้างเลขประจำตัวของนักเรียนคนนี้</p>}
             <div className="flex flex-wrap gap-2">
                 {confirmClear ? (
-                    <Button type="button" variant="secondary" disabled={pending || !hasReason} onClick={() => save(null)}>ยืนยันการล้างเลข</Button>
+                    <Button type="button" variant="secondary" disabled={pending || !hasReason} aria-busy={pending} onClick={() => save(null)}>
+                        {pending && <ButtonSpinner />}
+                        {pending ? "กำลังล้างเลขประจำตัว…" : "ยืนยันการล้างเลข"}
+                    </Button>
                 ) : (
                     <>
-                        <Button type="submit" variant="primary" disabled={pending || !hasReason || !canSaveIdentifier}>บันทึกเลขประจำตัว</Button>
+                        <Button type="submit" variant="primary" disabled={pending || !hasReason || !canSaveIdentifier} aria-busy={pending}>
+                            {pending && <ButtonSpinner />}
+                            {pending ? "กำลังบันทึกเลขประจำตัว…" : "บันทึกเลขประจำตัว"}
+                        </Button>
                         {identifier.masked && <Button type="button" variant="secondary" disabled={pending} onClick={() => {
                             setReason("");
                             setConfirmClear(true);

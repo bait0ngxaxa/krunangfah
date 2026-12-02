@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Check, X, Loader2 } from "lucide-react";
+import { CalendarDays, Check, X } from "lucide-react";
 import { updateScheduledDate } from "@/lib/actions/activity/mutations";
-import { cn } from "@/lib/utils/cn";
+import { ButtonSpinner } from "@/components/ui/Button";
 
 interface ScheduleDateCellProps {
     activityProgressId: string;
@@ -27,19 +27,6 @@ function toInputDateValue(date: Date): string {
     const month = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
-}
-
-function iconButtonClassName(
-    tone: "confirm" | "cancel",
-    disabled: boolean,
-): string {
-    return cn(
-        "inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors",
-        tone === "confirm"
-            ? "border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
-            : "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100",
-        disabled && "cursor-not-allowed opacity-50 hover:bg-inherit",
-    );
 }
 
 export function ScheduleDateCell({
@@ -102,15 +89,13 @@ export function ScheduleDateCell({
                         });
                     }}
                     disabled={isPending || !dateValue}
-                    className={iconButtonClassName(
-                        "confirm",
-                        isPending || !dateValue,
-                    )}
+                    aria-busy={isPending}
+                    className="ui-button ui-button--primary inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors"
                     title="บันทึก"
                     aria-label="บันทึกวันนัดหมาย"
                 >
                     {isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <ButtonSpinner />
                     ) : (
                         <Check className="w-4 h-4" />
                     )}
@@ -124,7 +109,7 @@ export function ScheduleDateCell({
                         setIsEditing(false);
                     }}
                     disabled={isPending}
-                    className={iconButtonClassName("cancel", isPending)}
+                    className="ui-button ui-button--secondary inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors"
                     title="ยกเลิก"
                     aria-label="ยกเลิกการแก้ไขวันนัดหมาย"
                 >

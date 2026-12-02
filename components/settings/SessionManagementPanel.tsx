@@ -8,8 +8,10 @@ import {
     revokeOtherSessions,
     revokeSessionById,
 } from "@/lib/actions/session-management.actions";
-import { buttonVariants } from "@/components/ui/Button";
+import { ButtonSpinner, buttonVariants } from "@/components/ui/Button";
 import type { ManagedSession } from "@/types/profile.types";
+
+type SessionOperation = { kind: "refresh" | "others" } | { kind: "revoke"; sessionId: string };
 
 interface SessionManagementPanelProps {
     initialSessions: ManagedSession[];
@@ -34,9 +36,13 @@ export function SessionManagementPanel({
     const [sessions, setSessions] = useState(initialSessions);
     const [isPending, startTransition] = useTransition();
 
-    function runSessionAction(action: () => Promise<void>): void {
+    const [operation, setOperation] = useState<SessionOperation | null>(null);
+    const active = isPending ? operation : null;
+
+    function runSessionAction(owner: SessionOperation, action: () => Promise<void>): void {
         if (isPending) return;
 
+        setOperation(owner);
         startTransition(async () => {
             try {
                 await action();
@@ -47,7 +53,7 @@ export function SessionManagementPanel({
     }
 
     function refreshSessions(): void {
-        runSessionAction(async () => {
+        runSessionAction({ kind: "refresh" }, async () => {
             const result = await listMySessions();
             if (result.status === "transient_error") {
                 toast.error(
@@ -67,7 +73,7 @@ export function SessionManagementPanel({
     }
 
     function revokeSession(sessionId: string): void {
-        runSessionAction(async () => {
+        runSessionAction({ kind: "revoke", sessionId }, async () => {
             const result = await revokeSessionById(sessionId);
             if (!result.success) {
                 toast.error(result.message);
@@ -79,7 +85,7 @@ export function SessionManagementPanel({
     }
 
     function revokeOthers(): void {
-        runSessionAction(async () => {
+        runSessionAction({ kind: "others" }, async () => {
             const result = await revokeOtherSessions();
             if (!result.success) {
                 toast.error(result.message);
@@ -109,22 +115,26 @@ export function SessionManagementPanel({
                         type="button"
                         onClick={refreshSessions}
                         disabled={isPending}
+                        aria-busy={active?.kind === "refresh"}
                         className={buttonVariants({
                             variant: "secondary",
                             className: "px-4 py-2 text-sm max-sm:min-h-11",
                         })}
                     >
+                        {active?.kind === "refresh" && <ButtonSpinner />}
                         รีเฟรช
                     </button>
                     <button
                         type="button"
                         onClick={revokeOthers}
                         disabled={isPending || otherSessionCount === 0}
+                        aria-busy={active?.kind === "others"}
                         className={buttonVariants({
                             variant: "danger",
                             className: "px-4 py-2 text-sm max-sm:min-h-11",
                         })}
                     >
+                        {active?.kind === "others" && <ButtonSpinner />}
                         ออกจากระบบอุปกรณ์อื่น
                     </button>
                 </div>
@@ -138,6 +148,7 @@ export function SessionManagementPanel({
 
             <div aria-busy={isPending} className="divide-y divide-subtle rounded-xl border border-subtle">
                 {sessions.map((session) => {
+                    const revoking = active?.kind === "revoke" && active.sessionId === session.id;
                     const DeviceIcon = getDeviceIcon(session.userAgentLabel);
                     return (
                         <div
@@ -178,9 +189,10 @@ export function SessionManagementPanel({
                                     type="button"
                                     onClick={() => revokeSession(session.id)}
                                     disabled={isPending}
+                                    aria-busy={revoking}
                                     className="ui-button ui-button--danger inline-flex shrink-0 items-center justify-center gap-2 rounded-full border max-sm:min-h-11 px-4 py-2 text-sm font-semibold transition-colors"
                                 >
-                                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                                    {revoking ? <ButtonSpinner /> : <XCircle className="h-4 w-4" aria-hidden="true" />}
                                     ออกจากระบบ
                                 </button>
                             )}

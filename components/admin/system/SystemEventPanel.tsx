@@ -36,10 +36,11 @@ export function SystemEventPanel() {
     const [hasLoaded, setHasLoaded] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
+    const [operation, setOperation] = useState<"replace" | "append" | "retry" | null>(null);
     const requestIdRef = useRef(0);
 
     const loadEvents = useCallback(
-        (mode: "replace" | "append") => {
+        (mode: "replace" | "append" | "retry") => {
             const dateError = getDateRangeError(dateFrom, dateTo);
             if (dateError) {
                 setErrorMessage(dateError);
@@ -48,6 +49,7 @@ export function SystemEventPanel() {
             const requestId = requestIdRef.current + 1;
             requestIdRef.current = requestId;
             setErrorMessage(null);
+            setOperation(mode);
             startTransition(async () => {
                 try {
                     const response = await searchSystemAuditTimeline({
@@ -122,6 +124,7 @@ export function SystemEventPanel() {
                     onEventKindChange={setEventKind}
                     onDateFromChange={setDateFrom}
                     onDateToChange={setDateTo}
+                    busy={isPending && operation === "replace"}
                     onSubmit={() => loadEvents("replace")}
                 />
             </div>
@@ -132,8 +135,10 @@ export function SystemEventPanel() {
                     hasMore={Boolean(nextCursor)}
                     isPending={isPending}
                     errorMessage={errorMessage}
+                    loadingMore={isPending && operation === "append"}
+                    retrying={isPending && operation === "retry"}
                     onLoadMore={() => loadEvents("append")}
-                    onRetry={() => loadEvents("replace")}
+                    onRetry={() => loadEvents("retry")}
                 />
             ) : null}
         </section>
@@ -165,13 +170,17 @@ function AuditResultList({
     isPending,
     errorMessage,
     onLoadMore,
+    loadingMore,
     onRetry,
+    retrying,
 }: {
     timeline: AuditTimelineItem[];
     hasMore: boolean;
     isPending: boolean;
     errorMessage: string | null;
     onLoadMore: () => void;
+    loadingMore: boolean;
+    retrying: boolean;
     onRetry: () => void;
 }) {
     return (
@@ -181,7 +190,7 @@ function AuditResultList({
                     <AuditTimelineRow key={`${item.kind}:${item.event.id}`} item={item} />
                 ))}
                 {errorMessage ? (
-                    <AuditErrorState message={errorMessage} onRetry={onRetry} />
+                    <AuditErrorState message={errorMessage} onRetry={onRetry} disabled={isPending} retrying={retrying} />
                 ) : null}
                 {isPending && timeline.length === 0 ? <AuditLoadingState /> : null}
                 {!isPending && !errorMessage && timeline.length === 0 ? (
@@ -195,9 +204,10 @@ function AuditResultList({
                     size="sm"
                     fullWidth
                     disabled={isPending}
+                    aria-busy={loadingMore}
                     onClick={onLoadMore}
                 >
-                    {isPending ? "กำลังโหลด" : "โหลดประวัติเพิ่ม"}
+                    {loadingMore ? "กำลังโหลด" : "โหลดประวัติเพิ่ม"}
                 </Button>
             ) : null}
         </div>
@@ -221,9 +231,13 @@ function AuditEmptyState() {
 function AuditErrorState({
     message,
     onRetry,
+    disabled,
+    retrying,
 }: {
     message: string;
     onRetry: () => void;
+    disabled: boolean;
+    retrying: boolean;
 }) {
     return (
         <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
@@ -234,6 +248,8 @@ function AuditErrorState({
                 size="sm"
                 className="mt-3"
                 onClick={onRetry}
+                disabled={disabled}
+                aria-busy={retrying}
             >
                 โหลดประวัติอีกครั้ง
             </Button>

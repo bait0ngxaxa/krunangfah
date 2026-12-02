@@ -12,6 +12,7 @@ interface AuditSearchFormProps {
     dateTo: string;
     error: string | null;
     isPending: boolean;
+    busy: boolean;
     onQueryChange: (value: string) => void;
     onEventKindChange: (value: AuditEventKind) => void;
     onDateFromChange: (value: string) => void;
@@ -26,6 +27,7 @@ export function AuditSearchForm({
     dateTo,
     error,
     isPending,
+    busy,
     onQueryChange,
     onEventKindChange,
     onDateFromChange,
@@ -43,9 +45,9 @@ export function AuditSearchForm({
             <AuditQueryInput value={query} onChange={onQueryChange} />
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <AuditKindSelect value={eventKind} onChange={onEventKindChange} />
-                <Button type="submit" size="sm" disabled={isPending}>
+                <Button type="submit" size="sm" disabled={isPending} aria-busy={busy}>
                     <Search className="h-4 w-4" />
-                    {isPending ? "กำลังค้นหา" : "ค้นหาประวัติ"}
+                    {busy ? "กำลังค้นหา" : "ค้นหาประวัติ"}
                 </Button>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">

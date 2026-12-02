@@ -3,7 +3,7 @@
 import { useId, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
 import { AlertTriangle } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 
 interface ConfirmDialogProps {
     isOpen: boolean;
@@ -72,13 +72,14 @@ export function ConfirmDialog({
                         type="button"
                         onClick={onConfirm}
                         disabled={isLoading}
+                        aria-busy={isLoading}
                         variant="danger"
                         size="md"
                         className="flex-1"
                     >
                         {isLoading ? (
                             <span className="flex items-center justify-center gap-2">
-                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/50 border-t-white" />
+                                <ButtonSpinner />
                                 กำลังดำเนินการ…
                             </span>
                         ) : (

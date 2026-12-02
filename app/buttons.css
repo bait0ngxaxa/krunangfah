@@ -46,26 +46,40 @@
     }
 
     @media (hover: hover) {
-        .ui-button:not(:disabled, [aria-busy="true"]):hover {
+        .ui-button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):hover {
             background-color: var(--btn-hover);
         }
     }
 
-    .ui-button:not(:disabled, [aria-busy="true"]):active {
+    .ui-button:not(:disabled, [aria-disabled="true"], [aria-busy="true"]):active {
         background-color: var(--btn-active);
     }
 
-    .ui-button:disabled:not([aria-busy="true"]) {
+}
+
+@layer utilities {
+    .ui-button:disabled:not([aria-busy="true"]),
+    .ui-button[aria-disabled="true"]:not([aria-busy="true"]) {
         background-color: var(--ui-disabled-surface);
         border-color: var(--ui-disabled-border);
         color: var(--ui-disabled-text);
         cursor: not-allowed;
         box-shadow: none;
+        opacity: 1;
+        transform: none;
+        translate: none;
+        scale: none;
     }
 
     .ui-button[aria-busy="true"] {
         background-color: var(--btn-loading);
+        border-color: var(--btn-border);
+        color: var(--btn-text);
         cursor: wait;
         box-shadow: none;
+        opacity: 1;
+        transform: none;
+        translate: none;
+        scale: none;
     }
 }

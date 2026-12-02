@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import type { SystemEntityFilter } from "./types";
 
 interface SystemSearchControlsProps {
@@ -82,9 +82,10 @@ export function SystemSearchControls({
                     type="submit"
                     variant="primary"
                     disabled={isPending}
+                    aria-busy={isPending}
                     className="min-h-11 w-full lg:w-auto lg:self-end"
                 >
-                    <Search className="h-4 w-4" />
+                    {isPending ? <ButtonSpinner /> : <Search className="h-4 w-4" aria-hidden="true" />}
                     {isPending ? "กำลังค้นหา" : "ค้นหา"}
                 </Button>
             </div>

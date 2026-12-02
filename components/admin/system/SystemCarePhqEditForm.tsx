@@ -1,7 +1,7 @@
 "use client";
 
 import { Save, X } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { PHQA_SCORE_OPTIONS } from "@/lib/constants/phq-score-labels";
 import type { SystemPhqRecord } from "@/lib/actions/system-admin/types";
 import {
@@ -229,8 +229,8 @@ function FormActions({
                 <X className="h-4 w-4" />
                 ยกเลิก
             </Button>
-            <Button type="button" variant="primary" disabled={isPending} onClick={onSave}>
-                <Save className="h-4 w-4" />
+            <Button type="button" variant="primary" disabled={isPending} onClick={onSave} aria-busy={isPending}>
+                {isPending ? <ButtonSpinner /> : <Save className="h-4 w-4" />}
                 บันทึกผล PHQ
             </Button>
         </div>

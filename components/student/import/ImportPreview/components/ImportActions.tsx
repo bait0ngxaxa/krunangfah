@@ -250,12 +250,12 @@ export function ImportActions({
                     type="button"
                     onClick={handleSaveClick}
                     disabled={!canSave || isLoading}
-                    aria-busy={isLoading}
+                    aria-busy={isLoading && !showConfirm}
                     variant="primary"
                     size="lg"
                     className="px-8"
                 >
-                    {isLoading ? (
+                    {isLoading && !showConfirm ? (
                         <>
                             <ButtonSpinner className="size-5" />
                             กำลังนำเข้า…

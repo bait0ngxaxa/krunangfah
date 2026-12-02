@@ -161,7 +161,7 @@ export function DeleteReasonBox({
                 <Button type="button" variant="ghost" disabled={isPending} onClick={onCancel}>
                     ยกเลิก
                 </Button>
-                <Button type="button" variant="danger" disabled={isPending} onClick={onDelete}>
+                <Button type="button" variant="danger" disabled={isPending} onClick={onDelete} aria-busy={isPending}>
                     <Trash2 className="h-4 w-4" />
                     {buttonLabel}
                 </Button>

@@ -60,13 +60,8 @@ export function AdminListItem({
                                 : `เพิ่มสิทธิ์แอดมินให้ ${displayName}`
                         }
                         aria-pressed={admin.isPrimary}
-                        className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                            isConfirming
-                                ? "bg-red-500 text-white hover:bg-red-600"
-                                : admin.isPrimary
-                                  ? "bg-red-50 text-red-600 hover:bg-red-100"
-                                  : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
-                        }`}
+                        aria-busy={isLoading}
+                        className={`ui-button ${admin.isPrimary ? "ui-button--danger" : "ui-button--secondary"} shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors`}
                     >
                         {isLoading
                             ? "กำลังดำเนินการ…"

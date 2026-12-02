@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { updateMySchoolInfo } from "@/lib/actions/school-info.actions";
 import {
     schoolInfoSchema,
@@ -110,9 +110,10 @@ export function SchoolGeneralInfoForm({
                 variant="primary"
                 size="lg"
                 disabled={isSubmitting || !isDirty}
+                aria-busy={isSubmitting}
                 className="w-full sm:w-auto"
             >
-                <Save className="h-4 w-4" aria-hidden="true" />
+                {isSubmitting ? <ButtonSpinner /> : <Save className="h-4 w-4" aria-hidden="true" />}
                 {isSubmitting ? "กำลังบันทึก…" : "บันทึกข้อมูลโรงเรียน"}
             </Button>
         </form>

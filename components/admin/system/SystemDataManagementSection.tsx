@@ -51,6 +51,7 @@ export function SystemDataManagementSection({
         useState<PendingDataManagementAction | null>(null);
     const [reason, setReason] = useState("");
     const [isPending, startTransition] = useTransition();
+    const [confirmRequested, setConfirmRequested] = useState(false);
     const entityKey = entity.type + ":" + entity.id;
     const targetType = entity.type;
     const targetId = entity.id;
@@ -63,6 +64,7 @@ export function SystemDataManagementSection({
     useEffect(() => {
         activeEntityKey.current = entityKey;
         let active = true;
+        setConfirmRequested(false);
         startTransition(async () => {
             if (!active || activeEntityKey.current !== entityKey) return;
             setPreview(null);
@@ -111,6 +113,7 @@ export function SystemDataManagementSection({
             currentPreview,
             reason,
         );
+        setConfirmRequested(true);
         startTransition(async () => {
             const result = await runDataManagementAction(
                 action.targetType,
@@ -189,6 +192,7 @@ export function SystemDataManagementSection({
 
             <ActionDialog
                 pendingAction={pendingAction}
+                confirming={isPending && confirmRequested}
                 preview={currentPreview}
                 reason={reason}
                 isPending={isPending}

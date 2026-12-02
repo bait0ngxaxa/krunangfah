@@ -9,7 +9,7 @@ import {
     X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { updateStudentProfile } from "@/lib/actions/student/mutations";
 import { STUDENT_STATUS } from "@/lib/constants/student-status";
 import {
@@ -140,23 +140,27 @@ export function StudentProfileEditModal({
         if (isPending || !canSubmit) return;
 
         startTransition(async () => {
-            const result = await updateStudentProfile(
-                student.id,
-                toSubmitPayload(form),
-                { activePhqResultId },
-            );
-            if (!result.success) {
-                toast.error(result.message);
-                return;
-            }
+            try {
+                const result = await updateStudentProfile(
+                    student.id,
+                    toSubmitPayload(form),
+                    { activePhqResultId },
+                );
+                if (!result.success) {
+                    toast.error(result.message);
+                    return;
+                }
 
-            toast.success(result.message);
-            const nextForm = createInitialState(result.student);
-            onSaved(result.student);
-            setBaselineForm(nextForm);
-            setForm(nextForm);
-            onClose();
-            router.refresh();
+                toast.success(result.message);
+                const nextForm = createInitialState(result.student);
+                onSaved(result.student);
+                setBaselineForm(nextForm);
+                setForm(nextForm);
+                onClose();
+                router.refresh();
+            } catch {
+                toast.error("ไม่สามารถบันทึกข้อมูลนักเรียนได้ กรุณาลองใหม่อีกครั้ง");
+            }
         });
     }
 
@@ -236,8 +240,9 @@ function ModalFooter({
                 type="submit"
                 variant="primary"
                 disabled={isPending || !canSubmit}
+                aria-busy={isPending}
             >
-                <Save className="h-4 w-4" aria-hidden="true" />
+                {isPending ? <ButtonSpinner /> : <Save className="h-4 w-4" aria-hidden="true" />}
                 {isPending ? "กำลังบันทึก..." : "บันทึก"}
             </Button>
         </div>

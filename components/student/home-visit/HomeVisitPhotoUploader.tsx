@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactElement } from "react";
-import { Camera, Loader2, X, ImageIcon } from "lucide-react";
+import { Camera, X, ImageIcon } from "lucide-react";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
     IMAGE_FILE_INPUT_ACCEPT,
@@ -20,7 +20,7 @@ import {
 import type { HomeVisitPhotoData } from "@/lib/actions/home-visit.actions";
 import { HomeVisitPhotoViewer } from "./HomeVisitPhotoViewer";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface HomeVisitPhotoUploaderProps {
@@ -254,12 +254,13 @@ export function HomeVisitPhotoUploader({
                             if (!mutationLock.current) fileInputRef.current?.click();
                         }}
                         disabled={uploading || deletingPhoto}
+                        aria-busy={uploading && !pendingUpload}
                         variant="secondary"
                         size="md"
                         className="aspect-square h-auto border-2 border-dashed flex flex-col gap-1"
                     >
-                        {uploading ? (
-                            <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                        {uploading && !pendingUpload ? (
+                            <ButtonSpinner className="size-6" />
                         ) : (
                             <>
                                 <Camera className="w-6 h-6 text-emerald-400" />
@@ -291,11 +292,13 @@ export function HomeVisitPhotoUploader({
                     type="button"
                     onClick={handleRetryUpload}
                     disabled={uploading || deletingPhoto}
+                    aria-busy={uploading}
                     variant="secondary"
                     size="sm"
                     className="mt-3"
                 >
-                    ลองอัปโหลดรูปเดิมอีกครั้ง
+                    {uploading && <ButtonSpinner />}
+                    {uploading ? "กำลังอัปโหลดรูปภาพ…" : "ลองอัปโหลดรูปเดิมอีกครั้ง"}
                 </Button>
             )}
 

@@ -1,5 +1,5 @@
-import { Loader2, Search } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Search } from "lucide-react";
+import { Button, ButtonSpinner } from "@/components/ui/Button";
 import {
     MIN_DATA_MANAGEMENT_QUERY_LENGTH,
     type DataManagementDataState,
@@ -12,6 +12,7 @@ interface SearchControlsProps {
     targetType: "all" | ManagedTargetType;
     dataState: DataManagementDataState;
     isPending: boolean;
+    busy: boolean;
     canSearch: boolean;
     onQueryChange: (value: string) => void;
     onTargetTypeChange: (value: "all" | ManagedTargetType) => void;
@@ -24,6 +25,7 @@ export function SearchControls({
     targetType,
     dataState,
     isPending,
+    busy,
     canSearch,
     onQueryChange,
     onTargetTypeChange,
@@ -51,10 +53,11 @@ export function SearchControls({
                 <Button
                     type="submit"
                     disabled={isPending || !canSearch}
+                    aria-busy={busy}
                     variant="primary"
                 >
-                    {isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                    {busy ? (
+                        <ButtonSpinner />
                     ) : (
                         <Search className="h-4 w-4" />
                     )}
