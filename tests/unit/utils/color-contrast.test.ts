@@ -1,16 +1,26 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buttonVariants } from "@/components/ui/Button";
+import postcss from "postcss";
 import { contrastRatio, relativeLuminance } from "@/lib/utils/color-contrast";
 
-const WCAG_AA_NORMAL_TEXT = 4.5;
-const globalsCss = readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+const readCss = (name: string): string => readFileSync(
+    path.resolve(__dirname, "../../../app", name), "utf8",
+);
 
-function cssToken(name: string): string {
-    const match = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(globalsCss);
-    if (!match) throw new Error(`--${name} is not a #rrggbb token in globals.css`);
-    return match[1];
+const tokens = new Map<string, string>();
+postcss.parse(readCss("design-tokens.css")).walkDecls(/^--/, (declaration) => {
+    tokens.set(declaration.prop, declaration.value);
+});
+
+function cssToken(name: string, seen = new Set<string>()): string {
+    if (seen.has(name)) throw new Error(`Circular color alias: ${name}`);
+    const value = tokens.get(name);
+    if (!value) throw new Error(`Missing color token: ${name}`);
+    const alias = /^var\((--[\w-]+)\)$/.exec(value);
+    if (!alias) return value;
+    seen.add(name);
+    return cssToken(alias[1], seen);
 }
 
 describe("contrastRatio", () => {
@@ -27,34 +37,74 @@ describe("contrastRatio", () => {
     });
 });
 
-describe("--brand-on-primary", () => {
-    const onPrimary = cssToken("brand-on-primary");
+describe("design color tokens", () => {
+    it("resolves every alias and references only defined variables", () => {
+        for (const [name, value] of tokens) {
+            cssToken(name);
+            for (const [, reference] of value.matchAll(/var\((--[\w-]+)\)/g)) {
+                expect(tokens.has(reference), reference).toBe(true);
+            }
+        }
+    });
 
-    it.each(["brand-primary", "brand-primary-hover"])(
-        "reaches WCAG AA on --%s",
-        (token) => {
-            expect(contrastRatio(onPrimary, cssToken(token))).toBeGreaterThanOrEqual(
-                WCAG_AA_NORMAL_TEXT,
-            );
-        },
-    );
-
-    // Tailwind v4 oklch cyan-500 / cyan-600 (hover) converted to sRGB.
     it.each([
-        ["cyan-500", "#00b8db"],
-        ["cyan-600", "#0092b8"],
-    ])("reaches WCAG AA on %s", (_name, background) => {
-        expect(contrastRatio(onPrimary, background)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL_TEXT);
+        ["--ui-jade", "#00db87"],
+        ["--ui-action", "#087b80"],
+        ["--ui-action-hover", "#06686d"],
+        ["--ui-action-active", "#05585c"],
+        ["--ui-action-loading", "#08777b"],
+        ["--ui-on-action", "#ffffff"],
+        ["--ui-selection", "#e7f6f3"],
+        ["--ui-accent", "#086d70"],
+        ["--ui-control", "#458a84"],
+        ["--ui-canvas", "#f1faf6"],
+        ["--ui-surface", "#ffffff"],
+        ["--ui-subtle", "#d6e7e2"],
+        ["--ui-heading", "#1e293b"],
+        ["--ui-body", "#4b5563"],
+        ["--ui-muted", "#64748b"],
+        ["--ui-disabled-surface", "#e5eceb"],
+        ["--ui-disabled-text", "#52646a"],
+        ["--ui-disabled-border", "#cfdad7"],
+        ["--ui-danger", "#b42335"],
+        ["--ui-danger-soft", "#fdecef"],
+        ["--ui-focus", "#087b80"],
+    ])("%s resolves to %s", (token, expected) => {
+        expect(cssToken(token)).toBe(expected);
     });
 
-    it("replaces white, which failed on the cyan fill", () => {
-        expect(contrastRatio("#ffffff", cssToken("brand-primary"))).toBeLessThan(WCAG_AA_NORMAL_TEXT);
+    it.each([
+        ["on-action", "action"],
+        ["on-action", "action-hover"],
+        ["on-action", "action-active"],
+        ["on-action", "action-loading"],
+        ["accent", "surface"],
+        ["accent", "canvas"],
+        ["accent", "selection"],
+        ["accent", "selection-pressed"],
+        ["disabled-text", "disabled-surface"],
+        ["danger", "surface"],
+        ["danger", "danger-soft"],
+        ["danger", "danger-pressed"],
+        ["heading", "surface"],
+        ["body", "canvas"],
+        ["muted", "surface"],
+        ["muted-on-tint", "canvas"],
+        ["muted-on-tint", "selection"],
+        ["on-brand", "jade"],
+    ])("%s text on %s reaches 4.5:1", (foreground, background) => {
+        expect(contrastRatio(cssToken(`--ui-${foreground}`), cssToken(`--ui-${background}`))).toBeGreaterThanOrEqual(4.5);
     });
 
-    it("is the primary button's text colour", () => {
-        const classes = buttonVariants({ variant: "primary" });
-
-        expect(classes).toContain("text-[var(--brand-on-primary)]");
-        expect(classes).not.toMatch(/(^|\s)text-white(\s|$)/);
+    it.each([
+        ["focus", "surface"],
+        ["focus", "canvas"],
+        ["focus", "selection"],
+        ["control", "surface"],
+        ["control", "canvas"],
+        ["control", "selection-pressed"],
+        ["danger", "canvas"],
+    ])("%s boundary against %s reaches 3:1", (foreground, background) => {
+        expect(contrastRatio(cssToken(`--ui-${foreground}`), cssToken(`--ui-${background}`))).toBeGreaterThanOrEqual(3);
     });
 });

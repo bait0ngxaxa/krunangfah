@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./glow-blobs.css";
 @import "./design-tokens.css";
+@import "./buttons.css";
 
 :root {
     /* Shared by the navbar, protected page padding, and sticky Analytics filters. */
@@ -159,7 +160,7 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-    color: var(--ui-muted);
+    color: var(--ui-muted-on-tint);
     opacity: 1; /* Firefox fix */
 }
 

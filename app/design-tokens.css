@@ -19,6 +19,7 @@
     --palette-slate-800: #1e293b;
     --palette-gray-600: #4b5563;
     --palette-slate-500: #64748b;
+    --palette-slate-550: #5c6b81;
     --palette-disabled-50: #e5eceb;
     --palette-disabled-200: #cfdad7;
     --palette-disabled-700: #52646a;
@@ -49,6 +50,7 @@
     --ui-heading: var(--palette-slate-800);
     --ui-body: var(--palette-gray-600);
     --ui-muted: var(--palette-slate-500);
+    --ui-muted-on-tint: var(--palette-slate-550);
     --ui-subtle: var(--palette-mint-150);
     --ui-control: var(--palette-teal-border);
     --ui-focus: var(--palette-teal-600);
@@ -97,6 +99,7 @@
     --color-heading: var(--ui-heading);
     --color-body: var(--ui-body);
     --color-muted: var(--ui-muted);
+    --color-muted-on-tint: var(--ui-muted-on-tint);
     --color-subtle: var(--ui-subtle);
     --color-control: var(--ui-control);
     --color-focus: var(--ui-focus);
