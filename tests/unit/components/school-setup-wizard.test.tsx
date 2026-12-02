@@ -32,13 +32,31 @@ describe("school setup navigation", () => {
         expect(currentStep()).toBe("รายชื่อครู");
         fireEvent.click(next);
         expect(next.disabled).toBe(true);
+        expect(next.getAttribute("aria-busy")).toBe("true");
         expect(back.disabled).toBe(true);
+        expect(back.getAttribute("aria-busy")).toBe("false");
         fireEvent.click(next);
         expect(currentStep()).toBe("รายชื่อครู");
         expect(mocks.saveOnboardingProgress).toHaveBeenCalledExactlyOnceWith({ status: "ROSTER_PENDING" });
 
         progress.resolve({ success: true });
         await waitFor(() => expect(currentStep()).toBe("สรุป"));
+    });
+
+    it("shows pending only on the backward navigation that requested the change", async () => {
+        const progress = Promise.withResolvers<{ success: true }>();
+        mocks.saveOnboardingProgress.mockReturnValue(progress.promise);
+        render(<SchoolSetupWizard initialStep={2} currentAcademicYear={null} />);
+        const next = screen.getByRole<HTMLButtonElement>("button", { name: "ถัดไป" });
+        const back = screen.getByRole<HTMLButtonElement>("button", { name: "ย้อนกลับ" });
+        fireEvent.click(back);
+        expect(back.getAttribute("aria-busy")).toBe("true");
+        expect(next.disabled).toBe(true);
+        expect(next.getAttribute("aria-busy")).toBe("false");
+        fireEvent.click(next);
+        expect(mocks.saveOnboardingProgress).toHaveBeenCalledOnce();
+        progress.resolve({ success: true });
+        await waitFor(() => expect(currentStep()).toBe("ห้องเรียน"));
     });
 
     it("keeps the summary and re-enables completion after a rejected request", async () => {

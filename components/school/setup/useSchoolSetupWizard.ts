@@ -38,7 +38,8 @@ export function useSchoolSetupWizard({
     const [roster, setRoster] = useState<TeacherRosterItem[]>(initialRoster);
     const [schoolInfo, setSchoolInfo] = useState(initialSchoolInfo);
     const [serverError, setServerError] = useState<string | null>(null);
-    const [isProgressPending, setIsProgressPending] = useState(false);
+    const [pendingDestination, setPendingDestination] = useState<StepIndex | "finish" | null>(null);
+    const isProgressPending = pendingDestination !== null;
 
     const {
         register,
@@ -73,7 +74,7 @@ export function useSchoolSetupWizard({
             return;
         }
 
-        setIsProgressPending(true);
+        setPendingDestination(nextStep);
         setServerError(null);
 
         try {
@@ -90,7 +91,7 @@ export function useSchoolSetupWizard({
         } catch {
             setServerError(SETUP_REQUEST_ERROR);
         } finally {
-            setIsProgressPending(false);
+            setPendingDestination(null);
         }
     }
 
@@ -103,7 +104,7 @@ export function useSchoolSetupWizard({
 
         if (isProgressPending) return;
 
-        setIsProgressPending(true);
+        setPendingDestination("finish");
         setServerError(null);
 
         try {
@@ -117,7 +118,7 @@ export function useSchoolSetupWizard({
         } catch {
             setServerError(SETUP_REQUEST_ERROR);
         } finally {
-            setIsProgressPending(false);
+            setPendingDestination(null);
         }
     }
 
@@ -129,6 +130,7 @@ export function useSchoolSetupWizard({
         serverError,
         isSubmitting,
         isProgressPending,
+        isBackPending: typeof pendingDestination === "number" && pendingDestination < step,
         register,
         errors,
         goToStep,

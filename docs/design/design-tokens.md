@@ -97,6 +97,8 @@ For a single-action form, use the existing request state on the button that subm
 
 The session panel records the active operation and session ID when it starts the existing transition. The transition continues to control mutual exclusion and recovery. Refresh, revoke-one and revoke-others each own their pending presentation. Triggers that only open a confirmation stay disabled while the dialog confirmation runs. `ButtonSpinner` supplies an inherited foreground, hides the graphic from assistive technology and respects reduced motion.
 
+School setup uses its pending destination to distinguish backward and forward actions. The worksheet uploader uses its existing retry information to distinguish retrying a file from choosing a new one.
+
 Give shared buttons consumer-level layout utilities such as `min-h-11`, `w-full`, or `rounded-full`. Background, foreground, border color, gradient and opacity belong to the variant. The utility-layer rules ensure the pending or disabled fill, border and text take precedence over regular consumer utilities. The shared state rules also suppress elevation and movement in both states. An unavailable pagination link can use the shared classes on a non-interactive `span` with `aria-disabled="true"`. A working pagination link keeps its `href`.
 
 ## Control boundaries and focus

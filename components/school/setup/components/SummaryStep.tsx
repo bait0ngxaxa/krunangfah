@@ -7,6 +7,7 @@ import type { SummaryStepProps } from "../types";
 
 export function SummaryStep({
     isProgressPending,
+    isBackPending,
     schoolName,
     province,
     classes,
@@ -15,6 +16,7 @@ export function SummaryStep({
     onBack,
     onFinish,
 }: SummaryStepProps) {
+    const isForwardPending = isProgressPending && !isBackPending;
     return (
         <div className="relative overflow-hidden rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:p-8">
             <div className="relative z-10 mb-6 flex items-start gap-3">
@@ -52,21 +54,22 @@ export function SummaryStep({
                     type="button"
                     onClick={onBack}
                     disabled={isProgressPending}
+                    aria-busy={isBackPending}
                     className="ui-button ui-button--secondary flex min-w-0 items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 font-bold transition-colors"
                 >
-                    <ArrowLeft className="h-4 w-4 shrink-0" />
-                    <span className="min-w-0 break-words">ย้อนกลับ</span>
+                    {isBackPending ? <ButtonSpinner /> : <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                    <span className="min-w-0 break-words">{isBackPending ? "กำลังย้อนกลับ…" : "ย้อนกลับ"}</span>
                 </button>
                 <button
                     type="button"
                     onClick={onFinish}
                     disabled={!canFinish || isProgressPending}
-                    aria-busy={isProgressPending}
+                    aria-busy={isForwardPending}
                     className="ui-button ui-button--primary flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition-colors"
                 >
-                    {isProgressPending ? <ButtonSpinner /> : <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                    {isForwardPending ? <ButtonSpinner /> : <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     <span className="min-w-0 break-words">
-                        {isProgressPending ? "กำลังบันทึก…" : "เสร็จสิ้นและเข้าสู่ระบบ"}
+                        {isForwardPending ? "กำลังบันทึก…" : "เสร็จสิ้นและเข้าสู่ระบบ"}
                     </span>
                 </button>
             </div>

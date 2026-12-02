@@ -25,6 +25,7 @@ export function SchoolSetupWizard({
         serverError,
         isSubmitting,
         isProgressPending,
+        isBackPending,
         register,
         errors,
         goToStep,
@@ -75,6 +76,7 @@ export function SchoolSetupWizard({
             {step === 2 && (
                 <RosterStep
                     isProgressPending={isProgressPending}
+                    isBackPending={isBackPending}
                     roster={roster}
                     classes={classes}
                     onUpdate={setRoster}
@@ -86,6 +88,7 @@ export function SchoolSetupWizard({
             {step === 3 && (
                 <SummaryStep
                     isProgressPending={isProgressPending}
+                    isBackPending={isBackPending}
                     schoolName={schoolInfo?.name ?? ""}
                     province={schoolInfo?.province}
                     classes={classes}

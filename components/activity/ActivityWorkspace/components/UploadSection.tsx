@@ -171,10 +171,10 @@ export function UploadSection({
                         <button
                             onClick={() => onFileSelect(currentProgress.id)}
                             disabled={uploading === currentProgress.id}
-                            aria-busy={uploading === currentProgress.id}
+                            aria-busy={uploading === currentProgress.id && !canRetryUpload}
                             className="ui-button ui-button--primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-colors"
                         >
-                            {uploading === currentProgress.id ? (
+                            {uploading === currentProgress.id && !canRetryUpload ? (
                                 <>
                                     <ButtonSpinner className="size-5" />
                                     <span>กำลังอัปโหลด…</span>
@@ -199,9 +199,11 @@ export function UploadSection({
                             <button
                                 onClick={onRetryUpload}
                                 disabled={uploading === currentProgress.id}
+                                aria-busy={uploading === currentProgress.id}
                                 className="ui-button ui-button--secondary mt-2 min-h-11 lg:min-h-0 w-full rounded-xl border py-2 text-sm font-bold transition-colors"
                             >
-                                ลองอัปโหลดไฟล์เดิมอีกครั้ง
+                                {uploading === currentProgress.id && <ButtonSpinner />}
+                                {uploading === currentProgress.id ? "กำลังอัปโหลด…" : "ลองอัปโหลดไฟล์เดิมอีกครั้ง"}
                             </button>
                         )}
                     </>

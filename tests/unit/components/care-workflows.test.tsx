@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { UploadSection } from "@/components/activity/ActivityWorkspace/components/UploadSection";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -602,4 +603,34 @@ it.each(["success", "rejection"] as const)("lets a teacher leave during a pendin
     });
     expect(push).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
+});
+
+it("keeps a worksheet retry busy while the new-file action is unavailable", () => {
+    const retry = vi.fn(async () => {});
+    const onFileSelect = vi.fn();
+    const props = {
+        currentProgress: { id: "fixture", activityNumber: 1, status: "in_progress", scheduledDate: null, worksheetUploads: [] },
+        currentActivityNumber: 1,
+        riskLevel: "yellow" as const,
+        canRetryUpload: true,
+        confirmingComplete: false,
+        onFileSelect,
+        onRetryUpload: retry,
+        onRemove: vi.fn(async () => null),
+        onConfirmComplete: vi.fn(async () => {}),
+        onPreview: vi.fn(),
+    };
+    const { rerender } = render(<UploadSection {...props} uploading={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "ลองอัปโหลดไฟล์เดิมอีกครั้ง" }));
+    rerender(<UploadSection {...props} uploading="fixture" />);
+    const pending = screen.getByRole<HTMLButtonElement>("button", { name: "กำลังอัปโหลด…" });
+    const picker = screen.getByRole<HTMLButtonElement>("button", { name: /อัปโหลดใบงานที่/ });
+    expect(pending.disabled).toBe(true);
+    expect(pending.getAttribute("aria-busy")).toBe("true");
+    expect(picker.disabled).toBe(true);
+    expect(picker.getAttribute("aria-busy")).toBe("false");
+    fireEvent.click(pending);
+    fireEvent.click(picker);
+    expect(retry).toHaveBeenCalledOnce();
+    expect(onFileSelect).not.toHaveBeenCalled();
 });
