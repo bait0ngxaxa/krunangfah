@@ -1,18 +1,16 @@
 import {
-    BarChart3,
     GraduationCap,
-    LayoutDashboard,
     School,
-    Settings,
     ShieldCheck,
     UserPlus,
     type LucideIcon,
 } from "lucide-react";
+import type { CompactIconName } from "@/lib/constants/brand-icons";
 
 export interface NavigationLink {
     href: string;
     label: string;
-    icon: LucideIcon;
+    icon: CompactIconName;
     requiresStudents?: boolean;
 }
 
@@ -23,20 +21,20 @@ interface NavigationContext {
 }
 
 export const primaryNavLinks: readonly NavigationLink[] = [
-    { href: "/dashboard", label: "หน้าหลัก", icon: LayoutDashboard },
+    { href: "/dashboard", label: "หน้าหลัก", icon: "home" },
     {
         href: "/students",
         label: "นักเรียนของฉัน",
-        icon: GraduationCap,
+        icon: "students",
         requiresStudents: true,
     },
     {
         href: "/analytics",
         label: "สรุปข้อมูล",
-        icon: BarChart3,
+        icon: "analytics",
         requiresStudents: true,
     },
-    { href: "/settings", label: "ตั้งค่าบัญชี", icon: Settings },
+    { href: "/settings", label: "ตั้งค่าบัญชี", icon: "settings" },
 ];
 
 const navigationContexts: readonly NavigationContext[] = [
