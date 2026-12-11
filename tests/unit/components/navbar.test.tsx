@@ -123,19 +123,28 @@ describe("Navbar responsive navigation", () => {
         expect(screen.queryByRole("button")).toBeNull();
     });
 
-    it("offers the existing destinations in the mobile bottom navigation", () => {
+    it.each([
+        ["เมนูหลัก", 16],
+        ["เมนูนำทางด้านล่าง", 20],
+    ])("keeps the primary links and decorative compact icons in %s", (label, size) => {
         renderNavbar("/dashboard");
 
-        const mobile = within(screen.getByRole("navigation", { name: "เมนูนำทางด้านล่าง" }));
-        expect(mobile.getAllByRole("link").map((link) => [
-            link.textContent, link.getAttribute("href"),
-        ])).toEqual([
-            ["หน้าหลัก", "/dashboard"],
-            ["นักเรียนของฉัน", "/students"],
-            ["สรุปข้อมูล", "/analytics"],
-            ["ตั้งค่าบัญชี", "/settings"],
-        ]);
-        expect(mobile.getByRole("link", { current: "page" }).textContent).toBe("หน้าหลัก");
+        const nav = within(screen.getByRole("navigation", { name: label }));
+        const expected = [
+            ["หน้าหลัก", "/dashboard", "home"],
+            ["นักเรียนของฉัน", "/students", "students"],
+            ["สรุปข้อมูล", "/analytics", "analytics"],
+            ["ตั้งค่าบัญชี", "/settings", "settings"],
+        ];
+        for (const [name, href, icon] of expected) {
+            const link = nav.getByRole("link", { name, exact: true });
+            expect(link.getAttribute("href")).toBe(href);
+            const mark = link.querySelector<HTMLElement>('span[aria-hidden="true"]');
+            expect(mark?.style.maskImage).toContain("/assets/icons/compact/" + icon + ".svg");
+            expect(mark?.style.width).toBe(size + "px");
+            expect(mark?.style.height).toBe(size + "px");
+        }
+        expect(nav.getByRole("link", { current: "page" }).textContent).toBe("หน้าหลัก");
     });
 
     it("shows path context without a role-based management menu", () => {
