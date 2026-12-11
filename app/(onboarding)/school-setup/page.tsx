@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/database/prisma";
 import { SchoolSetupWizard } from "@/components/school/setup/SchoolSetupWizard";
-import { School } from "lucide-react";
 import { PageHeaderCard } from "@/components/ui/PageHeaderCard";
 import { getCurrentAcademicYearRecord } from "@/lib/actions/academic-year.actions";
 import { getSchoolClasses } from "@/lib/actions/school-setup.actions";
@@ -111,7 +110,7 @@ export default async function SchoolSetupPage() {
 
             <div className="max-w-4xl mx-auto relative z-10">
                 <PageHeaderCard
-                    icon={School}
+                    icon="school"
                     title="ตั้งค่าโรงเรียน"
                     description="มาตั้งค่าโรงเรียนและห้องเรียนก่อนเริ่มใช้งานระบบ"
                     className="mb-8"

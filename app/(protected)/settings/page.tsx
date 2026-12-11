@@ -6,7 +6,8 @@ import { TeacherGeneralInfoForm } from "@/components/settings/TeacherGeneralInfo
 import { listMySessions } from "@/lib/actions/session-management.actions";
 import { getMySchoolInfo } from "@/lib/actions/school-info.actions";
 import { getMyTeacherGeneralInfo } from "@/lib/actions/teacher-general-info.actions";
-import { Building2, Lock, ShieldCheck, UserRoundPen } from "lucide-react";
+import { Lock, ShieldCheck, UserRoundPen } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -82,9 +83,7 @@ export default async function SettingsPage() {
                         className="mb-6 rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:mb-8 sm:p-8"
                     >
                         <div className="mb-6 flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-control bg-surface text-accent">
-                                <Building2 className="h-5 w-5" aria-hidden="true" />
-                            </div>
+                            <BrandIcon name="school" variant="brand" size={40} />
                             <div>
                                 <h2 className="text-lg font-semibold text-heading">
                                     ข้อมูลทั่วไปของโรงเรียน

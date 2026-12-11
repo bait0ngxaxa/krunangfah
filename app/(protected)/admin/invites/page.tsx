@@ -1,4 +1,3 @@
-import { Link2 } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import { PageHeaderCard } from "@/components/ui/PageHeaderCard";
 import { requireAuth } from "@/lib/auth/session";
@@ -27,7 +26,7 @@ export default async function AdminInvitesPage() {
                 <BackButton href="/dashboard" label="กลับหน้าหลัก" />
 
                 <PageHeaderCard
-                    icon={Link2}
+                    icon="invite"
                     title="จัดการคำเชิญแอดมิน"
                     description="สร้างลิงก์คำเชิญสำหรับแอดมินระบบหรือแอดมินโรงเรียน"
                     variant="neutral"

@@ -1,11 +1,12 @@
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import type { BrandIconName } from "@/lib/constants/brand-icons";
 import { cn } from "@/lib/utils/cn";
 
 type HeaderVariant = "brand" | "neutral";
 
 interface PageHeaderCardProps {
-    icon: LucideIcon;
+    icon: BrandIconName;
     title: ReactNode;
     description?: ReactNode;
     variant?: HeaderVariant;
@@ -15,39 +16,31 @@ interface PageHeaderCardProps {
 interface VariantStyle {
     container: string;
     accent: string;
-    iconWrap: string;
-    icon: string;
 }
 
 function getVariantStyle(variant: HeaderVariant): VariantStyle {
     if (variant === "brand") {
         return {
             container:
-                "relative bg-surface rounded-4xl border-2 border-subtle shadow-sm p-5 sm:p-6 overflow-hidden group",
+                "relative bg-surface rounded-4xl border-2 border-subtle shadow-sm p-5 sm:p-6 overflow-hidden",
             accent: "absolute -top-12 -right-12 w-28 h-28 bg-action/10 rounded-full glow-blob-k225 pointer-events-none",
-            iconWrap:
-                "w-12 h-12 rounded-2xl bg-surface border-2 border-control flex items-center justify-center shadow-md group-hover:-translate-y-1 transition-transform duration-300",
-            icon: "w-6 h-6 text-accent stroke-[2.5]",
         };
     }
 
     return {
         container:
-            "relative bg-surface rounded-2xl border-2 border-subtle shadow-sm p-5 sm:p-6 overflow-hidden group",
+            "relative bg-surface rounded-2xl border-2 border-subtle shadow-sm p-5 sm:p-6 overflow-hidden",
         accent: "",
-        iconWrap:
-            "w-12 h-12 rounded-2xl bg-surface border-2 border-control flex items-center justify-center shadow-sm transition-colors duration-200 group-hover:bg-selection",
-        icon: "w-6 h-6 text-accent",
     };
 }
 
 export function PageHeaderCard({
-    icon: Icon,
+    icon,
     title,
     description,
     variant = "brand",
     className,
-}: PageHeaderCardProps) {
+}: PageHeaderCardProps): ReactElement {
     const style = getVariantStyle(variant);
 
     return (
@@ -55,11 +48,7 @@ export function PageHeaderCard({
             {style.accent && <div className={style.accent} />}
 
             <div className="relative flex items-center gap-4">
-                <div className="relative shrink-0">
-                    <div className={style.iconWrap}>
-                        <Icon className={style.icon} aria-hidden="true" />
-                    </div>
-                </div>
+                <BrandIcon name={icon} variant="brand" size={40} />
 
                 <div className="min-w-0 flex-1">
                     <h1 className="text-lg sm:text-xl font-extrabold text-heading tracking-tight">

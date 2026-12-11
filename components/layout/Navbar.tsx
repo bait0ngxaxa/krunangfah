@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { NavbarGreenBar } from "./NavbarGreenBar";
 import {
     getNavigationContext,
@@ -124,7 +125,7 @@ export function Navbar({
                                     : "text-on-brand hover:bg-surface/15"
                             }`}
                         >
-                            <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <BrandIcon name={link.icon} variant="compact" size={16} />
                             <span className="whitespace-nowrap">{link.label}</span>
                         </Link>
                     ))}
@@ -245,7 +246,7 @@ export function Navbar({
                                     : "font-medium text-accent hover:bg-selection"
                             }`}
                         >
-                            <link.icon className="size-5 shrink-0" aria-hidden="true" />
+                            <BrandIcon name={link.icon} variant="compact" size={20} />
                             <span>{link.label}</span>
                         </Link>
                     ))}

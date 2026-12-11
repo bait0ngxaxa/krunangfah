@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactElement } from "react";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import type { BrandIconName } from "@/lib/constants/brand-icons";
 
 interface QuickActionCardProps {
     href: string;
-    icon: LucideIcon;
+    icon: BrandIconName;
     title: string;
     description: string;
     imageSrc?: string;
@@ -15,7 +17,7 @@ interface QuickActionCardProps {
 
 export function QuickActionCard({
     href,
-    icon: Icon,
+    icon,
     title,
     description,
     imageSrc,
@@ -47,14 +49,12 @@ export function QuickActionCard({
             <div
                 className={`relative z-0 flex min-w-0 flex-1 flex-col justify-center ${!imageSrc ? "pl-1" : "pl-2 sm:pl-8"} pr-8 sm:pr-10`}
             >
-                <div className="mb-2">
-                    <div className="inline-flex rounded-xl border-2 border-control bg-surface p-2.5 text-accent shadow-md">
-                        <Icon
-                            className="h-6 w-6 stroke-[2.5]"
-                            aria-hidden="true"
-                        />
-                    </div>
-                </div>
+                <BrandIcon
+                    name={icon}
+                    variant="brand"
+                    size={imageSrc ? 32 : 40}
+                    className="mb-2"
+                />
 
                 <h3 className="mb-1 break-words text-base font-extrabold leading-tight text-heading sm:text-[17px]">
                     {title}

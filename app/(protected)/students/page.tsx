@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FileUp, ClipboardList, Users } from "lucide-react";
+import { FileUp, ClipboardList } from "lucide-react";
 import { getStudentDashboardData } from "@/lib/actions/student/dashboard";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { getSchools } from "@/lib/actions/dashboard.actions";
@@ -52,7 +52,7 @@ export default async function MyStudentsPage({
                         ผลคัดกรอง PHQ-A
                     </>
                 }
-                icon={Users}
+                icon="students"
                 imageSrc="/image/dashboard/students.webp"
                 imageAlt="รายชื่อนักเรียนและผลคัดกรอง"
                 compactMobile

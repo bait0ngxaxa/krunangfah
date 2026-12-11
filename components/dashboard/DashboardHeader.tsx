@@ -1,9 +1,8 @@
 import Image from "next/image";
 import type { ReactElement, ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
 
 export interface StatItem {
-    icon: LucideIcon;
+    icon: ReactNode;
     label: string;
     value: string;
     unit?: string;
@@ -147,7 +146,6 @@ export function DashboardHeader({
                                 (stat.label === "บทบาท" ? "orange" : "blue");
 
                             const style = getColorStyle(assignedColor);
-                            const Icon = stat.icon;
 
                             return (
                                 <div
@@ -155,10 +153,7 @@ export function DashboardHeader({
                                     className={`flex min-w-[min(100%,8rem)] flex-1 flex-col items-center justify-center rounded-2xl border-b-[3px] border-r-2 px-3 py-2.5 sm:w-auto sm:min-w-[140px] sm:flex-none sm:px-4 ${style.bg} ${style.border} ${style.shadow}`}
                                 >
                                     <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
-                                        <Icon
-                                            className="h-3.5 w-3.5 shrink-0 text-heading stroke-[2.5]"
-                                            aria-hidden="true"
-                                        />
+                                        {stat.icon}
                                         <span className="min-w-0 break-words text-center text-[11px] font-bold leading-tight text-heading">
                                             {stat.label}
                                         </span>

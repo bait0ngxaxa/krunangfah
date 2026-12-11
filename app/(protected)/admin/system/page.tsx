@@ -1,4 +1,3 @@
-import { ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -25,7 +24,7 @@ export default async function SystemOperationsPage() {
                     <BackButton href="/dashboard" label="กลับหน้าหลัก" />
                 </div>
                 <PageHeaderCard
-                    icon={ShieldCheck}
+                    icon="admin"
                     title="ศูนย์ดูแลระบบ"
                     description="ค้นหาโรงเรียน บุคลากร และนักเรียนจากจุดเดียว แล้วจัดการข้อมูลต่อได้ทันที"
                     variant="neutral"

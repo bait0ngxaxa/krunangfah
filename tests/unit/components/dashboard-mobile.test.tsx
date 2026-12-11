@@ -26,10 +26,10 @@ it.each([
         studentCount: 42,
         isPrimary: false,
         actions: [
-            ["/students/import", "นำเข้าข้อมูลนักเรียน"],
-            ["/teachers/skill", "อัพสกิลคุณครู"],
-            ["/students", "ดูนักเรียนทั้งหมด"],
-            ["/analytics", "ดูสรุปผลคัดกรอง"],
+            ["/students/import", "นำเข้าข้อมูลนักเรียน", "brand/import"],
+            ["/teachers/skill", "อัพสกิลคุณครู", "brand/skill"],
+            ["/students", "ดูนักเรียนทั้งหมด", "compact/students"],
+            ["/analytics", "ดูสรุปผลคัดกรอง", "brand/analytics"],
         ],
     },
     {
@@ -37,12 +37,12 @@ it.each([
         studentCount: 42,
         isPrimary: true,
         actions: [
-            ["/teachers/add", "จัดการข้อมูลครู"],
-            ["/school/classes", "จัดการครูในระบบ"],
-            ["/students/import", "นำเข้าข้อมูลนักเรียน"],
-            ["/teachers/skill", "อัพสกิลคุณครู"],
-            ["/students", "ดูนักเรียนทั้งหมด"],
-            ["/analytics", "ดูสรุปผลคัดกรอง"],
+            ["/teachers/add", "จัดการข้อมูลครู", "brand/role"],
+            ["/school/classes", "จัดการครูในระบบ", "brand/role"],
+            ["/students/import", "นำเข้าข้อมูลนักเรียน", "brand/import"],
+            ["/teachers/skill", "อัพสกิลคุณครู", "brand/skill"],
+            ["/students", "ดูนักเรียนทั้งหมด", "compact/students"],
+            ["/analytics", "ดูสรุปผลคัดกรอง", "brand/analytics"],
         ],
     },
     {
@@ -50,10 +50,10 @@ it.each([
         studentCount: 0,
         isPrimary: false,
         actions: [
-            ["/teachers/add", "เชิญครูเข้าระบบ"],
-            ["/students/import", "นำเข้าข้อมูลนักเรียน"],
-            ["/teachers/skill", "อัพสกิลคุณครู"],
-            ["/analytics", "ดูสรุปผลคัดกรอง"],
+            ["/teachers/add", "เชิญครูเข้าระบบ", "brand/invite"],
+            ["/students/import", "นำเข้าข้อมูลนักเรียน", "brand/import"],
+            ["/teachers/skill", "อัพสกิลคุณครู", "brand/skill"],
+            ["/analytics", "ดูสรุปผลคัดกรอง", "brand/analytics"],
         ],
     },
     {
@@ -61,10 +61,10 @@ it.each([
         studentCount: 0,
         isPrimary: false,
         actions: [
-            ["/admin/system", "ศูนย์ดูแลระบบ"],
-            ["/admin/invites", "จัดการลิงก์คำเชิญ"],
-            ["/students", "ดูนักเรียนทั้งหมด"],
-            ["/analytics", "ดูสรุปผลคัดกรอง"],
+            ["/admin/system", "ศูนย์ดูแลระบบ", "brand/admin"],
+            ["/admin/invites", "จัดการลิงก์คำเชิญ", "brand/invite"],
+            ["/students", "ดูนักเรียนทั้งหมด", null],
+            ["/analytics", "ดูสรุปผลคัดกรอง", "brand/analytics"],
         ],
     },
 ] as const)("preserves card names and destinations in order for $userRole ($isPrimary)", async ({
@@ -73,9 +73,16 @@ it.each([
     render(<DashboardActionList {...{ userRole, studentCount, isPrimary }} />);
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(actions.length);
-    actions.forEach(([href, title], index) => {
-        expect(links[index].getAttribute("href")).toBe(href);
-        expect(within(links[index]).getByRole("heading", { name: title })).toBeTruthy();
+    actions.forEach(([href, title, asset], index) => {
+        const link = links[index];
+        expect(link.getAttribute("href")).toBe(href);
+        expect(within(link).getByRole("heading", { name: title })).toBeTruthy();
+        const mark = link.querySelector<HTMLElement>('[src^="/assets/icons/"], [style*="/assets/icons/"]');
+        expect(mark?.getAttribute("aria-hidden") ?? null).toBe(asset ? "true" : null);
+        if (asset) {
+            expect(mark?.getAttribute("src") ?? mark?.style.maskImage).toContain("/assets/icons/" + asset + ".svg");
+        }
+        expect(within(link).queryByRole("img")).toBeNull();
     });
     expect(Boolean(screen.queryByText("ยังไม่มีข้อมูลนักเรียน"))).toBe(
         !studentCount && userRole !== "system_admin",
@@ -99,7 +106,7 @@ it.each([
     const schoolName = "โรงเรียนสาธิตเพื่อการเรียนรู้และการพัฒนาชุมชน";
     const subtitle = "ผู้ประสานงานโครงการดูแลช่วยเหลือนักเรียนประจำโรงเรียน";
     render(<DashboardHeader {...{ variant, teacherName, schoolName, subtitle }}
-        stats={[{ icon: Users, label: "จำนวนนักเรียนคัดกรอง", value: "123,456,789", unit: "คน" }]}
+        stats={[{ icon: <Users className="size-3.5 shrink-0 text-heading stroke-[2.5]" aria-hidden="true" />, label: "จำนวนนักเรียนคัดกรอง", value: "123,456,789", unit: "คน" }]}
     />);
 
     expect(screen.getByRole("heading", { name: greeting })).toBeTruthy();

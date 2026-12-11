@@ -4,18 +4,7 @@ import { HeroCard } from "@/components/dashboard/cards/HeroCard";
 import { QuickActionCard } from "@/components/dashboard/cards/QuickActionCard";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { type UserRole } from "@/types/auth.types";
-import {
-    GraduationCap,
-    FileSpreadsheet,
-    Users,
-    BarChart3,
-    Search,
-    UserPlus,
-    Link as LinkIcon,
-    Upload,
-    UsersRound,
-    ShieldCheck,
-} from "lucide-react";
+import { Search, Upload } from "lucide-react";
 
 const StudentSearch = dynamic(
     () =>
@@ -55,7 +44,7 @@ export function DashboardActionList({
                     {isSystemAdmin && (
                         <QuickActionCard
                             href="/admin/system"
-                            icon={ShieldCheck}
+                            icon="admin"
                             title="ศูนย์ดูแลระบบ"
                             description="ค้นหาและจัดการข้อมูลโรงเรียน ผู้ใช้ ครู หรือนักเรียน"
                         />
@@ -64,7 +53,7 @@ export function DashboardActionList({
                     {isSystemAdmin && (
                         <QuickActionCard
                             href="/admin/invites"
-                            icon={LinkIcon}
+                            icon="invite"
                             title="จัดการลิงก์คำเชิญ"
                             description="สร้างและจัดการคำเชิญสำหรับแอดมินระบบและแอดมินโรงเรียน"
                         />
@@ -73,7 +62,7 @@ export function DashboardActionList({
                     {isSchoolAdmin && (
                         <QuickActionCard
                             href="/teachers/add"
-                            icon={UserPlus}
+                            icon={isPrimary ? "role" : "invite"}
                             title={
                                 isPrimary
                                     ? "จัดการข้อมูลครู"
@@ -90,7 +79,7 @@ export function DashboardActionList({
                     {isSchoolAdmin && isPrimary && (
                         <QuickActionCard
                             href="/school/classes"
-                            icon={UsersRound}
+                            icon="role"
                             title="จัดการครูในระบบ"
                             description="แก้ไขห้องที่ปรึกษาและจัดการสิทธิ์ผู้ดูแล"
                         />
@@ -102,7 +91,7 @@ export function DashboardActionList({
                 <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <QuickActionCard
                         href="/students/import"
-                        icon={FileSpreadsheet}
+                        icon="import"
                         title="นำเข้าข้อมูลนักเรียน"
                         description="อัปโหลดไฟล์ Excel พร้อมข้อมูลนักเรียนและผลคัดกรอง"
                         imageSrc="/image/dashboard/import.webp"
@@ -121,7 +110,7 @@ export function DashboardActionList({
                     />
                     <QuickActionCard
                         href="/teachers/skill"
-                        icon={GraduationCap}
+                        icon="skill"
                         title="อัพสกิลคุณครู"
                         description="เรียนรู้และพัฒนาทักษะในการดูแลสุขภาพจิตนักเรียน"
                         imageSrc="/image/dashboard/teacherskills.png"
@@ -131,7 +120,7 @@ export function DashboardActionList({
 
             <HeroCard
                 href="/students"
-                icon={Users}
+                icon="students"
                 title="ดูนักเรียนทั้งหมด"
                 badge={
                     studentCount > 0
@@ -148,7 +137,7 @@ export function DashboardActionList({
 
             <HeroCard
                 href="/analytics"
-                icon={BarChart3}
+                icon="analytics"
                 title="ดูสรุปผลคัดกรอง"
                 description="ดูภาพรวมผลคัดกรอง PHQ-A และสถิติ"
                 imageSrc="/image/dashboard/analytics.png"

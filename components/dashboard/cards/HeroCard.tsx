@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronDown, Inbox, type LucideIcon } from "lucide-react";
+import { ChevronDown, Inbox } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import type { CompactIconName } from "@/lib/constants/brand-icons";
 import type { ReactElement, ReactNode } from "react";
 
 interface HeroCardProps {
     href: string;
-    icon: LucideIcon;
+    icon: CompactIconName;
     title: string;
     badge?: string | ReactNode;
     description: string;
@@ -19,7 +21,7 @@ interface HeroCardProps {
 
 export function HeroCard({
     href,
-    icon: Icon,
+    icon,
     title,
     badge,
     description,
@@ -103,16 +105,12 @@ export function HeroCard({
             >
                 <div className="flex min-w-0 flex-col justify-center">
                     {!isEmerald && (
-                        <div className="mb-2">
-                            <div
-                                className={`inline-flex rounded-xl p-2.5 ${colors.iconBg} ${colors.iconColor} shadow-md`}
-                            >
-                                <Icon
-                                    className="h-6 w-6 stroke-[2.5]"
-                                    aria-hidden="true"
-                                />
-                            </div>
-                        </div>
+                        <BrandIcon
+                            name={icon}
+                            variant="brand"
+                            size={imageSrc ? 32 : 40}
+                            className="mb-2"
+                        />
                     )}
 
                     <h3 className="mb-2 break-words text-[18px] font-extrabold leading-tight text-heading sm:text-[22px]">
@@ -123,9 +121,11 @@ export function HeroCard({
                         <div
                             className={`mb-2 inline-flex max-w-full items-center gap-2 rounded-xl border px-2 py-1.5 shadow-sm sm:px-4 ${colors.badgeBg} ${colors.badgeBorder}`}
                         >
-                            <Icon
-                                className={`h-4 w-4 shrink-0 ${colors.badgeIcon} stroke-[2.5]`}
-                                aria-hidden="true"
+                            <BrandIcon
+                                name={icon}
+                                variant="compact"
+                                size={16}
+                                className={colors.badgeIcon}
                             />
                             <span
                                 className={`min-w-0 break-words text-sm font-extrabold ${colors.badgeText}`}

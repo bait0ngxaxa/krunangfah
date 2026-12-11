@@ -16,8 +16,6 @@ app/(protected)/admin/system/page.tsx	existing	2	utility border-emerald-100
 app/(protected)/admin/system/page.tsx	existing	1	utility border-emerald-200
 app/(protected)/admin/system/page.tsx	existing	1	utility from-emerald-50
 app/(protected)/admin/system/page.tsx	existing	1	utility to-teal-50
-app/(protected)/dashboard/page.tsx	existing	1	utility ring-white/60
-app/(protected)/dashboard/page.tsx	existing	1	utility text-pink-400
 app/(protected)/school/classes/page.tsx	existing	1	utility bg-emerald-50
 app/(protected)/school/classes/page.tsx	existing	1	utility text-emerald-600
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	2	utility bg-emerald-100
