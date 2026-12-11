@@ -1,8 +1,8 @@
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { readCareReturnContext, STUDENT_DETAIL_TABS } from "@/lib/constants/student-routes";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import dynamic from "next/dynamic";
-import { BarChart3, Target, Home, MessageCircle } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import { getStudentDetailResult } from "@/lib/actions/student/main";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
@@ -386,9 +386,7 @@ async function StudentDetailContent({
             id: STUDENT_DETAIL_TABS.phq,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
-                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-subtle bg-surface text-body shadow-sm">
-                        <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
+                    <BrandIcon name="screening" variant="compact" size={18} />
                     ผลการคัดกรอง
                 </span>
             ),
@@ -398,16 +396,11 @@ async function StudentDetailContent({
             id: STUDENT_DETAIL_TABS.activities,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
-                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-subtle bg-surface text-body shadow-sm">
-                        {displaysActivityWorkflow ? (
-                            <Target className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                            <MessageCircle
-                                className="w-3.5 h-3.5"
-                                aria-hidden="true"
-                            />
-                        )}
-                    </span>
+                    <BrandIcon
+                        name={displaysActivityWorkflow ? "worksheet" : "conversation"}
+                        variant="compact"
+                        size={18}
+                    />
                     {displaysActivityWorkflow
                         ? "กิจกรรมและบันทึกการพูดคุย"
                         : "บันทึกการพูดคุย"}
@@ -419,9 +412,7 @@ async function StudentDetailContent({
             id: STUDENT_DETAIL_TABS.homeVisits,
             label: (
                 <span className="flex min-w-0 items-center gap-2 text-start max-sm:wrap-anywhere">
-                    <span className="inline-flex h-6 w-6 max-sm:shrink-0 items-center justify-center rounded-md border border-subtle bg-surface text-body shadow-sm">
-                        <Home className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
+                    <BrandIcon name="home-visit" variant="compact" size={18} />
                     เยี่ยมบ้าน
                 </span>
             ),
