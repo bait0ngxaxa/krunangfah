@@ -1,7 +1,8 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useEffect, useState } from "react";
-import { Heart, Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight } from "lucide-react";
 import { ActivityCompletionPage } from "./ActivityCompletionPage";
 import {
     getWorkspaceColorConfig,
@@ -138,12 +139,7 @@ export function EncouragementPage({
             className={`min-h-screen ${config.bgLight} flex items-center justify-center px-3 py-6 sm:px-4 sm:py-12`}
         >
             <div className="max-w-2xl mx-auto text-center w-full">
-                {/* Decorative icon */}
-                <div
-                    className={`mx-auto mb-5 flex h-20 w-20 sm:mb-10 sm:h-28 sm:w-28 items-center justify-center rounded-full ${config.bg} text-white shadow-sm`}
-                >
-                    <Heart className="w-14 h-14" aria-hidden="true" />
-                </div>
+                <BrandIcon name="encouragement" variant="brand" size={40} className="mx-auto mb-5 sm:mb-10" />
 
                 {/* Main Messages */}
                 <div className="mb-8 space-y-4 px-1 sm:mb-16 sm:space-y-6 sm:px-4">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpen, Pin } from "lucide-react";
+import { Pin } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import { HelpPageHeader } from "@/components/student/help/HelpPageHeader";
 import { getStudentDetail } from "@/lib/actions/student/main";
@@ -93,7 +93,7 @@ export default async function GuidelinesPage({
                     <HelpPageHeader
                         studentName={studentName}
                         config={config}
-                        icon={<BookOpen className="w-10 h-10 text-white" />}
+                        icon="guidelines"
                         title="หลักการใช้ใบงาน"
                     />
 

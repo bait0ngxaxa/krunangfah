@@ -22,7 +22,7 @@ app/(protected)/students/[id]/help/conversation/page.tsx	existing	2	utility bg-e
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility bg-teal-100
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility from-emerald-200/45
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility from-gray-800
-app/(protected)/students/[id]/help/conversation/page.tsx	existing	2	utility text-white
+app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility text-white
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility to-gray-600
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility to-teal-300/35
 app/(protected)/students/[id]/help/conversation/page.tsx	existing	1	utility via-teal-300/30
@@ -30,7 +30,7 @@ app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility bg-amb
 app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility border-amber-200
 app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility from-emerald-200/45
 app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility text-amber-700
-app/(protected)/students/[id]/help/guidelines/page.tsx	existing	2	utility text-white
+app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility text-white
 app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility to-teal-300/35
 app/(protected)/students/[id]/help/guidelines/page.tsx	existing	1	utility via-teal-300/30
 app/(protected)/students/[id]/page.tsx	existing	1	utility bg-cyan-100/45
@@ -184,9 +184,6 @@ components/activity/ActivityWorkspace/components/UploadSection.tsx	existing	1	ut
 components/activity/ActivityWorkspace/components/UploadSection.tsx	existing	1	utility text-amber-700
 components/activity/ActivityWorkspace/components/UploadSection.tsx	existing	1	utility text-red-500
 components/activity/ActivityWorkspace/components/UploadSection.tsx	existing	2	utility text-white
-components/activity/ActivityWorkspace/components/WorkspaceHeader.tsx	existing	1	utility bg-emerald-100/35
-components/activity/ActivityWorkspace/components/WorkspaceHeader.tsx	existing	1	utility ring-white/30
-components/activity/ActivityWorkspace/components/WorkspaceHeader.tsx	existing	1	utility text-white
 components/activity/EncouragementPage.tsx	existing	2	utility bg-amber-100
 components/activity/EncouragementPage.tsx	existing	1	utility bg-amber-400
 components/activity/EncouragementPage.tsx	existing	1	utility bg-green-500
@@ -198,11 +195,11 @@ components/activity/EncouragementPage.tsx	existing	1	utility hover:bg-yellow-500
 components/activity/EncouragementPage.tsx	existing	2	utility text-amber-200
 components/activity/EncouragementPage.tsx	existing	2	utility text-amber-500
 components/activity/EncouragementPage.tsx	existing	1	utility text-amber-600
-components/activity/EncouragementPage.tsx	existing	2	utility text-white
+components/activity/EncouragementPage.tsx	existing	1	utility text-white
 components/activity/TeacherAssessmentForm.tsx	existing	1	utility bg-cyan-200/25
 components/activity/TeacherAssessmentForm.tsx	existing	1	utility bg-emerald-200/35
 components/activity/TeacherAssessmentForm.tsx	existing	1	utility text-cyan-600
-components/activity/TeacherAssessmentForm.tsx	existing	3	utility text-white
+components/activity/TeacherAssessmentForm.tsx	existing	2	utility text-white
 components/admin/data-management/ActionDialog.tsx	existing	1	utility bg-red-50
 components/admin/data-management/ActionDialog.tsx	existing	1	utility text-emerald-600
 components/admin/data-management/ActionDialog.tsx	existing	1	utility text-red-600
@@ -815,8 +812,7 @@ components/student/help/ActivityView.tsx	existing	2	utility text-amber-800
 components/student/help/ConversationView.tsx	existing	1	utility bg-amber-50
 components/student/help/ConversationView.tsx	existing	1	utility border-amber-200
 components/student/help/ConversationView.tsx	existing	1	utility text-amber-700
-components/student/help/ConversationView.tsx	existing	3	utility text-white
-components/student/help/HelpPageHeader.tsx	existing	1	utility ring-white/30
+components/student/help/ConversationView.tsx	existing	2	utility text-white
 components/student/help/ReferralFormModal.tsx	existing	1	utility accent-blue-500
 components/student/help/ReferralFormModal.tsx	existing	1	utility bg-blue-50
 components/student/help/ReferralFormModal.tsx	existing	1	utility bg-emerald-50

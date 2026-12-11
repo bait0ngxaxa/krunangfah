@@ -1,5 +1,6 @@
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import type { ReactElement } from "react";
 import type { CareReturnContext } from "@/lib/constants/student-routes";
-import { BookOpen } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import { studentRoute } from "@/lib/constants/student-routes";
 
@@ -28,7 +29,7 @@ export function WorkspaceHeader({
     studentName,
     activityTitle,
     config,
-}: WorkspaceHeaderProps) {
+}: WorkspaceHeaderProps): ReactElement {
     return (
         <>
             <BackButton
@@ -38,14 +39,7 @@ export function WorkspaceHeader({
 
             {/* Activity Header */}
             <div className="text-center mb-10">
-                <div className="relative inline-block mb-6">
-                    <div className="absolute -inset-4 rounded-full bg-emerald-100/35 blur-2xl" />
-                    <div
-                        className={`relative z-10 flex h-24 w-24 rotate-3 items-center justify-center rounded-3xl ${config.bg} text-4xl text-white shadow-lg ring-2 ring-white/30 transition-transform hover:rotate-6 hover:scale-105`}
-                    >
-                        <BookOpen className="w-10 h-10" />
-                    </div>
-                </div>
+                <BrandIcon name="worksheet" variant="brand" size={40} className="mx-auto mb-6" />
 
                 <h1 className="text-3xl md:text-4xl font-bold text-heading mb-3">
                     {activityTitle}
