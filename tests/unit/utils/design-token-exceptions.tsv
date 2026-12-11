@@ -537,10 +537,8 @@ components/layout/Navbar.tsx	existing	2	utility text-red-800
 components/layout/NavbarFallback.tsx	existing	1	utility text-emerald-950
 components/school/SchoolClassesTabs.tsx	existing	1	utility bg-emerald-50
 components/school/SchoolClassesTabs.tsx	existing	1	utility bg-emerald-50/70
-components/school/SchoolClassesTabs.tsx	existing	1	utility border-amber-400
 components/school/SchoolClassesTabs.tsx	existing	2	utility border-emerald-100
 components/school/SchoolClassesTabs.tsx	existing	1	utility border-emerald-200
-components/school/SchoolClassesTabs.tsx	existing	1	utility text-amber-500
 components/school/SchoolClassesTabs.tsx	existing	1	utility text-emerald-700
 components/school/SchoolClassesTabs.tsx	existing	2	utility text-emerald-800
 components/school/SchoolClassesTabs.tsx	existing	1	utility text-emerald-900

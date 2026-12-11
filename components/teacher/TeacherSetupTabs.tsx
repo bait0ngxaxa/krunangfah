@@ -1,8 +1,10 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
-import { LayoutGrid, Users, UserPlus, Info } from "lucide-react";
+import type { ReactElement, ReactNode } from "react";
+import type { BrandIconName } from "@/lib/constants/brand-icons";
+import { Info } from "lucide-react";
 import { ClassListEditor } from "@/components/school/classes";
 import { TeacherRosterEditor } from "@/components/school/roster";
 import { AddTeacherForm } from "@/components/teacher/forms/AddTeacherForm/AddTeacherForm";
@@ -45,7 +47,7 @@ function SectionCard({
     children,
 }: {
     id?: string;
-    icon: React.ReactNode;
+    icon: BrandIconName;
     title: string;
     subtitle: string;
     children: ReactNode;
@@ -57,9 +59,7 @@ function SectionCard({
             className="scroll-mt-4 rounded-2xl border border-subtle bg-surface p-4 shadow-sm focus-visible:outline-2 sm:p-6 lg:scroll-mt-32"
         >
             <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl bg-action flex items-center justify-center shadow-sm text-on-action">
-                    {icon}
-                </div>
+                <BrandIcon name={icon} variant="brand" size={32} />
                 <div>
                     <h2 className="text-base font-bold text-heading">
                         {title}
@@ -78,7 +78,7 @@ export function TeacherSetupTabs({
     roster,
     invites,
     capabilities,
-}: TeacherSetupTabsProps) {
+}: TeacherSetupTabsProps): ReactElement {
     const [activeSection, setActiveSection] =
         useState<FlowSectionId>("classes");
     const [rosterDraft, setRosterDraft] = useState<{
@@ -146,7 +146,7 @@ export function TeacherSetupTabs({
             <div className="space-y-6">
                 <SectionCard
                     id="invite"
-                    icon={<UserPlus className="w-4 h-4" aria-hidden="true" />}
+                    icon="invite"
                     title="สร้างลิงก์เชิญครู"
                     subtitle="เลือกครูจากข้อมูลที่มี แล้วส่งลิงก์ให้ครูตั้งรหัสผ่าน"
                 >
@@ -211,7 +211,7 @@ export function TeacherSetupTabs({
 
             <SectionCard
                 id="classes"
-                icon={<LayoutGrid className="w-4 h-4" aria-hidden="true" />}
+                icon="classroom"
                 title="ขั้นตอน 1: เพิ่ม-ลบ ห้องเรียน"
                 subtitle="ใช้เป็นตัวเลือกเมื่อกำหนดห้องที่ปรึกษาของครู"
             >
@@ -224,7 +224,7 @@ export function TeacherSetupTabs({
 
             <SectionCard
                 id="roster"
-                icon={<Users className="w-4 h-4" aria-hidden="true" />}
+                icon="role"
                 title="ขั้นตอน 2: เพิ่ม-ลบ ครู"
                 subtitle="เตรียมข้อมูลครูก่อนสร้างลิงก์เชิญ"
             >
@@ -238,7 +238,7 @@ export function TeacherSetupTabs({
 
             <SectionCard
                 id="invite"
-                icon={<UserPlus className="w-4 h-4" aria-hidden="true" />}
+                icon="invite"
                 title="ขั้นตอน 3: เชิญครูเข้าระบบ"
                 subtitle="เลือกครูจากรายชื่อเพื่อสร้างลิงก์เชิญ"
             >
