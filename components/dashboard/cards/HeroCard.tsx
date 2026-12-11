@@ -2,12 +2,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronDown, Inbox } from "lucide-react";
 import { BrandIcon } from "@/components/ui/BrandIcon";
-import type { CompactIconName } from "@/lib/constants/brand-icons";
+import type { BrandIconName, CompactIconName } from "@/lib/constants/brand-icons";
 import type { ReactElement, ReactNode } from "react";
 
 interface HeroCardProps {
     href: string;
-    icon: CompactIconName;
+    icon: Extract<BrandIconName, CompactIconName>;
     title: string;
     badge?: string | ReactNode;
     description: string;
