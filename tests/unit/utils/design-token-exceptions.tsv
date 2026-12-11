@@ -893,7 +893,6 @@ components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility bg-
 components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility border-emerald-100/50
 components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility border-red-200
 components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility border-sky-100
-components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility text-emerald-500
 components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility text-red-800
 components/student/import/ImportPreview/ImportPreview.tsx	existing	1	utility text-sky-800
 components/student/import/ImportPreview/components/FilteredStudentsWarning.tsx	existing	1	utility bg-amber-100
@@ -1119,7 +1118,6 @@ components/teacher/skill/VideoUpskillTab.tsx	existing	3	utility border-blue-100/
 components/teacher/skill/VideoUpskillTab.tsx	existing	1	utility border-emerald-100
 components/teacher/skill/VideoUpskillTab.tsx	existing	1	utility text-blue-500
 components/teacher/skill/VideoUpskillTab.tsx	existing	3	utility text-blue-600
-components/teacher/skill/VideoUpskillTab.tsx	existing	1	utility text-emerald-600
 components/teacher/skill/VideoUpskillTab.tsx	existing	2	utility text-emerald-700
 components/ui/BackButton.tsx	existing	1	utility hover:border-emerald-200
 components/ui/BackButton.tsx	existing	1	utility hover:text-emerald-600

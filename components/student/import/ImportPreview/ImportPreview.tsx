@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3 } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { type ReactElement, useRef } from "react";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { Button } from "@/components/ui/Button";
@@ -62,7 +62,7 @@ export function ImportPreview({
         <div className="space-y-6">
             <div className="rounded-2xl border border-subtle bg-surface p-5 shadow-sm md:p-6">
                 <h3 className="mb-5 flex min-w-0 items-center gap-2 text-lg font-bold text-heading">
-                    <BarChart3 className="w-6 h-6 text-emerald-500" />
+                    <BrandIcon name="import" variant="brand" size={24} />
                     <span className="min-w-0 break-words">
                         สรุปข้อมูลที่จะนำเข้า
                     </span>

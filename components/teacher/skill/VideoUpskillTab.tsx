@@ -1,4 +1,5 @@
-import { BookOpen, Clock, Lightbulb, Info } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import { Clock, Lightbulb, Info } from "lucide-react";
 
 interface UpskillVideo {
     id: number;
@@ -40,10 +41,7 @@ export function VideoUpskillTab() {
             <div className="bg-surface rounded-2xl p-6 border-2 border-subtle shadow-sm relative overflow-hidden group">
                 <div className="relative z-10">
                     <h2 className="mb-2 flex min-w-0 items-start gap-2 text-2xl font-bold text-emerald-700">
-                        <BookOpen
-                            className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600"
-                            aria-hidden="true"
-                        />
+                        <BrandIcon name="guidelines" variant="brand" size={24} className="mt-0.5" />
                         <span className="break-words">
                             อัพสกิลคุณครูผ่านวิดีโอ
                         </span>
