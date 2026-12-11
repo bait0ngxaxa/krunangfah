@@ -1,4 +1,3 @@
-import { UsersRound } from "lucide-react";
 import { BackButton } from "@/components/ui/BackButton";
 import { PageHeaderCard } from "@/components/ui/PageHeaderCard";
 import { requireAuth } from "@/lib/auth/session";
@@ -47,7 +46,7 @@ export default async function SchoolClassesPage() {
                 <BackButton href="/dashboard" label="กลับหน้าหลัก" />
 
                 <PageHeaderCard
-                    icon={UsersRound}
+                    icon="role"
                     title={<span className="text-emerald-600">จัดการครูในระบบ</span>}
                     description={
                         isPrimary

@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import type { BrandIconName } from "@/lib/constants/brand-icons";
 import type { ReactElement, ReactNode } from "react";
 
 export interface PageBannerProps {
     title: string;
     subtitle?: ReactNode;
-    icon?: LucideIcon;
+    icon?: BrandIconName;
     imageSrc?: string;
     imageAlt?: string;
     imageContainerClassName?: string;
@@ -30,7 +31,7 @@ export interface PageBannerProps {
 export function PageBanner({
     title,
     subtitle,
-    icon: Icon,
+    icon,
     imageSrc,
     imageAlt = "Banner Illustration",
     imageContainerClassName,
@@ -63,10 +64,12 @@ export function PageBanner({
             <div className={`relative z-20 max-w-7xl mx-auto w-full h-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col sm:flex-row justify-between items-start gap-4${compactMobile && showBackButton ? " sm:max-lg:flex-col" : ""}`}>
                 {/* Content Layer */}
                 <div className={`text-heading relative z-20 ${compactMobile ? "max-lg:min-w-0 max-lg:w-full max-lg:wrap-anywhere" : ""}`}>
-                    {Icon && (
-                        <Icon
-                            className="w-10 h-10 sm:w-16 sm:h-16 mb-2 sm:mb-4 text-heading"
-                            aria-hidden="true"
+                    {icon && (
+                        <BrandIcon
+                            name={icon}
+                            variant="brand"
+                            size={imageSrc ? 32 : 40}
+                            className="mb-2 sm:mb-4"
                         />
                     )}
                     <h1 className="text-[28px] sm:text-[42px] font-extrabold mb-2 sm:mb-3 tracking-tight leading-none text-heading">

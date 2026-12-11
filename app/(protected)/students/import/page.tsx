@@ -1,4 +1,3 @@
-import { FileUp } from "lucide-react";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { ImportClient } from "@/components/student/import/ImportClient";
 import { requireAuth } from "@/lib/auth/session";
@@ -26,7 +25,7 @@ export default async function StudentImportPage() {
                         นักเรียนและผลคะแนน PHQ-A
                     </>
                 }
-                icon={FileUp}
+                icon="import"
                 imageSrc="/image/dashboard/import.webp"
                 imageAlt="นำเข้าข้อมูลนักเรียน"
                 imageContainerClassName="relative z-10 mx-auto mt-2 flex w-[120px] items-end pointer-events-none sm:w-[130px] md:absolute md:bottom-0 md:left-1/2 md:mt-0 md:w-[150px] md:-translate-x-1/2 lg:w-[190px]"

@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { GraduationCap } from "lucide-react";
 import { TeacherProfileForm } from "@/components/teacher/forms/TeacherProfileForm/TeacherProfileForm";
 import { PageHeaderCard } from "@/components/ui/PageHeaderCard";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
@@ -52,7 +51,7 @@ export default async function TeacherProfilePage() {
 
             <div className="max-w-4xl mx-auto relative z-10">
                 <PageHeaderCard
-                    icon={GraduationCap}
+                    icon="role"
                     title="เพิ่มข้อมูลครูแอดมินโรงเรียน"
                     description="กรุณากรอกข้อมูลเพื่อเข้าใช้งานระบบโครงการครูนางฟ้า"
                     className="mb-8"

@@ -1,4 +1,3 @@
-import { BarChart3 } from "lucide-react";
 import { redirect } from "next/navigation";
 
 import { AnalyticsContent } from "@/components/analytics/AnalyticsContent";
@@ -244,7 +243,7 @@ export default async function AnalyticsPage({
                 <PageBanner
                     title="Analytics"
                     subtitle="สรุปผลการคัดกรอง PHQ-A ของนักเรียน"
-                    icon={BarChart3}
+                    icon="analytics"
                     imageSrc="/image/dashboard/analytics.png"
                     imageAlt="Analytics Dashboard"
                     imageContainerClassName="relative z-10 mx-auto mt-2 flex w-[220px] items-end pointer-events-none sm:w-[240px] md:absolute md:bottom-4 md:left-1/2 md:mt-0 md:w-[300px] md:-translate-x-1/2 lg:w-[360px]"
@@ -390,7 +389,7 @@ export default async function AnalyticsPage({
             <PageBanner
                 title="Analytics"
                 subtitle="สรุปผลการคัดกรอง PHQ-A ของนักเรียน"
-                icon={BarChart3}
+                icon="analytics"
                 imageSrc="/image/dashboard/analytics.png"
                 imageAlt="Analytics Dashboard"
                 imageContainerClassName="relative z-10 mx-auto mt-2 flex w-[220px] items-end pointer-events-none sm:w-[240px] md:absolute md:bottom-4 md:left-1/2 md:mt-0 md:w-[300px] md:-translate-x-1/2 lg:w-[360px]"
