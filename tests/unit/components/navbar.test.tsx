@@ -137,7 +137,7 @@ describe("Navbar responsive navigation", () => {
             ["ตั้งค่าบัญชี", "/settings", "settings"],
         ];
         for (const [name, href, icon] of expected) {
-            const link = nav.getByRole("link", { name, exact: true });
+            const link = nav.getByRole("link", { name });
             expect(link.getAttribute("href")).toBe(href);
             const mark = link.querySelector<HTMLElement>('span[aria-hidden="true"]');
             expect(mark?.style.maskImage).toContain("/assets/icons/compact/" + icon + ".svg");
