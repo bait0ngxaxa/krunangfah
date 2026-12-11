@@ -6,6 +6,8 @@ import type { ComponentProps } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, expectTypeOf, it } from "vitest";
 import { BrandIcon } from "@/components/ui/BrandIcon";
+import { HelpPageHeader } from "@/components/student/help/HelpPageHeader";
+import { getColorConfig } from "@/lib/config/help-page-config";
 import { brandIcons } from "@/lib/constants/brand-icons";
 
 afterEach(cleanup);
@@ -60,5 +62,38 @@ it("renders a decorative static image with explicit dimensions", () => {
     expect(image?.getAttribute("height")).toBe("40");
     expect(image?.getAttribute("alt")).toBe("");
     expect(image?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("img")).toBeNull();
+});
+
+it.each(["screening", "worksheet", "conversation", "home-visit"] as const)(
+    "renders %s as a decorative, sized mask inside a named tab",
+    (name) => {
+        render(
+            <button type="button" role="tab">
+                <BrandIcon name={name} variant="compact" size={18} />
+                ดูประวัติ
+            </button>,
+        );
+
+        const tab = screen.getByRole("tab", { name: "ดูประวัติ" });
+        const icon = tab.querySelector<HTMLElement>('span[aria-hidden="true"]');
+        expect(icon?.style.maskImage).toContain(brandIcons.compact[name]);
+        expect(icon?.style.width).toBe("18px");
+        expect(icon?.style.height).toBe("18px");
+        expect(screen.queryByRole("img")).toBeNull();
+    },
+);
+
+it("uses a single workflow mark in the care header and preserves the visible context", () => {
+    const config = getColorConfig("blue");
+    const props = { studentName: "นักเรียนสมมติ", config };
+    const { container, rerender } = render(<HelpPageHeader {...props} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(brandIcons.brand.care);
+
+    rerender(<HelpPageHeader {...props} icon="conversation" title="ขั้นตอนการช่วยเหลือนักเรียน" />);
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(brandIcons.brand.conversation);
+    expect(screen.getByRole("heading", { name: "ขั้นตอนการช่วยเหลือนักเรียน" })).toBeTruthy();
+    expect(screen.getByText(props.studentName)).toBeTruthy();
     expect(screen.queryByRole("img")).toBeNull();
 });

@@ -202,6 +202,13 @@ describe("Student detail care presentation", () => {
 
         expect(html).toContain("บันทึกการพูดคุย");
         expect(html).not.toContain("กิจกรรมและบันทึกการพูดคุย");
+        expect(html).toContain('data-tab-id="phq-results"');
+        expect(html).toContain('data-tab-id="activities"');
+        expect(html).toContain('data-tab-id="home-visits"');
+        expect(html).toContain("mask-image:url(/assets/icons/compact/screening.svg)");
+        expect(html).toContain("mask-image:url(/assets/icons/compact/conversation.svg)");
+        expect(html).toContain("mask-image:url(/assets/icons/compact/home-visit.svg)");
+        expect(html).not.toContain("mask-image:url(/assets/icons/compact/worksheet.svg)");
         expect(html).toContain("round-2-terminal");
         expect(html).toContain("data-testid=\"counseling-records\"");
         expect(html).toContain("data-testid=\"home-visit-records\"");
@@ -310,6 +317,8 @@ describe("Student detail care presentation", () => {
         const html = await renderStudentDetail({ round: "1" });
 
         expect(html).toContain("กิจกรรมและบันทึกการพูดคุย");
+        expect(html).toContain("mask-image:url(/assets/icons/compact/worksheet.svg)");
+        expect(html).not.toContain("mask-image:url(/assets/icons/compact/conversation.svg)");
         expect(html).toContain("round-1-activity-workflow");
         expect(html).toContain('data-round="1"');
         expect(html).toContain('data-read-only="true"');
