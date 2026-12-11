@@ -1,10 +1,10 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
     ArchiveRestore,
     Check,
-    DatabaseZap,
     Loader2,
     ShieldAlert,
     Trash2,
@@ -159,9 +159,7 @@ export function SystemDataManagementSection({
     return (
         <section className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
             <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-emerald-700 ring-1 ring-emerald-100">
-                    <DatabaseZap className="h-4 w-4" />
-                </div>
+                <BrandIcon name="data-management" variant="brand" size={32} />
                 <div>
                     <h3 className="text-base font-semibold text-heading">
                         จัดการข้อมูล

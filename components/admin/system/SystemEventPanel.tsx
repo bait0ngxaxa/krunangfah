@@ -1,7 +1,8 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { Clock3, History } from "lucide-react";
+import { History } from "lucide-react";
 import { Button, ButtonSpinner } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { searchSystemAuditTimeline } from "@/lib/actions/system-admin.actions";
@@ -156,7 +157,7 @@ function AuditPanelHeader() {
     return (
         <div>
             <div className="flex items-center gap-2">
-                <Clock3 className="h-4 w-4 text-emerald-600" />
+                <BrandIcon name="audit" variant="brand" size={24} />
                 <h2
                     id="system-audit-heading"
                     className="text-base font-semibold text-heading"

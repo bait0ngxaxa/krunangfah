@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, MessageSquare } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import type { SystemCareRecordResponse } from "@/lib/actions/system-admin/types";
 import {
     DeleteReasonBox,
@@ -58,7 +58,7 @@ export function CareRecordSections({
 function CounselingSection(props: SectionProps) {
     const { data, onStartDelete } = props;
     return (
-        <RecordSection title="การให้คำปรึกษา" icon={<MessageSquare className="h-4 w-4" />}>
+        <RecordSection title="การให้คำปรึกษา" icon={<BrandIcon name="conversation" variant="compact" size={16} />}>
             {data.counselingSessions.map((record) => (
                 <RecordRow
                     key={record.id}
@@ -87,7 +87,7 @@ function CounselingSection(props: SectionProps) {
 function HomeVisitSection(props: SectionProps) {
     const { data, onStartDelete } = props;
     return (
-        <RecordSection title="เยี่ยมบ้าน" icon={<Home className="h-4 w-4" />}>
+        <RecordSection title="เยี่ยมบ้าน" icon={<BrandIcon name="home-visit" variant="compact" size={16} />}>
             {data.homeVisits.map((record) => (
                 <RecordRow
                     key={record.id}

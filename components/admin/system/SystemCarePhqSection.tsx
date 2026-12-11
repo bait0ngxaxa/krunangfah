@@ -1,6 +1,7 @@
 "use client";
 
-import { ClipboardCheck, Pencil } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { SystemPhqRecord } from "@/lib/actions/system-admin/types";
 import { EmptyState, RecordRow, RecordSection } from "./SystemCareRecordViews";
@@ -37,7 +38,7 @@ export function SystemCarePhqSection({
     return (
         <RecordSection
             title="ผลคัดกรอง PHQ"
-            icon={<ClipboardCheck className="h-4 w-4" />}
+            icon={<BrandIcon name="screening" variant="compact" size={16} />}
         >
             {records.map((record) => (
                 <RecordRow

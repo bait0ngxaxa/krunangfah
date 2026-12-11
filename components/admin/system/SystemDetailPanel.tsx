@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import { useState, type ReactElement } from "react";
 import {
-    Building2,
     Pencil,
-    GraduationCap,
     ShieldCheck,
-    UserRound,
 } from "lucide-react";
+import type { BrandIconName } from "@/lib/constants/brand-icons";
 import type { SystemEntityResult } from "@/lib/actions/system-admin/types";
 import { Button } from "@/components/ui/Button";
 import {
@@ -45,7 +44,7 @@ export function SystemDetailPanel({
     onEntityUpdated,
     onEntityRemoved,
     onRefreshSearch,
-}: SystemDetailPanelProps) {
+}: SystemDetailPanelProps): ReactElement {
     const [editingEntityKey, setEditingEntityKey] = useState<string | null>(null);
     const entityKey = entity ? `${entity.type}:${entity.id}` : "empty";
     const isEditing = editingEntityKey === entityKey;
@@ -75,9 +74,7 @@ export function SystemDetailPanel({
             <section className="rounded-2xl border border-emerald-100 bg-surface p-5 shadow-sm">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
-                            <EntityIcon type={entity.type} />
-                        </div>
+                        <BrandIcon name={entityIcons[entity.type]} variant="brand" size={32} />
                         <div className="min-w-0">
                             <h2 className="break-words text-2xl font-semibold leading-tight text-heading">
                                 {getTitle(entity)}
@@ -184,11 +181,11 @@ function canEditTeacherProfile(
     return entity.type === "staff" && entity.hasTeacherProfile && !entity.deletedAt;
 }
 
-function EntityIcon({ type }: { type: SystemEntityResult["type"] }) {
-    if (type === "school") return <Building2 className="h-5 w-5" />;
-    if (type === "student") return <GraduationCap className="h-5 w-5" />;
-    return <UserRound className="h-5 w-5" />;
-}
+const entityIcons = {
+    school: "school",
+    staff: "role",
+    student: "students",
+} as const satisfies Record<SystemEntityResult["type"], BrandIconName>;
 
 function getTitle(entity: SystemEntityResult): string {
     switch (entity.type) {
