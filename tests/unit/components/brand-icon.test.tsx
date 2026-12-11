@@ -12,10 +12,11 @@ afterEach(cleanup);
 
 const approvedFamilies = [
     ["brand", "0 0 128 128", [
-        "admin", "analytics", "care", "classroom", "home", "import", "invite",
-        "role", "school", "settings", "skill", "students",
+        "admin", "analytics", "assessment", "audit", "care", "classroom", "conversation",
+        "data-management", "encouragement", "guidelines", "home", "home-visit", "import", "invite",
+        "referral", "role", "school", "security", "settings", "skill", "students", "worksheet",
     ]],
-    ["compact", "0 0 32 32", ["analytics", "home", "settings", "students"]],
+    ["compact", "0 0 32 32", ["analytics", "conversation", "home", "home-visit", "screening", "settings", "students", "worksheet"]],
 ] as const;
 
 const permittedElements = ["svg", "defs", "linearGradient", "stop", "path", "rect", "circle"];
@@ -23,7 +24,7 @@ const permittedElements = ["svg", "defs", "linearGradient", "stop", "path", "rec
 it.each(approvedFamilies)("serves the approved %s family as local SVGs", (family, viewBox, names) => {
     const folder = join(process.cwd(), "public", "assets", "icons", family);
     expect(Object.keys(brandIcons[family]).sort()).toEqual(names);
-    expect(readdirSync(folder).sort()).toEqual(names.map((name) => name + ".svg"));
+    expect(readdirSync(folder).sort()).toEqual(names.map((name) => name + ".svg").sort());
 
     for (const [name, src] of Object.entries(brandIcons[family])) {
         expect(src).toBe("/assets/icons/" + family + "/" + name + ".svg");
@@ -48,7 +49,7 @@ it.each(approvedFamilies)("serves the approved %s family as local SVGs", (family
 
 it("accepts only approved compact identifiers", () => {
     type CompactProps = Extract<ComponentProps<typeof BrandIcon>, { variant: "compact" }>;
-    expectTypeOf<CompactProps["name"]>().toEqualTypeOf<"analytics" | "home" | "settings" | "students">();
+    expectTypeOf<CompactProps["name"]>().toEqualTypeOf<"analytics" | "conversation" | "home" | "home-visit" | "screening" | "settings" | "students" | "worksheet">();
 });
 
 it("renders a decorative static image with explicit dimensions", () => {
