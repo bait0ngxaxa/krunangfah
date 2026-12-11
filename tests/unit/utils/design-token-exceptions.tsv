@@ -723,7 +723,7 @@ components/student/counseling/AddCounselingModal.tsx	existing	1	utility bg-orang
 components/student/counseling/AddCounselingModal.tsx	existing	1	utility border-emerald-100
 components/student/counseling/AddCounselingModal.tsx	existing	1	utility border-orange-200
 components/student/counseling/AddCounselingModal.tsx	existing	3	utility text-emerald-500
-components/student/counseling/AddCounselingModal.tsx	existing	4	utility text-emerald-600
+components/student/counseling/AddCounselingModal.tsx	existing	3	utility text-emerald-600
 components/student/counseling/AddCounselingModal.tsx	existing	1	utility text-emerald-700
 components/student/counseling/AddCounselingModal.tsx	existing	1	utility text-orange-600
 components/student/counseling/AddCounselingModal.tsx	existing	1	utility text-orange-700
@@ -823,7 +823,6 @@ components/student/help/ReferralFormModal.tsx	existing	1	utility border-emerald-
 components/student/help/ReferralFormModal.tsx	existing	1	utility border-orange-200
 components/student/help/ReferralFormModal.tsx	existing	2	utility text-blue-500
 components/student/help/ReferralFormModal.tsx	existing	3	utility text-emerald-500
-components/student/help/ReferralFormModal.tsx	existing	1	utility text-emerald-600
 components/student/help/ReferralFormModal.tsx	existing	1	utility text-orange-600
 components/student/help/ReferralFormModal.tsx	existing	1	utility text-orange-700
 components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility bg-emerald-50
@@ -831,7 +830,7 @@ components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility bg-orange
 components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility border-emerald-200
 components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility border-orange-200
 components/student/home-visit/AddHomeVisitModal.tsx	existing	2	utility text-emerald-500
-components/student/home-visit/AddHomeVisitModal.tsx	existing	2	utility text-emerald-600
+components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility text-emerald-600
 components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility text-emerald-700
 components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility text-orange-600
 components/student/home-visit/AddHomeVisitModal.tsx	existing	1	utility text-orange-700

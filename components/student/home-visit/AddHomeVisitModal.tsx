@@ -1,9 +1,9 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useId, useRef, useState, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
 import {
-    Home,
     AlertTriangle,
     Info,
     Save,
@@ -139,7 +139,7 @@ export function AddHomeVisitModal({
                         >
                             {step === "form" ? (
                                 <>
-                                    <Home className="w-6 h-6 text-emerald-600" />
+                                    <BrandIcon name="home-visit" variant="brand" size={24} />
                                     เพิ่มบันทึกการเยี่ยมบ้าน
                                 </>
                             ) : (

@@ -1,10 +1,10 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
-    MessageCircle,
     AlertTriangle,
     Info,
     Save,
@@ -169,7 +169,7 @@ export function AddCounselingModal({
                             id={titleId}
                             className="flex items-center gap-3 text-xl font-bold text-heading sm:text-2xl"
                         >
-                            <MessageCircle className="h-6 w-6 text-emerald-600" />
+                            <BrandIcon name="conversation" variant="brand" size={24} />
                             เพิ่มบันทึกการให้คำปรึกษา
                         </h3>
                         <p className="mt-1 text-sm text-muted-on-tint">
