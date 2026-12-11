@@ -99,7 +99,7 @@ it.each([
     const schoolName = "โรงเรียนสาธิตเพื่อการเรียนรู้และการพัฒนาชุมชน";
     const subtitle = "ผู้ประสานงานโครงการดูแลช่วยเหลือนักเรียนประจำโรงเรียน";
     render(<DashboardHeader {...{ variant, teacherName, schoolName, subtitle }}
-        stats={[{ icon: Users, label: "จำนวนนักเรียนคัดกรอง", value: "123,456,789", unit: "คน" }]}
+        stats={[{ icon: <Users className="size-3.5 shrink-0 text-heading stroke-[2.5]" aria-hidden="true" />, label: "จำนวนนักเรียนคัดกรอง", value: "123,456,789", unit: "คน" }]}
     />);
 
     expect(screen.getByRole("heading", { name: greeting })).toBeTruthy();

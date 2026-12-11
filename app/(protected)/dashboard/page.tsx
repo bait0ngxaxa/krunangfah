@@ -1,14 +1,8 @@
 import { Suspense } from "react";
 
 import { requireAuth } from "@/lib/auth/session";
-import {
-    Users,
-    School,
-    Sparkles,
-    DoorOpen,
-    Briefcase,
-    CalendarDays,
-} from "lucide-react";
+import { CalendarDays } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { getDashboardData } from "@/lib/actions/dashboard.actions";
 import { getCurrentAcademicYearRecord } from "@/lib/actions/academic-year.actions";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
@@ -60,7 +54,7 @@ function buildAdminStats(
 ): StatItem[] {
     const stats: StatItem[] = [
         {
-            icon: Users,
+            icon: <BrandIcon name="students" variant="compact" size={14} className="text-heading" />,
             label: "นักเรียนคัดกรองทั้งหมด",
             value: formatCount(studentCount),
             unit: "คน",
@@ -69,7 +63,7 @@ function buildAdminStats(
     ];
     if (schoolCount !== undefined) {
         stats.push({
-            icon: School,
+            icon: <BrandIcon name="school" variant="brand" size={18} />,
             label: "โรงเรียน",
             value: formatCount(schoolCount),
             unit: "โรงเรียน",
@@ -89,7 +83,7 @@ function buildTeacherStats(
     const roleLabel = extMap.get(projectRole) ?? projectRole;
     const stats: StatItem[] = [
         {
-            icon: Users,
+            icon: <BrandIcon name="students" variant="compact" size={14} className="text-heading" />,
             label: "จำนวนนักเรียนคัดกรอง",
             value: formatCount(studentCount),
             unit: "คน",
@@ -98,14 +92,14 @@ function buildTeacherStats(
     ];
     if (isClassTeacher) {
         stats.push({
-            icon: DoorOpen,
+            icon: <BrandIcon name="classroom" variant="brand" size={18} />,
             label: "ห้องที่ดูแล",
             value: cleanDisplayText(advisoryClass),
             color: "blue",
         });
     }
     stats.push({
-        icon: Briefcase,
+        icon: <BrandIcon name="role" variant="brand" size={18} />,
         label: "บทบาท",
         value: cleanDisplayText(roleLabel),
         color: "orange",
@@ -177,9 +171,7 @@ async function DashboardContent({ session }: { session: Session }) {
         return (
             <div className="max-w-4xl mx-auto relative z-10 px-4 sm:px-6 lg:px-8 py-6">
                 <div className="text-center py-8">
-                    <div className="inline-flex items-center justify-center p-3 bg-surface/60 rounded-2xl shadow-lg ring-1 ring-white/60 mb-5">
-                        <Sparkles className="w-8 h-8 text-pink-400" />
-                    </div>
+                    <BrandIcon name="role" variant="brand" size={40} className="mx-auto mb-5" />
                     <h1 className="text-2xl sm:text-3xl font-bold text-heading mb-3">
                         ยินดีต้อนรับสู่โครงการครูนางฟ้า
                     </h1>
