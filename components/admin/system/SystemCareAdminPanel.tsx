@@ -1,8 +1,8 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import type { Dispatch, SetStateAction } from "react";
 import { useState, useTransition } from "react";
-import { Activity } from "lucide-react";
 import { toast } from "sonner";
 import {
     deleteSystemAdminReferral,
@@ -152,7 +152,7 @@ export function SystemCareAdminPanel({
 
             <RecordSection
                 title="กิจกรรมช่วยเหลือ"
-                icon={<Activity className="h-4 w-4" />}
+                icon={<BrandIcon name="worksheet" variant="compact" size={16} />}
             >
                 <SystemCareActivityGroups
                     records={data.activityProgress}

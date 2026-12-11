@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import type { ReactElement, ReactNode } from "react";
 import {
     CheckCircle2,
     GraduationCap,
@@ -28,7 +29,7 @@ export function SchoolClassesTabs({
     schoolAdmins,
     registeredTeachers,
     currentUserId,
-}: SchoolClassesTabsProps) {
+}: SchoolClassesTabsProps): ReactElement {
     const teacherWithClassCount = registeredTeachers.filter(
         (teacher) => !!teacher.advisoryClass,
     ).length;
@@ -45,12 +46,7 @@ export function SchoolClassesTabs({
             content: (
                 <div className="rounded-2xl border-2 border-subtle bg-surface p-5 shadow-sm sm:p-6">
                     <div className="mb-4 flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-surface border border-control flex items-center justify-center shadow-sm">
-                            <UserCheck
-                                className="w-4 h-4 text-accent"
-                                aria-hidden="true"
-                            />
-                        </div>
+                        <BrandIcon name="role" variant="brand" size={32} />
                         <div className="min-w-0">
                             <h2 className="text-base font-bold text-heading">
                                 ครูที่ลงทะเบียนแล้ว
@@ -80,12 +76,7 @@ export function SchoolClassesTabs({
             content: (
                 <div className="rounded-2xl border-2 border-subtle bg-surface p-5 shadow-sm sm:p-6">
                     <div className="mb-4 flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-surface border border-amber-400 flex items-center justify-center shadow-sm">
-                            <Shield
-                                className="w-4 h-4 text-amber-500"
-                                aria-hidden="true"
-                            />
-                        </div>
+                        <BrandIcon name="admin" variant="brand" size={32} />
                         <div className="min-w-0">
                             <h2 className="text-base font-bold text-heading">
                                 จัดการสิทธิ์ผู้ดูแล

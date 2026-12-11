@@ -1,4 +1,5 @@
-import { BarChart3, TrendingUp, Target } from "lucide-react";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import { TrendingUp } from "lucide-react";
 
 import { RiskPieChart } from "@/components/ui/RiskPieChart";
 import type { RiskPieChartDataItem } from "@/components/ui/RiskPieChart";
@@ -43,7 +44,7 @@ export function buildAnalyticsTabs({
             id: "summary",
             label: (
                 <span className="flex items-center gap-1.5">
-                    <BarChart3 className="w-4 h-4" aria-hidden="true" /> ภาพรวม
+                    <BrandIcon name="analytics" variant="compact" size={16} /> ภาพรวม
                 </span>
             ),
             content: (
@@ -107,7 +108,7 @@ export function buildAnalyticsTabs({
             id: "progress",
             label: (
                 <span className="flex items-center gap-1.5">
-                    <Target className="w-4 h-4" aria-hidden="true" />
+                    <BrandIcon name="worksheet" variant="compact" size={16} />
                     {data.currentRound === undefined
                         ? "การทำกิจกรรม (ครั้งที่ 1)"
                         : "การทำกิจกรรม"}

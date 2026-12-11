@@ -1,9 +1,9 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import {
-    ClipboardCheck,
     Check,
     ArrowRight,
     Brain,
@@ -114,13 +114,7 @@ export function TeacherAssessmentForm({
                     <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-cyan-200/25 glow-blob-k162" />
                     {/* Header */}
                     <div className="relative z-10 mb-6 text-center sm:mb-12">
-                        <div className="relative inline-block mb-6">
-                            <div
-                                className={`h-16 w-16 sm:h-24 sm:w-24 ${config.bg} rounded-3xl rotate-3 flex items-center justify-center text-white text-4xl shadow-xl relative z-10 transition-transform hover:rotate-6 hover:scale-110`}
-                            >
-                                <ClipboardCheck className="h-9 w-9 sm:h-12 sm:w-12" aria-hidden="true" />
-                            </div>
-                        </div>
+                        <BrandIcon name="assessment" variant="brand" size={40} className="mx-auto mb-6" />
                         <h1 className="text-3xl md:text-4xl font-bold text-heading mb-3">
                             แบบประเมินจากใบงาน
                         </h1>

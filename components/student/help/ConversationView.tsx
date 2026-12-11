@@ -138,9 +138,7 @@ export function ConversationView({
                     <HelpPageHeader
                         studentName={studentName}
                         config={config}
-                        icon={
-                            <MessageCircle className="w-10 h-10 text-white" aria-hidden="true" />
-                        }
+                        icon="conversation"
                         title="ขั้นตอนการช่วยเหลือนักเรียน"
                     />
 

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
     ArrowLeft,
-    MessageCircle,
     ClipboardList,
     Handshake,
     Ear,
@@ -99,9 +98,7 @@ export default async function ConversationGuidelinesPage({
                     <HelpPageHeader
                         studentName={studentName}
                         config={config}
-                        icon={
-                            <MessageCircle className="w-10 h-10 text-white" />
-                        }
+                        icon="conversation"
                         title="หลักการพูดคุยกับนักเรียน"
                     />
 

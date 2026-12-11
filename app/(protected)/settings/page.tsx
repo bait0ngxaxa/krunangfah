@@ -6,10 +6,11 @@ import { TeacherGeneralInfoForm } from "@/components/settings/TeacherGeneralInfo
 import { listMySessions } from "@/lib/actions/session-management.actions";
 import { getMySchoolInfo } from "@/lib/actions/school-info.actions";
 import { getMyTeacherGeneralInfo } from "@/lib/actions/teacher-general-info.actions";
-import { Lock, ShieldCheck, UserRoundPen } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { QueryErrorState } from "@/components/ui/QueryErrorState";
 import { redirect } from "next/navigation";
+import type { ReactElement } from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     description: "เปลี่ยนรหัสผ่านของคุณ",
 };
 
-export default async function SettingsPage() {
+export default async function SettingsPage(): Promise<ReactElement> {
     const session = await requireAuth();
     const canEditSchool =
         session.user.role === "school_admin" && session.user.isPrimary === true;
@@ -61,9 +62,7 @@ export default async function SettingsPage() {
                         className="mb-6 rounded-2xl border-2 border-subtle bg-surface p-4 shadow-sm sm:mb-8 sm:p-8"
                     >
                         <div className="mb-6 flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-control bg-surface text-accent">
-                                <UserRoundPen className="h-5 w-5" aria-hidden="true" />
-                            </div>
+                            <BrandIcon name="role" variant="brand" size={40} />
                             <div>
                                 <h2 className="text-lg font-semibold text-heading">
                                     ข้อมูลทั่วไปของครู
@@ -100,7 +99,7 @@ export default async function SettingsPage() {
                 {/* Password Change */}
                 <div className="bg-surface rounded-2xl shadow-sm border-2 border-subtle p-4 sm:p-8">
                     <div className="flex items-center gap-2 mb-6">
-                        <Lock className="w-5 h-5 text-body" />
+                        <BrandIcon name="security" variant="brand" size={24} />
                         <h2 className="text-lg font-semibold text-heading">
                             เปลี่ยนรหัสผ่าน
                         </h2>

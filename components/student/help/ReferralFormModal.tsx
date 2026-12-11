@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandIcon } from "@/components/ui/BrandIcon";
 import { useId, useRef, useState, type ReactElement } from "react";
 import { CareDialog } from "@/components/ui/CareDialog";
 import {
@@ -115,10 +116,7 @@ export function ReferralFormModal({
                             id={titleId}
                             className="flex items-center gap-3 text-xl font-bold text-heading sm:text-2xl"
                         >
-                            <Hospital
-                                className="w-6 h-6 text-emerald-600"
-                                aria-hidden="true"
-                            />
+                            <BrandIcon name="referral" variant="brand" size={24} />
                             ส่งต่อหรือติดตาม
                         </h3>
                         <p
