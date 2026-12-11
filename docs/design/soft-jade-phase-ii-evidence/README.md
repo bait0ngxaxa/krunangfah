@@ -1,6 +1,6 @@
 # Soft Jade Phase II browser evidence
 
-Base UI commit 8f7b4f76c46709101142f11156186fdb1d511b02. Head UI commit 6a1d90170a761117705d2470022da8b434f25c6a. Later evidence and test commits leave the rendered UI source at this revision.
+Base UI commit 8f7b4f76c46709101142f11156186fdb1d511b02. Head UI commit 6a1d90170a761117705d2470022da8b434f25c6a. The later HeroCard correction narrows its TypeScript prop type while preserving its rendered output. The 1440px Dashboard captures have identical SHA-256 hashes.
 
 Microsoft Edge 158.0.4370.61 rendered application component snapshots with synthetic fixture inputs. Both snapshots used the project CSS, local fonts, and images. The sign-in pair uses the anonymous application route. The previews exercised presentation and safe interactions. They did not sign in or send record mutations. The learning preview replaced external video responses locally. Mobile widths used touch emulation and every capture used reduced motion.
 
