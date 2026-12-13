@@ -1,6 +1,6 @@
 import { Tabs } from "@/components/ui/Tabs";
 import { AlertTriangle } from "lucide-react";
-import type { ComponentProps, ReactElement } from "react";
+import type { ReactElement } from "react";
 import { toChartData, getPieChartTitle } from "./utils";
 import { AnalyticsFilters } from "./AnalyticsFilters";
 import { AnalyticsNavigationProvider } from "./AnalyticsNavigationProvider";
@@ -40,16 +40,6 @@ interface AnalyticsContentProps {
     canEditPlannedCounts?: boolean;
     /** From `?trend=history`; only the trend chart reacts to it. */
     trendMode?: TrendMode;
-}
-
-type AnalyticsFiltersProps = ComponentProps<typeof AnalyticsFilters>;
-
-function StickyAnalyticsFilters(props: AnalyticsFiltersProps): ReactElement {
-    return (
-        <div className="lg:sticky lg:top-[calc(var(--navbar-height)+1rem)] lg:z-30">
-            <AnalyticsFilters {...props} />
-        </div>
-    );
 }
 
 function FilterWarnings({ warnings }: { warnings: string[] }) {
@@ -108,7 +98,7 @@ export function AnalyticsContent({
     if (needsSchoolSelection) {
         return (
             <AnalyticsNavigationProvider>
-                <StickyAnalyticsFilters
+                <AnalyticsFilters
                     schools={schools}
                     availableClasses={[]}
                     selectableAcademicTerms={
@@ -168,7 +158,7 @@ export function AnalyticsContent({
 
     return (
         <AnalyticsNavigationProvider>
-            <StickyAnalyticsFilters
+            <AnalyticsFilters
                 schools={schools}
                 availableClasses={data.availableClasses}
                 selectableAcademicTerms={data.selectableAcademicTerms}
