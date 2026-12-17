@@ -172,7 +172,7 @@ export function UploadSection({
                             onClick={() => onFileSelect(currentProgress.id)}
                             disabled={uploading === currentProgress.id}
                             aria-busy={uploading === currentProgress.id && !canRetryUpload}
-                            className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-colors ${uploadColors.button} ${uploadColors.buttonHover} cursor-pointer text-white disabled:cursor-not-allowed disabled:opacity-60`}
+                            className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-colors ${uploadColors.button} ${uploadColors.buttonHover} cursor-pointer text-on-action disabled:cursor-wait`}
                         >
                             {uploading === currentProgress.id && !canRetryUpload ? (
                                 <>
