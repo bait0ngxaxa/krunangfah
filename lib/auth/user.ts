@@ -6,6 +6,7 @@
  */
 
 import { hash } from "bcryptjs";
+import { lockEmail } from "@/lib/database/email-lock";
 import { prisma } from "@/lib/database/prisma";
 import { normalizeEmail } from "@/lib/utils/email";
 import { logError } from "@/lib/utils/logging";
@@ -36,35 +37,32 @@ export async function createUser(
     try {
         const email = normalizeEmail(credentials.email);
 
-        // Check if user already exists
-        const existingUser = await prisma.user.findUnique({
-            where: { email },
-        });
-
-        if (existingUser) {
-            return {
-                success: false,
-                message: "อีเมลนี้ถูกใช้งานแล้ว",
-            };
-        }
-
-        // Hash password
         const hashedPassword = await hashPassword(credentials.password);
+        const user = await prisma.$transaction(async (tx) => {
+            await lockEmail(tx, email);
+            // Check if user already exists
+            const existingUser = await tx.user.findUnique({
+                where: { email },
+            });
 
-        // Check if email is in system_admin whitelist
-        const isWhitelisted = await prisma.systemAdminWhitelist.findUnique({
-            where: { email, isActive: true },
-        });
+            if (existingUser) return null;
 
-        // Create user with basic info only (no name, no school yet)
-        // Name and school will be set when creating Teacher profile
-        const user = await prisma.user.create({
-            data: {
-                email,
-                password: hashedPassword,
-                role: isWhitelisted ? "system_admin" : "school_admin",
-            },
+            // Check if email is in system_admin whitelist
+            const isWhitelisted = await tx.systemAdminWhitelist.findUnique({
+                where: { email, isActive: true },
+            });
+
+            // Create user with basic info only (no name, no school yet)
+            // Name and school will be set when creating Teacher profile
+            return tx.user.create({
+                data: {
+                    email,
+                    password: hashedPassword,
+                    role: isWhitelisted ? "system_admin" : "school_admin",
+                },
+            });
         });
+        if (!user) return { success: false, message: "อีเมลนี้ถูกใช้งานแล้ว" };
 
         return {
             success: true,

@@ -67,7 +67,7 @@ function InviteCard({
 
     async function handleConfirmRevoke() {
         setIsRevoking(true);
-        const result = await revokeTeacherInvite(invite.id);
+        const result = await revokeTeacherInvite(invite.id, invite.expiresAt);
         if (result.success) {
             toast.success(result.message);
             onRevoked?.();

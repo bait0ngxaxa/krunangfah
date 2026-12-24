@@ -48,7 +48,7 @@ vi.mock("@/lib/database/prisma", () => ({
             findMany: prismaMocks.mockTeacherInviteFindMany,
             update: prismaMocks.mockTeacherInviteUpdate,
             updateMany: prismaMocks.mockTeacherInviteUpdateMany,
-            delete: prismaMocks.mockTeacherInviteDelete,
+            deleteMany: prismaMocks.mockTeacherInviteDelete,
         },
         teacher: {
             create: prismaMocks.mockTeacherCreate,
@@ -60,6 +60,10 @@ vi.mock("@/lib/database/prisma", () => ({
         },
         $transaction: vi.fn(async (callback) =>
             callback({
+                $executeRaw: vi.fn(),
+                $queryRaw: vi.fn()
+                    .mockResolvedValueOnce([{ disabledAt: null }])
+                    .mockResolvedValueOnce([{ schoolId: "s1", role: "school_admin", isPrimary: true }]),
                 user: {
                     findUnique: prismaMocks.mockUserFindUnique,
                     create: prismaMocks.mockUserCreate,
@@ -73,7 +77,7 @@ vi.mock("@/lib/database/prisma", () => ({
                     create: prismaMocks.mockTeacherInviteCreate,
                     update: prismaMocks.mockTeacherInviteUpdate,
                     updateMany: prismaMocks.mockTeacherInviteUpdateMany,
-                    delete: prismaMocks.mockTeacherInviteDelete,
+                    deleteMany: prismaMocks.mockTeacherInviteDelete,
                 },
                 schoolTeacherRoster: {
                     findFirst: prismaMocks.mockRosterFindFirst,
@@ -181,6 +185,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                 .mockResolvedValueOnce(null as any);
             vi.mocked(prisma.teacherInvite.findFirst).mockResolvedValue({
                 id: "pending-inv",
+                schoolId: "s1",
                 expiresAt: new Date(Date.now() + 10000),
             } as any);
 
@@ -210,6 +215,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                             ? null
                             : {
                                   id: "legacy-pending",
+                                  schoolId: "s1",
                                   rosterId: null,
                                   email: baseInput.email,
                                   expiresAt: new Date(Date.now() + 10_000),
@@ -217,7 +223,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                     ),
             );
 
-            const res = await createTeacherInvite(baseInput, "roster-1");
+            const res = await createTeacherInvite(baseInput, "roster-1", new Date());
 
             expect(res.success).toBe(false);
             expect(prismaMocks.mockTeacherInviteCreate).not.toHaveBeenCalled();
@@ -256,6 +262,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                 .mockResolvedValueOnce(null as any);
             vi.mocked(prisma.teacherInvite.findFirst).mockResolvedValue({
                 id: "expired-invite",
+                schoolId: "s1",
                 expiresAt: new Date(Date.now() - 10000),
             } as any);
             vi.mocked(prisma.teacherInvite.update).mockResolvedValue({
@@ -270,7 +277,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
             expect(res.success).toBe(true);
             expect(prisma.teacherInvite.update).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { id: "expired-invite" },
+                    where: { id: "expired-invite", schoolId: "s1", acceptedAt: null, expiresAt: expect.any(Date) },
                 }),
             );
         });
@@ -404,6 +411,8 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
             vi.mocked(hashPassword).mockResolvedValue("hashed");
             vi.mocked(prisma.teacherInvite.findUnique).mockResolvedValue({
                 acceptedAt: null,
+                email: baseInput.email,
+                schoolId: "s1",
                 expiresAt: new Date(Date.now() + 10000),
             } as any);
             vi.mocked(prisma.teacherInvite.updateMany).mockRejectedValue(
@@ -424,7 +433,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
             vi.mocked(prisma.teacherInvite.findUnique).mockResolvedValue(
                 null as any,
             );
-            const res = await revokeTeacherInvite("inv-id");
+            const res = await revokeTeacherInvite("inv-id", new Date());
             expect(res.success).toBe(false);
         });
 
@@ -433,7 +442,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
             vi.mocked(prisma.teacherInvite.findUnique).mockResolvedValue({
                 acceptedAt: new Date(),
             } as any);
-            const res = await revokeTeacherInvite("inv-id");
+            const res = await revokeTeacherInvite("inv-id", new Date());
             expect(res.success).toBe(false);
         });
 
@@ -445,7 +454,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                 acceptedAt: null,
                 schoolId: "s2", // different school
             } as any);
-            const res = await revokeTeacherInvite("inv-id");
+            const res = await revokeTeacherInvite("inv-id", new Date());
             expect(res.success).toBe(false);
             expect(res.message).toBe("ไม่มีสิทธิ์ยกเลิกคำเชิญ");
         });
@@ -461,14 +470,12 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                 email: "x@x.com",
                 rosterId: "roster-id",
             } as any);
-            vi.mocked(prisma.teacherInvite.delete).mockResolvedValue(
-                true as any,
-            );
-            const res = await revokeTeacherInvite("inv-id");
+            prismaMocks.mockTeacherInviteDelete.mockResolvedValue({ count: 1 });
+            const res = await revokeTeacherInvite("inv-id", new Date());
 
             expect(res.success).toBe(true);
             expect(prismaMocks.mockRosterUpdateMany).toHaveBeenCalledWith({
-                where: { id: "roster-id", schoolId: "s1" },
+                where: { id: "roster-id", schoolId: "s1", teacherInvites: expect.objectContaining({ none: expect.any(Object) }) },
                 data: { inviteSent: false },
             });
             expect(prismaMocks.mockRosterFindFirst).not.toHaveBeenCalled();
@@ -477,7 +484,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
 
         it("catches errors", async () => {
             vi.mocked(requireAuth).mockRejectedValue(new Error("Err"));
-            const res = await revokeTeacherInvite("inv-id");
+            const res = await revokeTeacherInvite("inv-id", new Date());
             expect(res.success).toBe(false);
         });
     });

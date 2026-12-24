@@ -1,6 +1,10 @@
 "use server";
 
+import type { Prisma } from "@prisma/client";
+import { lockSchool, lockSchoolActor } from "./school-mutation-lock";
+
 import type { UserRole, ProjectRole } from "@prisma/client";
+import { lockEmail } from "@/lib/database/email-lock";
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth } from "@/lib/auth/session";
 import {
@@ -41,6 +45,16 @@ async function resolveSchoolId(
     return dbUser?.schoolId ?? null;
 }
 
+async function canMutateRoster(
+    tx: Prisma.TransactionClient,
+    schoolId: string,
+    userId: string,
+): Promise<boolean> {
+    if (!(await lockSchool(tx, schoolId))) return false;
+    const actor = await lockSchoolActor(tx, userId);
+    return !!actor && actor.schoolId === schoolId && canManageTeacherRoster(actor);
+}
+
 function toRosterItem(
     row: {
         id: string;
@@ -52,6 +66,7 @@ function toRosterItem(
         advisoryClass: string;
         schoolRole: string;
         projectRole: string;
+        updatedAt: Date;
         inviteSent: boolean;
     },
     status: RosterEntryStatus = "draft",
@@ -66,6 +81,7 @@ function toRosterItem(
         advisoryClass: row.advisoryClass,
         schoolRole: row.schoolRole,
         projectRole: row.projectRole as TeacherRosterItem["projectRole"],
+        updatedAt: row.updatedAt,
         inviteSent: row.inviteSent,
         status,
     };
@@ -107,8 +123,8 @@ function buildRosterStatusMap(
 /**
  * Check if a roster entry has a pending invite (for guards)
  */
-async function hasPendingInviteForEntry(rosterId: string): Promise<boolean> {
-    const invite = await prisma.teacherInvite.findFirst({
+async function hasPendingInviteForEntry(tx: Prisma.TransactionClient, rosterId: string): Promise<boolean> {
+    const invite = await tx.teacherInvite.findFirst({
         where: {
             rosterId,
             acceptedAt: null,
@@ -119,12 +135,13 @@ async function hasPendingInviteForEntry(rosterId: string): Promise<boolean> {
 }
 
 async function validateRosterEmailAvailable(
+    tx: Prisma.TransactionClient,
     schoolId: string,
     email: string,
     excludeRosterId?: string,
 ): Promise<string | null> {
     const normalizedEmail = normalizeEmail(email);
-    const existingUser = await prisma.user.findUnique({
+    const existingUser = await tx.user.findUnique({
         where: { email: normalizedEmail },
         select: { id: true },
     });
@@ -133,7 +150,7 @@ async function validateRosterEmailAvailable(
         return "อีเมลนี้มีผู้ใช้งานแล้ว";
     }
 
-    const existingInvite = await prisma.teacherInvite.findFirst({
+    const existingInvite = await tx.teacherInvite.findFirst({
         where: {
             email: normalizedEmail,
             acceptedAt: null,
@@ -146,7 +163,7 @@ async function validateRosterEmailAvailable(
         return "มีคำเชิญที่รอดำเนินการสำหรับอีเมลนี้แล้ว";
     }
 
-    const existingRoster = await prisma.schoolTeacherRoster.findFirst({
+    const existingRoster = await tx.schoolTeacherRoster.findFirst({
         where: {
             schoolId,
             email: normalizedEmail,
@@ -193,39 +210,46 @@ export async function addTeacherToRoster(
         const { email, ...rest } = parsed.data;
         const cleanEmail = normalizeEmail(email);
 
-        const emailConflict = await validateRosterEmailAvailable(
-            schoolId,
-            cleanEmail,
-        );
-        if (emailConflict) {
-            return {
-                success: false,
-                message: emailConflict,
-            };
-        }
-
-        const entry = await prisma.schoolTeacherRoster.create({
-            data: {
+        return await prisma.$transaction(async (tx) => {
+            await lockEmail(tx, cleanEmail);
+            if (!(await canMutateRoster(tx, schoolId, session.user.id))) {
+                return { success: false, message: "ไม่มีสิทธิ์จัดการรายชื่อครู" };
+            }
+            const emailConflict = await validateRosterEmailAvailable(
+                tx,
                 schoolId,
-                firstName: rest.firstName.trim(),
-                lastName: rest.lastName.trim(),
-                email: cleanEmail,
-                age: rest.age,
-                userRole: rest.userRole as UserRole,
-                advisoryClass:
-                    rest.userRole === "school_admin"
-                        ? ADMIN_ADVISORY_CLASS
-                        : rest.advisoryClass,
-                schoolRole: rest.schoolRole.trim(),
-                projectRole: rest.projectRole as ProjectRole,
-            },
-        });
+                cleanEmail,
+            );
+            if (emailConflict) {
+                return {
+                    success: false,
+                    message: emailConflict,
+                };
+            }
 
-        return {
-            success: true,
-            message: "เพิ่มครูใน roster สำเร็จ",
-            data: toRosterItem(entry, "draft"),
-        };
+            const entry = await tx.schoolTeacherRoster.create({
+                data: {
+                    schoolId,
+                    firstName: rest.firstName.trim(),
+                    lastName: rest.lastName.trim(),
+                    email: cleanEmail,
+                    age: rest.age,
+                    userRole: rest.userRole as UserRole,
+                    advisoryClass:
+                        rest.userRole === "school_admin"
+                            ? ADMIN_ADVISORY_CLASS
+                            : rest.advisoryClass,
+                    schoolRole: rest.schoolRole.trim(),
+                    projectRole: rest.projectRole as ProjectRole,
+                },
+            });
+
+            return {
+                success: true,
+                message: "เพิ่มครูใน roster สำเร็จ",
+                data: toRosterItem(entry, "draft"),
+            };
+        });
     } catch (error) {
         return handleActionError({
             context: "addTeacherToRoster error:",
@@ -258,27 +282,32 @@ export async function removeFromRoster(
             return { success: false, message: "ไม่พบโรงเรียนของคุณ" };
         }
 
-        const entry = await prisma.schoolTeacherRoster.findUnique({
-            where: { id },
+        return await prisma.$transaction(async (tx) => {
+            if (!(await canMutateRoster(tx, schoolId, session.user.id))) {
+                return { success: false, message: "ไม่มีสิทธิ์จัดการรายชื่อครู" };
+            }
+            const entry = await tx.schoolTeacherRoster.findUnique({
+                where: { id },
+            });
+
+            if (!entry || entry.schoolId !== schoolId) {
+                return { success: false, message: "ไม่พบรายชื่อครูที่ต้องการลบ" };
+            }
+
+            // Guard: reject if entry has a pending invite
+            const isPending = await hasPendingInviteForEntry(tx, entry.id);
+            if (isPending) {
+                return {
+                    success: false,
+                    message:
+                        "ไม่สามารถลบได้ เนื่องจากมีคำเชิญที่รอดำเนินการ กรุณายกเลิกคำเชิญก่อน",
+                };
+            }
+
+            await tx.schoolTeacherRoster.delete({ where: { id } });
+
+            return { success: true, message: "ลบออกจาก roster สำเร็จ" };
         });
-
-        if (!entry || entry.schoolId !== schoolId) {
-            return { success: false, message: "ไม่พบรายชื่อครูที่ต้องการลบ" };
-        }
-
-        // Guard: reject if entry has a pending invite
-        const isPending = await hasPendingInviteForEntry(entry.id);
-        if (isPending) {
-            return {
-                success: false,
-                message:
-                    "ไม่สามารถลบได้ เนื่องจากมีคำเชิญที่รอดำเนินการ กรุณายกเลิกคำเชิญก่อน",
-            };
-        }
-
-        await prisma.schoolTeacherRoster.delete({ where: { id } });
-
-        return { success: true, message: "ลบออกจาก roster สำเร็จ" };
     } catch (error) {
         return handleActionError({
             context: "removeFromRoster error:",
@@ -362,27 +391,6 @@ export async function updateRosterEntry(
             return { success: false, message: "ไม่พบโรงเรียนของคุณ" };
         }
 
-        const entry = await prisma.schoolTeacherRoster.findUnique({
-            where: { id },
-        });
-
-        if (!entry || entry.schoolId !== schoolId) {
-            return {
-                success: false,
-                message: "ไม่พบรายชื่อครูที่ต้องการแก้ไข",
-            };
-        }
-
-        // Guard: reject if entry has a pending invite
-        const isPending = await hasPendingInviteForEntry(entry.id);
-        if (isPending) {
-            return {
-                success: false,
-                message:
-                    "ไม่สามารถแก้ไขได้ เนื่องจากมีคำเชิญที่รอดำเนินการ กรุณายกเลิกคำเชิญก่อน",
-            };
-        }
-
         const parsed = teacherRosterSchema.safeParse(input);
         if (!parsed.success) {
             return {
@@ -394,40 +402,70 @@ export async function updateRosterEntry(
         const { email, ...rest } = parsed.data;
         const cleanEmail = normalizeEmail(email);
 
-        const emailConflict = await validateRosterEmailAvailable(
-            schoolId,
-            cleanEmail,
-            id,
-        );
-        if (emailConflict) {
+        return await prisma.$transaction(async (tx) => {
+            await lockEmail(tx, cleanEmail);
+            if (!(await canMutateRoster(tx, schoolId, session.user.id))) {
+                return { success: false, message: "ไม่มีสิทธิ์จัดการรายชื่อครู" };
+            }
+            const entry = await tx.schoolTeacherRoster.findUnique({
+                where: { id },
+            });
+
+            if (!entry || entry.schoolId !== schoolId) {
+                return {
+                    success: false,
+                    message: "ไม่พบรายชื่อครูที่ต้องการแก้ไข",
+                };
+            }
+
+            // Guard: reject if entry has a pending invite
+            const isPending = await hasPendingInviteForEntry(tx, entry.id);
+            if (isPending) {
+                return {
+                    success: false,
+                    message:
+                        "ไม่สามารถแก้ไขได้ เนื่องจากมีคำเชิญที่รอดำเนินการ กรุณายกเลิกคำเชิญก่อน",
+                };
+            }
+
+            const emailConflict = await validateRosterEmailAvailable(
+                tx,
+                schoolId,
+                cleanEmail,
+                id,
+            );
+            if (emailConflict) {
+                return {
+                    success: false,
+                    message: emailConflict,
+                };
+            }
+
+            const updated = await tx.schoolTeacherRoster.update({
+                where: { id },
+                data: {
+                    // Ensure even same-millisecond edits invalidate a selected roster version.
+                    updatedAt: new Date(Math.max(Date.now(), entry.updatedAt.getTime() + 1)),
+                    firstName: rest.firstName.trim(),
+                    lastName: rest.lastName.trim(),
+                    email: cleanEmail,
+                    age: rest.age,
+                    userRole: rest.userRole as UserRole,
+                    advisoryClass:
+                        rest.userRole === "school_admin"
+                            ? ADMIN_ADVISORY_CLASS
+                            : rest.advisoryClass,
+                    schoolRole: rest.schoolRole.trim(),
+                    projectRole: rest.projectRole as ProjectRole,
+                },
+            });
+
             return {
-                success: false,
-                message: emailConflict,
+                success: true,
+                message: "แก้ไขข้อมูลสำเร็จ",
+                data: toRosterItem(updated, "draft"),
             };
-        }
-
-        const updated = await prisma.schoolTeacherRoster.update({
-            where: { id },
-            data: {
-                firstName: rest.firstName.trim(),
-                lastName: rest.lastName.trim(),
-                email: cleanEmail,
-                age: rest.age,
-                userRole: rest.userRole as UserRole,
-                advisoryClass:
-                    rest.userRole === "school_admin"
-                        ? ADMIN_ADVISORY_CLASS
-                        : rest.advisoryClass,
-                schoolRole: rest.schoolRole.trim(),
-                projectRole: rest.projectRole as ProjectRole,
-            },
         });
-
-        return {
-            success: true,
-            message: "แก้ไขข้อมูลสำเร็จ",
-            data: toRosterItem(updated, "draft"),
-        };
     } catch (error) {
         return handleActionError({
             context: "updateRosterEntry error:",

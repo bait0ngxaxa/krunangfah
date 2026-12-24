@@ -40,6 +40,10 @@ describe("Integration: Teacher Invite", () => {
 
         USERS.schoolAdmin.schoolId = schoolId;
         await createTestUser(USERS.schoolAdmin, schoolId);
+        await prisma.user.update({
+            where: { id: USERS.schoolAdmin.id },
+            data: { isPrimary: true },
+        });
 
         await createTestAcademicYear({ year: 2651, semester: 1 });
     });
@@ -272,6 +276,7 @@ describe("Integration: Teacher Invite", () => {
                             projectRole: "care",
                         },
                         roster.id,
+                        roster.updatedAt,
                     ),
                 ),
             );
@@ -281,7 +286,7 @@ describe("Integration: Teacher Invite", () => {
                 rosters.map((roster) => roster.id),
             );
 
-            await revokeTeacherInvite(results[0].invite!.id);
+            await revokeTeacherInvite(results[0].invite!.id, results[0].invite!.expiresAt);
             const updatedRosters = await prisma.schoolTeacherRoster.findMany({
                 where: { id: { in: rosters.map((roster) => roster.id) } },
                 orderBy: { email: "asc" },
@@ -322,6 +327,7 @@ describe("Integration: Teacher Invite", () => {
                     projectRole: "care",
                 },
                 roster.id,
+                roster.updatedAt,
             );
 
             expect(result.success).toBe(true);
@@ -331,7 +337,7 @@ describe("Integration: Teacher Invite", () => {
             expect(updatedRoster?.inviteSent).toBe(true);
 
             if (result.invite?.id) {
-                await revokeTeacherInvite(result.invite.id);
+                await revokeTeacherInvite(result.invite.id, result.invite.expiresAt);
             }
         });
 
@@ -433,6 +439,7 @@ describe("Integration: Teacher Invite", () => {
                     projectRole: "lead",
                 },
                 roster.id,
+                roster.updatedAt,
             );
             expect(result.success).toBe(true);
 

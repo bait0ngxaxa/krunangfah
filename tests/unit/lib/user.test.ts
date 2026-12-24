@@ -6,6 +6,8 @@ vi.mock("bcryptjs", () => ({
 
 vi.mock("@/lib/database/prisma", () => ({
     prisma: {
+        $executeRaw: vi.fn(),
+        $transaction: vi.fn((callback: (tx: typeof prisma) => Promise<unknown>) => callback(prisma)),
         user: {
             findUnique: vi.fn(),
             create: vi.fn(),
