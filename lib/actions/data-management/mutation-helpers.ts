@@ -1,3 +1,4 @@
+import { lockSchool } from "../school-mutation-lock";
 import type { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
@@ -55,6 +56,7 @@ export async function getSchoolForUpdate(
     disabledAt: Date | null;
     isTestData: boolean;
 } | null> {
+    await lockSchool(tx, id);
     return tx.school.findUnique({
         where: { id },
         select: {
@@ -68,6 +70,7 @@ export async function getSchoolForUpdate(
 }
 
 export async function getStudentForUpdate(tx: Tx, id: string) {
+    await tx.$queryRaw`SELECT id FROM students WHERE id = ${id} FOR NO KEY UPDATE`;
     return tx.student.findUnique({
         where: { id },
         select: {

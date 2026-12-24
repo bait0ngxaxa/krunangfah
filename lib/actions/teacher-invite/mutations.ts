@@ -8,13 +8,13 @@ import {
     canRevokeTeacherInvite,
 } from "@/lib/auth/teacher-management-policy";
 import { generateInviteToken, hashToken } from "@/lib/auth/token";
-import { revalidatePath } from "next/cache";
+import { revalidateInvitePath } from "../invite-cache";
 import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import { normalizeEmail } from "@/lib/utils/email";
 import type { TeacherInviteFormData } from "@/lib/validations/teacher-invite.validation";
 import { teacherInviteSchema } from "@/lib/validations/teacher-invite.validation";
 import type { InviteResponse } from "./types";
-import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
+import { lockSchool, lockSchoolActor } from "../school-mutation-lock";
 import { handleActionError } from "../error-handler";
 import {
     acceptInvite,
@@ -28,6 +28,7 @@ import {
 export async function createTeacherInvite(
     input: TeacherInviteFormData,
     rosterId?: string,
+    rosterUpdatedAt?: Date,
 ): Promise<InviteResponse> {
     try {
         const session = await requireAuth();
@@ -70,10 +71,28 @@ export async function createTeacherInvite(
         const tokenHash = hashToken(token);
 
         // Invite expires in 7 days.
-        const invite = await runSerializableTransaction(async (tx) => {
+        const invite = await prisma.$transaction(async (tx) => {
+            if (!(await lockSchool(tx, schoolId))) {
+                return { success: false, message: "ไม่พบโรงเรียนที่เปิดใช้งาน" };
+            }
+            const actor = await lockSchoolActor(tx, userId);
+            if (
+                !actor ||
+                actor.schoolId !== schoolId ||
+                !canCreateTeacherInvite(actor) ||
+                (session.user.schoolId && session.user.schoolId !== schoolId)
+            ) {
+                return { success: false, message: "ไม่มีสิทธิ์สร้างคำเชิญ" };
+            }
+            if (
+                rosterId !== undefined &&
+                (!rosterId || !(rosterUpdatedAt instanceof Date) || !Number.isFinite(rosterUpdatedAt.getTime()))
+            ) {
+                return { success: false, message: "กรุณาเลือกครูจากรายชื่ออีกครั้ง" };
+            }
             const roster = rosterId
                 ? await tx.schoolTeacherRoster.findFirst({
-                      where: { id: rosterId, schoolId },
+                      where: { id: rosterId, schoolId, updatedAt: rosterUpdatedAt },
                       select: { id: true, email: true },
                   })
                 : null;
@@ -160,7 +179,7 @@ export async function createTeacherInvite(
 
             const persistedInvite = existingInvite
                 ? await tx.teacherInvite.update({
-                      where: { id: existingInvite.id },
+                      where: { id: existingInvite.id, acceptedAt: null, expiresAt: existingInvite.expiresAt },
                       data: inviteData,
                       include: {
                           school: true,
@@ -194,9 +213,12 @@ export async function createTeacherInvite(
             return invite;
         }
 
-        revalidatePath("/teachers/add");
+        revalidateInvitePath("/teachers/add");
         return invite;
     } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            return { success: false, message: "คำเชิญเปลี่ยนแปลง กรุณาโหลดรายการใหม่" };
+        }
         if (
             error instanceof Prisma.PrismaClientKnownRequestError &&
             error.code === "P2002"
@@ -239,72 +261,78 @@ async function checkTeacherInviteToken(
 async function acceptClaimedTeacherInvite(
     context: AcceptedInviteContext,
 ): Promise<InviteResponse> {
-    return runSerializableTransaction(async (tx) => {
-            const claimResult = await tx.teacherInvite.updateMany({
-                where: {
-                    token: context.tokenHash,
-                    acceptedAt: null,
-                    expiresAt: { gt: new Date() },
-                },
-                data: { acceptedAt: new Date() },
-            });
+    return prisma.$transaction(async (tx) => {
+        const target = await tx.teacherInvite.findUnique({
+            where: { token: context.tokenHash },
+            select: { schoolId: true },
+        });
+        if (!target || !(await lockSchool(tx, target.schoolId))) {
+            return { success: false, message: "ไม่พบคำเชิญหรือโรงเรียนถูกปิดใช้งาน" };
+        }
+        const claimResult = await tx.teacherInvite.updateMany({
+            where: {
+                token: context.tokenHash,
+                schoolId: target.schoolId,
+                acceptedAt: null,
+                expiresAt: { gt: new Date() },
+            },
+            data: { acceptedAt: new Date() },
+        });
 
-            if (claimResult.count === 0) {
-                const inviteState = await tx.teacherInvite.findUnique({
-                    where: { token: context.tokenHash },
-                    select: {
-                        id: true,
-                        acceptedAt: true,
-                        expiresAt: true,
-                    },
-                });
-
-                if (!inviteState) {
-                    return { success: false, message: "ไม่พบคำเชิญ" };
-                }
-
-                if (inviteState.acceptedAt) {
-                    return { success: false, message: "คำเชิญนี้ถูกใช้งานแล้ว" };
-                }
-
-                return { success: false, message: "คำเชิญหมดอายุแล้ว" };
-            }
-
-            const invite = await tx.teacherInvite.findUnique({
+        if (claimResult.count === 0) {
+            const inviteState = await tx.teacherInvite.findUnique({
                 where: { token: context.tokenHash },
+                select: {
+                    id: true,
+                    acceptedAt: true,
+                    expiresAt: true,
+                },
             });
 
-            if (!invite) {
+            if (!inviteState) {
                 return { success: false, message: "ไม่พบคำเชิญ" };
             }
 
-            const user = await tx.user.create({
-                data: {
-                    email: normalizeEmail(invite.email),
-                    name: `${invite.firstName} ${invite.lastName}`,
-                    password: context.hashedPassword,
-                    role: invite.userRole,
-                    schoolId: invite.schoolId,
-                },
-            });
+            if (inviteState.acceptedAt) {
+                return { success: false, message: "คำเชิญนี้ถูกใช้งานแล้ว" };
+            }
 
-            await tx.teacher.create({
-                data: {
-                    userId: user.id,
-                    firstName: invite.firstName,
-                    lastName: invite.lastName,
-                    age: invite.age,
-                    advisoryClass: invite.advisoryClass,
-                    schoolRole: invite.schoolRole,
-                    projectRole: invite.projectRole,
-                },
-            });
+            return { success: false, message: "คำเชิญหมดอายุแล้ว" };
+        }
 
-            return {
-                success: true,
-                message: "ลงทะเบียนสำเร็จ กรุณาเข้าสู่ระบบ",
-            };
+        const invite = await tx.teacherInvite.findUnique({
+            where: { token: context.tokenHash },
         });
+
+        if (!invite) throw new Error("Claimed teacher invite missing");
+
+        const user = await tx.user.create({
+            data: {
+                email: normalizeEmail(invite.email),
+                name: `${invite.firstName} ${invite.lastName}`,
+                password: context.hashedPassword,
+                role: invite.userRole,
+                schoolId: invite.schoolId,
+            },
+        });
+
+        await tx.teacher.create({
+            data: {
+                userId: user.id,
+                firstName: invite.firstName,
+                lastName: invite.lastName,
+                age: invite.age,
+                advisoryClass: invite.advisoryClass,
+                schoolRole: invite.schoolRole,
+                projectRole: invite.projectRole,
+            },
+        });
+
+        return {
+            success: true,
+            message: "ลงทะเบียนสำเร็จ กรุณาเข้าสู่ระบบ",
+        };
+    });
 }
 
 /**
@@ -350,6 +378,7 @@ export async function acceptTeacherInvite(
  */
 export async function revokeTeacherInvite(
     inviteId: string,
+    expectedExpiry: Date,
 ): Promise<InviteResponse> {
     try {
         const session = await requireAuth();
@@ -388,17 +417,49 @@ export async function revokeTeacherInvite(
             return { success: false, message: "ไม่มีสิทธิ์ยกเลิกคำเชิญ" };
         }
 
-        await runSerializableTransaction(async (tx) => {
-            await tx.teacherInvite.delete({ where: { id: inviteId } });
-            if (!invite.rosterId) return;
-
-            await tx.schoolTeacherRoster.updateMany({
-                where: { id: invite.rosterId, schoolId: invite.schoolId },
-                data: { inviteSent: false },
+        if (!(expectedExpiry instanceof Date) || !Number.isFinite(expectedExpiry.getTime())) {
+            return { success: false, message: "กรุณาโหลดรายการคำเชิญใหม่" };
+        }
+        const revoked = await prisma.$transaction(async (tx) => {
+            await lockSchool(tx, invite.schoolId);
+            const actor = await lockSchoolActor(tx, session.user.id);
+            if (
+                !actor ||
+                !canRevokeTeacherInvite(actor) ||
+                (actor.role !== "system_admin" && actor.schoolId !== invite.schoolId)
+            ) {
+                return false;
+            }
+            // Reissue keeps the ID but always advances the expired deadline.
+            const deleted = await tx.teacherInvite.deleteMany({
+                where: {
+                    id: inviteId,
+                    schoolId: invite.schoolId,
+                    acceptedAt: null,
+                    expiresAt: expectedExpiry,
+                    rosterId: invite.rosterId,
+                },
             });
+            if (deleted.count !== 1) return false;
+            if (invite.rosterId) {
+                await tx.schoolTeacherRoster.updateMany({
+                    where: {
+                        id: invite.rosterId,
+                        schoolId: invite.schoolId,
+                        teacherInvites: {
+                            none: { OR: [{ acceptedAt: { not: null } }, { expiresAt: { gt: new Date() } }] },
+                        },
+                    },
+                    data: { inviteSent: false },
+                });
+            }
+            return true;
         });
+        if (!revoked) {
+            return { success: false, message: "คำเชิญเปลี่ยนแปลงหรือถูกใช้แล้ว กรุณาโหลดรายการใหม่" };
+        }
 
-        revalidatePath("/teachers/add");
+        revalidateInvitePath("/teachers/add");
 
         return {
             success: true,

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const prismaMocks = vi.hoisted(() => {
     const tx = {
+        $queryRaw: vi.fn(async () => []),
         school: { findUnique: vi.fn(), update: vi.fn() },
         dataManagementEvent: { create: vi.fn() },
     };

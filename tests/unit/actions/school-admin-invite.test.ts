@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/database/prisma";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     acceptSchoolAdminInvite,
@@ -53,6 +54,7 @@ const authMocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/database/prisma", () => ({
     prisma: {
+        $queryRaw: vi.fn(async () => [{ role: "system_admin" }]),
         user: {
             create: prismaMocks.mockUserCreate,
             findUnique: prismaMocks.mockUserFindUnique,
@@ -214,6 +216,9 @@ describe("createSchoolAdminInvite", () => {
         authMocks.mockRequireAdmin.mockResolvedValue({
             user: { id: "system-admin-1", role: "system_admin" },
         });
+        prismaMocks.mockTransaction.mockImplementation(
+            (callback: (tx: typeof prisma) => Promise<unknown>) => callback(prisma),
+        );
         prismaMocks.mockUserFindUnique.mockResolvedValue(null);
         prismaMocks.mockSchoolAdminInviteFindFirst.mockResolvedValue(null);
         prismaMocks.mockSchoolAdminInviteCreate.mockResolvedValue(
@@ -229,7 +234,10 @@ describe("createSchoolAdminInvite", () => {
 
         expect(result.success).toBe(true);
         expect(prismaMocks.mockSchoolAdminInviteDeleteMany).toHaveBeenCalledWith({
-            where: { email: "admin@example.test" },
+            where: {
+                email: "admin@example.test",
+                OR: [{ usedAt: { not: null } }, { expiresAt: { lte: expect.any(Date) } }],
+            },
         });
         expect(prismaMocks.mockSchoolAdminInviteCreate).toHaveBeenCalledWith({
             data: expect.objectContaining({

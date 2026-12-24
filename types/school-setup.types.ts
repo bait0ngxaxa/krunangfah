@@ -38,6 +38,7 @@ export interface ClassActionResponse {
 }
 
 export interface TeacherRosterItem {
+    updatedAt?: Date;
     id: string;
     firstName: string;
     lastName: string;

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/utils/logging";
 import { prisma } from "@/lib/database/prisma";
 import {
     impactToJsonObject,
@@ -28,6 +29,10 @@ import {
     StudentClassCountIntegrityError,
 } from "@/lib/actions/student/student-class-count";
 
+function logCacheFailure(error: unknown): void {
+    logError("Lifecycle cache invalidation failed after commit", error);
+}
+
 export async function markSchoolAsTestData(
     input: MutationInput,
 ): Promise<DataManagementResponse> {
@@ -54,6 +59,16 @@ export async function disableSchool(
 
         const impact = await getSchoolImpact(tx, input.id);
         const userIds = await getSchoolUserIds(tx, input.id);
+        await tx.schoolTeacherRoster.updateMany({
+            where: {
+                schoolId: input.id,
+                teacherInvites: {
+                    some: { acceptedAt: null },
+                    none: { acceptedAt: { not: null } },
+                },
+            },
+            data: { inviteSent: false },
+        });
         await tx.teacherInvite.deleteMany({
             where: { schoolId: input.id, acceptedAt: null },
         });
@@ -88,10 +103,10 @@ export async function disableSchool(
     });
 
     if (result.success && "userIds" in result && Array.isArray(result.userIds)) {
-        await Promise.all(result.userIds.map((userId) => invalidateUserSessionCaches(userId)));
+        await Promise.all(result.userIds.map((userId) => invalidateUserSessionCaches(userId).catch(logCacheFailure)));
     }
     if (result.success) {
-        await revalidateAfterSchool(input.id);
+        await revalidateAfterSchool(input.id).catch(logCacheFailure);
     }
     return { success: result.success, message: result.message };
 }
@@ -130,7 +145,7 @@ export async function restoreSchool(
 
     if (result.success) {
         await provisionCurrentTermForReactivatedSchool(input.id);
-        await revalidateAfterSchool(input.id);
+        await revalidateAfterSchool(input.id).catch(logCacheFailure);
     }
     return result;
 }
@@ -205,7 +220,7 @@ export async function disableStudent(
         });
 
         if (result.success && "schoolId" in result) {
-            await revalidateAfterStudent(result.schoolId, input.id);
+            await revalidateAfterStudent(result.schoolId, input.id).catch(logCacheFailure);
         }
         return { success: result.success, message: result.message };
     } catch (error) {
@@ -281,7 +296,7 @@ export async function restoreStudent(
         });
 
         if (result.success && "schoolId" in result) {
-            await revalidateAfterStudent(result.schoolId, input.id);
+            await revalidateAfterStudent(result.schoolId, input.id).catch(logCacheFailure);
         }
         return { success: result.success, message: result.message };
     } catch (error) {
@@ -343,7 +358,7 @@ async function updateSchoolTestState(
     if (result.success) {
         // Unmarking re-adds the school to the provisioning set; marking removes it.
         if (!isTestData) await provisionCurrentTermForReactivatedSchool(input.id);
-        await revalidateAfterSchool(input.id);
+        await revalidateAfterSchool(input.id).catch(logCacheFailure);
     }
     return result;
 }
@@ -392,7 +407,7 @@ async function updateStudentTestState(
     });
 
     if (result.success && "schoolId" in result) {
-        await revalidateAfterStudent(result.schoolId, input.id);
+        await revalidateAfterStudent(result.schoolId, input.id).catch(logCacheFailure);
     }
     return { success: result.success, message: result.message };
 }

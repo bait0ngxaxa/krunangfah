@@ -24,6 +24,7 @@ export function useAddTeacherForm(): UseAddTeacherFormReturn {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [inviteLink, setInviteLink] = useState("");
+    const [rosterUpdatedAt, setRosterUpdatedAt] = useState<Date>();
     const [selectedRosterId, setSelectedRosterId] = useState("");
 
     // === Form Setup ===
@@ -69,6 +70,7 @@ export function useAddTeacherForm(): UseAddTeacherFormReturn {
         }
 
         const teacher = roster.find((t) => t.id === id);
+        setRosterUpdatedAt(teacher?.updatedAt);
         if (!teacher) return;
 
         // Pre-fill all fields from roster
@@ -112,6 +114,7 @@ export function useAddTeacherForm(): UseAddTeacherFormReturn {
             const result = await createTeacherInvite(
                 data,
                 selectedRosterId || undefined,
+                rosterUpdatedAt,
             );
 
             if (!result.success) {

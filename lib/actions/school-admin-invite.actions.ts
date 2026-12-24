@@ -3,7 +3,9 @@
 import { prisma } from "@/lib/database/prisma";
 import { requireAdmin } from "@/lib/auth/session";
 import { generateInviteToken, hashToken } from "@/lib/auth/token";
-import { revalidatePath } from "next/cache";
+import { lockSchoolActor } from "./school-mutation-lock";
+import { Prisma } from "@prisma/client";
+import { revalidateInvitePath } from "./invite-cache";
 import { z } from "zod";
 import { inviteRoleSchema } from "@/lib/validations/auth.validation";
 import type {
@@ -55,53 +57,65 @@ export async function createSchoolAdminInvite(
 
         const normalizedEmail = normalizeEmail(parsedEmail.data);
 
-        // Check if email already has a user account
-        const existingUser = await prisma.user.findUnique({
-            where: { email: normalizedEmail },
-        });
-        if (existingUser) {
-            return {
-                success: false,
-                message: "อีเมลนี้มีบัญชีผู้ใช้งานอยู่แล้ว",
-            };
-        }
-
-        // Check if there is already a pending invite for this email
-        const existingInvite = await prisma.schoolAdminInvite.findFirst({
-            where: {
-                email: normalizedEmail,
-                usedAt: null,
-                expiresAt: { gt: new Date() },
-            },
-        });
-        if (existingInvite) {
-            return {
-                success: false,
-                message: "มีคำเชิญที่รอดำเนินการสำหรับอีเมลนี้อยู่แล้ว",
-            };
-        }
-
-        // Remove any expired or used invites for this email to allow re-invite
-        await prisma.schoolAdminInvite.deleteMany({
-            where: { email: normalizedEmail },
-        });
-
         const token = generateInviteToken();
         const tokenHash = hashToken(token);
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + 7);
+        const conflict = await runSerializableTransaction(async (tx) => {
+            const actor = await lockSchoolActor(tx, session.user.id);
+            if (actor?.role !== "system_admin") {
+                return { success: false, message: "ไม่มีสิทธิ์สร้างคำเชิญ" };
+            }
+            const now = new Date();
+            // Check if email already has a user account
+            const existingUser = await tx.user.findUnique({
+                where: { email: normalizedEmail },
+            });
+            if (existingUser) {
+                return {
+                    success: false,
+                    message: "อีเมลนี้มีบัญชีผู้ใช้งานอยู่แล้ว",
+                };
+            }
 
-        await prisma.schoolAdminInvite.create({
-            data: {
-                token: tokenHash,
-                email: normalizedEmail,
-                role: parsedRole.data,
-                expiresAt,
-                createdBy: session.user.id,
-            },
+            // Check if there is already a pending invite for this email
+            const existingInvite = await tx.schoolAdminInvite.findFirst({
+                where: {
+                    email: normalizedEmail,
+                    usedAt: null,
+                    expiresAt: { gt: now },
+                },
+            });
+            if (existingInvite) {
+                return {
+                    success: false,
+                    message: "มีคำเชิญที่รอดำเนินการสำหรับอีเมลนี้อยู่แล้ว",
+                };
+            }
+
+            // Remove any expired or used invites for this email to allow re-invite
+            await tx.schoolAdminInvite.deleteMany({
+                where: {
+                    email: normalizedEmail,
+                    OR: [{ usedAt: { not: null } }, { expiresAt: { lte: now } }],
+                },
+            });
+
+            const expiresAt = new Date();
+            expiresAt.setDate(expiresAt.getDate() + 7);
+
+            await tx.schoolAdminInvite.create({
+                data: {
+                    token: tokenHash,
+                    email: normalizedEmail,
+                    role: parsedRole.data,
+                    expiresAt,
+                    createdBy: session.user.id,
+                },
+            });
+            return null;
         });
+        if (conflict) return conflict;
 
-        revalidatePath(INVITES_PATH);
+        revalidateInvitePath(INVITES_PATH);
 
         const baseUrl = process.env.NEXTAUTH_URL ?? "";
         const inviteUrl = `${baseUrl}/invite/admin/${token}`;
@@ -112,6 +126,9 @@ export async function createSchoolAdminInvite(
             data: { inviteUrl },
         };
     } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            return { success: false, message: "มีคำเชิญสำหรับอีเมลนี้อยู่แล้ว" };
+        }
         return handleActionError({
             context: "createSchoolAdminInvite error:",
             error,
@@ -160,26 +177,23 @@ export async function revokeSchoolAdminInvite(
     id: string,
 ): Promise<InviteActionResponse> {
     try {
-        await requireAdmin();
-
-        const invite = await prisma.schoolAdminInvite.findUnique({
-            where: { id },
+        const session = await requireAdmin();
+        const conflict = await prisma.$transaction(async (tx) => {
+            const actor = await lockSchoolActor(tx, session.user.id);
+            if (actor?.role !== "system_admin") return "ไม่มีสิทธิ์ยกเลิกคำเชิญ";
+            const deleted = await tx.schoolAdminInvite.deleteMany({ where: { id, usedAt: null } });
+            if (deleted.count === 1) return null;
+            const invite = await tx.schoolAdminInvite.findUnique({
+                where: { id },
+                select: { usedAt: true },
+            });
+            return invite?.usedAt
+                ? "ไม่สามารถยกเลิกคำเชิญที่ถูกใช้งานแล้ว"
+                : "ไม่พบคำเชิญที่ต้องการยกเลิก";
         });
+        if (conflict) return { success: false, message: conflict };
 
-        if (!invite) {
-            return { success: false, message: "ไม่พบคำเชิญที่ต้องการยกเลิก" };
-        }
-
-        if (invite.usedAt !== null) {
-            return {
-                success: false,
-                message: "ไม่สามารถยกเลิกคำเชิญที่ถูกใช้งานแล้ว",
-            };
-        }
-
-        await prisma.schoolAdminInvite.delete({ where: { id } });
-
-        revalidatePath(INVITES_PATH);
+        revalidateInvitePath(INVITES_PATH);
 
         return { success: true, message: "ยกเลิกคำเชิญสำเร็จ" };
     } catch (error) {
@@ -295,12 +309,7 @@ async function acceptClaimedSchoolAdminInvite(
                 },
             });
 
-            if (!invite) {
-                return {
-                    success: false,
-                    message: "ไม่พบคำเชิญ หรือลิงก์ไม่ถูกต้อง",
-                } satisfies AuthResponse;
-            }
+            if (!invite) throw new Error("Claimed administrator invite missing");
 
             const normalizedEmail = normalizeEmail(invite.email);
             const inviteRole = invite.role as InviteRole;
