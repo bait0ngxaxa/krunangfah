@@ -21,6 +21,7 @@ type CountResult = {
 };
 
 type TransactionClient = {
+    $executeRaw: () => Promise<number>;
     user: {
         create: typeof prismaMocks.mockUserCreate;
     };
@@ -126,6 +127,7 @@ function createInviteRecord(
 
 function createTransactionClient(): TransactionClient {
     return {
+        $executeRaw: async () => 1,
         user: {
             create: prismaMocks.mockUserCreate,
         },

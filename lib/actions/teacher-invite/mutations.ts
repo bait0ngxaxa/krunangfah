@@ -1,6 +1,7 @@
 "use server";
 
 import { Prisma } from "@prisma/client";
+import { lockEmail } from "@/lib/database/email-lock";
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth } from "@/lib/auth/session";
 import {
@@ -21,6 +22,46 @@ import {
     type AcceptedInviteContext,
     type InviteAcceptanceResponse,
 } from "@/lib/services/invite-acceptance.service";
+
+async function lockIssuanceScope(
+    tx: Prisma.TransactionClient,
+    normalizedEmail: string,
+    schoolId: string,
+): Promise<string[] | null> {
+    await lockEmail(tx, normalizedEmail);
+    // Routing hint only. A revoke or disable may clear it before
+    // both school locks are held. Never extend this set out of order.
+    const source = await tx.teacherInvite.findFirst({
+        where: { email: normalizedEmail, acceptedAt: null, expiresAt: { lte: new Date() } },
+        select: { schoolId: true },
+    });
+    const schools = source && source.schoolId !== schoolId
+        ? [source.schoolId, schoolId].sort()
+        : [schoolId];
+    let enabled = false;
+    for (const id of schools) {
+        const active = await lockSchool(tx, id);
+        if (id === schoolId) enabled = active;
+    }
+    return enabled ? schools : null;
+}
+
+async function reconcileRoster(
+    tx: Prisma.TransactionClient,
+    schoolId: string,
+    rosterId: string,
+): Promise<void> {
+    await tx.schoolTeacherRoster.updateMany({
+        where: {
+            id: rosterId,
+            schoolId,
+            teacherInvites: {
+                none: { OR: [{ acceptedAt: { not: null } }, { expiresAt: { gt: new Date() } }] },
+            },
+        },
+        data: { inviteSent: false },
+    });
+}
 
 /**
  * สร้าง invite สำหรับครูผู้ดูแล
@@ -72,7 +113,8 @@ export async function createTeacherInvite(
 
         // Invite expires in 7 days.
         const invite = await prisma.$transaction(async (tx) => {
-            if (!(await lockSchool(tx, schoolId))) {
+            const schools = await lockIssuanceScope(tx, normalizedEmail, schoolId);
+            if (!schools) {
                 return { success: false, message: "ไม่พบโรงเรียนที่เปิดใช้งาน" };
             }
             const actor = await lockSchoolActor(tx, userId);
@@ -145,18 +187,22 @@ export async function createTeacherInvite(
                 } satisfies InviteResponse;
             }
 
+            // Even expired rows occupy the global partial unique index.
+            // Prefer the email match over an old address on the same roster.
+            const expired = { acceptedAt: null, expiresAt: { lte: now } };
+            const select = { id: true, schoolId: true, rosterId: true, expiresAt: true };
             const existingInvite = await tx.teacherInvite.findFirst({
-                where: {
-                    acceptedAt: null,
-                    expiresAt: { lte: now },
-                    ...inviteIdentityWhere,
-                },
+                where: { ...expired, email: normalizedEmail },
+                select,
+            }) ?? (rosterId ? await tx.teacherInvite.findFirst({
+                where: { ...expired, schoolId, rosterId },
                 orderBy: { expiresAt: "desc" },
-                select: {
-                    id: true,
-                    expiresAt: true,
-                },
-            });
+                select,
+            }) : null);
+
+            if (existingInvite && !schools.includes(existingInvite.schoolId)) {
+                return { success: false, message: "คำเชิญเปลี่ยนแปลง กรุณาโหลดรายการใหม่" };
+            }
 
             const expiresAt = new Date();
             expiresAt.setDate(expiresAt.getDate() + 7);
@@ -177,9 +223,25 @@ export async function createTeacherInvite(
                 expiresAt,
             };
 
-            const persistedInvite = existingInvite
+            if (existingInvite && existingInvite.schoolId !== schoolId) {
+                await tx.teacherInvite.delete({
+                    where: {
+                        id: existingInvite.id,
+                        schoolId: existingInvite.schoolId,
+                        rosterId: existingInvite.rosterId,
+                        email: normalizedEmail,
+                        acceptedAt: null,
+                        expiresAt: existingInvite.expiresAt,
+                    },
+                });
+                if (existingInvite.rosterId) {
+                    await reconcileRoster(tx, existingInvite.schoolId, existingInvite.rosterId);
+                }
+            }
+
+            const persistedInvite = existingInvite?.schoolId === schoolId
                 ? await tx.teacherInvite.update({
-                      where: { id: existingInvite.id, acceptedAt: null, expiresAt: existingInvite.expiresAt },
+                      where: { id: existingInvite.id, schoolId, acceptedAt: null, expiresAt: existingInvite.expiresAt },
                       data: inviteData,
                       include: {
                           school: true,
@@ -192,6 +254,13 @@ export async function createTeacherInvite(
                       },
                   });
 
+            if (
+                existingInvite?.schoolId === schoolId &&
+                existingInvite.rosterId &&
+                existingInvite.rosterId !== roster?.id
+            ) {
+                await reconcileRoster(tx, schoolId, existingInvite.rosterId);
+            }
             if (roster) {
                 await tx.schoolTeacherRoster.update({
                     where: { id: roster.id },
@@ -264,14 +333,24 @@ async function acceptClaimedTeacherInvite(
     return prisma.$transaction(async (tx) => {
         const target = await tx.teacherInvite.findUnique({
             where: { token: context.tokenHash },
-            select: { schoolId: true },
+            select: { id: true, email: true, schoolId: true },
         });
-        if (!target || !(await lockSchool(tx, target.schoolId))) {
+        if (!target) return { success: false, message: "ไม่พบคำเชิญ" };
+        await lockEmail(tx, target.email);
+        if (!(await lockSchool(tx, target.schoolId))) {
             return { success: false, message: "ไม่พบคำเชิญหรือโรงเรียนถูกปิดใช้งาน" };
+        }
+        if (await tx.user.findUnique({
+            where: { email: normalizeEmail(target.email) },
+            select: { id: true },
+        })) {
+            return { success: false, message: "อีเมลนี้มีผู้ใช้งานแล้ว" };
         }
         const claimResult = await tx.teacherInvite.updateMany({
             where: {
                 token: context.tokenHash,
+                id: target.id,
+                email: target.email,
                 schoolId: target.schoolId,
                 acceptedAt: null,
                 expiresAt: { gt: new Date() },
@@ -442,16 +521,7 @@ export async function revokeTeacherInvite(
             });
             if (deleted.count !== 1) return false;
             if (invite.rosterId) {
-                await tx.schoolTeacherRoster.updateMany({
-                    where: {
-                        id: invite.rosterId,
-                        schoolId: invite.schoolId,
-                        teacherInvites: {
-                            none: { OR: [{ acceptedAt: { not: null } }, { expiresAt: { gt: new Date() } }] },
-                        },
-                    },
-                    data: { inviteSent: false },
-                });
+                await reconcileRoster(tx, invite.schoolId, invite.rosterId);
             }
             return true;
         });

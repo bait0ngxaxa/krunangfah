@@ -60,6 +60,7 @@ vi.mock("@/lib/database/prisma", () => ({
         },
         $transaction: vi.fn(async (callback) =>
             callback({
+                $executeRaw: vi.fn(),
                 $queryRaw: vi.fn()
                     .mockResolvedValueOnce([{ disabledAt: null }])
                     .mockResolvedValueOnce([{ schoolId: "s1", role: "school_admin", isPrimary: true }]),
@@ -184,6 +185,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                 .mockResolvedValueOnce(null as any);
             vi.mocked(prisma.teacherInvite.findFirst).mockResolvedValue({
                 id: "pending-inv",
+                schoolId: "s1",
                 expiresAt: new Date(Date.now() + 10000),
             } as any);
 
@@ -213,6 +215,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                             ? null
                             : {
                                   id: "legacy-pending",
+                                  schoolId: "s1",
                                   rosterId: null,
                                   email: baseInput.email,
                                   expiresAt: new Date(Date.now() + 10_000),
@@ -259,6 +262,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
                 .mockResolvedValueOnce(null as any);
             vi.mocked(prisma.teacherInvite.findFirst).mockResolvedValue({
                 id: "expired-invite",
+                schoolId: "s1",
                 expiresAt: new Date(Date.now() - 10000),
             } as any);
             vi.mocked(prisma.teacherInvite.update).mockResolvedValue({
@@ -273,7 +277,7 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
             expect(res.success).toBe(true);
             expect(prisma.teacherInvite.update).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { id: "expired-invite", acceptedAt: null, expiresAt: expect.any(Date) },
+                    where: { id: "expired-invite", schoolId: "s1", acceptedAt: null, expiresAt: expect.any(Date) },
                 }),
             );
         });
@@ -407,6 +411,8 @@ describe("Mocked Teacher Invite Actions (Coverage Run)", () => {
             vi.mocked(hashPassword).mockResolvedValue("hashed");
             vi.mocked(prisma.teacherInvite.findUnique).mockResolvedValue({
                 acceptedAt: null,
+                email: baseInput.email,
+                schoolId: "s1",
                 expiresAt: new Date(Date.now() + 10000),
             } as any);
             vi.mocked(prisma.teacherInvite.updateMany).mockRejectedValue(

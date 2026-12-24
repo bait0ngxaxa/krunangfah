@@ -1,5 +1,6 @@
 "use server";
 
+import { lockEmail } from "@/lib/database/email-lock";
 import { prisma } from "@/lib/database/prisma";
 import { requireAdmin } from "@/lib/auth/session";
 import { generateInviteToken, hashToken } from "@/lib/auth/token";
@@ -261,9 +262,19 @@ async function acceptClaimedSchoolAdminInvite(
     context: AcceptedInviteContext,
 ): Promise<AuthResponse> {
     return runSerializableTransaction(async (tx) => {
+            const target = await tx.schoolAdminInvite.findUnique({
+                where: { token: context.tokenHash },
+                select: { id: true, email: true },
+            });
+            if (!target) return { success: false, message: "ไม่พบคำเชิญ หรือลิงก์ไม่ถูกต้อง" };
+            // Serializable retains its snapshot while waiting. The conditional
+            // claim and unique user insert remain authoritative on conflicts.
+            await lockEmail(tx, target.email);
             const usedAt = new Date();
             const claimResult = await tx.schoolAdminInvite.updateMany({
                 where: {
+                    id: target.id,
+                    email: target.email,
                     token: context.tokenHash,
                     usedAt: null,
                     expiresAt: { gt: usedAt },
@@ -358,6 +369,9 @@ export async function acceptSchoolAdminInvite(
             accept: acceptClaimedSchoolAdminInvite,
         });
     } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            return { success: false, message: "อีเมลนี้มีบัญชีผู้ใช้งานอยู่แล้ว" };
+        }
         return handleActionError({
             context: "acceptSchoolAdminInvite error:",
             error,

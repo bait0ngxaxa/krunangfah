@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { lockSchool, lockSchoolActor } from "./school-mutation-lock";
 
 import type { UserRole, ProjectRole } from "@prisma/client";
+import { lockEmail } from "@/lib/database/email-lock";
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth } from "@/lib/auth/session";
 import {
@@ -210,6 +211,7 @@ export async function addTeacherToRoster(
         const cleanEmail = normalizeEmail(email);
 
         return await prisma.$transaction(async (tx) => {
+            await lockEmail(tx, cleanEmail);
             if (!(await canMutateRoster(tx, schoolId, session.user.id))) {
                 return { success: false, message: "ไม่มีสิทธิ์จัดการรายชื่อครู" };
             }
@@ -389,7 +391,19 @@ export async function updateRosterEntry(
             return { success: false, message: "ไม่พบโรงเรียนของคุณ" };
         }
 
+        const parsed = teacherRosterSchema.safeParse(input);
+        if (!parsed.success) {
+            return {
+                success: false,
+                message: parsed.error.issues[0].message,
+            };
+        }
+
+        const { email, ...rest } = parsed.data;
+        const cleanEmail = normalizeEmail(email);
+
         return await prisma.$transaction(async (tx) => {
+            await lockEmail(tx, cleanEmail);
             if (!(await canMutateRoster(tx, schoolId, session.user.id))) {
                 return { success: false, message: "ไม่มีสิทธิ์จัดการรายชื่อครู" };
             }
@@ -413,17 +427,6 @@ export async function updateRosterEntry(
                         "ไม่สามารถแก้ไขได้ เนื่องจากมีคำเชิญที่รอดำเนินการ กรุณายกเลิกคำเชิญก่อน",
                 };
             }
-
-            const parsed = teacherRosterSchema.safeParse(input);
-            if (!parsed.success) {
-                return {
-                    success: false,
-                    message: parsed.error.issues[0].message,
-                };
-            }
-
-            const { email, ...rest } = parsed.data;
-            const cleanEmail = normalizeEmail(email);
 
             const emailConflict = await validateRosterEmailAvailable(
                 tx,
