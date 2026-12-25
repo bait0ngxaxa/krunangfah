@@ -39,4 +39,31 @@ describe("Integration: serializable transaction retry", () => {
         expect(result).toBe("done");
         expect(attempts).toBe(2);
     });
+
+    it("retries a real deadlock between raw row locks", async () => {
+        const names = ["deadlock-a", "deadlock-b"];
+        const schools = await Promise.all(names.map((name) => prisma.school.create({ data: { name } })));
+        const [first, second] = schools.map(({ id }) => id);
+        const lock = (tx: Prisma.TransactionClient, id: string) =>
+            tx.$queryRaw`SELECT id FROM schools WHERE id = ${id} FOR UPDATE`;
+        const bothHold = Promise.withResolvers<void>();
+        let holding = 0;
+        const attempts = [0, 0];
+        const contend = (index: number, order: string[]) => runSerializableTransaction(async (tx) => {
+            attempts[index]++;
+            await lock(tx, order[0]);
+            if (++holding === 2) bothHold.resolve();
+            await bothHold.promise;
+            await lock(tx, order[1]);
+            return "done";
+        });
+        try {
+            await expect(Promise.all([
+                contend(0, [first, second]), contend(1, [second, first]),
+            ])).resolves.toEqual(["done", "done"]);
+            expect(attempts[0] + attempts[1]).toBe(3);
+        } finally {
+            await prisma.school.deleteMany({ where: { id: { in: [first, second] } } });
+        }
+    });
 });

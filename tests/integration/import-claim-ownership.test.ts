@@ -115,7 +115,15 @@ it("stores and replays the committed result without exposing its owner", async (
     const { ownerToken } = JSON.parse(processing ?? "{}") as { ownerToken: string };
     expect(ownerToken).toEqual(expect.any(String));
     expect(JSON.stringify(result)).not.toContain(ownerToken);
-    expect(await stored()).toBe(JSON.stringify({ status: "completed", result }));
+    const screenings = await prisma.phqResult.findMany({ where: { student: { schoolId } }, select: { id: true } });
+    const record = JSON.parse((await stored()) ?? "{}") as { evidence: { createdPhqResultIds: string[] } };
+    expect(record).toEqual({
+        status: "completed",
+        result: JSON.parse(JSON.stringify(result)),
+        evidence: { version: 2, createdPhqResultIds: expect.any(Array), existingPhqResultIds: [] },
+    });
+    expect([...record.evidence.createdPhqResultIds].sort()).toEqual(screenings.map(({ id }) => id).sort());
+    expect(JSON.stringify(result)).not.toContain(screenings[0].id);
     expect(await control.ttl(await claimKey())).toBeGreaterThan(1790);
     expect(await run()).toEqual(JSON.parse(JSON.stringify(result)));
     expect(await committed()).toEqual({ students: 2, screenings: 2 });
@@ -202,9 +210,28 @@ describe("records an import finds", () => {
         await control.set(key, value);
     }
 
-    it("replays a result stored by an earlier release", async () => {
+    it("imports again over a result from an earlier release, which has no evidence", async () => {
         await store(OTHER_RESULT);
-        expect(await run()).toEqual(JSON.parse(OTHER_RESULT).result);
+        expect(await run()).toMatchObject(SUCCESS);
+        expect(await committed()).toEqual({ students: 2, screenings: 2 });
+    });
+
+    it("reports existing screenings instead of an earlier release's unverifiable success", async () => {
+        const { result } = JSON.parse(OTHER_RESULT) as { result: object };
+        await run();
+        await control.set(await claimKey(), JSON.stringify({ status: "completed", result }));
+        expect(await run()).toMatchObject({ success: false, imported: 0, duplicateRoundsSkipped: 2 });
+        expect(await importKeys()).toEqual([]);
+        expect(await committed()).toEqual({ students: 2, screenings: 2 });
+    });
+
+    it("waits for a claim from an earlier release, which has no owner", async () => {
+        const legacy = JSON.stringify({ status: "processing" });
+        await store(legacy);
+        expect(await run()).toMatchObject({
+            success: false, message: "ไฟล์นี้กำลังนำเข้าอยู่ กรุณารอสักครู่แล้วลองใหม่",
+        });
+        expect(await stored()).toBe(legacy);
         expect(await committed()).toEqual({ students: 0, screenings: 0 });
     });
 

@@ -4,8 +4,7 @@ import {
     LATEST_CARE_RECORD_ONLY_MESSAGE,
 } from "@/lib/actions/care-record-current-policy";
 import type { HomeVisitPhotoUploadResult } from "@/lib/actions/home-visit-photo.actions";
-import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
-import { verifyStudentAccessForUser } from "@/lib/security/student-access";
+import { authorizeStudentCareChange } from "@/lib/security/student-care-access";
 import type { UploadOutcome } from "@/lib/services/upload-candidate";
 import {
     DELETED_REQUEST_REJECTION,
@@ -15,8 +14,6 @@ import {
 
 /** Maximum photos per home visit */
 export const MAX_PHOTOS_PER_VISIT = 5;
-
-const ACCESS_DENIED_MESSAGE = "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้";
 
 export interface HomeVisitPhotoRequest {
     homeVisitId: string;
@@ -41,7 +38,6 @@ type HomeVisitAccess =
 
 /**
  * Decides from stored state whether the actor may change this visit's photos.
- * The stored role is used because the session may predate a role change.
  * Callers repeat it inside every transaction attempt.
  */
 export async function authorizeHomeVisitPhotoChange(
@@ -69,25 +65,8 @@ export async function authorizeHomeVisitPhotoChange(
         code: "UPLOAD_ACCESS_DENIED",
         message,
     });
-    const actor = await client.user.findUnique({
-        where: { id: actorId },
-        select: { role: true, deletedAt: true },
-    });
-    if (!actor || actor.deletedAt) return deny(ACCESS_DENIED_MESSAGE);
-    if (actor.role === "system_admin") {
-        return deny(ERROR_MESSAGES.role.systemAdminReadonly("แก้ไขข้อมูล"));
-    }
-
-    const access = await verifyStudentAccessForUser(
-        {
-            studentId: homeVisit.studentId,
-            userId: actorId,
-            userRole: actor.role,
-            mode: "manage",
-        },
-        client,
-    );
-    if (!access.allowed) return deny(access.error || ACCESS_DENIED_MESSAGE);
+    const access = await authorizeStudentCareChange(client, homeVisit.studentId, actorId);
+    if (!access.allowed) return deny(access.message);
 
     const isCurrentContext = await canMutateAcademicYearContext(
         homeVisit.studentId,

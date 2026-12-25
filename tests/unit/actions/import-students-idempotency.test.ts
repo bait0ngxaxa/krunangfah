@@ -104,6 +104,7 @@ describe("importStudents idempotency", () => {
             },
         });
         mocks.userFindUnique.mockResolvedValue({
+            role: "school_admin",
             schoolId: "school-1",
             teacher: null,
         });
@@ -216,6 +217,44 @@ describe("importStudents idempotency", () => {
         expect(mocks.transaction).not.toHaveBeenCalled();
     });
 
+    it("does not disclose a cached import after the actor's scope changed", async () => {
+        mocks.startIdempotentOperation.mockResolvedValue({
+            status: "completed",
+            result: { success: true, status: "success", message: "นำเข้าสำเร็จทั้งหมด 1 คน" },
+        });
+        const actor = { role: "school_admin", schoolId: "school-1", teacher: null };
+        for (const changed of [
+            null,
+            { ...actor, deletedAt: new Date() },
+            { ...actor, role: "class_teacher" },
+            { ...actor, schoolId: "school-2" },
+            { ...actor, school: { disabledAt: new Date() } },
+        ]) {
+            mocks.userFindUnique.mockResolvedValueOnce(actor).mockResolvedValueOnce(changed);
+            expect(await importStudents([createParsedStudent()], "ay-input", 1)).toEqual({
+                success: false,
+                status: "error",
+                message: "สิทธิ์หรือห้องที่คุณดูแลมีการเปลี่ยนแปลง กรุณารีเฟรชหน้าแล้วลองใหม่",
+            });
+        }
+        expect(mocks.transaction).not.toHaveBeenCalled();
+        expect(mocks.releaseIdempotentOperation).not.toHaveBeenCalled();
+    });
+
+    it("imports nothing when a stored result could not be verified", async () => {
+        mocks.startIdempotentOperation.mockResolvedValue({ status: "unverified" });
+
+        const result = await importStudents([createParsedStudent()], "ay-input", 1);
+
+        expect(result).toEqual({
+            success: false,
+            status: "error",
+            message: "ตรวจสอบผลการนำเข้าเดิมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+        });
+        expect(mocks.transaction).not.toHaveBeenCalled();
+        expect(mocks.releaseIdempotentOperation).not.toHaveBeenCalled();
+    });
+
     it("replays only a stored success, so a stored failure is claimed again", async () => {
         mocks.startIdempotentOperation.mockResolvedValue({ status: "processing" });
         await importStudents([createParsedStudent()], "ay-input", 1);
@@ -240,7 +279,7 @@ describe("importStudents idempotency", () => {
             schoolId: "school-1",
             teacher: null,
         });
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
+        mocks.schoolClassFindMany.mockResolvedValue([{ id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] }]);
 
         const result = await importStudents([createParsedStudent()], "ay-input", 1);
 
@@ -255,7 +294,7 @@ describe("importStudents idempotency", () => {
     });
 
     it("clears duplicate PHQ import errors instead of caching them", async () => {
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
+        mocks.schoolClassFindMany.mockResolvedValue([{ id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] }]);
         mocks.transaction.mockResolvedValue({
             importedCount: 0,
             duplicateRoundErrors: [
@@ -268,6 +307,7 @@ describe("importStudents idempotency", () => {
             identityConflictErrors: [],
             identityConflictFailures: [],
             classAccessFailures: [],
+            eligibility: { eligibleRows: [], errors: [], failedStudents: [], skippedCount: 0 },
         });
 
         const result = await importStudents([createParsedStudent()], "ay-input", 1);
@@ -292,16 +332,19 @@ describe("importStudents idempotency", () => {
             age: 12,
             class: "ม.1/1",
         };
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
+        mocks.schoolClassFindMany.mockResolvedValue([{ id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] }]);
         mocks.studentFindMany
             .mockResolvedValueOnce([existingStudent])
             .mockResolvedValueOnce([existingStudent])
             .mockResolvedValueOnce([existingStudent]);
         mocks.phqResultFindMany.mockResolvedValueOnce([
-            { studentId: existingStudent.id },
+            { id: "phq-existing", studentId: existingStudent.id },
         ]);
         mocks.transaction.mockImplementation(async (callback) =>
             callback({
+                $queryRaw: vi.fn(async () => []),
+                user: { findUnique: mocks.userFindUnique },
+                schoolClass: { findMany: mocks.schoolClassFindMany },
                 student: {
                     findMany: mocks.studentFindMany,
                     createManyAndReturn: mocks.studentCreateMany,
@@ -309,7 +352,7 @@ describe("importStudents idempotency", () => {
                 },
                 phqResult: {
                     findMany: mocks.phqResultFindMany,
-                    createMany: mocks.phqResultCreateMany,
+                    createManyAndReturn: mocks.phqResultCreateMany,
                 },
                 activityProgress: {
                     createMany: mocks.activityProgressCreateMany,

@@ -21,6 +21,7 @@ import { handleActionError, handleQueryError } from "./error-handler";
 import { revalidateCommitted } from "./post-commit-revalidation";
 import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
 import { verifyStudentAccessForUser } from "@/lib/security/student-access";
+import { authorizeStudentCareChange } from "@/lib/security/student-care-access";
 import {
     COUNSELING_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
     COUNSELING_CREATE_UNKNOWN_MESSAGE,
@@ -264,17 +265,9 @@ export async function createCounselingSession(
             try {
                 result = await prisma.$transaction(
                     async (tx) => {
-                        const access = await verifyStudentAccessForUser({
-                            studentId: input.studentId,
-                            userId: user.id,
-                            userRole: user.role,
-                            mode: "manage",
-                        }, tx);
-                        if (!access.allowed || !access.schoolId) {
-                            return {
-                                success: false,
-                                message: access.error || "ไม่มีสิทธิ์เข้าถึง",
-                            };
+                        const access = await authorizeStudentCareChange(tx, input.studentId, user.id);
+                        if (!access.allowed) {
+                            return { success: false, message: access.message };
                         }
                         return createOrReplayCounseling(tx, input, user.id, access.schoolId);
                     },

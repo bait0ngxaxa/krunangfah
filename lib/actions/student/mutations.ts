@@ -47,10 +47,22 @@ import {
     isReplayableImportResult,
 } from "./import-idempotency";
 import { revalidateStudentsCache } from "./cache";
+import { classifyImportRows } from "./import-eligibility";
 import {
-    archivedImportClassMessage,
-    partitionImportClasses,
-} from "./import-class-validation";
+    IMPORT_CLASSES_CHANGED_MESSAGE,
+    IMPORT_SCOPE_CHANGED_MESSAGE,
+    isImportScopeCurrent,
+    loadImportClasses,
+    lockImportTargets,
+    selectTargetClasses,
+    type ImportScope,
+} from "./import-guard";
+import {
+    createImportReplayEvidence,
+    isImportReplayCurrent,
+    type ImportReplayEvidence,
+} from "./import-replay";
+import { createImportStudentSummary, formatImportStudentError } from "./import-row-summary";
 import {
     applyStudentClassCountAdjustments,
     calculateStudentContributionAdjustments,
@@ -62,7 +74,6 @@ import {
     maskNationalId,
     NATIONAL_ID_ERROR_MESSAGE,
     normalizeImportNationalId,
-    redactNationalIds,
 } from "@/lib/utils/national-id";
 import { MAX_IMPORT_ROW_COUNT } from "@/lib/constants/import";
 import { LATEST_PHQ_ORDER_BY } from "@/lib/utils/phq-result-selection";
@@ -72,12 +83,9 @@ import {
     withTimeout,
 } from "@/lib/utils/with-timeout";
 import {
-    findInBatchZeroKeyConflicts,
-    formatInBatchConflictReason,
     formatUndisclosedReviewReason,
     getImportAgeChange,
     IMPORT_STUDENT_SELECT,
-    indexTextIdsByZeroKey,
     loadZeroKeyCandidates,
     normalizeImportName,
     NUMERIC_ID_ACK_REQUIRED_MESSAGE,
@@ -184,20 +192,6 @@ interface EditableStudentProfileRecord {
     disabledAt: Date | null;
 }
 
-function createImportStudentSummary(
-    student: ParsedStudent,
-    reason?: string,
-    sourceStudentId?: string,
-): ImportStudentSummary {
-    return {
-        studentId: redactNationalIds(student.studentId),
-        fullName: redactNationalIds(`${student.firstName} ${student.lastName}`),
-        class: redactNationalIds(student.class),
-        reason,
-        ...(sourceStudentId === undefined ? {} : { sourceStudentId: redactNationalIds(sourceStudentId) }),
-    };
-}
-
 function summarizeResolvedRow(entry: ResolvedImportRow, reason?: string): ImportStudentSummary {
     const { row, source } = entry;
     return createImportStudentSummary(
@@ -205,10 +199,6 @@ function summarizeResolvedRow(entry: ResolvedImportRow, reason?: string): Import
         reason,
         source.studentId === row.studentId ? undefined : source.studentId,
     );
-}
-
-function formatImportStudentError(student: ParsedStudent, reason: string): string {
-    return redactNationalIds(`${student.firstName} ${student.lastName} (${student.studentId}): ${reason}`);
 }
 
 function normalizeImportStudents(students: ParsedStudent[]): {
@@ -453,6 +443,12 @@ export async function importStudents(
         const schoolId = user.schoolId;
         const advisoryClass = normalizeClassName(user.teacher?.advisoryClass ?? "");
         const isClassTeacher = userRole === "class_teacher";
+        const scope: ImportScope = {
+            userId,
+            role: userRole,
+            schoolId,
+            advisoryClass: isClassTeacher ? advisoryClass : null,
+        };
 
         // Checked before any write or idempotency claim: older years must not
         // provision class terms or overwrite promoted student data.
@@ -489,10 +485,27 @@ export async function importStudents(
             importIdempotencyKey,
             IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
             isReplayableImportResult,
+            // PostgreSQL decides: an administrator may have reset these screenings.
+            (_result, evidence) => isImportReplayCurrent(prisma, evidence, {
+                scope,
+                academicYearId: resolvedAcademicYearId,
+                assessmentRound,
+            }),
         );
 
         if (idempotencyResult.status === "completed") {
-            return idempotencyResult.result;
+            // The last step before the stored rows are disclosed.
+            return (await isImportScopeCurrent(prisma, scope))
+                ? idempotencyResult.result
+                : { success: false, status: "error", message: IMPORT_SCOPE_CHANGED_MESSAGE };
+        }
+
+        if (idempotencyResult.status === "unverified") {
+            return {
+                success: false,
+                status: "error",
+                message: "ตรวจสอบผลการนำเข้าเดิมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+            };
         }
 
         if (idempotencyResult.status === "processing") {
@@ -508,6 +521,7 @@ export async function importStudents(
         }
         const finishImport = async (
             result: ImportResult,
+            evidence?: ImportReplayEvidence,
         ): Promise<ImportResult> => {
             if (!importClaim) return result;
 
@@ -520,18 +534,12 @@ export async function importStudents(
                           claim,
                           IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
                           result,
+                          evidence,
                       )
                     : releaseIdempotentOperation(claim),
             );
             return result;
         };
-
-        const schoolClasses = await prisma.schoolClass.findMany({
-            where: { schoolId },
-            select: { name: true, archivedAt: true },
-        });
-        const { validClassSet, archivedClassSet } =
-            partitionImportClasses(schoolClasses);
 
         if (isClassTeacher && !advisoryClass) {
             return finishImport({
@@ -560,74 +568,6 @@ export async function importStudents(
             }
         }
 
-        const errors: string[] = [];
-        const failedStudents: ImportStudentSummary[] = [];
-        let skippedCount = 0;
-        const studentIdCounts = new Map<string, number>();
-        const nationalIdCounts = new Map<string, number>();
-        const eligibleRows: ParsedStudent[] = [];
-        const textIdsByZeroKey = indexTextIdsByZeroKey(normalizedStudents);
-
-        for (const { studentId, nationalId } of normalizedStudents) {
-            studentIdCounts.set(studentId, (studentIdCounts.get(studentId) ?? 0) + 1);
-            if (nationalId !== null) nationalIdCounts.set(nationalId, (nationalIdCounts.get(nationalId) ?? 0) + 1);
-        }
-
-        for (const studentData of normalizedStudents) {
-            const studentClass = studentData.class;
-            if (!validClassSet.has(studentClass)) {
-                failedStudents.push(
-                    createImportStudentSummary(
-                        studentData,
-                        archivedClassSet.has(studentClass)
-                            ? archivedImportClassMessage(studentClass)
-                            : "ยังไม่มีห้องเรียนดังกล่าวในระบบ",
-                    ),
-                );
-                skippedCount++;
-                continue;
-            }
-
-            if (isClassTeacher && advisoryClass) {
-                if (studentClass !== advisoryClass) {
-                    failedStudents.push(
-                        createImportStudentSummary(
-                            studentData,
-                            "ไม่ใช่ห้องที่คุณดูแล",
-                        ),
-                    );
-                    skippedCount++;
-                    continue;
-                }
-            }
-
-            if ((studentIdCounts.get(studentData.studentId) ?? 0) > 1) {
-                const reason = "พบรหัสนักเรียนซ้ำในไฟล์นำเข้า";
-                errors.push(formatImportStudentError(studentData, reason));
-                failedStudents.push(createImportStudentSummary(studentData, reason));
-                continue;
-            }
-            if (studentData.nationalId !== null && (nationalIdCounts.get(studentData.nationalId) ?? 0) > 1) {
-                const reason = "พบเลขบัตรประชาชนซ้ำในไฟล์นำเข้า";
-                errors.push(formatImportStudentError(studentData, reason));
-                failedStudents.push(createImportStudentSummary(studentData, reason));
-                continue;
-            }
-            const inBatchConflicts = findInBatchZeroKeyConflicts(studentData, textIdsByZeroKey);
-            if (inBatchConflicts.length > 0) {
-                const reason = formatInBatchConflictReason(studentData, inBatchConflicts);
-                errors.push(formatImportStudentError(studentData, reason));
-                failedStudents.push(createImportStudentSummary(studentData, reason));
-                continue;
-            }
-
-            eligibleRows.push(studentData);
-        }
-
-        const importedStudentIds = eligibleRows.map((row) => row.studentId);
-        const importedNationalIds = eligibleRows
-            .map((row) => row.nationalId)
-            .filter((id): id is string => id !== null);
         const importContext = {
             year: termCheck.term.year,
             semester: termCheck.term.semester,
@@ -635,7 +575,19 @@ export async function importStudents(
         };
         const importedAt = new Date();
 
+        // Everything mutable is read again in each attempt. Nothing from a
+        // rolled-back attempt, or from the checks above, reaches the result.
         const txResult = await runImportTransaction(async (tx) => {
+            if (!(await isImportScopeCurrent(tx, scope))) {
+                return { rejection: IMPORT_SCOPE_CHANGED_MESSAGE };
+            }
+            const schoolClasses = await loadImportClasses(tx, schoolId, resolvedAcademicYearId);
+            const eligibility = classifyImportRows(normalizedStudents, schoolClasses, scope.advisoryClass);
+            const { eligibleRows } = eligibility;
+            const importedStudentIds = eligibleRows.map((row) => row.studentId);
+            const importedNationalIds = eligibleRows
+                .map((row) => row.nationalId)
+                .filter((id): id is string => id !== null);
             const identityConflictErrors: string[] = [];
             const identityConflictFailures: ImportStudentSummary[] = [];
             const classAccessFailures: ImportStudentSummary[] = [];
@@ -650,6 +602,7 @@ export async function importStudents(
                     identityConflictErrors,
                     identityConflictFailures,
                     classAccessFailures,
+                    eligibility,
                 };
             }
 
@@ -777,6 +730,7 @@ export async function importStudents(
                     identityConflictErrors,
                     identityConflictFailures,
                     classAccessFailures,
+                    eligibility,
                 };
             }
 
@@ -789,11 +743,12 @@ export async function importStudents(
                     academicYearId: resolvedAcademicYearId,
                     assessmentRound,
                 },
-                select: { studentId: true },
+                select: { id: true, studentId: true },
             });
-            const hasExistingResultSet = new Set(
-                existingPhqResults.map((result) => result.studentId),
+            const existingResultIdByStudent = new Map(
+                existingPhqResults.map((result) => [result.studentId, result.id]),
             );
+            const skippingPhqResultIds: string[] = [];
             const round1StudentSet =
                 assessmentRound === 2
                     ? new Set(
@@ -823,10 +778,10 @@ export async function importStudents(
                     duplicateRoundFailures.push(summarizeResolvedRow(entry, reason));
                     return false;
                 }
-                if (
-                    existingStudentId &&
-                    hasExistingResultSet.has(existingStudentId)
-                ) {
+                const existingResultId =
+                    existingStudentId && existingResultIdByStudent.get(existingStudentId);
+                if (existingResultId) {
+                    skippingPhqResultIds.push(existingResultId);
                     const reason = `มีข้อมูลการประเมินครั้งที่ ${assessmentRound} อยู่แล้ว`;
                     duplicateRoundErrors.push(formatImportStudentError(entry.source, reason));
                     duplicateRoundFailures.push(summarizeResolvedRow(entry, reason));
@@ -846,6 +801,7 @@ export async function importStudents(
                     identityConflictErrors,
                     identityConflictFailures,
                     classAccessFailures,
+                    eligibility,
                 };
             }
 
@@ -862,8 +818,24 @@ export async function importStudents(
                     classAccessFailures,
                     duplicateRoundErrors,
                     duplicateRoundFailures,
+                    eligibility,
                 };
             }
+
+            const targetClasses = selectTargetClasses(
+                schoolClasses,
+                rowsToMutate.map(({ row }) => row.class),
+            );
+            // Term rows are provisioned before this transaction, so a class that
+            // was added or restored since then may have none for this term.
+            if (targetClasses.some(({ terms }) => terms.length === 0)) {
+                return { rejection: IMPORT_CLASSES_CHANGED_MESSAGE };
+            }
+            await lockImportTargets(
+                tx,
+                rowsToMutate.flatMap(({ existingStudent }) => existingStudent ? [existingStudent.id] : []),
+                targetClasses,
+            );
 
             const newStudents = rowsToMutate
                 .filter(({ existingStudent }) => !existingStudent)
@@ -950,34 +922,17 @@ export async function importStudents(
                 importedStudents.push(summarizeResolvedRow(entry));
             }
 
-            if (phqResultsToCreate.length > 0) {
-                const createdPhq = await tx.phqResult.createMany({
-                    data: phqResultsToCreate,
-                });
-                if (createdPhq.count !== phqResultsToCreate.length) {
-                    throw new Error("Import did not persist all PHQ results");
-                }
+            const createdPhqResults = phqResultsToCreate.length > 0
+                ? await tx.phqResult.createManyAndReturn({
+                      data: phqResultsToCreate,
+                      select: { id: true, studentId: true, riskLevel: true },
+                  })
+                : [];
+            if (createdPhqResults.length !== phqResultsToCreate.length) {
+                throw new Error("Import did not persist all PHQ results");
+            }
 
-                const createdPhqResults =
-                    canGenerateActivitiesForAssessmentRound(assessmentRound)
-                        ? await tx.phqResult.findMany({
-                              where: {
-                                  studentId: {
-                                      in: phqResultsToCreate.map(
-                                          (record) => record.studentId,
-                                      ),
-                                  },
-                                  academicYearId: resolvedAcademicYearId,
-                                  assessmentRound,
-                              },
-                              select: {
-                                  id: true,
-                                  studentId: true,
-                                  riskLevel: true,
-                              },
-                          })
-                        : [];
-
+            if (canGenerateActivitiesForAssessmentRound(assessmentRound)) {
                 const activityProgressRows: Prisma.ActivityProgressCreateManyInput[] = [];
                 for (const phqResult of createdPhqResults) {
                     if (!ACTIVITY_INIT_RISK_LEVELS.has(phqResult.riskLevel as RiskLevel)) {
@@ -1019,8 +974,25 @@ export async function importStudents(
                 identityConflictErrors,
                 identityConflictFailures,
                 classAccessFailures,
+                replayEvidence: createImportReplayEvidence(
+                    createdPhqResults.map(({ id }) => id),
+                    skippingPhqResultIds,
+                ),
+                eligibility,
             };
         });
+
+        if (txResult.rejection !== undefined) {
+            // Nothing was written, and the claim is released for a new attempt.
+            return finishImport({
+                success: false,
+                status: "error",
+                message: txResult.rejection,
+            });
+        }
+
+        const errors = [...txResult.eligibility.errors];
+        const failedStudents = [...txResult.eligibility.failedStudents];
 
         if ("numericAcknowledgementRequired" in txResult) {
             // Nothing was written; keep the diagnostics already computed for this batch.
@@ -1054,7 +1026,8 @@ export async function importStudents(
             ...txResult.duplicateRoundFailures,
             ...txResult.classAccessFailures,
         );
-        skippedCount += txResult.classAccessFailures.length;
+        const skippedCount =
+            txResult.eligibility.skippedCount + txResult.classAccessFailures.length;
 
         const importedCount = txResult.importedCount;
         const failedCount = errors.length;
@@ -1107,7 +1080,7 @@ export async function importStudents(
             importedStudents: txResult.importedStudents,
             failedStudents:
                 failedStudents.length > 0 ? failedStudents : undefined,
-        });
+        }, txResult.replayEvidence);
         await revalidateCommitted("Student import", [
             () => revalidatePath("/dashboard"),
             () => revalidatePath("/students"),

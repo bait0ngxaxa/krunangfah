@@ -233,6 +233,93 @@ describe("unusable records", () => {
     });
 });
 
+describe("results that must be verified before replay", () => {
+    const EVIDENCE = { version: 1, ids: ["one"] };
+    const verified = (verify: (result: typeof RESULT, evidence: unknown) => Promise<boolean>) =>
+        startIdempotentOperation(key, TTL, isResult, verify);
+    const complete = async () => {
+        expect(await completeIdempotentOperation(await own(), TTL, RESULT, EVIDENCE)).toBe("applied");
+    };
+
+    it("passes the stored evidence to the check and does not return it", async () => {
+        await complete();
+        const before = await snapshot();
+        const verify = vi.fn(async () => true);
+        expect(await verified(verify)).toEqual({ status: "completed", result: RESULT });
+        expect(verify).toHaveBeenCalledWith(RESULT, EVIDENCE);
+        expect(await snapshot()).toEqual(before);
+    });
+
+    it("gives a stale result to exactly one of many callers", async () => {
+        await complete();
+        const results = await Promise.all(Array.from({ length: 10 }, () => verified(async () => false)));
+        const owners = results.filter((result) => result.status === "started");
+        expect(owners).toHaveLength(1);
+        expect(results.filter((result) => result.status === "processing")).toHaveLength(9);
+        expect(await completeIdempotentOperation(owners[0].claim, TTL, RESULT)).toBe("applied");
+    });
+
+    it("respects a claim that replaced the stale result during the check", async () => {
+        await complete();
+        const other = JSON.stringify({ status: "processing", ownerToken: randomUUID() });
+        expect(await verified(async () => {
+            await control.setEx(key, 600, other);
+            return false;
+        })).toEqual({ status: "processing" });
+        expect(await control.get(key)).toBe(other);
+        expect(await control.ttl(key)).toBeLessThanOrEqual(600);
+    });
+
+    it("checks a newer result on its own evidence", async () => {
+        await complete();
+        const newer = JSON.stringify({ status: "completed", result: RESULT, evidence: "newer" });
+        expect(await verified(async (_result, evidence) => {
+            if (evidence === "newer") return true;
+            await control.setEx(key, 600, newer);
+            return false;
+        })).toEqual({ status: "completed", result: RESULT });
+        expect(await control.get(key)).toBe(newer);
+    });
+
+    it("stops after a few attempts while newer results keep going stale", async () => {
+        await complete();
+        let version = 0;
+        const verify = vi.fn(async () => {
+            await control.setEx(key, 600, JSON.stringify({ status: "completed", result: RESULT, evidence: ++version }));
+            return false;
+        });
+        expect(await verified(verify)).toEqual({ status: "processing" });
+        expect(verify).toHaveBeenCalledTimes(3);
+        expect(JSON.parse((await control.get(key)) ?? "{}")).toMatchObject({ evidence: 3 });
+    });
+
+    it("neither replays nor claims when the check fails", async () => {
+        await complete();
+        const before = await snapshot();
+        expect(await verified(async () => { throw new Error("Synthetic database outage"); }))
+            .toEqual({ status: "unverified" });
+        expect(await snapshot()).toEqual(before);
+    });
+
+    it("does not report a claim it could not confirm", async () => {
+        await complete();
+        const before = await snapshot();
+        vi.spyOn(app, "eval").mockRejectedValueOnce(new Error("Synthetic lost connection"));
+        expect(await verified(async () => false)).toEqual({ status: "unverified" });
+        expect(await snapshot()).toEqual(before);
+    });
+
+    it("does not check claims or results it would not replay", async () => {
+        const verify = vi.fn(async () => true);
+        await control.setEx(key, 600, JSON.stringify({ status: "processing" }));
+        expect(await verified(verify)).toEqual({ status: "processing" });
+        await control.setEx(key, 600, "{not json");
+        expect((await verified(verify)).status).toBe("started");
+        expect(verify).not.toHaveBeenCalled();
+    });
+    afterEach(() => { vi.restoreAllMocks(); });
+});
+
 it("treats an operational failure as unavailable and leaves the record alone", async () => {
     const claim = await own();
     const before = await snapshot();

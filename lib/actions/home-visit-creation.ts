@@ -4,14 +4,13 @@ import {
     canMutateAcademicYearContext,
     LATEST_CARE_RECORD_ONLY_MESSAGE,
 } from "@/lib/actions/care-record-current-policy";
-import { verifyStudentAccessForUser } from "@/lib/security/student-access";
+import { authorizeStudentCareChange } from "@/lib/security/student-care-access";
 import { isDateWithinAcademicYear } from "@/lib/utils/academic-year";
 import { hashRequest } from "@/lib/utils/request-hash";
 import {
     HOME_VISIT_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
     type CreateHomeVisitInput,
 } from "@/lib/validations/home-visit.validation";
-import type { UserRole } from "@/types/auth.types";
 
 export type CreateHomeVisitResult =
     | { status: "success"; visitId: string; replayed?: never; photos?: never }
@@ -23,11 +22,6 @@ export type CreateHomeVisitResult =
       }
     | { status: "rejected" | "conflict" | "unavailable"; message: string }
     | { status: "unconfirmed" };
-
-interface HomeVisitActor {
-    id: string;
-    role: UserRole;
-}
 
 interface CreationScope {
     actorId: string;
@@ -41,26 +35,16 @@ interface CreationScope {
 export async function createOrReplayHomeVisit(
     tx: Prisma.TransactionClient,
     input: CreateHomeVisitInput,
-    actor: HomeVisitActor,
+    actorId: string,
 ): Promise<CreateHomeVisitResult> {
-    const access = await verifyStudentAccessForUser(
-        {
-            studentId: input.studentId,
-            userId: actor.id,
-            userRole: actor.role,
-            mode: "manage",
-        },
-        tx,
-    );
-    if (!access.allowed || !access.schoolId) {
-        return { status: "rejected", message: access.error || "ไม่มีสิทธิ์เข้าถึง" };
-    }
+    const access = await authorizeStudentCareChange(tx, input.studentId, actorId);
+    if (!access.allowed) return { status: "rejected", message: access.message };
 
     const scope: CreationScope = {
-        actorId: actor.id,
+        actorId,
         scopeHash: hashRequest([
             "home-visit-scope-v1",
-            actor.id,
+            actorId,
             access.schoolId,
             input.studentId,
         ]),

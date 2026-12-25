@@ -123,15 +123,19 @@ function installFakeDatabase(): void {
     mocks.studentCreateMany.mockImplementation(async ({ data }: { data: { studentId: string }[] }) =>
         data.map((student) => ({ id: `new-${student.studentId}`, studentId: student.studentId })),
     );
-    mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: unknown[] }) => ({ count: data.length }));
+    mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: object[] }) =>
+            data.map((record, index) => ({ id: `phq-${index}`, ...record })),
+        );
     mocks.transaction.mockImplementation(async (callback) => callback({
         $queryRaw: mocks.queryRaw,
+        user: { findUnique: mocks.userFindUnique },
+        schoolClass: { findMany: mocks.schoolClassFindMany },
         student: {
             findMany: mocks.studentFindMany,
             createManyAndReturn: mocks.studentCreateMany,
             update: mocks.studentUpdate,
         },
-        phqResult: { findMany: mocks.phqResultFindMany, createMany: mocks.phqResultCreateMany },
+        phqResult: { findMany: mocks.phqResultFindMany, createManyAndReturn: mocks.phqResultCreateMany },
         activityProgress: { createMany: vi.fn() },
         academicYear: { findUnique: vi.fn() },
     }));
@@ -140,6 +144,7 @@ function installFakeDatabase(): void {
 function signInAs(role: "school_admin" | "class_teacher", advisoryClass = "ม.1/1"): void {
     mocks.requireAuth.mockResolvedValue({ user: { id: "user-1", role } });
     mocks.userFindUnique.mockResolvedValue({
+        role,
         schoolId: "school-1",
         teacher: role === "class_teacher" ? { advisoryClass } : null,
     });
@@ -161,7 +166,10 @@ describe("importStudents numeric student code resolution", () => {
         vi.clearAllMocks();
         db = [];
         signInAs("school_admin");
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }, { name: "ม.1/2" }]);
+        mocks.schoolClassFindMany.mockResolvedValue([
+            { id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] },
+            { id: "class-2", name: "ม.1/2", archivedAt: null, terms: [{ id: "term-2" }] },
+        ]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
         mocks.startIdempotentOperation.mockImplementation(async (key: string) => ({
             status: "started", claim: { key, ownerToken: "owner" },
@@ -300,7 +308,10 @@ describe("importStudents numeric student code resolution", () => {
         );
 
         expect(result).toMatchObject({ success: true, createdStudents: 2 });
-        expect(mocks.queryRaw).not.toHaveBeenCalled();
+        const zeroKeyLookups = mocks.queryRaw.mock.calls.filter(
+            ([sql]) => (sql as TemplateStringsArray).join("").includes("ltrim"),
+        );
+        expect(zeroKeyLookups).toEqual([]);
     });
 
     it("scopes the zero-key lookup to the importing school", async () => {
@@ -348,7 +359,7 @@ describe("importStudents numeric student code acknowledgement", () => {
         vi.clearAllMocks();
         db = [];
         signInAs("school_admin");
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
+        mocks.schoolClassFindMany.mockResolvedValue([{ id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] }]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
         mocks.startIdempotentOperation.mockImplementation(async (key: string) => ({
             status: "started", claim: { key, ownerToken: "owner" },

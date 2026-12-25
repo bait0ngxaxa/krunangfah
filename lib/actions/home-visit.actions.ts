@@ -29,6 +29,7 @@ import { handleQueryError } from "./error-handler";
 import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { verifyStudentAccessForUser } from "@/lib/security/student-access";
+import { authorizeStudentCareChange } from "@/lib/security/student-care-access";
 import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
 import type { OffsetPagination } from "@/types/pagination.types";
 import type { AcademicYearDateRange } from "@/lib/utils/student-detail-filters";
@@ -44,6 +45,7 @@ import {
 
 const MAX_CREATE_ATTEMPTS = 5;
 const HOME_VISIT_CREATE_ERROR_MESSAGE = "เกิดข้อผิดพลาดในการบันทึกข้อมูล";
+const HOME_VISIT_NOT_FOUND_MESSAGE = "ไม่พบข้อมูลที่ต้องการลบ";
 const DEFAULT_HOME_VISIT_PAGE_SIZE = 5;
 const MAX_HOME_VISIT_PAGE_SIZE = 50;
 
@@ -94,9 +96,13 @@ interface SoftDeleteHomeVisitInput {
     deletedById: string;
 }
 
+type SoftDeleteHomeVisitResult =
+    | { deleted: true; studentId: string }
+    | { deleted: false; message: string };
+
 async function softDeleteHomeVisitAndEnqueueFiles(
     input: SoftDeleteHomeVisitInput,
-): Promise<"deleted" | "historical" | "not-found"> {
+): Promise<SoftDeleteHomeVisitResult> {
     return runSerializableTransaction(async (tx) => {
         const visitWithPhotos = await tx.homeVisit.findUnique({
             where: { id: input.visitId, deletedAt: null },
@@ -107,8 +113,16 @@ async function softDeleteHomeVisitAndEnqueueFiles(
             },
         });
         if (!visitWithPhotos) {
-            return "not-found";
+            return { deleted: false, message: HOME_VISIT_NOT_FOUND_MESSAGE };
         }
+
+        // The caller's check may be outdated by now, so every attempt repeats it.
+        const access = await authorizeStudentCareChange(
+            tx,
+            visitWithPhotos.studentId,
+            input.deletedById,
+        );
+        if (!access.allowed) return { deleted: false, message: access.message };
 
         const isCurrentContext = await canMutateAcademicYearContext(
             visitWithPhotos.studentId,
@@ -116,7 +130,7 @@ async function softDeleteHomeVisitAndEnqueueFiles(
             tx,
         );
         if (!isCurrentContext) {
-            return "historical";
+            return { deleted: false, message: LATEST_CARE_RECORD_ONLY_MESSAGE };
         }
 
         await tx.homeVisit.update({
@@ -136,7 +150,7 @@ async function softDeleteHomeVisitAndEnqueueFiles(
             });
         }
 
-        return "deleted";
+        return { deleted: true, studentId: visitWithPhotos.studentId };
     });
 }
 
@@ -302,7 +316,7 @@ export async function createHomeVisit(
             try {
                 result = await prisma.$transaction(
                     async (tx) => {
-                        const outcome = await createOrReplayHomeVisit(tx, input, user);
+                        const outcome = await createOrReplayHomeVisit(tx, input, user.id);
                         // Prisma commits only after the interactive callback returns.
                         commitMayHaveStarted = outcome.status === "success";
                         return outcome;
@@ -368,7 +382,7 @@ export async function deleteHomeVisit(
         });
 
         if (!visit) {
-            return { success: false, message: "ไม่พบข้อมูลที่ต้องการลบ" };
+            return { success: false, message: HOME_VISIT_NOT_FOUND_MESSAGE };
         }
 
         const { allowed, error } = await verifyStudentAccessForUser({
@@ -387,18 +401,12 @@ export async function deleteHomeVisit(
             deletedById: session.user.id,
         });
 
-        if (deleteResult === "not-found") {
-            return { success: false, message: "ไม่พบข้อมูลที่ต้องการลบ" };
-        }
-        if (deleteResult === "historical") {
-            return {
-                success: false,
-                message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-            };
+        if (!deleteResult.deleted) {
+            return { success: false, message: deleteResult.message };
         }
 
         await revalidateCommitted("Home visit deletion", [
-            () => revalidatePath(`/students/${visit.studentId}`),
+            () => revalidatePath(`/students/${deleteResult.studentId}`),
         ]);
 
         return { success: true };
