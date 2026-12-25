@@ -171,11 +171,13 @@ curl --fail --silent --show-error --output /dev/null https://YOUR_DOMAIN/signin
 - exit code เป็น non-zero เมื่อมีรายการล้มเหลวในรอบนั้น
 - รองรับเฉพาะ `/api/uploads/home-visits/` และ `/api/uploads/worksheets/`
 
-CLI อยู่นอก Next.js จึงต้องโหลด `.env` เอง และต้อง `cd` เข้า root เพื่อชี้ `.data` ถูกตำแหน่ง ทดสอบด้วย deployment user:
+CLI อยู่นอก Next.js จึงต้องโหลด `.env` เอง และต้อง `cd` เข้า root เพื่อชี้ `.data` ถูกตำแหน่ง ทดสอบด้วย deployment user โดยใช้ lock ไฟล์เดียวกับ cron:
 
 ```bash
-./node_modules/.bin/tsx --env-file=.env scripts/process-file-deletion-outbox.ts
+/usr/bin/flock -n .data/file-deletion-outbox.lock ./node_modules/.bin/tsx --env-file=.env scripts/process-file-deletion-outbox.ts
 ```
+
+ถ้าคำสั่งจบทันทีด้วย exit code 1 โดยไม่มี output แปลว่ารอบของ cron กำลังทำงานอยู่ ให้รอแล้วลองใหม่ การเรียก `npm run cleanup:files` หรือ script ตรง ๆ จะไม่ถือ lock นี้ จึงห้ามใช้บนเครื่องที่ติดตั้ง cron แล้ว และห้ามเพิ่ม `flock` ไฟล์เดียวกันไว้ภายใน script เพราะ worker จะถูก lock ของตัวเองกันจนไม่ทำงาน
 
 ผลปกติจะ log `File deletion cleanup completed` พร้อม `{ processed, failed }`
 
