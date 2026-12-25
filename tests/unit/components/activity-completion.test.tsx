@@ -612,3 +612,229 @@ describe("a notes save that outlives its workspace", () => {
         expect(push).toHaveBeenCalledTimes(1);
     });
 });
+
+describe("notes that are newer than the page's props", () => {
+    const [A, B, C] = ["บันทึก ก", "บันทึก ข", "บันทึก ค"];
+    const KEEP = "ใช้ข้อความของฉันต่อ";
+    const USE_LATEST = "ทิ้งข้อความของฉันและใช้ข้อมูลล่าสุด";
+
+    /** Opens the editor over saved notes. `show` delivers props, `move` changes the return context. */
+    function edit(notes: string | null = A) {
+        const view = (saved: string | null, year = "2569") => (
+            <ActivityWorkspace studentId="student" studentName="นักเรียนทดสอบ" riskLevel="orange"
+                activityProgress={[activity(2, saved)]} phqResultId="phq" returnContext={{ year }} />
+        );
+        const { rerender } = render(view(notes));
+        if (notes) click("แก้ไขบันทึก");
+        return {
+            show: (saved: string | null) => rerender(view(saved)),
+            move: (saved: string | null) => rerender(view(saved, "2568")),
+        };
+    }
+    async function saveNotes(value: string, result: Saved = savedResult): Promise<void> {
+        type(value);
+        save.mockResolvedValueOnce(result);
+        await act(async () => click("บันทึก"));
+    }
+    /** The teacher is asked first, and saving sends the draft against `baseline`. */
+    async function expectUnsaved(value: string, baseline: string | null): Promise<void> {
+        expect(field().value).toBe(value);
+        click(COMPLETE);
+        expect(dialog()).not.toBeNull();
+        expect(confirm).not.toHaveBeenCalled();
+        expect(push).not.toHaveBeenCalled();
+        expect(field().value).toBe(value);
+
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        click(SAVE_AND_COMPLETE);
+        expect(save).toHaveBeenLastCalledWith("progress-2", value, baseline);
+        expect(confirm).not.toHaveBeenCalled();
+        await act(async () => pending.resolve(savedResult));
+        expect(confirm).toHaveBeenCalledExactlyOnceWith("progress-2");
+        expect(push).toHaveBeenCalledTimes(1);
+    }
+    async function expectSaved(saves: number): Promise<void> {
+        await act(async () => click(COMPLETE));
+        expect(dialog()).toBeNull();
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(push).toHaveBeenCalledTimes(1);
+        expect(save).toHaveBeenCalledTimes(saves);
+    }
+
+    it("asks before completing when a saved text is changed back to the older props", async () => {
+        edit();
+        await saveNotes(B);
+        type(A);
+        await expectUnsaved(A, B);
+        expect(save).toHaveBeenCalledTimes(2);
+    });
+
+    it("completes directly after a save that the props do not show yet", async () => {
+        edit();
+        await saveNotes(B);
+        await expectSaved(1);
+    });
+
+    it("shows the saved text and completes directly once the props catch up", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        show(B);
+        expect(screen.queryByRole("textbox")).toBeNull();
+        expect(screen.getByText(B)).toBeDefined();
+        await expectSaved(1);
+    });
+
+    it.each([["the older text", A], ["another text", C]])(
+        "keeps %s unsaved when the refresh arrives under it", async (_name, value) => {
+            const { show } = edit();
+            await saveNotes(B);
+            type(value);
+            show(A);
+            show(B);
+            show(B);
+            await expectUnsaved(value, B);
+        },
+    );
+
+    it.each([["the first text", A], ["the text in between", B]])(
+        "respects the newest of several saves when %s is typed again", async (_name, value) => {
+            const { show } = edit();
+            await saveNotes(B);
+            await saveNotes(C);
+            type(value);
+            show(B);
+            show(A);
+            await expectUnsaved(value, C);
+            expect(save.mock.calls[1]).toEqual(["progress-2", C, B]);
+        },
+    );
+
+    it("shows the newest save, not an older refresh, and edits from it", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        await saveNotes(C);
+        show(B);
+        expect(screen.getByText(C)).toBeDefined();
+        click("แก้ไขบันทึก");
+        type(B);
+        await expectUnsaved(B, C);
+    });
+
+    it("returns to the saved text when a later edit is cancelled before the refresh", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        type(C);
+        click("ยกเลิก");
+        expect(screen.getByText(B)).toBeDefined();
+        click("แก้ไขบันทึก");
+        expect(field().value).toBe(B);
+        // Notes that were never seen before are someone else's newer text.
+        click("ยกเลิก");
+        show("ของครูอีกคน");
+        expect(screen.getByText("ของครูอีกคน")).toBeDefined();
+    });
+
+    it("handles notes that did not exist before", async () => {
+        const { show } = edit(null);
+        await saveNotes(B);
+        type("");
+        click(COMPLETE);
+        expect(dialog()).not.toBeNull();
+        expect(screen.queryByRole("button", { name: SAVE_AND_COMPLETE })).toBeNull();
+        click("กลับไปแก้ไข");
+        show(null);
+        type(C);
+        await expectUnsaved(C, B);
+    });
+
+    it("keeps a dirty draft dirty when someone else saves the same text", async () => {
+        const { show } = edit();
+        type(B);
+        show(B);
+        await expectUnsaved(B, A);
+    });
+
+    it("keeps the teacher's text unsaved after a conflict, even if it matches old props", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        await saveNotes(A, stale(C));
+        show(A);
+        expect(screen.getByRole("alert").textContent).toContain(C);
+        click(KEEP);
+        await expectUnsaved(A, C);
+    });
+
+    it("does not bring back a rejected draft or older props after taking the latest", async () => {
+        const { show } = edit();
+        await saveNotes(B, stale(C));
+        click(USE_LATEST);
+        show(A);
+        expect(field().value).toBe(C);
+        click("ยกเลิก");
+        expect(screen.getByText(C)).toBeDefined();
+        await expectSaved(1);
+    });
+
+    it.each([
+        ["is refused", { success: false, error: "ปฏิเสธ" } as Saved],
+        ["is lost", null],
+    ])("stays unsaved when a second save %s", async (_name, result) => {
+        edit();
+        await saveNotes(B);
+        type(A);
+        if (result) save.mockResolvedValueOnce(result);
+        else save.mockRejectedValueOnce(new Error("offline"));
+        await act(async () => click("บันทึก"));
+        expect(toastError).toHaveBeenCalledTimes(1);
+        await expectUnsaved(A, B);
+    });
+
+    it("accepts a refresh as proof that a save with a lost response was stored", async () => {
+        const { show } = edit();
+        type(B);
+        save.mockRejectedValueOnce(new Error("offline"));
+        await act(async () => click("บันทึก"));
+        show(B);
+        expect(screen.getByText(B)).toBeDefined();
+        await expectSaved(1);
+    });
+
+    describe("after leaving during a save", () => {
+        async function leaveDuringSave(value: string, saved: string | null = A, first?: string) {
+            const page = edit(saved);
+            if (first) await saveNotes(first);
+            const pending = Promise.withResolvers<Saved>();
+            save.mockReturnValueOnce(pending.promise);
+            type(value);
+            click("บันทึก");
+            page.move(saved);
+            return { page, pending };
+        }
+
+        it("does not take old props as proof that the older text was stored again", async () => {
+            const { page, pending } = await leaveDuringSave(A, A, B);
+            await act(async () => pending.resolve({ success: false, error: "ปฏิเสธ" }));
+            page.move(A);
+            await expectUnsaved(A, B);
+        });
+
+        it("does not take a matching refresh as proof for text typed since", async () => {
+            const { page, pending } = await leaveDuringSave(B);
+            type(C);
+            type(B);
+            await act(async () => pending.resolve(savedResult));
+            page.move(B);
+            await expectUnsaved(B, A);
+        });
+
+        it("edits from the stored text once the refresh shows it", async () => {
+            const { page, pending } = await leaveDuringSave(B);
+            await act(async () => pending.resolve(savedResult));
+            page.move(B);
+            click("แก้ไขบันทึก");
+            type(A);
+            await expectUnsaved(A, B);
+        });
+    });
+});
