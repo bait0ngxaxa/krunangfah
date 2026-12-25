@@ -11,6 +11,7 @@ import type { TeacherNotesDraft } from "./useTeacherNotesDraft";
 
 interface ActivityCompletionOptions
     extends Pick<ActivityWorkspaceProps, "studentId" | "phqResultId" | "returnContext"> {
+    workspaceKey: string;
     activityProgress: ActivityProgressData[];
     currentProgress: ActivityProgressData | undefined;
     notes: TeacherNotesDraft;
@@ -30,14 +31,19 @@ export interface ActivityCompletion {
     returnToEdit: () => void;
 }
 
+/** One uninterrupted visit. Returning to the same key later starts a new visit. */
+interface WorkspaceVisit {
+    key: string;
+}
+
 /** One completion attempt and the workspace it was started from. */
 interface CompletionOperation {
-    workspaceKey: string;
+    visit: WorkspaceVisit;
     progressId: string;
 }
 
 interface WorkspaceSnapshot {
-    workspaceKey: string;
+    visit: WorkspaceVisit;
     currentId: string | undefined;
     completedIds: ReadonlySet<string>;
 }
@@ -48,11 +54,11 @@ interface WorkspaceSnapshot {
  * activity that is no longer current stays relevant once it shows as completed.
  */
 function isOperationRelevant(
-    { workspaceKey, progressId }: CompletionOperation,
+    { visit, progressId }: CompletionOperation,
     latest: WorkspaceSnapshot,
 ): boolean {
     return (
-        latest.workspaceKey === workspaceKey &&
+        latest.visit === visit &&
         (latest.currentId === progressId || latest.completedIds.has(progressId))
     );
 }
@@ -70,6 +76,7 @@ export function useActivityCompletion({
     studentId,
     phqResultId,
     returnContext,
+    workspaceKey,
     activityProgress,
     currentProgress,
     notes,
@@ -79,9 +86,8 @@ export function useActivityCompletion({
     const mounted = useRef(false);
     const operation = useRef<CompletionOperation | null>(null);
     const conflictNoticeRef = useRef<HTMLDivElement>(null);
-    const workspaceKey = JSON.stringify([studentId, phqResultId, returnContext]);
     const latest = useRef<WorkspaceSnapshot>({
-        workspaceKey,
+        visit: { key: workspaceKey },
         currentId: currentProgress?.id,
         completedIds: new Set(),
     });
@@ -94,8 +100,9 @@ export function useActivityCompletion({
         return () => { mounted.current = false; };
     }, []);
     useLayoutEffect(() => {
+        const { visit } = latest.current;
         latest.current = {
-            workspaceKey,
+            visit: visit.key === workspaceKey ? visit : { key: workspaceKey },
             currentId: currentProgress?.id,
             completedIds: new Set(
                 activityProgress
@@ -122,8 +129,8 @@ export function useActivityCompletion({
 
     const saveDraft = async (current: CompletionOperation): Promise<boolean> => {
         const { status } = await notes.save();
-        // Another student or screening is on screen, so say nothing here.
-        if (!mounted.current || latest.current.workspaceKey !== current.workspaceKey) return false;
+        // The teacher has left that workspace since, so say nothing here.
+        if (!mounted.current || latest.current.visit !== current.visit) return false;
         if (status === "conflict" && isActive(current)) showConflict();
         if (status !== "saved") return false;
         if (isActive(current) && latest.current.currentId === current.progressId) return true;
@@ -163,7 +170,10 @@ export function useActivityCompletion({
     const complete = async (saveFirst: boolean): Promise<void> => {
         setDecisionFor(null);
         if (!currentProgress || isBlocked()) return;
-        const current: CompletionOperation = { workspaceKey, progressId: currentProgress.id };
+        const current: CompletionOperation = {
+            visit: latest.current.visit,
+            progressId: currentProgress.id,
+        };
         worksheetLockRef.current = true;
         operation.current = current;
         setIsConfirming(true);

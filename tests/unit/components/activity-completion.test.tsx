@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActivityWorkspace } from "@/components/activity/ActivityWorkspace/ActivityWorkspace";
 import type { ActivityProgressData } from "@/components/activity/ActivityWorkspace/types";
+import type { CareReturnContext } from "@/lib/constants/student-routes";
 import { confirmActivityComplete, deleteWorksheetUpload, updateTeacherNotes } from "@/lib/actions/activity";
 
 const { push, refresh, toastError, toastSuccess } = vi.hoisted(() => ({
@@ -471,5 +472,143 @@ describe("a completion that outlives its workspace", () => {
         await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
         expect(toastError).toHaveBeenCalledExactlyOnceWith("กิจกรรมล็อก");
         expect(field().value).toBe(DRAFT);
+    });
+});
+
+describe("a notes save that outlives its workspace", () => {
+    interface View { student?: string; phq?: string; context?: CareReturnContext; notes?: string | null; id?: string }
+    const view = ({ student = "student", phq = "phq", context, notes = null, id = "progress-2" }: View = {}) => (
+        <ActivityWorkspace studentId={student} studentName="นักเรียนทดสอบ" riskLevel="orange"
+            activityProgress={[{ ...activity(2, notes), id }]} phqResultId={phq} returnContext={context} />
+    );
+    const HOME: View = { context: { year: "2569", tab: "activities" } };
+    // Each keeps the same activity on screen, so only the workspace tells them apart.
+    const moves: [string, View][] = [
+        ["return context", { context: { year: "2568", tab: "activities" } }],
+        ["student", { ...HOME, student: "other" }],
+        ["screening", { ...HOME, phq: "newer" }],
+    ];
+    const outcomes: [string, (pending: PromiseWithResolvers<Saved>) => void][] = [
+        ["succeeds", (pending) => pending.resolve(savedResult)],
+        ["is refused", (pending) => pending.resolve({ success: false, error: "ปฏิเสธ" })],
+        ["is refused with a refresh", (pending) =>
+            pending.resolve({ success: false, error: "กิจกรรมล็อก", refreshRequired: true })],
+        ["conflicts", (pending) => pending.resolve(stale("ของครูอีกคน"))],
+        ["is lost", (pending) => pending.reject(new Error("offline"))],
+    ];
+    const cases = moves.flatMap(([move, next]) =>
+        outcomes.map(([outcome, settle]) => ({ move, next, outcome, settle })));
+
+    function begin(complete = true) {
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        const { rerender, unmount } = render(view(HOME));
+        type();
+        if (complete) {
+            click(COMPLETE);
+            click(SAVE_AND_COMPLETE);
+        } else {
+            click("บันทึก");
+        }
+        expect(save).toHaveBeenCalledExactlyOnceWith("progress-2", DRAFT, null);
+        expect(field().disabled).toBe(true);
+        return { pending, show: (next: View) => rerender(view(next)), unmount };
+    }
+    function expectNoSideEffects(): void {
+        for (const effect of [push, refresh, toastError, toastSuccess, confirm]) {
+            expect(effect).not.toHaveBeenCalled();
+        }
+        expect(screen.queryByRole("alert")).toBeNull();
+    }
+
+    it.each(cases)("changes nothing when the $move changes and the save $outcome", async ({ next, settle }) => {
+        const { pending, show } = begin();
+        show(next);
+        // The new workspace is usable at once and keeps the unsaved text.
+        expectStillEditing();
+        type("ร่างใหม่กว่า");
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+        expectStillEditing("ร่างใหม่กว่า");
+    });
+
+    it.each(outcomes)("stays obsolete after leaving and returning when the save %s", async (_name, settle) => {
+        const { pending, show } = begin();
+        show(moves[0][1]);
+        show(HOME);
+        type("ร่างหลังกลับมา");
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+        expectStillEditing("ร่างหลังกลับมา");
+    });
+
+    it.each(outcomes)("applies to an ordinary save that %s", async (_name, settle) => {
+        const { pending, show } = begin(false);
+        show(moves[0][1]);
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+        expectStillEditing();
+    });
+
+    it.each(outcomes)("says nothing after the page is left and the save %s", async (_name, settle) => {
+        const { pending, unmount } = begin();
+        unmount();
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+    });
+
+    it("cannot unlock, announce or finish a newer save", async () => {
+        const { pending: older, show } = begin();
+        show(moves[0][1]);
+        const newer = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(newer.promise);
+        type("ฉบับใหม่");
+        click(COMPLETE);
+        click(SAVE_AND_COMPLETE);
+        expect(save).toHaveBeenLastCalledWith("progress-2", "ฉบับใหม่", null);
+
+        await act(async () => older.resolve(savedResult));
+        expectNoSideEffects();
+        expect(field().disabled).toBe(true);
+        expect(button(COMPLETING).disabled).toBe(true);
+
+        await act(async () => newer.resolve(savedResult));
+        expect(toastSuccess).toHaveBeenCalledTimes(1);
+        expect(confirm).toHaveBeenCalledExactlyOnceWith("progress-2");
+        expect(push).toHaveBeenCalledTimes(1);
+        expect(push.mock.calls[0][0]).toContain("year=2568");
+    });
+
+    it("cannot clear a newer conflict", async () => {
+        const { pending, show } = begin();
+        show(moves[0][1]);
+        save.mockResolvedValueOnce(stale("ฉบับล่าสุด"));
+        click("บันทึก");
+        await screen.findByRole("alert");
+        await act(async () => pending.resolve(savedResult));
+        expect(screen.getByRole("alert").textContent).toContain("ฉบับล่าสุด");
+        expect(field().value).toBe(DRAFT);
+        expect(toastSuccess).not.toHaveBeenCalled();
+    });
+
+    it("treats text that the late save did store as saved once the page shows it", async () => {
+        const { pending, show } = begin();
+        show(moves[0][1]);
+        await act(async () => pending.resolve(savedResult));
+        show({ ...moves[0][1], notes: DRAFT });
+        click(COMPLETE);
+        expect(dialog()).toBeNull();
+        await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+        expect(save).toHaveBeenCalledTimes(1);
+    });
+
+    it("finishes normally when equivalent props arrive in another object and order", async () => {
+        const { pending, show } = begin();
+        show({ context: { tab: "activities", round: undefined, year: "2569" } });
+        expect(field().disabled).toBe(true);
+        await act(async () => pending.resolve(savedResult));
+        expect(toastSuccess).toHaveBeenCalledTimes(1);
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(push).toHaveBeenCalledTimes(1);
     });
 });
