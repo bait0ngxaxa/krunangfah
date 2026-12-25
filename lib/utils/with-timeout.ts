@@ -1,9 +1,14 @@
 export const UPLOAD_ACTION_TIMEOUT_MS = 45_000;
+/**
+ * node-redis queues commands while it reconnects, so a Redis call made after a
+ * PostgreSQL commit could otherwise hold back the committed result indefinitely.
+ */
+export const POST_COMMIT_REDIS_TIMEOUT_MS = 3_000;
 
-export class UploadTimeoutError extends Error {
+export class OperationTimeoutError extends Error {
     constructor(message: string) {
         super(message);
-        this.name = "UploadTimeoutError";
+        this.name = "OperationTimeoutError";
     }
 }
 
@@ -16,7 +21,7 @@ export async function withTimeout<T>(
 
     const timeoutPromise = new Promise<never>((_, reject) => {
         timeoutId = globalThis.setTimeout(() => {
-            reject(new UploadTimeoutError(timeoutMessage));
+            reject(new OperationTimeoutError(timeoutMessage));
         }, timeoutMs);
     });
 

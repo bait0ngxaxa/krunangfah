@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { prisma } from "@/lib/database/prisma";
 import type { SystemEditResponse } from "./types";
@@ -72,7 +73,7 @@ async function softDeleteCounseling(
     }
     if (deleteResult === "stale") return staleCareRecordResponse();
 
-    revalidateCareRecordPaths(existing.student.schoolId, existing.studentId);
+    await revalidateCareRecordPaths(existing.student.schoolId, existing.studentId);
     return { success: true, message: "ลบบันทึกการให้คำปรึกษาแล้ว" };
 }
 
@@ -120,7 +121,7 @@ async function softDeleteHomeVisit(
     }
     if (deleteResult === "stale") return staleCareRecordResponse();
 
-    revalidateCareRecordPaths(existing.student.schoolId, existing.studentId);
+    await revalidateCareRecordPaths(existing.student.schoolId, existing.studentId);
     return { success: true, message: "ลบบันทึกเยี่ยมบ้านแล้ว" };
 }
 
@@ -159,8 +160,13 @@ function getDeleteData(actor: Actor, reason: string) {
     };
 }
 
-function revalidateCareRecordPaths(schoolId: string, studentId: string): void {
-    revalidateStudentsCache(schoolId, studentId);
-    revalidatePath(`/students/${studentId}`);
-    revalidatePath("/admin/system");
+async function revalidateCareRecordPaths(
+    schoolId: string,
+    studentId: string,
+): Promise<void> {
+    await revalidateCommitted("Care record change", [
+        () => revalidateStudentsCache(schoolId, studentId),
+        () => revalidatePath(`/students/${studentId}`),
+        () => revalidatePath("/admin/system"),
+    ]);
 }

@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { prisma } from "@/lib/database/prisma";
 import type {
@@ -66,7 +67,7 @@ export async function saveSystemCounselingRecord(
     });
     if (!result) return staleCareRecordResponse();
 
-    revalidateCareRecordPaths(result.student.schoolId, result.studentId);
+    await revalidateCareRecordPaths(result.student.schoolId, result.studentId);
     return {
         success: true,
         message: "บันทึกการให้คำปรึกษาสำเร็จ",
@@ -114,7 +115,7 @@ export async function saveSystemHomeVisitRecord(
     });
     if (!result) return staleCareRecordResponse();
 
-    revalidateCareRecordPaths(result.student.schoolId, result.studentId);
+    await revalidateCareRecordPaths(result.student.schoolId, result.studentId);
     return {
         success: true,
         message: "บันทึกการเยี่ยมบ้านสำเร็จ",
@@ -307,10 +308,15 @@ async function getNextHomeVisitNumber(
     return (last?.visitNumber ?? 0) + 1;
 }
 
-function revalidateCareRecordPaths(schoolId: string, studentId: string): void {
-    revalidateStudentsCache(schoolId, studentId);
-    revalidatePath(`/students/${studentId}`);
-    revalidatePath("/admin/system");
+async function revalidateCareRecordPaths(
+    schoolId: string,
+    studentId: string,
+): Promise<void> {
+    await revalidateCommitted("Care record change", [
+        () => revalidateStudentsCache(schoolId, studentId),
+        () => revalidatePath(`/students/${studentId}`),
+        () => revalidatePath("/admin/system"),
+    ]);
 }
 
 async function runSerializableTransaction<T>(

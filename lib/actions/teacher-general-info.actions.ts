@@ -21,6 +21,7 @@ import type {
     TeacherGeneralInfoActionResponse,
 } from "@/types/teacher.types";
 import { handleActionError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 
 const teacherGeneralInfoUpdateLimiter = createRateLimiter(
     RATE_LIMIT_TEACHER_GENERAL_INFO_UPDATE,
@@ -73,8 +74,10 @@ export async function updateMyTeacherGeneralInfo(
             session.user.id,
             parsed.data,
         );
-        revalidateDashboardCache();
-        revalidatePath("/settings");
+        await revalidateCommitted("Teacher general information update", [
+            () => revalidateDashboardCache(),
+            () => revalidatePath("/settings"),
+        ]);
 
         return {
             success: true,

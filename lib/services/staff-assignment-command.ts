@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/database/prisma";
 import { invalidateUserSessionCaches } from "@/lib/auth/session-store";
 import { revalidateDashboardCache } from "@/lib/actions/dashboard/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { createSystemAdminEditEvent } from "@/lib/actions/system-admin/events";
 import type {
     ChangeableRole,
@@ -79,9 +80,11 @@ export async function executeStaffAssignmentCommand(
         }
 
         await invalidateUserSessionCaches(input.userId);
-        revalidateDashboardCache();
-        revalidatePath("/admin/system");
-        revalidatePath("/school/classes");
+        await revalidateCommitted("Staff assignment", [
+            () => revalidateDashboardCache(),
+            () => revalidatePath("/admin/system"),
+            () => revalidatePath("/school/classes"),
+        ]);
         return {
             success: true,
             message: result.message,

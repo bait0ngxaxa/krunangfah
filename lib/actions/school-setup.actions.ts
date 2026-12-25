@@ -25,6 +25,7 @@ import { schoolInfoSchema } from "@/lib/validations/school.validation";
 import { revalidateDashboardCache } from "./dashboard/cache";
 import { revalidateAnalyticsCache } from "./analytics/cache";
 import { handleActionError, handleQueryError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import {
     queryEmpty,
     queryForbidden,
@@ -70,6 +71,14 @@ const expectedStudentCountSchema = z
     );
 
 class SchoolClaimError extends Error {}
+
+/** Refreshes pages after a class change has committed. */
+async function revalidateClassPages(schoolId: string): Promise<void> {
+    await revalidateCommitted("School class change", [
+        () => revalidatePath(CLASSES_PATH),
+        () => revalidateAnalyticsCache(schoolId),
+    ]);
+}
 
 /**
  * สร้างโรงเรียนและผูก schoolId เข้ากับ user ปัจจุบัน (school_admin only)
@@ -128,7 +137,9 @@ export async function createSchoolAndLink(input: {
             { maxWait: 10000, timeout: 15000 },
         );
 
-        revalidateDashboardCache();
+        await revalidateCommitted("School setup", [
+            () => revalidateDashboardCache(),
+        ]);
 
         return {
             success: true,
@@ -223,8 +234,7 @@ export async function addSchoolClass(
             ? await restoreArchivedSchoolClass({ ...classInput, classId: existing.id })
             : await createSchoolClassWithTerms({ ...classInput, schoolId });
 
-        revalidatePath(CLASSES_PATH);
-        await revalidateAnalyticsCache(schoolId);
+        await revalidateClassPages(schoolId);
 
         return {
             success: true,
@@ -293,8 +303,7 @@ export async function updateSchoolClassStudentCount(
             plan: termPlan.plan,
         });
 
-        revalidatePath(CLASSES_PATH);
-        await revalidateAnalyticsCache(schoolId);
+        await revalidateClassPages(schoolId);
 
         return {
             success: true,
@@ -341,8 +350,7 @@ export async function removeSchoolClass(
             return { success: false, message: removal.message };
         }
 
-        revalidatePath(CLASSES_PATH);
-        await revalidateAnalyticsCache(schoolId);
+        await revalidateClassPages(schoolId);
 
         return {
             success: true,

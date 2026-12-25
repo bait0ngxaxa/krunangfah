@@ -1,4 +1,5 @@
 import { revalidatePath, updateTag } from "next/cache";
+import { invalidateEach } from "@/lib/actions/post-commit-revalidation";
 import type { GetStudentsOptions } from "./types";
 
 const STUDENTS_TAG = "students";
@@ -89,15 +90,16 @@ export function revalidateStudentsCache(
     schoolId?: string,
     studentId?: string,
 ): void {
-    updateTag(STUDENTS_TAG);
-    updateTag(STUDENT_DETAIL_TAG);
-    revalidatePath("/students");
-
-    if (schoolId) {
-        updateTag(getStudentsSchoolTag(schoolId));
-    }
-    if (studentId) {
-        updateTag(getStudentDetailItemTag(studentId));
-        revalidatePath(`/students/${studentId}`);
-    }
+    invalidateEach([
+        () => updateTag(STUDENTS_TAG),
+        () => updateTag(STUDENT_DETAIL_TAG),
+        () => revalidatePath("/students"),
+        ...(schoolId ? [() => updateTag(getStudentsSchoolTag(schoolId))] : []),
+        ...(studentId
+            ? [
+                  () => updateTag(getStudentDetailItemTag(studentId)),
+                  () => revalidatePath(`/students/${studentId}`),
+              ]
+            : []),
+    ]);
 }

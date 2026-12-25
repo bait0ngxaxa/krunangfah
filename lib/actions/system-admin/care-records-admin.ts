@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { prisma } from "@/lib/database/prisma";
 import {
@@ -362,10 +363,12 @@ async function findLatestPhqForStudent(tx: Prisma.TransactionClient, studentId: 
 
 
 async function revalidateCarePaths(schoolId: string, studentId: string): Promise<void> {
-    revalidateStudentsCache(schoolId, studentId);
-    revalidatePath(`/students/${studentId}`);
-    revalidatePath("/admin/system");
-    await revalidateAnalyticsCache(schoolId);
+    await revalidateCommitted("Care record change", [
+        () => revalidateStudentsCache(schoolId, studentId),
+        () => revalidatePath(`/students/${studentId}`),
+        () => revalidatePath("/admin/system"),
+        () => revalidateAnalyticsCache(schoolId),
+    ]);
 }
 
 function createChanges(items: ChangeTuple[]): Change[] {

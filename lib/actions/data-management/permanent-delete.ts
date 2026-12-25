@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { revalidateDashboardCache } from "@/lib/actions/dashboard/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { invalidateUserSessionCaches } from "@/lib/auth/session-store";
 import { prisma } from "@/lib/database/prisma";
@@ -75,9 +76,11 @@ export async function permanentlyDeleteStudent(
     );
     if (!result.success) return result;
 
-    revalidateStudentsCache(result.schoolId, input.id);
-    await revalidateAnalyticsCache(result.schoolId);
-    revalidatePath(DATA_MANAGEMENT_PATH);
+    await revalidateCommitted("Permanent student deletion", [
+        () => revalidateStudentsCache(result.schoolId, input.id),
+        () => revalidateAnalyticsCache(result.schoolId),
+        () => revalidatePath(DATA_MANAGEMENT_PATH),
+    ]);
     return { success: true, message: result.message };
 }
 
@@ -97,11 +100,13 @@ export async function permanentlyDeleteSchool(
             invalidateUserSessionCaches(userId),
         ),
     );
-    revalidateDashboardCache();
-    revalidateStudentsCache(result.schoolId);
-    await revalidateAnalyticsCache(result.schoolId);
-    revalidatePath(DATA_MANAGEMENT_PATH);
-    revalidatePath("/admin/users");
+    await revalidateCommitted("Permanent school deletion", [
+        () => revalidateDashboardCache(),
+        () => revalidateStudentsCache(result.schoolId),
+        () => revalidateAnalyticsCache(result.schoolId),
+        () => revalidatePath(DATA_MANAGEMENT_PATH),
+        () => revalidatePath("/admin/users"),
+    ]);
     return { success: true, message: result.message };
 }
 

@@ -1,4 +1,9 @@
 import { revalidatePath, updateTag } from "next/cache";
+import { invalidateEach } from "@/lib/actions/post-commit-revalidation";
+import {
+    POST_COMMIT_REDIS_TIMEOUT_MS,
+    withTimeout,
+} from "@/lib/utils/with-timeout";
 import { revalidateRedisAnalyticsCache } from "./redis-cache";
 
 const ANALYTICS_TAG = "analytics";
@@ -17,12 +22,21 @@ export function getAnalyticsCacheTags(schoolId?: string): string[] {
 }
 
 export async function revalidateAnalyticsCache(schoolId?: string): Promise<void> {
-    await revalidateRedisAnalyticsCache(schoolId);
-    updateTag(ANALYTICS_TAG);
-    updateTag(ANALYTICS_OVERVIEW_TAG);
-    revalidatePath("/analytics");
-
-    if (schoolId) {
-        updateTag(getAnalyticsSchoolTag(schoolId));
-    }
+    // Redis goes first, because a Next.js refill may read from it.
+    const [redis] = await Promise.allSettled([
+        withTimeout(
+            revalidateRedisAnalyticsCache(schoolId),
+            POST_COMMIT_REDIS_TIMEOUT_MS,
+            "Analytics Redis invalidation timed out",
+        ),
+    ]);
+    invalidateEach([
+        () => {
+            if (redis.status === "rejected") throw redis.reason;
+        },
+        () => updateTag(ANALYTICS_TAG),
+        () => updateTag(ANALYTICS_OVERVIEW_TAG),
+        () => revalidatePath("/analytics"),
+        ...(schoolId ? [() => updateTag(getAnalyticsSchoolTag(schoolId))] : []),
+    ]);
 }

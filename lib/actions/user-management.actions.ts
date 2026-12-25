@@ -11,6 +11,7 @@ import type {
 } from "@/types/user-management.types";
 import type { Prisma } from "@prisma/client";
 import { revalidateDashboardCache } from "./dashboard/cache";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import { revokeUserSessions } from "@/lib/auth/session-store";
 import { staffAssignmentCommandSchema } from "@/lib/validations/staff-assignment.validation";
 import {
@@ -198,7 +199,9 @@ export async function deleteUser(
     }
 
     await revokeUserSessions(userId);
-    revalidateDashboardCache();
+    await revalidateCommitted("User account closure", [
+        () => revalidateDashboardCache(),
+    ]);
     return { success: true, message: `ปิดบัญชี ${target.email} สำเร็จ` };
 }
 

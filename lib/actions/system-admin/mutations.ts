@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { revalidateDashboardCache } from "@/lib/actions/dashboard/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import type {
     SystemAdminEditChange,
@@ -97,9 +98,11 @@ export async function updateSystemSchool(
         };
     }
 
-    revalidateDashboardCache();
-    revalidatePath("/admin/system");
-    revalidatePath("/admin/data-management");
+    await revalidateCommitted("System school edit", [
+        () => revalidateDashboardCache(),
+        () => revalidatePath("/admin/system"),
+        () => revalidatePath("/admin/data-management"),
+    ]);
     return { success: true, message: "แก้ไขโรงเรียนสำเร็จ", updated };
 }
 
@@ -127,12 +130,14 @@ export async function updateSystemStudent(
         }
 
         const updated = result.updated;
-        revalidateStudentsCache(updated.schoolId, updated.id);
-        revalidateDashboardCache();
-        await revalidateAnalyticsCache(updated.schoolId);
-        revalidatePath("/school/classes");
-        revalidatePath("/admin/system");
-        revalidatePath("/admin/data-management");
+        await revalidateCommitted("System student edit", [
+            () => revalidateStudentsCache(updated.schoolId, updated.id),
+            () => revalidateDashboardCache(),
+            () => revalidateAnalyticsCache(updated.schoolId),
+            () => revalidatePath("/school/classes"),
+            () => revalidatePath("/admin/system"),
+            () => revalidatePath("/admin/data-management"),
+        ]);
         return { success: true, message: "แก้ไขนักเรียนสำเร็จ", updated };
     } catch (error) {
         if (error instanceof StudentUpdateConflictError) {

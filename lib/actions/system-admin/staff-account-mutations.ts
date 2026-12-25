@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { revalidateDashboardCache } from "@/lib/actions/dashboard/cache";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { deleteFilesByUrl } from "@/lib/actions/data-management/file-storage";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { deleteUserSessionCaches } from "@/lib/auth/session-cache";
 import { invalidateUserSessionCaches } from "@/lib/auth/session-store";
@@ -206,27 +207,32 @@ async function applyStaffDeleteImpact(impact: StaffDeleteImpact): Promise<void> 
         logError("Staff delete file cleanup failed:", error);
     }
     await invalidateUserSessionCaches(impact.userId);
-    for (const studentId of impact.studentIds) {
-        revalidateStudentsCache(impact.schoolId ?? undefined, studentId);
-    }
-    await revalidateAnalyticsCache(impact.schoolId ?? undefined);
-    revalidateDashboardCache();
-    revalidatePath("/admin/system");
-    revalidatePath("/admin/users");
+    const schoolId = impact.schoolId ?? undefined;
+    await revalidateCommitted("Permanent staff deletion", [
+        ...impact.studentIds.map(
+            (studentId) => () => revalidateStudentsCache(schoolId, studentId),
+        ),
+        () => revalidateAnalyticsCache(schoolId),
+    ]);
+    await revalidateStaffPages();
+}
+
+async function revalidateStaffPages(): Promise<void> {
+    await revalidateCommitted("Staff account change", [
+        () => revalidateDashboardCache(),
+        () => revalidatePath("/admin/system"),
+        () => revalidatePath("/admin/users"),
+    ]);
 }
 
 async function revalidateStaffAccount(userId: string): Promise<void> {
     await deleteUserSessionCaches(userId);
-    revalidateDashboardCache();
-    revalidatePath("/admin/system");
-    revalidatePath("/admin/users");
+    await revalidateStaffPages();
 }
 
 async function revalidateClosedStaffAccount(userId: string): Promise<void> {
     await invalidateUserSessionCaches(userId);
-    revalidateDashboardCache();
-    revalidatePath("/admin/system");
-    revalidatePath("/admin/users");
+    await revalidateStaffPages();
 }
 
 function validateCloseTarget(
