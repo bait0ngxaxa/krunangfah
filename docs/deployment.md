@@ -198,6 +198,16 @@ journalctl -t krunangfah-file-cleanup --since "1 hour ago"
 
 ถ้า queue โตต่อเนื่องเกิน 50 รายการต่อรอบ ให้ตรวจ error และ disk/database health ก่อนเพิ่มความถี่ ห้ามรันหลาย job พร้อมกันเพื่อเร่ง queue เพราะ worker ปัจจุบันไม่มี row-claim protocol สำหรับ concurrent workers
 
+## Storage audit
+
+ตรวจว่าฐานข้อมูล ไฟล์ และคิวลบตรงกันโดยไม่แก้ไขข้อมูล รันจาก root ด้วย deployment user ขณะที่แอปทำงานได้:
+
+```bash
+npm run audit:storage
+```
+
+Exit code: `0` ปกติ, `1` ควรตรวจสอบ, `2` ไฟล์ที่ยังใช้งานหายหรือกำลังจะถูกลบ, `3` ตรวจไม่ครบ แนะนำให้รันสัปดาห์ละครั้ง และหลังกู้ backup หรือย้ายดิสก์ ไม่มี cron สำหรับคำสั่งนี้ ห้ามลบไฟล์จากผลเพียงครั้งเดียว ดู[วิธีอ่านผลและขั้นตอนตรวจสอบ](engineering/STORAGE_RECONCILIATION.md)
+
 ## Routine release
 
 ลำดับนี้สมมติว่า migration ของ release ใหม่ backward-compatible กับ process เดิมระหว่างช่วงสั้น ๆ ที่ apply migration ถ้า migration แตก compatibility ให้ประกาศ maintenance window และหยุด app ก่อนตามแผนของ release นั้น
@@ -273,6 +283,7 @@ tar -C "$APP_DIR" -czf "$BACKUP_DIR/uploads.tgz" .data/uploads
 - Redis availability และ memory
 - Free disk/inode ของ `.data`, Docker volumes และ PM2 logs
 - Cron last-success time, `failed` count และ file-deletion outbox backlog
+- ผลและ exit code ของ [`npm run audit:storage`](#storage-audit)
 - Nginx access/error logs, TLS expiry และ Cloudflare origin connectivity
 
 ## Open operational decisions
