@@ -564,7 +564,7 @@ it("retains the home visit across a failed photo upload and retries with the sam
     expect(retry).toHaveProperty("disabled", true);
     expect(screen.getByRole("button", { name: "เพิ่มรูป", busy: false })).toHaveProperty("disabled", true);
     await act(async () => retryUpload.reject(new Error("อัปโหลดขัดข้อง")));
-    expect(screen.getByRole("alert").textContent).toBe("อัปโหลดขัดข้อง");
+    expect(screen.getByRole("alert").textContent).toContain("ยังยืนยันผลการอัปโหลดไม่ได้");
     expect(uploadHomeVisitPhoto).toHaveBeenCalledTimes(2);
 
     fireEvent.click(screen.getByRole("button", { name: "ลองอัปโหลดรูปเดิมอีกครั้ง", busy: false }));

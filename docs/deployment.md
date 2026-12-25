@@ -162,7 +162,7 @@ curl --fail --silent --show-error --output /dev/null https://YOUR_DOMAIN/signin
 
 ## Scheduled file cleanup
 
-การลบถาวรบาง workflow จะ enqueue `FileDeletionOutbox` ใน transaction แล้วให้ CLI ลบไฟล์จริงภายหลัง Job ปัจจุบัน:
+การลบถาวร การลบใบงานหรือรูปเยี่ยมบ้าน และการล้างผลโดยผู้ดูแลระบบจะ enqueue `FileDeletionOutbox` ใน transaction แล้วให้ CLI ลบไฟล์จริงภายหลัง ดู[วงจรไฟล์อัปโหลด](engineering/UPLOAD_FILE_LIFECYCLE.md) Job ปัจจุบัน:
 
 - ดึงสูงสุด 50 รายการที่ถึงเวลาในแต่ละรอบ
 - ประมวลผลเรียงตามเวลาสร้าง
@@ -220,6 +220,14 @@ pm2 restart deploy/pm2/ecosystem.config.js --only krunangfah
 pm2 status
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3000/signin
 curl --fail --silent --show-error --output /dev/null https://YOUR_DOMAIN/signin
+```
+
+Release ที่เพิ่ม `upload_deletion_tombstones` ควรปิดช่วงที่ process เดิมยังลบหรือรับไฟล์โดยไม่ตรวจตารางใหม่ ให้ build ให้เสร็จก่อน แล้วใช้ลำดับนี้แทน `migrate deploy` และ `pm2 restart` ข้างต้น ดู[เหตุผล](engineering/UPLOAD_FILE_LIFECYCLE.md#deployment)
+
+```bash
+pm2 stop krunangfah
+npx prisma migrate deploy
+pm2 start deploy/pm2/ecosystem.config.js --only krunangfah
 ```
 
 ตรวจ sign-in, password reset, invite link และ upload/download ด้วยบัญชีทดสอบตามความเสี่ยงของ release

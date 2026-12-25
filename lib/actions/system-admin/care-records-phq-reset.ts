@@ -1,7 +1,4 @@
-import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
-import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
-import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { prisma } from "@/lib/database/prisma";
 import type {
     SystemEditResponse,
@@ -16,8 +13,8 @@ import {
 } from "./care-records-selects";
 import { staleCareRecordResponse } from "./care-records-concurrency";
 import {
-    CARE_RECORD_FILE_CLEANUP_WARNING_MESSAGE,
-    cleanupSystemCareRecordFiles,
+    deleteWorksheetsAndQueueFiles,
+    revalidateCommittedReset,
 } from "./care-record-file-cleanup";
 import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
 import { LATEST_PHQ_ORDER_BY } from "@/lib/utils/phq-result-selection";
@@ -45,10 +42,10 @@ export async function resetSystemPhqResult(
             data: { updatedAt: new Date() },
         });
         if (claim.count !== 1) return { status: "stale" } as const;
-        const fileUrls = await deleteRelatedActivities(tx, deletedPhqIds);
+        await deleteRelatedActivities(tx, deletedPhqIds);
         await logRollbackEvent(tx, existing, input.reason, actor, deletedPhqIds);
         await tx.phqResult.deleteMany({ where: { id: { in: deletedPhqIds } } });
-        return { status: "deleted", fileUrls } as const;
+        return { status: "deleted" } as const;
     });
     if (transactionResult.status === "not-latest") {
         return {
@@ -58,14 +55,10 @@ export async function resetSystemPhqResult(
     }
     if (transactionResult.status === "stale") return staleCareRecordResponse();
 
-    const { fileUrls } = transactionResult;
-    const hasFileCleanupWarnings = await cleanupSystemCareRecordFiles(fileUrls);
-    await revalidateCarePaths(existing.student.schoolId, existing.studentId);
+    await revalidateCommittedReset(existing.student.schoolId, existing.studentId);
     return {
         success: true,
-        message: hasFileCleanupWarnings
-            ? CARE_RECORD_FILE_CLEANUP_WARNING_MESSAGE
-            : "ล้างผล PHQ เพื่อให้ครูทำใหม่แล้ว",
+        message: "ล้างผล PHQ เพื่อให้ครูทำใหม่แล้ว",
         updated: { deletedPhqIds },
     };
 }
@@ -86,19 +79,13 @@ async function findLatestPhqForStudent(
 async function deleteRelatedActivities(
     tx: Tx,
     phqResultIds: string[],
-): Promise<string[]> {
-    const where = { activityProgress: { phqResultId: { in: phqResultIds } } };
-    const files = await tx.worksheetUpload.findMany({
-        where,
-        select: { fileUrl: true },
-    });
-    await tx.worksheetUpload.deleteMany({
-        where,
+): Promise<void> {
+    await deleteWorksheetsAndQueueFiles(tx, {
+        activityProgress: { phqResultId: { in: phqResultIds } },
     });
     await tx.activityProgress.deleteMany({
         where: { phqResultId: { in: phqResultIds } },
     });
-    return files.map((file) => file.fileUrl);
 }
 
 async function logRollbackEvent(
@@ -123,14 +110,4 @@ async function logRollbackEvent(
             after: `${deletedPhqIds.length} รายการถูกลบ`,
         }],
     });
-}
-
-async function revalidateCarePaths(
-    schoolId: string,
-    studentId: string,
-): Promise<void> {
-    revalidateStudentsCache(schoolId, studentId);
-    revalidatePath(`/students/${studentId}`);
-    revalidatePath("/admin/system");
-    await revalidateAnalyticsCache(schoolId);
 }

@@ -230,11 +230,11 @@ describe("Integration: Worksheet Access Control", () => {
             const results = await Promise.all([
                 uploadWorksheet(
                     progress.id,
-                    createWorksheetFormData("00000000-0000-4000-8000-000000000011"),
+                    createWorksheetFormData(crypto.randomUUID()),
                 ),
                 uploadWorksheet(
                     progress.id,
-                    createWorksheetFormData("00000000-0000-4000-8000-000000000012"),
+                    createWorksheetFormData(crypto.randomUUID()),
                 ),
             ]);
 

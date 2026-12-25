@@ -6,6 +6,12 @@ export const ERROR_MESSAGES = {
         systemAdminUploadWorksheet: "system_admin ไม่มีสิทธิ์อัปโหลดใบงาน",
         systemAdminDeleteWorksheet: "system_admin ไม่มีสิทธิ์ลบใบงาน",
     },
+    upload: {
+        unconfirmed:
+            "ยังยืนยันผลการอัปโหลดไม่ได้ กรุณากดลองอัปโหลดอีกครั้ง ระบบจะตรวจสอบไฟล์เดิมและไม่บันทึกซ้ำ",
+        requestDeleted:
+            "ไฟล์จากคำขอนี้ถูกลบไปแล้ว กรุณาเลือกไฟล์ใหม่หากต้องการอัปโหลดอีกครั้ง",
+    },
     activity: {
         staleData:
             "ข้อมูลนี้ถูกแก้ไขแล้ว กรุณาตรวจสอบข้อมูลล่าสุดก่อนบันทึกอีกครั้ง",

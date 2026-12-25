@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
     transactionActivityProgressUpdate: vi.fn(),
     transactionActivityProgressUpdateMany: vi.fn(),
     enqueueCleanup: vi.fn(),
+    tombstoneFindUnique: vi.fn(async () => null),
+    tombstoneCreateMany: vi.fn(),
     unlink: vi.fn(),
     mkdir: vi.fn(),
     writeFile: vi.fn(),
@@ -190,6 +192,10 @@ describe("uploadWorksheet lock", () => {
                         updateMany: mocks.transactionActivityProgressUpdateMany,
                     },
                     fileDeletionOutbox: { createMany: mocks.enqueueCleanup },
+                    uploadDeletionTombstone: {
+                        findUnique: mocks.tombstoneFindUnique,
+                        createMany: mocks.tombstoneCreateMany,
+                    },
                 }),
         );
     });
@@ -273,12 +279,6 @@ describe("uploadWorksheet lock", () => {
             worksheetNumber: 1,
             fileUrl: "/api/uploads/worksheets/upload-1.png",
             uploadedById: "teacher-1",
-            activityProgress: {
-                activityNumber: 1,
-                studentId: "student-1",
-                phqResultId: "phq-1",
-                phqResult: { assessmentRound: 1 },
-            },
         });
 
         const result = await uploadWorksheet(
@@ -492,6 +492,11 @@ describe("uploadWorksheet lock", () => {
                 phqResult: { assessmentRound: 1 },
             },
         });
+        mocks.transactionWorksheetUploadFindUnique.mockResolvedValue({
+            activityProgressId: "progress-1",
+            fileUrl: "/api/uploads/worksheets/worksheet.png",
+            idempotencyKey: null,
+        });
         mocks.verifyStudentActivityAccess.mockResolvedValue({ allowed: true });
         mocks.existsSync.mockReturnValue(true);
         mocks.unlink.mockResolvedValue(undefined);
@@ -533,7 +538,16 @@ describe("uploadWorksheet lock", () => {
             mocks.verifyStudentActivityAccess.mockResolvedValue({
                 allowed: true,
             });
+            mocks.transactionWorksheetUploadFindUnique.mockResolvedValue({
+                activityProgressId: "progress-1",
+                fileUrl: "/api/uploads/worksheets/worksheet.png",
+                idempotencyKey: null,
+            });
             mocks.transactionActivityProgressFindUnique.mockResolvedValue({
+                id: "progress-1",
+                studentId: "student-db-1",
+                phqResultId: "phq-1",
+                activityNumber: 1,
                 status: currentStatus,
                 phqResult: { assessmentRound: 1 },
             });
@@ -545,15 +559,6 @@ describe("uploadWorksheet lock", () => {
                 success: true,
                 message: "ลบไฟล์สำเร็จ",
             });
-            expect(mocks.transactionActivityProgressFindUnique).toHaveBeenCalledWith(
-                {
-                    where: { id: "progress-1" },
-                    select: {
-                        status: true,
-                        phqResult: { select: { assessmentRound: true } },
-                    },
-                },
-            );
             expect(mocks.transactionActivityProgressUpdateMany).toHaveBeenCalledWith(
                 {
                     where: {

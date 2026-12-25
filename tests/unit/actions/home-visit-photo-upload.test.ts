@@ -3,11 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
     acquireRedisLock: vi.fn(),
     auth: vi.fn(),
-    canAccessStudentByRole: vi.fn(),
+    verifyStudentAccessForUser: vi.fn(),
     compressWorksheetImageBuffer: vi.fn(),
-    existsSync: vi.fn(),
     homeVisitFindFirst: vi.fn(),
-    homeVisitPhotoFindUnique: vi.fn(),
     isSupportedWorksheetImageExtension: vi.fn(),
     logError: vi.fn(),
     mkdir: vi.fn(),
@@ -33,12 +31,11 @@ vi.mock("@/lib/database/prisma", () => ({
     prisma: {
         $transaction: mocks.transaction,
         homeVisit: { findFirst: mocks.homeVisitFindFirst },
-        homeVisitPhoto: { findUnique: mocks.homeVisitPhotoFindUnique },
         user: { findUnique: mocks.userFindUnique },
     },
 }));
 vi.mock("@/lib/security/student-access", () => ({
-    canAccessStudentByRole: mocks.canAccessStudentByRole,
+    verifyStudentAccessForUser: mocks.verifyStudentAccessForUser,
 }));
 vi.mock("@/lib/actions/care-record-current-policy", () => ({
     canMutateAcademicYearContext: vi.fn(async () => true),
@@ -54,7 +51,6 @@ vi.mock("@/lib/utils/server-image-compression", () => ({
     isSupportedWorksheetImageExtension:
         mocks.isSupportedWorksheetImageExtension,
 }));
-vi.mock("fs", () => ({ existsSync: mocks.existsSync }));
 vi.mock("fs/promises", () => ({
     mkdir: mocks.mkdir,
     unlink: mocks.unlink,
@@ -83,22 +79,14 @@ describe("uploadHomeVisitPhoto", () => {
             user: { id: "teacher-1", role: "class_teacher" },
         });
         mocks.homeVisitFindFirst.mockResolvedValue({
-            id: "visit-1",
             studentId: "student-1",
-            student: {
-                schoolId: "school-1",
-                class: "ม.1/1",
-                status: "ACTIVE",
-            },
+            academicYearId: "term-1",
         });
-        mocks.homeVisitPhotoFindUnique.mockResolvedValue(null);
         mocks.userFindUnique.mockResolvedValue({
-            schoolId: "school-1",
             role: "class_teacher",
-            teacher: { advisoryClass: "ม.1/1" },
+            deletedAt: null,
         });
-        mocks.canAccessStudentByRole.mockReturnValue(true);
-        mocks.existsSync.mockReturnValue(false);
+        mocks.verifyStudentAccessForUser.mockResolvedValue({ allowed: true });
         mocks.mkdir.mockResolvedValue(undefined);
         mocks.writeFile.mockImplementation(async (filePath: string) => {
             physicalFiles.add(filePath);
@@ -125,8 +113,8 @@ describe("uploadHomeVisitPhoto", () => {
         );
 
         mocks.transactionHomeVisitFindFirst.mockResolvedValue({
-            id: "visit-1",
             studentId: "student-1",
+            academicYearId: "term-1",
         });
         mocks.transactionPhotoFindUnique.mockResolvedValue(null);
         mocks.transactionPhotoFindMany.mockResolvedValue([]);
@@ -153,6 +141,8 @@ describe("uploadHomeVisitPhoto", () => {
                         findMany: mocks.transactionPhotoFindMany,
                         findUnique: mocks.transactionPhotoFindUnique,
                     },
+                    user: { findUnique: mocks.userFindUnique },
+                    uploadDeletionTombstone: { findUnique: async () => null },
                 }),
         );
         mocks.revalidatePath.mockImplementation(() => {
@@ -178,7 +168,7 @@ describe("uploadHomeVisitPhoto", () => {
             "/students/student-1",
         );
         expect(mocks.logError).toHaveBeenCalledWith(
-            "Failed to revalidate after home visit photo upload:",
+            "Home visit photo upload cache invalidation failed after commit:",
             expect.any(Error),
         );
     });
@@ -198,7 +188,7 @@ describe("uploadHomeVisitPhoto", () => {
             retryable: true,
         });
         expect(mocks.writeFile).not.toHaveBeenCalled();
-        expect(mocks.transaction).not.toHaveBeenCalled();
+        expect(mocks.transactionPhotoCreate).not.toHaveBeenCalled();
         expect(mocks.releaseRedisLock).not.toHaveBeenCalled();
     });
 
@@ -216,7 +206,7 @@ describe("uploadHomeVisitPhoto", () => {
         expect(result.success).toBe(true);
         expect(result.error).not.toBe("UPLOAD_IN_PROGRESS");
         expect(mocks.writeFile).toHaveBeenCalledOnce();
-        expect(mocks.transaction).toHaveBeenCalledOnce();
+        expect(mocks.transactionPhotoCreate).toHaveBeenCalledOnce();
         expect(mocks.releaseRedisLock).not.toHaveBeenCalled();
     });
 });
