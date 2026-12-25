@@ -21,6 +21,7 @@ import type {
 } from "@/types/school-info.types";
 import { revalidateDashboardCache } from "./dashboard/cache";
 import { handleActionError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 
 const schoolInfoUpdateLimiter = createRateLimiter(
     RATE_LIMIT_SCHOOL_INFO_UPDATE,
@@ -74,8 +75,10 @@ export async function updateMySchoolInfo(
             select: { id: true, name: true, province: true },
         });
 
-        revalidateDashboardCache();
-        revalidatePath("/settings");
+        await revalidateCommitted("School information update", [
+            () => revalidateDashboardCache(),
+            () => revalidatePath("/settings"),
+        ]);
 
         return {
             success: true,

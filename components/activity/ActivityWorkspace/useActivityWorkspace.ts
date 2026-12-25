@@ -7,6 +7,7 @@ import {
 } from "@/lib/actions/activity";
 import { useActivityCompletion } from "./useActivityCompletion";
 import { useTeacherNotesDraft } from "./useTeacherNotesDraft";
+import { getWorkspaceKey } from "./workspace-key";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
@@ -80,12 +81,15 @@ export function useActivityWorkspace({
         (a) => a.number === currentActivityNumber,
     );
 
+    const workspaceKey = getWorkspaceKey({ studentId, phqResultId, returnContext });
     const completion = useActivityCompletion({
+        workspaceKey,
         studentId,
         phqResultId,
         returnContext,
+        activityProgress,
         currentProgress,
-        notes: useTeacherNotesDraft(currentProgress),
+        notes: useTeacherNotesDraft(currentProgress, workspaceKey),
         worksheetLockRef: worksheetLock,
     });
 

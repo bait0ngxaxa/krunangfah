@@ -22,7 +22,7 @@ const idempotencyMocks = vi.hoisted(() => ({
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: idempotencyMocks.startIdempotentOperation,
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 vi.mock("@/lib/actions/analytics/cache", () => ({ revalidateAnalyticsCache: vi.fn() }));
 // Synthetic years keep the suite isolated; pin "current" to the suite's year.

@@ -14,8 +14,9 @@ import {
 } from "@/lib/actions/activity/constants";
 import { revalidatePath } from "next/cache";
 import type { ImportResult, ImportStudentSummary, ImportStudentsOptions } from "./types";
-import { logError } from "@/lib/utils/logging";
+import { logError, logWarn } from "@/lib/utils/logging";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { ensureSchoolClassTermsForAcademicYear } from "@/lib/services/school-class-term-service";
 import {
     checkImportTerm,
@@ -35,13 +36,15 @@ import {
     type StudentStatusValue,
 } from "@/lib/constants/student-status";
 import {
-    clearIdempotentOperation,
     completeIdempotentOperation,
+    releaseIdempotentOperation,
     startIdempotentOperation,
+    type ClaimSettlement,
+    type IdempotencyClaim,
 } from "@/lib/cache/redis-idempotency";
 import {
     createImportIdempotencyKey,
-    isImportResult,
+    isReplayableImportResult,
 } from "./import-idempotency";
 import { revalidateStudentsCache } from "./cache";
 import {
@@ -64,6 +67,10 @@ import {
 import { MAX_IMPORT_ROW_COUNT } from "@/lib/constants/import";
 import { LATEST_PHQ_ORDER_BY } from "@/lib/utils/phq-result-selection";
 import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
+import {
+    POST_COMMIT_REDIS_TIMEOUT_MS,
+    withTimeout,
+} from "@/lib/utils/with-timeout";
 import {
     findInBatchZeroKeyConflicts,
     formatInBatchConflictReason,
@@ -108,6 +115,30 @@ async function runImportTransaction<T>(
     }
 
     throw new Error("Import transaction retry limit exceeded");
+}
+
+/**
+ * Records or releases this import's Redis claim. Redis is only a replay aid, so
+ * its failure is logged and never replaces the result PostgreSQL decided.
+ *
+ * The timeout limits only this wait. The command may still run later, which is
+ * safe because Redis checks the claim's owner at that moment.
+ */
+async function settleImportClaim(
+    settle: () => Promise<ClaimSettlement>,
+): Promise<void> {
+    try {
+        const settlement = await withTimeout(
+            settle(),
+            POST_COMMIT_REDIS_TIMEOUT_MS,
+            "Import idempotency update timed out",
+        );
+        if (settlement === "lost") {
+            logWarn("Import idempotency claim had expired or been replaced");
+        }
+    } catch (error) {
+        logError("Import idempotency update failed:", error);
+    }
 }
 
 interface UpdateStudentStatusResult {
@@ -310,8 +341,8 @@ export async function importStudents(
     assessmentRound: number = 1,
     options?: ImportStudentsOptions,
 ): Promise<ImportResult> {
-    let importIdempotencyKey: string | null = null;
-    let shouldClearImportIdempotency = false;
+    // Set only while this call owns a claim whose outcome is not yet settled.
+    let importClaim: IdempotencyClaim | null = null;
 
     try {
         const session = await requireAuth();
@@ -445,7 +476,7 @@ export async function importStudents(
             };
         }
 
-        importIdempotencyKey = createImportIdempotencyKey({
+        const importIdempotencyKey = createImportIdempotencyKey({
             userId,
             schoolId,
             academicYearId: resolvedAcademicYearId,
@@ -457,16 +488,11 @@ export async function importStudents(
         const idempotencyResult = await startIdempotentOperation(
             importIdempotencyKey,
             IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
+            isReplayableImportResult,
         );
 
         if (idempotencyResult.status === "completed") {
-            if (
-                isImportResult(idempotencyResult.result) &&
-                idempotencyResult.result.success
-            ) {
-                return idempotencyResult.result;
-            }
-            await clearIdempotentOperation(importIdempotencyKey);
+            return idempotencyResult.result;
         }
 
         if (idempotencyResult.status === "processing") {
@@ -477,24 +503,26 @@ export async function importStudents(
             };
         }
 
-        shouldClearImportIdempotency = idempotencyResult.status === "started";
+        if (idempotencyResult.status === "started") {
+            importClaim = idempotencyResult.claim;
+        }
         const finishImport = async (
             result: ImportResult,
         ): Promise<ImportResult> => {
-            if (!importIdempotencyKey || !shouldClearImportIdempotency) {
-                return result;
-            }
+            if (!importClaim) return result;
 
-            if (result.success) {
-                await completeIdempotentOperation(
-                    importIdempotencyKey,
-                    IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
-                    result,
-                );
-            } else {
-                await clearIdempotentOperation(importIdempotencyKey);
-            }
-            shouldClearImportIdempotency = false;
+            // Settled first, so no later failure can release a committed result.
+            const claim = importClaim;
+            importClaim = null;
+            await settleImportClaim(() =>
+                result.success
+                    ? completeIdempotentOperation(
+                          claim,
+                          IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
+                          result,
+                      )
+                    : releaseIdempotentOperation(claim),
+            );
             return result;
         };
 
@@ -1028,12 +1056,6 @@ export async function importStudents(
         );
         skippedCount += txResult.classAccessFailures.length;
 
-        revalidatePath("/dashboard");
-        revalidatePath("/students");
-        revalidatePath("/analytics");
-        revalidateStudentsCache(schoolId);
-        await revalidateAnalyticsCache(schoolId);
-
         const importedCount = txResult.importedCount;
         const failedCount = errors.length;
         // Early transaction exits write no student rows, so they preserve nothing.
@@ -1062,7 +1084,9 @@ export async function importStudents(
             message = `ไม่สามารถนำเข้าได้ทั้งหมด ${failedCount} คน (ข้อมูลซ้ำหรือไม่ผ่านเงื่อนไข)`;
         }
 
-        return finishImport({
+        // The transaction has committed: record its result before touching caches,
+        // so a cache failure can neither hide the result nor lose the receipt.
+        const committedResult = await finishImport({
             success: importedCount > 0,
             status:
                 failedCount === 0 && skippedCount === 0
@@ -1084,9 +1108,18 @@ export async function importStudents(
             failedStudents:
                 failedStudents.length > 0 ? failedStudents : undefined,
         });
+        await revalidateCommitted("Student import", [
+            () => revalidatePath("/dashboard"),
+            () => revalidatePath("/students"),
+            () => revalidatePath("/analytics"),
+            () => revalidateStudentsCache(schoolId),
+            () => revalidateAnalyticsCache(schoolId),
+        ]);
+        return committedResult;
     } catch (error) {
-        if (importIdempotencyKey && shouldClearImportIdempotency) {
-            await clearIdempotentOperation(importIdempotencyKey);
+        if (importClaim) {
+            const claim = importClaim;
+            await settleImportClaim(() => releaseIdempotentOperation(claim));
         }
 
         logError("Import students error:", {
@@ -1212,13 +1245,15 @@ export async function updateStudentStatus(
             };
         }
 
-        revalidatePath("/dashboard");
-        revalidatePath("/students");
-        revalidatePath(`/students/${studentId}`);
-        revalidatePath("/analytics");
-        revalidatePath("/school/classes");
-        revalidateStudentsCache(result.schoolId, studentId);
-        await revalidateAnalyticsCache(result.schoolId);
+        await revalidateCommitted("Student status update", [
+            () => revalidatePath("/dashboard"),
+            () => revalidatePath("/students"),
+            () => revalidatePath(`/students/${studentId}`),
+            () => revalidatePath("/analytics"),
+            () => revalidatePath("/school/classes"),
+            () => revalidateStudentsCache(result.schoolId, studentId),
+            () => revalidateAnalyticsCache(result.schoolId),
+        ]);
 
         return { success: true, message: "อัปเดตสถานะนักเรียนสำเร็จ" };
     } catch (error) {
@@ -1453,15 +1488,21 @@ async function revalidateStudentProfilePaths(
     student: EditableStudentProfileRecord,
     input: StudentProfileUpdateInput,
 ): Promise<void> {
-    revalidatePath("/dashboard");
-    revalidatePath("/students");
-    revalidatePath(`/students/${student.id}`);
-    revalidateStudentsCache(student.schoolId, student.id);
-    if (input.class !== student.class || input.status !== student.status) {
-        revalidatePath("/analytics");
-        revalidatePath("/school/classes");
-        await revalidateAnalyticsCache(student.schoolId);
-    }
+    const changesAnalytics =
+        input.class !== student.class || input.status !== student.status;
+    await revalidateCommitted("Student profile update", [
+        () => revalidatePath("/dashboard"),
+        () => revalidatePath("/students"),
+        () => revalidatePath(`/students/${student.id}`),
+        () => revalidateStudentsCache(student.schoolId, student.id),
+        ...(changesAnalytics
+            ? [
+                  () => revalidatePath("/analytics"),
+                  () => revalidatePath("/school/classes"),
+                  () => revalidateAnalyticsCache(student.schoolId),
+              ]
+            : []),
+    ]);
 }
 
 export async function updateStudentProfile(
@@ -1637,8 +1678,10 @@ export async function updateStudentIdentifier(
         if (typeof saved === "string") return { success: false, message: saved };
         if (!saved.changed) return { success: true, message: "เลขประจำตัวไม่มีการเปลี่ยนแปลง" };
 
-        revalidateStudentsCache(saved.schoolId, studentId);
-        revalidatePath(`/students/${studentId}`);
+        await revalidateCommitted("Student identifier update", [
+            () => revalidateStudentsCache(saved.schoolId, studentId),
+            () => revalidatePath(`/students/${studentId}`),
+        ]);
         return { success: true, message: "บันทึกเลขประจำตัวสำเร็จ" };
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" &&

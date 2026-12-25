@@ -53,7 +53,7 @@ vi.mock("@/lib/services/school-class-term-service", () => ({
 }));
 
 vi.mock("@/lib/cache/redis-idempotency", () => ({
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
     completeIdempotentOperation: vi.fn(),
     startIdempotentOperation: vi.fn(),
 }));

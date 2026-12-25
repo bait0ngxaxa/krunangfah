@@ -1,4 +1,5 @@
 import { revalidatePath, updateTag } from "next/cache";
+import { invalidateEach } from "@/lib/actions/post-commit-revalidation";
 
 export const DASHBOARD_TAG = "dashboard";
 export const SCHOOLS_TAG = "schools";
@@ -19,7 +20,9 @@ export function buildSchoolsListCacheKey(): string[] {
 }
 
 export function revalidateDashboardCache(): void {
-    updateTag(DASHBOARD_TAG);
-    updateTag(SCHOOLS_TAG);
-    revalidatePath("/dashboard");
+    invalidateEach([
+        () => updateTag(DASHBOARD_TAG),
+        () => updateTag(SCHOOLS_TAG),
+        () => revalidatePath("/dashboard"),
+    ]);
 }

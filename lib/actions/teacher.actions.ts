@@ -7,6 +7,7 @@ import { normalizeClassName } from "@/lib/utils/class-normalizer";
 import { teacherProfileSchema } from "@/lib/validations/teacher.validation";
 import { revalidateDashboardCache } from "./dashboard/cache";
 import { handleActionError, handleQueryError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import {
     queryForbidden,
     queryNotFound,
@@ -135,8 +136,10 @@ export async function createTeacherProfile(
         });
 
         // Revalidate dashboard data cache + page
-        revalidateDashboardCache();
-        revalidatePath("/dashboard");
+        await revalidateCommitted("Teacher profile creation", [
+            () => revalidateDashboardCache(),
+            () => revalidatePath("/dashboard"),
+        ]);
 
         return {
             success: true,

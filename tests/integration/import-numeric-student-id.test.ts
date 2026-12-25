@@ -15,7 +15,7 @@ import { cleanupAll } from "./helpers/cleanup";
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: vi.fn(async () => ({ status: "unavailable" })),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 vi.mock("@/lib/actions/analytics/cache", () => ({ revalidateAnalyticsCache: vi.fn() }));
 

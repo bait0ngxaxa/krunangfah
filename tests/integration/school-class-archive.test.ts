@@ -60,7 +60,7 @@ vi.mock("@/lib/actions/analytics/redis-cache", async (importOriginal) => {
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: vi.fn(async () => ({ status: "unavailable" as const })),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 
 const USERS = createMockUsers("scarc");

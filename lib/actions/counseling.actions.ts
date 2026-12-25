@@ -18,6 +18,7 @@ import { revalidatePath } from "next/cache";
 import { hashRequest } from "@/lib/utils/request-hash";
 import { logError } from "@/lib/utils/logging";
 import { handleActionError, handleQueryError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
 import { verifyStudentAccessForUser } from "@/lib/security/student-access";
 import {
@@ -288,9 +289,11 @@ export async function createCounselingSession(
                 continue;
             }
 
-            // An invalidation failure is outside the transaction. An explicit
-            // replay can repair it without allocating another session number.
-            if (result.success) revalidatePath(`/students/${input.studentId}`);
+            if (result.success) {
+                await revalidateCommitted("Counseling session creation", [
+                    () => revalidatePath(`/students/${input.studentId}`),
+                ]);
+            }
             return result;
         }
     } catch (error) {

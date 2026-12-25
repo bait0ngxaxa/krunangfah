@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { revalidateDashboardCache } from "@/lib/actions/dashboard/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { prisma } from "@/lib/database/prisma";
 import type { SystemTeacherProfileEditInput } from "@/lib/validations/system-admin.validation";
 import { createSystemAdminEditEvent } from "./events";
@@ -66,8 +67,10 @@ export async function updateSystemTeacherProfile(
         };
     }
 
-    revalidateDashboardCache();
-    revalidatePath("/admin/system");
+    await revalidateCommitted("Staff profile edit", [
+        () => revalidateDashboardCache(),
+        () => revalidatePath("/admin/system"),
+    ]);
     return { success: true, message: "แก้ไขโปรไฟล์ครูสำเร็จ", updated };
 }
 

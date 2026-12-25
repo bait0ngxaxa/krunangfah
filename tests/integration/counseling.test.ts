@@ -521,13 +521,13 @@ describe("Integration: Counseling Sessions", () => {
         }
     });
 
-    it("retries cache revalidation after a successful commit without writing again", async () => {
+    it("reports a committed session as created when cache revalidation fails", async () => {
         mockSession(USERS.classTeacher);
         const request = requestFor("Post-commit cache failure");
         const revalidate = vi.mocked(revalidatePath);
         revalidate.mockClear();
         revalidate.mockImplementationOnce(() => { throw new Error("Synthetic cache failure"); });
-        await expect(createCounselingSession(request)).resolves.toMatchObject({ success: false, outcome: "unknown" });
+        await expect(createCounselingSession(request)).resolves.toMatchObject({ success: true });
         const where = { studentId, summary: request.summary };
         const committed = await prisma.counselingSession.findFirstOrThrow({ where });
         await expect(createCounselingSession(request)).resolves.toMatchObject({

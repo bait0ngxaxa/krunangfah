@@ -11,6 +11,7 @@ import {
     dataManagementTargetSchema,
 } from "@/lib/validations/data-management.validation";
 import { handleActionError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import { DATA_MANAGEMENT_PATH, toEventItem } from "./data-management/helpers";
 import { hasDataManagementSearchIntent } from "./data-management/search-intent";
 import {
@@ -121,7 +122,9 @@ export async function runDataManagementAction(
             parsedCommand.command,
         );
         if (result.success) {
-            revalidatePath(DATA_MANAGEMENT_PATH);
+            await revalidateCommitted("Data management action", [
+                () => revalidatePath(DATA_MANAGEMENT_PATH),
+            ]);
         }
         return result;
     } catch (error) {

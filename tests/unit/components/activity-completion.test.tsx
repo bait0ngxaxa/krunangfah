@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActivityWorkspace } from "@/components/activity/ActivityWorkspace/ActivityWorkspace";
 import type { ActivityProgressData } from "@/components/activity/ActivityWorkspace/types";
-import { confirmActivityComplete, updateTeacherNotes } from "@/lib/actions/activity";
+import type { CareReturnContext } from "@/lib/constants/student-routes";
+import { confirmActivityComplete, deleteWorksheetUpload, updateTeacherNotes } from "@/lib/actions/activity";
 
 const { push, refresh, toastError, toastSuccess } = vi.hoisted(() => ({
     push: vi.fn(), refresh: vi.fn(), toastError: vi.fn(), toastSuccess: vi.fn(),
@@ -57,6 +58,7 @@ const type = (value = DRAFT) => fireEvent.change(field(), { target: { value } })
 const dialog = () => screen.queryByRole("alertdialog");
 const COMPLETE = "ยืนยันจบกิจกรรม";
 const SAVE_AND_COMPLETE = "บันทึกและจบกิจกรรม";
+const COMPLETING = "กำลังบันทึก…";
 const DISCARD = "ทิ้งข้อความและจบกิจกรรม";
 
 /** The teacher is still here, with the draft intact and every control usable. */
@@ -331,5 +333,508 @@ describe("overlapping operations", () => {
         click(COMPLETE);
         expect(dialog()).not.toBeNull();
         expect(screen.queryByRole("button", { name: SAVE_AND_COMPLETE })).toBeNull();
+    });
+});
+
+describe("a completion that outlives its workspace", () => {
+    interface View { student?: string; phq?: string; year?: string; progress: ActivityProgressData[] }
+    const view = ({ student = "student", phq = "phq", year, progress }: View) => (
+        <ActivityWorkspace studentId={student} studentName="นักเรียนทดสอบ" riskLevel="orange"
+            activityProgress={progress} phqResultId={phq} returnContext={{ year }} />
+    );
+    const done = (progress: ActivityProgressData) => ({ ...progress, status: "completed" });
+    const other = (id: string, activityNumber = 2) => ({ ...activity(activityNumber), id });
+    const start = { progress: [activity(2), { ...activity(3), status: "locked" }] };
+    const success: Confirmed = { success: true, activityNumber: 2 };
+
+    const changes: [string, View][] = [
+        ["student", { student: "other", progress: [other("other-student")] }],
+        ["screening", { phq: "newer", progress: [other("other-screening")] }],
+        ["return context", { ...start, year: "2569" }],
+        ["activity, after an admin reset", { progress: [activity(1), { ...activity(2), status: "locked" }] }],
+    ];
+    const outcomes: [string, (pending: PromiseWithResolvers<Confirmed>) => void][] = [
+        ["succeeds", (pending) => pending.resolve(success)],
+        ["is refused", (pending) => pending.resolve({ success: false, error: "ปฏิเสธ", refreshRequired: true })],
+        ["is lost", (pending) => pending.reject(new Error("offline"))],
+    ];
+    const cases = changes.flatMap(([change, next]) =>
+        outcomes.map(([outcome, settle]) => ({ change, next, outcome, settle })));
+
+    function begin(): { pending: PromiseWithResolvers<Confirmed>; show: (next: View) => void } {
+        const pending = Promise.withResolvers<Confirmed>();
+        confirm.mockReturnValueOnce(pending.promise);
+        const { rerender } = render(view(start));
+        click(COMPLETE);
+        expect(button(COMPLETING).disabled).toBe(true);
+        return { pending, show: (next) => rerender(view(next)) };
+    }
+    function expectSilence(): void {
+        for (const effect of [push, refresh, toastError, toastSuccess]) expect(effect).not.toHaveBeenCalled();
+    }
+
+    it.each(cases)("stays silent when the $change changes and it $outcome", async ({ next, settle }) => {
+        const { pending, show } = begin();
+        show(next);
+        // The new workspace is usable at once, and its draft survives the old response.
+        type("ร่างใหม่");
+        await act(async () => settle(pending));
+        expectSilence();
+        expect(field().value).toBe("ร่างใหม่");
+        expect(button(COMPLETE).disabled).toBe(false);
+    });
+
+    it("still navigates when its own success advanced the workspace first", async () => {
+        const { pending, show } = begin();
+        show({ progress: [done(activity(2)), activity(3)] });
+        await act(async () => pending.resolve(success));
+        expect(push).toHaveBeenCalledTimes(1);
+        const url = new URL(push.mock.calls[0][0], "https://example.test");
+        expect(url.pathname).toBe("/students/student/help/start/encouragement");
+        expect(url.searchParams.get("activity")).toBe("2");
+        expect(url.searchParams.get("phqResultId")).toBe("phq");
+    });
+
+    it("keeps the return context in the next page's address", async () => {
+        render(view({ ...start, year: "2569" }));
+        click(COMPLETE);
+        await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+        expect(new URL(push.mock.calls[0][0], "https://example.test").searchParams.get("year")).toBe("2569");
+    });
+
+    it("cannot release or finish a newer completion", async () => {
+        const { pending: older, show } = begin();
+        show({ student: "other", progress: [other("newer")] });
+        const newer = Promise.withResolvers<Confirmed>();
+        confirm.mockReturnValueOnce(newer.promise);
+        click(COMPLETE);
+        expect(confirm).toHaveBeenLastCalledWith("newer");
+
+        await act(async () => older.resolve(success));
+        expectSilence();
+        expect(button(COMPLETING).disabled).toBe(true);
+        type("ห้ามพิมพ์ระหว่างยืนยัน");
+        expect(field().value).toBe("");
+
+        await act(async () => newer.resolve(success));
+        expect(push).toHaveBeenCalledTimes(1);
+        expect(push.mock.calls[0][0]).toContain("/students/other/");
+    });
+
+    it("cannot release a worksheet deletion started in the new workspace", async () => {
+        const { pending, show } = begin();
+        show({ student: "other", progress: [other("newer")] });
+        const removal = Promise.withResolvers<{ success: boolean; message: string }>();
+        vi.mocked(deleteWorksheetUpload).mockReturnValueOnce(removal.promise);
+        fireEvent.click(screen.getAllByTitle("ลบไฟล์")[0]);
+        fireEvent.click(screen.getAllByRole("button", { name: "ลบไฟล์" }).at(-1) as HTMLElement);
+        expect(deleteWorksheetUpload).toHaveBeenCalledTimes(1);
+        await act(async () => pending.resolve(success));
+        click(COMPLETE);
+        expect(confirm).toHaveBeenCalledTimes(1);
+        await act(async () => removal.resolve({ success: true, message: "ลบแล้ว" }));
+    });
+
+    it.each(changes.slice(0, 2))("does not complete or announce notes saved before the %s changed", async (_name, next) => {
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        const { rerender } = render(view(start));
+        type();
+        click(COMPLETE);
+        click(SAVE_AND_COMPLETE);
+        rerender(view(next));
+        await act(async () => pending.resolve(savedResult));
+        expect(confirm).not.toHaveBeenCalled();
+        expectSilence();
+        expect(field().value).toBe("");
+        expect(button(COMPLETE).disabled).toBe(false);
+    });
+
+    it("tells the teacher when the activity moved on while notes were saving", async () => {
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        const { rerender } = render(view(start));
+        type();
+        click(COMPLETE);
+        click(SAVE_AND_COMPLETE);
+        rerender(view({ progress: [done(activity(2)), activity(3)] }));
+        await act(async () => pending.resolve(savedResult));
+        expect(confirm).not.toHaveBeenCalled();
+        expect(toastError).toHaveBeenCalledExactlyOnceWith("กิจกรรมนี้เปลี่ยนไปแล้ว กรุณาตรวจสอบก่อนยืนยันอีกครั้ง");
+        expect(button(COMPLETE).disabled).toBe(false);
+    });
+
+    it("refreshes after notes are refused because the activity was relocked", async () => {
+        render(view(start));
+        type();
+        save.mockResolvedValueOnce({ success: false, error: "กิจกรรมล็อก", refreshRequired: true });
+        click("บันทึก");
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+        expect(toastError).toHaveBeenCalledExactlyOnceWith("กิจกรรมล็อก");
+        expect(field().value).toBe(DRAFT);
+    });
+});
+
+describe("a notes save that outlives its workspace", () => {
+    interface View { student?: string; phq?: string; context?: CareReturnContext; notes?: string | null; id?: string }
+    const view = ({ student = "student", phq = "phq", context, notes = null, id = "progress-2" }: View = {}) => (
+        <ActivityWorkspace studentId={student} studentName="นักเรียนทดสอบ" riskLevel="orange"
+            activityProgress={[{ ...activity(2, notes), id }]} phqResultId={phq} returnContext={context} />
+    );
+    const HOME: View = { context: { year: "2569", tab: "activities" } };
+    // Each keeps the same activity on screen, so only the workspace tells them apart.
+    const moves: [string, View][] = [
+        ["return context", { context: { year: "2568", tab: "activities" } }],
+        ["student", { ...HOME, student: "other" }],
+        ["screening", { ...HOME, phq: "newer" }],
+    ];
+    const outcomes: [string, (pending: PromiseWithResolvers<Saved>) => void][] = [
+        ["succeeds", (pending) => pending.resolve(savedResult)],
+        ["is refused", (pending) => pending.resolve({ success: false, error: "ปฏิเสธ" })],
+        ["is refused with a refresh", (pending) =>
+            pending.resolve({ success: false, error: "กิจกรรมล็อก", refreshRequired: true })],
+        ["conflicts", (pending) => pending.resolve(stale("ของครูอีกคน"))],
+        ["is lost", (pending) => pending.reject(new Error("offline"))],
+    ];
+    const cases = moves.flatMap(([move, next]) =>
+        outcomes.map(([outcome, settle]) => ({ move, next, outcome, settle })));
+
+    function begin(complete = true) {
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        const { rerender, unmount } = render(view(HOME));
+        type();
+        if (complete) {
+            click(COMPLETE);
+            click(SAVE_AND_COMPLETE);
+        } else {
+            click("บันทึก");
+        }
+        expect(save).toHaveBeenCalledExactlyOnceWith("progress-2", DRAFT, null);
+        expect(field().disabled).toBe(true);
+        return { pending, show: (next: View) => rerender(view(next)), unmount };
+    }
+    function expectNoSideEffects(): void {
+        for (const effect of [push, refresh, toastError, toastSuccess, confirm]) {
+            expect(effect).not.toHaveBeenCalled();
+        }
+        expect(screen.queryByRole("alert")).toBeNull();
+    }
+
+    it.each(cases)("changes nothing when the $move changes and the save $outcome", async ({ next, settle }) => {
+        const { pending, show } = begin();
+        show(next);
+        // The new workspace is usable at once and keeps the unsaved text.
+        expectStillEditing();
+        type("ร่างใหม่กว่า");
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+        expectStillEditing("ร่างใหม่กว่า");
+    });
+
+    it.each(outcomes)("stays obsolete after leaving and returning when the save %s", async (_name, settle) => {
+        const { pending, show } = begin();
+        show(moves[0][1]);
+        show(HOME);
+        type("ร่างหลังกลับมา");
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+        expectStillEditing("ร่างหลังกลับมา");
+    });
+
+    it.each(outcomes)("applies to an ordinary save that %s", async (_name, settle) => {
+        const { pending, show } = begin(false);
+        show(moves[0][1]);
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+        expectStillEditing();
+    });
+
+    it.each(outcomes)("says nothing after the page is left and the save %s", async (_name, settle) => {
+        const { pending, unmount } = begin();
+        unmount();
+        await act(async () => settle(pending));
+        expectNoSideEffects();
+    });
+
+    it("cannot unlock, announce or finish a newer save", async () => {
+        const { pending: older, show } = begin();
+        show(moves[0][1]);
+        const newer = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(newer.promise);
+        type("ฉบับใหม่");
+        click(COMPLETE);
+        click(SAVE_AND_COMPLETE);
+        expect(save).toHaveBeenLastCalledWith("progress-2", "ฉบับใหม่", null);
+
+        await act(async () => older.resolve(savedResult));
+        expectNoSideEffects();
+        expect(field().disabled).toBe(true);
+        expect(button(COMPLETING).disabled).toBe(true);
+
+        await act(async () => newer.resolve(savedResult));
+        expect(toastSuccess).toHaveBeenCalledTimes(1);
+        expect(confirm).toHaveBeenCalledExactlyOnceWith("progress-2");
+        expect(push).toHaveBeenCalledTimes(1);
+        expect(push.mock.calls[0][0]).toContain("year=2568");
+    });
+
+    it("cannot clear a newer conflict", async () => {
+        const { pending, show } = begin();
+        show(moves[0][1]);
+        save.mockResolvedValueOnce(stale("ฉบับล่าสุด"));
+        click("บันทึก");
+        await screen.findByRole("alert");
+        await act(async () => pending.resolve(savedResult));
+        expect(screen.getByRole("alert").textContent).toContain("ฉบับล่าสุด");
+        expect(field().value).toBe(DRAFT);
+        expect(toastSuccess).not.toHaveBeenCalled();
+    });
+
+    it("treats text that the late save did store as saved once the page shows it", async () => {
+        const { pending, show } = begin();
+        show(moves[0][1]);
+        await act(async () => pending.resolve(savedResult));
+        show({ ...moves[0][1], notes: DRAFT });
+        click(COMPLETE);
+        expect(dialog()).toBeNull();
+        await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+        expect(save).toHaveBeenCalledTimes(1);
+    });
+
+    it("finishes normally when equivalent props arrive in another object and order", async () => {
+        const { pending, show } = begin();
+        show({ context: { tab: "activities", round: undefined, year: "2569" } });
+        expect(field().disabled).toBe(true);
+        await act(async () => pending.resolve(savedResult));
+        expect(toastSuccess).toHaveBeenCalledTimes(1);
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(push).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("notes that are newer than the page's props", () => {
+    const [A, B, C] = ["บันทึก ก", "บันทึก ข", "บันทึก ค"];
+    const KEEP = "ใช้ข้อความของฉันต่อ";
+    const USE_LATEST = "ทิ้งข้อความของฉันและใช้ข้อมูลล่าสุด";
+
+    /** Opens the editor over saved notes. `show` delivers props, `move` changes the return context. */
+    function edit(notes: string | null = A) {
+        const view = (saved: string | null, year = "2569") => (
+            <ActivityWorkspace studentId="student" studentName="นักเรียนทดสอบ" riskLevel="orange"
+                activityProgress={[activity(2, saved)]} phqResultId="phq" returnContext={{ year }} />
+        );
+        const { rerender } = render(view(notes));
+        if (notes) click("แก้ไขบันทึก");
+        return {
+            show: (saved: string | null) => rerender(view(saved)),
+            move: (saved: string | null) => rerender(view(saved, "2568")),
+        };
+    }
+    async function saveNotes(value: string, result: Saved = savedResult): Promise<void> {
+        type(value);
+        save.mockResolvedValueOnce(result);
+        await act(async () => click("บันทึก"));
+    }
+    /** The teacher is asked first, and saving sends the draft against `baseline`. */
+    async function expectUnsaved(value: string, baseline: string | null): Promise<void> {
+        expect(field().value).toBe(value);
+        click(COMPLETE);
+        expect(dialog()).not.toBeNull();
+        expect(confirm).not.toHaveBeenCalled();
+        expect(push).not.toHaveBeenCalled();
+        expect(field().value).toBe(value);
+
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        click(SAVE_AND_COMPLETE);
+        expect(save).toHaveBeenLastCalledWith("progress-2", value, baseline);
+        expect(confirm).not.toHaveBeenCalled();
+        await act(async () => pending.resolve(savedResult));
+        expect(confirm).toHaveBeenCalledExactlyOnceWith("progress-2");
+        expect(push).toHaveBeenCalledTimes(1);
+    }
+    async function expectSaved(saves: number): Promise<void> {
+        await act(async () => click(COMPLETE));
+        expect(dialog()).toBeNull();
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(push).toHaveBeenCalledTimes(1);
+        expect(save).toHaveBeenCalledTimes(saves);
+    }
+
+    it("asks before completing when a saved text is changed back to the older props", async () => {
+        edit();
+        await saveNotes(B);
+        type(A);
+        await expectUnsaved(A, B);
+        expect(save).toHaveBeenCalledTimes(2);
+    });
+
+    it("completes directly after a save that the props do not show yet", async () => {
+        edit();
+        await saveNotes(B);
+        await expectSaved(1);
+    });
+
+    it("shows the saved text and completes directly once the props catch up", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        show(B);
+        expect(screen.queryByRole("textbox")).toBeNull();
+        expect(screen.getByText(B)).toBeDefined();
+        await expectSaved(1);
+    });
+
+    it.each([["the older text", A], ["another text", C]])(
+        "keeps %s unsaved when the refresh arrives under it", async (_name, value) => {
+            const { show } = edit();
+            await saveNotes(B);
+            type(value);
+            show(A);
+            show(B);
+            show(B);
+            await expectUnsaved(value, B);
+        },
+    );
+
+    it.each([["the first text", A], ["the text in between", B]])(
+        "respects the newest of several saves when %s is typed again", async (_name, value) => {
+            const { show } = edit();
+            await saveNotes(B);
+            await saveNotes(C);
+            type(value);
+            show(B);
+            show(A);
+            await expectUnsaved(value, C);
+            expect(save.mock.calls[1]).toEqual(["progress-2", C, B]);
+        },
+    );
+
+    it("shows the newest save, not an older refresh, and edits from it", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        await saveNotes(C);
+        show(B);
+        expect(screen.getByText(C)).toBeDefined();
+        click("แก้ไขบันทึก");
+        type(B);
+        await expectUnsaved(B, C);
+    });
+
+    it("returns to the saved text when a later edit is cancelled before the refresh", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        type(C);
+        click("ยกเลิก");
+        expect(screen.getByText(B)).toBeDefined();
+        click("แก้ไขบันทึก");
+        expect(field().value).toBe(B);
+        // Notes that were never seen before are someone else's newer text.
+        click("ยกเลิก");
+        show("ของครูอีกคน");
+        expect(screen.getByText("ของครูอีกคน")).toBeDefined();
+    });
+
+    it("handles notes that did not exist before", async () => {
+        const { show } = edit(null);
+        await saveNotes(B);
+        type("");
+        click(COMPLETE);
+        expect(dialog()).not.toBeNull();
+        expect(screen.queryByRole("button", { name: SAVE_AND_COMPLETE })).toBeNull();
+        click("กลับไปแก้ไข");
+        show(null);
+        type(C);
+        await expectUnsaved(C, B);
+    });
+
+    it("keeps a dirty draft dirty when someone else saves the same text", async () => {
+        const { show } = edit();
+        type(B);
+        show(B);
+        await expectUnsaved(B, A);
+    });
+
+    it("keeps the teacher's text unsaved after a conflict, even if it matches old props", async () => {
+        const { show } = edit();
+        await saveNotes(B);
+        await saveNotes(A, stale(C));
+        show(A);
+        expect(screen.getByRole("alert").textContent).toContain(C);
+        click(KEEP);
+        await expectUnsaved(A, C);
+    });
+
+    it("does not bring back a rejected draft or older props after taking the latest", async () => {
+        const { show } = edit();
+        await saveNotes(B, stale(C));
+        click(USE_LATEST);
+        show(A);
+        expect(field().value).toBe(C);
+        click("ยกเลิก");
+        expect(screen.getByText(C)).toBeDefined();
+        await expectSaved(1);
+    });
+
+    it.each([
+        ["is refused", { success: false, error: "ปฏิเสธ" } as Saved],
+        ["is lost", null],
+    ])("stays unsaved when a second save %s", async (_name, result) => {
+        edit();
+        await saveNotes(B);
+        type(A);
+        if (result) save.mockResolvedValueOnce(result);
+        else save.mockRejectedValueOnce(new Error("offline"));
+        await act(async () => click("บันทึก"));
+        expect(toastError).toHaveBeenCalledTimes(1);
+        await expectUnsaved(A, B);
+    });
+
+    it("accepts a refresh as proof that a save with a lost response was stored", async () => {
+        const { show } = edit();
+        type(B);
+        save.mockRejectedValueOnce(new Error("offline"));
+        await act(async () => click("บันทึก"));
+        show(B);
+        expect(screen.getByText(B)).toBeDefined();
+        await expectSaved(1);
+    });
+
+    describe("after leaving during a save", () => {
+        async function leaveDuringSave(value: string, saved: string | null = A, first?: string) {
+            const page = edit(saved);
+            if (first) await saveNotes(first);
+            const pending = Promise.withResolvers<Saved>();
+            save.mockReturnValueOnce(pending.promise);
+            type(value);
+            click("บันทึก");
+            page.move(saved);
+            return { page, pending };
+        }
+
+        it("does not take old props as proof that the older text was stored again", async () => {
+            const { page, pending } = await leaveDuringSave(A, A, B);
+            await act(async () => pending.resolve({ success: false, error: "ปฏิเสธ" }));
+            page.move(A);
+            await expectUnsaved(A, B);
+        });
+
+        it("does not take a matching refresh as proof for text typed since", async () => {
+            const { page, pending } = await leaveDuringSave(B);
+            type(C);
+            type(B);
+            await act(async () => pending.resolve(savedResult));
+            page.move(B);
+            await expectUnsaved(B, A);
+        });
+
+        it("edits from the stored text once the refresh shows it", async () => {
+            const { page, pending } = await leaveDuringSave(B);
+            await act(async () => pending.resolve(savedResult));
+            page.move(B);
+            click("แก้ไขบันทึก");
+            type(A);
+            await expectUnsaved(A, B);
+        });
     });
 });

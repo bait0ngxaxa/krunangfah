@@ -13,6 +13,7 @@
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth, isSystemAdmin } from "@/lib/auth/session";
 import { handleActionError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import { handleQueryError } from "./error-handler";
 import {
     queryEmpty,
@@ -174,7 +175,9 @@ export async function createStudentReferral(input: {
             };
         }
 
-        revalidateStudentsCache(student.schoolId, student.id);
+        await revalidateCommitted("Student referral creation", [
+            () => revalidateStudentsCache(student.schoolId, student.id),
+        ]);
 
         const fromName = fromUser?.teacher
             ? `${fromUser.teacher.firstName} ${fromUser.teacher.lastName}`
@@ -276,7 +279,9 @@ export async function revokeStudentReferral(input: {
             };
         }
 
-        revalidateStudentsCache(referral.student.schoolId, referral.studentId);
+        await revalidateCommitted("Student referral revocation", [
+            () => revalidateStudentsCache(referral.student.schoolId, referral.studentId),
+        ]);
 
         return { success: true, message: "เรียกคืนการส่งต่อเรียบร้อยแล้ว" };
     } catch (error) {

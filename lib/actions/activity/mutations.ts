@@ -14,10 +14,12 @@ import type {
     StaleActivityEdit,
     SubmitAssessmentData,
     SubmitAssessmentResult,
+    UpdateScheduledDateResult,
     UpdateTeacherNotesResult,
 } from "./types";
 import { handleActionError } from "@/lib/actions/error-handler";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import {
     hasInvalidEditBaseline,
@@ -595,8 +597,13 @@ export async function confirmActivityComplete(
             return { success: false, error: ERROR_MESSAGES.activity.roundOneOnly };
         }
 
+        const refreshAnalytics = (): Promise<void> =>
+            revalidateCommitted("Activity completion", [
+                () => revalidateAnalyticsCache(activityProgress.student.schoolId),
+            ]);
+
         if (activityProgress.status === "completed") {
-            await revalidateAnalyticsCache(activityProgress.student.schoolId);
+            await refreshAnalytics();
             return {
                 success: true,
                 activityNumber: activityProgress.activityNumber,
@@ -723,9 +730,7 @@ export async function confirmActivityComplete(
             };
         });
 
-        if (result.success) {
-            await revalidateAnalyticsCache(activityProgress.student.schoolId);
-        }
+        if (result.success) await refreshAnalytics();
 
         return result;
     } catch (error) {
@@ -743,6 +748,9 @@ export async function confirmActivityComplete(
  * expectedNotes is the saved text the teacher started from. Comparing this
  * field instead of the row version lets a teacher upload worksheets or
  * reschedule while a notes draft is open without a false conflict.
+ *
+ * Notes alone cannot reveal an admin reset: a relocked activity may still have
+ * the same empty notes. The status is therefore checked and written against too.
  */
 export async function updateTeacherNotes(
     activityProgressId: string,
@@ -826,6 +834,7 @@ export async function updateTeacherNotes(
                 select: {
                     studentId: true,
                     teacherId: true,
+                    status: true,
                     teacherNotes: true,
                     updatedAt: true,
                     phqResultId: true,
@@ -858,6 +867,14 @@ export async function updateTeacherNotes(
                 return { success: false, error: ERROR_MESSAGES.activity.roundOneOnly };
             }
 
+            if (currentActivity.status === ActivityStatus.locked) {
+                return {
+                    success: false,
+                    error: ERROR_MESSAGES.activity.notOpen,
+                    refreshRequired: true,
+                };
+            }
+
             const remainsCurrent = await canMutatePhqContext(
                 currentActivity.studentId,
                 currentActivity.phqResultId,
@@ -873,6 +890,7 @@ export async function updateTeacherNotes(
             const [updated] = await tx.activityProgress.updateManyAndReturn({
                 where: {
                     id: validated.activityProgressId,
+                    status: { not: ActivityStatus.locked },
                     teacherNotes: validated.expectedNotes,
                 },
                 data: {
@@ -898,18 +916,104 @@ export async function updateTeacherNotes(
     }
 }
 
+function getScheduleBlockedError(status: ActivityStatus): string | null {
+    if (status === ActivityStatus.locked) {
+        return "ไม่สามารถนัดหมายกิจกรรมที่ยังล็อคอยู่";
+    }
+    if (status === ActivityStatus.completed) {
+        return "ไม่สามารถแก้ไขวันนัดหมายของกิจกรรมที่จบแล้ว";
+    }
+    return null;
+}
+
+/**
+ * Compares only the scheduled date, so a notes edit made meanwhile is not a
+ * conflict. Transaction retries reuse the teacher's baseline unchanged, and
+ * access is checked again on every attempt before the saved date is returned.
+ */
+async function saveScheduledDate(
+    activityProgressId: string,
+    scheduledDate: Date,
+    expectedScheduledDate: Date | null,
+    actor: Pick<Session["user"], "id" | "role">,
+): Promise<UpdateScheduledDateResult> {
+    return runSerializableTransaction<UpdateScheduledDateResult>(async (tx) => {
+        const current = await tx.activityProgress.findUnique({
+            where: { id: activityProgressId },
+            select: {
+                studentId: true,
+                status: true,
+                scheduledDate: true,
+                updatedAt: true,
+                phqResultId: true,
+                phqResult: { select: { assessmentRound: true } },
+            },
+        });
+        if (!current) return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
+
+        const access = await verifyStudentActivityAccess(
+            current.studentId,
+            actor.id,
+            actor.role,
+            "manage",
+            tx,
+        );
+        if (!access.allowed) {
+            return { success: false, error: access.error || "ไม่มีสิทธิ์เข้าถึง" };
+        }
+        if (!canGenerateActivitiesForAssessmentRound(current.phqResult.assessmentRound)) {
+            return { success: false, error: ERROR_MESSAGES.activity.roundOneOnly };
+        }
+        const blockedError = getScheduleBlockedError(current.status);
+        if (blockedError) {
+            return { success: false, error: blockedError, refreshRequired: true };
+        }
+        if (!(await canMutatePhqContext(current.studentId, current.phqResultId, tx))) {
+            return { success: false, error: ERROR_MESSAGES.activity.latestOnly };
+        }
+
+        const updated = await tx.activityProgress.updateMany({
+            where: {
+                id: activityProgressId,
+                scheduledDate: expectedScheduledDate,
+                status: { notIn: [ActivityStatus.locked, ActivityStatus.completed] },
+            },
+            data: {
+                scheduledDate,
+                updatedAt: nextRecordVersion(current.updatedAt),
+            },
+        });
+        return updated.count === 1
+            ? { success: true }
+            : staleEdit({ scheduledDate: current.scheduledDate?.toISOString() ?? null });
+    });
+}
+
 /**
  * Update activity scheduled date without requiring teacher notes payload.
+ *
+ * expectedScheduledDate is the saved timestamp the teacher started from, or
+ * null when no date was set.
  */
 export async function updateScheduledDate(
     activityProgressId: string,
     scheduledDate: string,
-): Promise<{ success: boolean; error?: string }> {
+    expectedScheduledDate: string | null,
+): Promise<UpdateScheduledDateResult> {
     try {
-        const validated = updateScheduledDateSchema.parse({
+        const parsed = updateScheduledDateSchema.safeParse({
             activityProgressId,
             scheduledDate,
+            expectedScheduledDate,
         });
+        if (!parsed.success) {
+            if (!hasInvalidEditBaseline(parsed.error)) throw parsed.error;
+            return {
+                success: false,
+                error: ERROR_MESSAGES.activity.editBaselineRequired,
+            };
+        }
+        const validated = parsed.data;
 
         const session = await requireAuth();
 
@@ -954,18 +1058,9 @@ export async function updateScheduledDate(
             return { success: false, error: ERROR_MESSAGES.activity.roundOneOnly };
         }
 
-        if (activityProgress.status === "locked") {
-            return {
-                success: false,
-                error: "ไม่สามารถนัดหมายกิจกรรมที่ยังล็อคอยู่",
-            };
-        }
-
-        if (activityProgress.status === "completed") {
-            return {
-                success: false,
-                error: "ไม่สามารถแก้ไขวันนัดหมายของกิจกรรมที่จบแล้ว",
-            };
+        const blockedError = getScheduleBlockedError(activityProgress.status);
+        if (blockedError) {
+            return { success: false, error: blockedError, refreshRequired: true };
         }
 
         const latestCheck = await verifyLatestActivityPhqResult(
@@ -973,65 +1068,23 @@ export async function updateScheduledDate(
             activityProgress.phqResultId,
         );
         if (!latestCheck.allowed) {
-            return { success: false, error: latestCheck.error };
+            return {
+                success: false,
+                error: latestCheck.error ?? ERROR_MESSAGES.activity.latestOnly,
+            };
         }
 
-        const result = await runSerializableTransaction(async (tx) => {
-            const currentActivity = await tx.activityProgress.findUnique({
-                where: { id: validated.activityProgressId },
-                select: {
-                    studentId: true,
-                    status: true,
-                    phqResultId: true,
-                    phqResult: { select: { assessmentRound: true } },
-                },
-            });
-            if (!currentActivity) {
-                return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
-            }
-            if (
-                !canGenerateActivitiesForAssessmentRound(
-                    currentActivity.phqResult.assessmentRound,
-                )
-            ) {
-                return { success: false, error: ERROR_MESSAGES.activity.roundOneOnly };
-            }
-            if (currentActivity.status === ActivityStatus.locked) {
-                return {
-                    success: false,
-                    error: "ไม่สามารถนัดหมายกิจกรรมที่ยังล็อคอยู่",
-                };
-            }
-            if (currentActivity.status === ActivityStatus.completed) {
-                return {
-                    success: false,
-                    error: "ไม่สามารถแก้ไขวันนัดหมายของกิจกรรมที่จบแล้ว",
-                };
-            }
-
-            const remainsCurrent = await canMutatePhqContext(
-                currentActivity.studentId,
-                currentActivity.phqResultId,
-                tx,
-            );
-            if (!remainsCurrent) {
-                return {
-                    success: false,
-                    error: ERROR_MESSAGES.activity.latestOnly,
-                };
-            }
-
-            await tx.activityProgress.update({
-                where: { id: validated.activityProgressId },
-                data: {
-                    scheduledDate: new Date(validated.scheduledDate),
-                },
-            });
-            return { success: true };
-        });
+        const result = await saveScheduledDate(
+            validated.activityProgressId,
+            new Date(validated.scheduledDate),
+            validated.expectedScheduledDate,
+            session.user,
+        );
 
         if (result.success) {
-            revalidateStudentsCache(undefined, activityProgress.studentId);
+            await revalidateCommitted("Scheduled date update", [
+                () => revalidateStudentsCache(undefined, activityProgress.studentId),
+            ]);
         }
 
         return result;

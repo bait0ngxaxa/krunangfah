@@ -8,6 +8,8 @@ interface EditConflictNoticeProps {
     children: ReactNode;
     onKeepDraft: () => void;
     onUseLatest?: () => void;
+    keepDraftLabel?: string;
+    useLatestLabel?: string;
     /** Lets a blocked action move focus here. */
     ref?: Ref<HTMLDivElement>;
 }
@@ -16,6 +18,8 @@ export function EditConflictNotice({
     children,
     onKeepDraft,
     onUseLatest,
+    keepDraftLabel = "ใช้ข้อความของฉันต่อ",
+    useLatestLabel = "ทิ้งข้อความของฉันและใช้ข้อมูลล่าสุด",
     ref,
 }: EditConflictNoticeProps): ReactElement {
     return (
@@ -34,11 +38,11 @@ export function EditConflictNotice({
             </div>
             <div className="mt-3 flex flex-wrap gap-3">
                 <Button type="button" onClick={onKeepDraft} className="flex-1">
-                    ใช้ข้อความของฉันต่อ
+                    {keepDraftLabel}
                 </Button>
                 {onUseLatest && (
                     <Button type="button" onClick={onUseLatest} className="flex-1">
-                        ทิ้งข้อความของฉันและใช้ข้อมูลล่าสุด
+                        {useLatestLabel}
                     </Button>
                 )}
             </div>

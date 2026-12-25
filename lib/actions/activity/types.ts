@@ -77,6 +77,8 @@ interface ActivityEditRejection {
     success: false;
     code?: never;
     error: string;
+    /** The activity changed since the page loaded; the client should resync. */
+    refreshRequired?: boolean;
 }
 
 export interface SavedAssessment {
@@ -96,6 +98,16 @@ export type UpdateTeacherNotesResult =
     | { success: true; data: ActivityProgress }
     | ActivityEditRejection
     | StaleActivityEdit<{ teacherNotes: string | null }>;
+
+export interface SavedSchedule {
+    /** Exact saved time as an ISO timestamp, used as the next edit's baseline. */
+    scheduledDate: string | null;
+}
+
+export type UpdateScheduledDateResult =
+    | { success: true }
+    | ActivityEditRejection
+    | StaleActivityEdit<SavedSchedule>;
 
 export interface ScheduleActivityData {
     scheduledDate: Date;

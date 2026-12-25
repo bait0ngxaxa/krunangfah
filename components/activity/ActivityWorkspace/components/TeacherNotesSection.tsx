@@ -57,7 +57,7 @@ export function TeacherNotesSection({
 
     const handleCancel = () => {
         draft.discard();
-        setIsEditing(false);
+        setIsEditing(!draft.savedNotes);
     };
 
     const handleSave = () => {
@@ -141,7 +141,7 @@ export function TeacherNotesSection({
                 <>
                     <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-subtle bg-surface p-5 md:max-h-64">
                         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-body [overflow-wrap:anywhere]">
-                            {savedNotes}
+                            {draft.savedNotes}
                         </p>
                     </div>
                     <button

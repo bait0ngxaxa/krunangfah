@@ -31,7 +31,7 @@ afterEach(() => {
 
 describe("teacher notes draft", () => {
     function Notes({ id = "a", saved }: { id?: string; saved: string | null }) {
-        const draft = useTeacherNotesDraft({ id, teacherNotes: saved });
+        const draft = useTeacherNotesDraft({ id, teacherNotes: saved }, "workspace");
         return <TeacherNotesSection key={id} draft={draft} savedNotes={saved} riskLevel="yellow" />;
     }
     const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "บันทึกของครู" });

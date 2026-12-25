@@ -24,6 +24,7 @@ import {
 } from "@/lib/validations/home-visit.validation";
 import { logError } from "@/lib/utils/logging";
 import { handleActionError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import { handleQueryError } from "./error-handler";
 import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
@@ -396,7 +397,9 @@ export async function deleteHomeVisit(
             };
         }
 
-        revalidatePath(`/students/${visit.studentId}`);
+        await revalidateCommitted("Home visit deletion", [
+            () => revalidatePath(`/students/${visit.studentId}`),
+        ]);
 
         return { success: true };
     } catch (error) {

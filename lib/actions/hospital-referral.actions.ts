@@ -16,6 +16,7 @@ import { updateHospitalReferralSchema } from "@/lib/validations/hospital-referra
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { handleActionError } from "./error-handler";
+import { revalidateCommitted } from "./post-commit-revalidation";
 import { getStudentActionBlockedMessage } from "@/lib/constants/student-status";
 import {
     canReferPhqToHospital,
@@ -180,9 +181,11 @@ export async function updateHospitalReferral(
             return { success: false, error: LATEST_CARE_RECORD_ONLY_MESSAGE };
         }
 
-        revalidatePath(`/students/${result.studentId}`);
-        revalidateStudentsCache(result.schoolId, result.studentId);
-        await revalidateAnalyticsCache(result.schoolId);
+        await revalidateCommitted("Hospital referral update", [
+            () => revalidatePath(`/students/${result.studentId}`),
+            () => revalidateStudentsCache(result.schoolId, result.studentId),
+            () => revalidateAnalyticsCache(result.schoolId),
+        ]);
 
         return {
             success: true,

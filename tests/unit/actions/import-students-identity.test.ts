@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
     ensureSchoolClassTermsForAcademicYear: vi.fn(),
     startIdempotentOperation: vi.fn(),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 
 vi.mock("@/lib/auth/session", () => ({ requireAuth: mocks.requireAuth }));
@@ -42,7 +42,7 @@ vi.mock("@/lib/services/import-term-policy", async (importOriginal) => ({
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: mocks.startIdempotentOperation,
     completeIdempotentOperation: mocks.completeIdempotentOperation,
-    clearIdempotentOperation: mocks.clearIdempotentOperation,
+    releaseIdempotentOperation: mocks.releaseIdempotentOperation,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/actions/analytics/cache", () => ({
@@ -128,9 +128,9 @@ describe("importStudents identity reconciliation", () => {
         mocks.userFindUnique.mockResolvedValue({ schoolId: "school-1", teacher: null });
         mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
-        mocks.startIdempotentOperation.mockResolvedValue({ status: "started" });
+        mocks.startIdempotentOperation.mockResolvedValue({ status: "started", claim: { key: "claimed", ownerToken: "owner" } });
         mocks.completeIdempotentOperation.mockResolvedValue(undefined);
-        mocks.clearIdempotentOperation.mockResolvedValue(undefined);
+        mocks.releaseIdempotentOperation.mockResolvedValue(undefined);
         mocks.phqResultFindMany.mockResolvedValue([]);
         mocks.studentCreateMany.mockResolvedValue([]);
         mocks.studentUpdate.mockResolvedValue(existingStudent);

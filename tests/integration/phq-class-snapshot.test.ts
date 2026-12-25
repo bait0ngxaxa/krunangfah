@@ -31,7 +31,7 @@ const MIGRATION_PATH = join(
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: vi.fn(async () => ({ status: "unavailable" as const })),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 vi.mock("@/lib/actions/analytics/cache", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@/lib/actions/analytics/cache")>()),

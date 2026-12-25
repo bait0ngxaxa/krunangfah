@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import type { ReactElement } from "react";
 import { CalendarDays, Check, X } from "lucide-react";
-import { updateScheduledDate } from "@/lib/actions/activity/mutations";
+import { ScheduleConflictNotice } from "@/components/activity/ScheduleConflictNotice";
+import { useScheduledDateEditor } from "@/components/activity/useScheduledDateEditor";
 import { ButtonSpinner } from "@/components/ui/Button";
+import { formatScheduledDate } from "@/lib/utils/scheduled-date";
 
 interface ScheduleDateCellProps {
     activityProgressId: string;
@@ -13,34 +14,26 @@ interface ScheduleDateCellProps {
     readOnly?: boolean;
 }
 
-function formatDateThai(date: Date): string {
-    return new Date(date).toLocaleDateString("th-TH", {
+function formatDateThai(date: string): string {
+    return formatScheduledDate(date, {
         month: "short",
         day: "numeric",
         year: "numeric",
     });
 }
 
-function toInputDateValue(date: Date): string {
-    const d = new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+export function ScheduleDateCell(props: ScheduleDateCellProps): ReactElement {
+    return <ScheduleDateCellEditor key={props.activityProgressId} {...props} />;
 }
 
-export function ScheduleDateCell({
+function ScheduleDateCellEditor({
     activityProgressId,
     currentDate,
     isLocked,
     readOnly = false,
-}: ScheduleDateCellProps) {
-    const [isEditing, setIsEditing] = useState(false);
-    const [dateValue, setDateValue] = useState(
-        currentDate ? toInputDateValue(currentDate) : "",
-    );
-    const [isPending, startTransition] = useTransition();
-    const router = useRouter();
+}: ScheduleDateCellProps): ReactElement {
+    const editor = useScheduledDateEditor(activityProgressId, currentDate);
+    const { savedDate, isSaving, error } = editor;
 
     if (isLocked) {
         return (
@@ -52,9 +45,9 @@ export function ScheduleDateCell({
 
     // readOnly mode — แสดงวันที่อย่างเดียว ไม่ให้แก้ไข
     if (readOnly) {
-        return currentDate ? (
+        return savedDate ? (
             <span className="text-body font-medium text-sm">
-                {formatDateThai(currentDate)}
+                {formatDateThai(savedDate)}
             </span>
         ) : (
             <span className="text-muted-on-tint italic text-sm">
@@ -63,58 +56,50 @@ export function ScheduleDateCell({
         );
     }
 
-    if (isEditing) {
+    if (editor.isEditing) {
         return (
-            <div className="flex items-center gap-1.5">
-                <input
-                    type="date"
-                    value={dateValue}
-                    onChange={(e) => setDateValue(e.target.value)}
-                    className="border border-control hover:border-focus focus:border-focus rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-36"
-                    disabled={isPending}
-                />
-                <button
-                    type="button"
-                    onClick={() => {
-                        if (!dateValue) return;
-                        startTransition(async () => {
-                            const result = await updateScheduledDate(
-                                activityProgressId,
-                                dateValue,
-                            );
-                            if (result.success) {
-                                setIsEditing(false);
-                                router.refresh();
-                            }
-                        });
-                    }}
-                    disabled={isPending || !dateValue}
-                    aria-busy={isPending}
-                    className="ui-button ui-button--primary inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors"
-                    title="บันทึก"
-                    aria-label="บันทึกวันนัดหมาย"
-                >
-                    {isPending ? (
-                        <ButtonSpinner />
-                    ) : (
-                        <Check className="w-4 h-4" />
-                    )}
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        setDateValue(
-                            currentDate ? toInputDateValue(currentDate) : "",
-                        );
-                        setIsEditing(false);
-                    }}
-                    disabled={isPending}
-                    className="ui-button ui-button--secondary inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors"
-                    title="ยกเลิก"
-                    aria-label="ยกเลิกการแก้ไขวันนัดหมาย"
-                >
-                    <X className="w-4 h-4" />
-                </button>
+            <div>
+                <div className="flex items-center gap-1.5">
+                    <input
+                        type="date"
+                        aria-label="วันนัดหมาย"
+                        value={editor.value}
+                        onChange={(e) => editor.change(e.target.value)}
+                        className="border border-control hover:border-focus focus:border-focus rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-36"
+                        disabled={isSaving}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => void editor.save()}
+                        disabled={!editor.canSave}
+                        aria-busy={isSaving}
+                        className="ui-button ui-button--primary inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors"
+                        title="บันทึก"
+                        aria-label="บันทึกวันนัดหมาย"
+                    >
+                        {isSaving ? (
+                            <ButtonSpinner />
+                        ) : (
+                            <Check className="w-4 h-4" />
+                        )}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={editor.cancel}
+                        disabled={isSaving}
+                        className="ui-button ui-button--secondary inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors"
+                        title="ยกเลิก"
+                        aria-label="ยกเลิกการแก้ไขวันนัดหมาย"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+                <ScheduleConflictNotice editor={editor} />
+                {error && (
+                    <p role="alert" className="mt-2 max-w-64 text-sm text-danger">
+                        {error}
+                    </p>
+                )}
             </div>
         );
     }
@@ -122,13 +107,13 @@ export function ScheduleDateCell({
     return (
         <button
             type="button"
-            onClick={() => setIsEditing(true)}
+            onClick={editor.open}
             className="group flex items-center gap-1.5 hover:bg-emerald-50 rounded-lg px-2 py-1 transition-colors cursor-pointer"
             title="เลือกวันนัดหมาย"
         >
-            {currentDate ? (
+            {savedDate ? (
                 <span className="text-body font-medium text-sm">
-                    {formatDateThai(currentDate)}
+                    {formatDateThai(savedDate)}
                 </span>
             ) : (
                 <span className="text-muted-on-tint italic text-sm">
