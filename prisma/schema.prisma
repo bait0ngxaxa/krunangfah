@@ -541,6 +541,17 @@ model CounselingCreationReceipt {
   @@map("counseling_creation_receipts")
 }
 
+// Kept when the visit, student, school, term or account is permanently deleted.
+model HomeVisitCreationReceipt {
+  key            String @id @db.Uuid
+  scopeHash      String @db.Char(64)
+  fingerprint    String @db.Char(64)
+  academicYearId String
+  visitId        String
+
+  @@map("home_visit_creation_receipts")
+}
+
 // System Admin Whitelist - รายชื่อ email ที่สามารถเป็น system_admin ได้
 model SystemAdminWhitelist {
   id        String   @id @default(cuid())

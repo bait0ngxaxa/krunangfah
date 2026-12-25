@@ -62,10 +62,16 @@ setupAuthMocks();
 
 const USERS = createMockUsers("hv");
 
-const { createHomeVisit, deleteHomeVisit, getHomeVisits } =
+const { createHomeVisit: submitHomeVisit, deleteHomeVisit, getHomeVisits } =
     await import("@/lib/actions/home-visit.actions");
 const { uploadHomeVisitPhoto, deleteHomeVisitPhoto } =
     await import("@/lib/actions/home-visit-photo.actions");
+
+/** Each call is an independent request unless the test supplies its key. */
+const createHomeVisit = (
+    data: Omit<Parameters<typeof submitHomeVisit>[0], "idempotencyKey">,
+): ReturnType<typeof submitHomeVisit> =>
+    submitHomeVisit({ ...data, idempotencyKey: crypto.randomUUID() });
 
 describe("Integration: Home Visits", () => {
     let studentId: string;

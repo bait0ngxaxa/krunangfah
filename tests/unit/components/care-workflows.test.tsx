@@ -53,6 +53,11 @@ vi.mock("@/lib/utils/upload-retry", () => ({
     retryUpload: async (operation: () => Promise<unknown>) => operation(),
 }));
 
+const NEW_ASSESSMENT = {
+    internalProblems: null, externalProblems: null, problemType: null,
+    updatedAt: "2026-06-01T05:00:00.123Z",
+};
+
 beforeEach(() => {
     // jsdom does not implement the native top layer.
     Object.defineProperties(HTMLDialogElement.prototype, {
@@ -326,6 +331,93 @@ it.each([
     expect(onClose).not.toHaveBeenCalled();
 });
 
+function submitHomeVisitForm(text = "บันทึกทดสอบ"): HTMLFormElement {
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    fireEvent.change(description, { target: { value: text } });
+    const form = description.closest("form");
+    if (!form) throw new Error("Home visit form missing");
+    fireEvent.submit(form);
+    return form;
+}
+
+it("recovers an uncertain home visit with the original request and continues to its photos", async () => {
+    const create = vi.mocked(createHomeVisit);
+    create.mockRejectedValueOnce(new Error("Lost response"))
+        .mockResolvedValueOnce({ status: "unconfirmed" })
+        .mockResolvedValueOnce({ status: "rejected", message: "ไม่มีสิทธิ์เข้าถึง" });
+    const view = render(<AddHomeVisitModal studentId="student" academicYearId="term"
+        onClose={vi.fn()} onRefresh={vi.fn()} onRecover={vi.fn()} />);
+    const form = submitHomeVisitForm();
+    const [original] = create.mock.calls[0];
+    expect(original.idempotencyKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+
+    fireEvent.click(await screen.findByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+    fireEvent.click(await screen.findByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    // A rejected retry does not prove that the first attempt was lost.
+    await screen.findByText("ไม่มีสิทธิ์เข้าถึง");
+    const description = screen.getByRole("textbox", { name: /รายละเอียดการเยี่ยมบ้าน/ });
+    expect(description).toHaveProperty("disabled", true);
+    expect(description).toHaveProperty("value", "บันทึกทดสอบ");
+    fireEvent.submit(form);
+    expect(create).toHaveBeenCalledTimes(3);
+
+    const replay = Promise.withResolvers<Awaited<ReturnType<typeof createHomeVisit>>>();
+    create.mockReturnValueOnce(replay.promise);
+    const retry = screen.getByRole("button", { name: "ลองส่งคำขอเดิม" });
+    // The original term stays bound to the request even if the page filter moves.
+    view.rerender(<AddHomeVisitModal studentId="student" academicYearId="other-term"
+        onClose={vi.fn()} onRefresh={vi.fn()} onRecover={vi.fn()} />);
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+    await act(async () => replay.resolve({
+        status: "success", visitId: "original-visit", replayed: true,
+        photos: [{ id: "p", fileName: "existing.png", fileUrl: "/existing.png", fileType: "image/png", fileSize: 1 }],
+    }));
+    expect(create.mock.calls).toEqual([[original], [original], [original], [original]]);
+    expect(await screen.findByRole("dialog", { name: "เพิ่มรูปภาพ" })).toBeDefined();
+    expect(screen.getByRole("img", { name: "existing.png" })).toBeDefined();
+
+    vi.mocked(uploadHomeVisitPhoto).mockResolvedValueOnce({ success: false, message: "หยุดทดสอบ" });
+    const picker = view.container.querySelector("input[type=file]");
+    if (!picker) throw new Error("Photo picker missing");
+    fireEvent.change(picker, { target: { files: [new File(["x"], "new.png", { type: "image/png" })] } });
+    await screen.findByText("หยุดทดสอบ");
+    expect(vi.mocked(uploadHomeVisitPhoto).mock.calls[0][0]).toBe("original-visit");
+});
+
+it.each(["conflict", "unavailable"] as const)("offers only the visit list after a retry returns %s", async (status) => {
+    vi.mocked(createHomeVisit).mockResolvedValueOnce({ status: "unconfirmed" })
+        .mockResolvedValueOnce({ status, message: "ใช้คำขอเดิมไม่ได้" });
+    const onRecover = vi.fn();
+    render(<AddHomeVisitModal studentId="student" onClose={vi.fn()} onRefresh={vi.fn()} onRecover={onRecover} />);
+    const form = submitHomeVisitForm();
+    fireEvent.click(await screen.findByRole("button", { name: "ลองส่งคำขอเดิม" }));
+    await screen.findByText("ใช้คำขอเดิมไม่ได้");
+    expect(screen.queryByRole("button", { name: "ลองส่งคำขอเดิม" })).toBeNull();
+    fireEvent.submit(form);
+    expect(createHomeVisit).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "กลับไปตรวจสอบรายการ" }));
+    expect(onRecover).toHaveBeenCalledTimes(1);
+});
+
+it("uses a new key for each independent home visit and ignores a response after unmounting", async () => {
+    const pending = Promise.withResolvers<Awaited<ReturnType<typeof createHomeVisit>>>();
+    vi.mocked(createHomeVisit).mockReturnValueOnce(pending.promise)
+        .mockResolvedValueOnce({ status: "rejected", message: "ปฏิเสธ" });
+    const modal = <AddHomeVisitModal studentId="student" onClose={vi.fn()} onRefresh={vi.fn()} onRecover={vi.fn()} />;
+    const { unmount } = render(modal);
+    submitHomeVisitForm();
+    unmount();
+    await act(async () => pending.resolve({ status: "success", visitId: "first" }));
+    render(modal);
+    submitHomeVisitForm();
+    await screen.findByText("ปฏิเสธ");
+    const [[first], [second]] = vi.mocked(createHomeVisit).mock.calls;
+    expect(second).toEqual({ ...first, idempotencyKey: expect.any(String) });
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+});
+
 it("preserves the home visit draft after a confirmed rejection and accepts corrected input", async () => {
     vi.mocked(createHomeVisit)
         .mockResolvedValueOnce({ status: "rejected", message: "โปรดแก้ไขข้อมูล" })
@@ -542,7 +634,7 @@ it("preserves assessment inputs and stays on the form when the action rejects a 
     vi.mocked(submitTeacherAssessment).mockResolvedValue({ success: false, error: "ไม่สามารถบันทึกข้อมูลได้" });
     render(
         <TeacherAssessmentForm studentId="student" studentName="นักเรียนทดสอบ"
-            activityProgressId="progress" activityNumber={1} activityTitle="กิจกรรมทดสอบ" riskLevel="yellow" />,
+            activityProgressId="progress" activityNumber={1} activityTitle="กิจกรรมทดสอบ" riskLevel="yellow" savedAssessment={NEW_ASSESSMENT} />,
     );
     const internal = screen.getByRole("textbox", { name: "ปัญหาภายใน" });
     fireEvent.change(internal, { target: { value: "ข้อมูลภายในทดสอบ" } });
@@ -562,7 +654,7 @@ function prepareAssessment() {
     const view = render(
         <TeacherAssessmentForm studentId="student" studentName="นักเรียนทดสอบ"
             activityProgressId="progress" activityNumber={1} activityTitle="กิจกรรมทดสอบ"
-            riskLevel="yellow" phqResultId="assessment" returnContext={{ year: "year:2569" }} />,
+            riskLevel="yellow" savedAssessment={NEW_ASSESSMENT} phqResultId="assessment" returnContext={{ year: "year:2569" }} />,
     );
     const internal = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ปัญหาภายใน" });
     const external = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "ปัญหาภายนอก" });
@@ -593,7 +685,7 @@ it("locks the assessment draft during a deferred save, restores it after rejecti
         internalProblems: internal.value,
         externalProblems: external.value,
         problemType: "internal",
-    });
+    }, NEW_ASSESSMENT.updatedAt);
 
     await act(async () => pending.reject(new Error("network")));
     expect(toastError).toHaveBeenCalled();

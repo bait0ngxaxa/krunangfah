@@ -3,16 +3,24 @@
 import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/database/prisma";
 import { ActivityStatus } from "@prisma/client";
-import type { ActivityProgress, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import type { Session } from "next-auth";
 import {
     canGenerateActivitiesForAssessmentRound,
     getRequiredWorksheetCount,
 } from "./constants";
-import type { SubmitAssessmentData } from "./types";
+import type {
+    SavedAssessment,
+    StaleActivityEdit,
+    SubmitAssessmentData,
+    SubmitAssessmentResult,
+    UpdateTeacherNotesResult,
+} from "./types";
 import { handleActionError } from "@/lib/actions/error-handler";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import {
+    hasInvalidEditBaseline,
     submitAssessmentSchema,
     updateTeacherNotesSchema,
     updateScheduledDateSchema,
@@ -93,10 +101,42 @@ async function unlockNextActivity(
     }
 }
 
+/** Two writes within one millisecond must still produce distinct versions. */
+function nextRecordVersion(current: Date): Date {
+    return new Date(Math.max(Date.now(), current.getTime() + 1));
+}
+
+function staleEdit<TLatest>(latest: TLatest): StaleActivityEdit<TLatest> {
+    return {
+        success: false,
+        code: "STALE_DATA",
+        error: ERROR_MESSAGES.activity.staleData,
+        latest,
+    };
+}
+
+function staleAssessment(
+    current: Omit<SavedAssessment, "updatedAt"> & { updatedAt: Date },
+): StaleActivityEdit<SavedAssessment> {
+    return staleEdit({
+        internalProblems: current.internalProblems,
+        externalProblems: current.externalProblems,
+        problemType: current.problemType,
+        updatedAt: current.updatedAt.toISOString(),
+    });
+}
+
+/**
+ * expectedUpdatedAt is the version the teacher opened. Transaction retries
+ * reuse it unchanged, so a retry reports a conflict instead of overwriting.
+ * Access is checked again on every attempt, before any saved answer is returned.
+ */
 async function saveTeacherAssessment(
     activityProgressId: string,
     data: SubmitAssessmentData,
-): Promise<{ success: boolean; error?: string }> {
+    expectedUpdatedAt: Date,
+    actor: Pick<Session["user"], "id" | "role">,
+): Promise<SubmitAssessmentResult> {
     return runSerializableTransaction(async (tx) => {
         const currentActivity = await tx.activityProgress.findUnique({
             where: { id: activityProgressId },
@@ -107,6 +147,10 @@ async function saveTeacherAssessment(
                 studentId: true,
                 phqResultId: true,
                 activityNumber: true,
+                updatedAt: true,
+                internalProblems: true,
+                externalProblems: true,
+                problemType: true,
                 phqResult: { select: { assessmentRound: true } },
                 worksheetUploads: {
                     orderBy: { uploadedAt: "desc" },
@@ -118,6 +162,20 @@ async function saveTeacherAssessment(
 
         if (!currentActivity) {
             return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
+        }
+
+        const access = await verifyStudentActivityAccess(
+            currentActivity.studentId,
+            actor.id,
+            actor.role,
+            "manage",
+            tx,
+        );
+        if (!access.allowed) {
+            return {
+                success: false,
+                error: access.error || "ไม่มีสิทธิ์เข้าถึง",
+            };
         }
 
         if (
@@ -138,6 +196,12 @@ async function saveTeacherAssessment(
             };
         }
 
+        const expectedState = {
+            id: currentActivity.id,
+            updatedAt: expectedUpdatedAt,
+            status: currentActivity.status,
+        };
+
         if (
             currentActivity.activityNumber !== 1 ||
             currentActivity.status !== ActivityStatus.pending_assessment
@@ -154,16 +218,19 @@ async function saveTeacherAssessment(
                 };
             }
 
-            await tx.activityProgress.update({
-                where: { id: currentActivity.id },
+            const edited = await tx.activityProgress.updateMany({
+                where: expectedState,
                 data: {
                     internalProblems: data.internalProblems,
                     externalProblems: data.externalProblems,
                     problemType: data.problemType,
                     assessedAt: new Date(),
+                    updatedAt: nextRecordVersion(currentActivity.updatedAt),
                 },
             });
-            return { success: true };
+            return edited.count === 1
+                ? { success: true }
+                : staleAssessment(currentActivity);
         }
 
         const requiredCount = getRequiredWorksheetCount(
@@ -194,8 +261,8 @@ async function saveTeacherAssessment(
             };
         }
 
-        await tx.activityProgress.update({
-            where: { id: currentActivity.id },
+        const completed = await tx.activityProgress.updateMany({
+            where: expectedState,
             data: {
                 internalProblems: data.internalProblems,
                 externalProblems: data.externalProblems,
@@ -207,8 +274,11 @@ async function saveTeacherAssessment(
                     currentActivity.scheduledDate,
                     currentActivity.worksheetUploads,
                 ),
+                updatedAt: nextRecordVersion(currentActivity.updatedAt),
             },
         });
+        // This is the first write, so a conflict leaves no side effect behind.
+        if (completed.count !== 1) return staleAssessment(currentActivity);
 
         await unlockNextActivity(
             tx,
@@ -316,13 +386,23 @@ export async function initializeActivityProgress(
 export async function submitTeacherAssessment(
     activityProgressId: string,
     data: SubmitAssessmentData,
-): Promise<{ success: boolean; error?: string }> {
+    expectedUpdatedAt: string,
+): Promise<SubmitAssessmentResult> {
     try {
         // Validate shape and field constraints before touching DB.
-        const validated = submitAssessmentSchema.parse({
-            activityProgressId,
+        const parsed = submitAssessmentSchema.safeParse({
             ...data,
+            activityProgressId,
+            expectedUpdatedAt,
         });
+        if (!parsed.success) {
+            if (!hasInvalidEditBaseline(parsed.error)) throw parsed.error;
+            return {
+                success: false,
+                error: ERROR_MESSAGES.activity.editBaselineRequired,
+            };
+        }
+        const validated = parsed.data;
 
         const session = await requireAuth();
 
@@ -385,12 +465,17 @@ export async function submitTeacherAssessment(
             activityProgress.phqResultId,
         );
         if (!latestCheck.allowed) {
-            return { success: false, error: latestCheck.error };
+            return {
+                success: false,
+                error: latestCheck.error ?? ERROR_MESSAGES.activity.latestOnly,
+            };
         }
 
-        return saveTeacherAssessment(
+        return await saveTeacherAssessment(
             validated.activityProgressId,
             validated,
+            validated.expectedUpdatedAt,
+            session.user,
         );
     } catch (error) {
         return handleActionError({
@@ -550,6 +635,20 @@ export async function confirmActivityComplete(
                 return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
             }
 
+            const access = await verifyStudentActivityAccess(
+                currentActivity.studentId,
+                session.user.id,
+                session.user.role,
+                "manage",
+                tx,
+            );
+            if (!access.allowed) {
+                return {
+                    success: false,
+                    error: access.error || "ไม่มีสิทธิ์เข้าถึง",
+                };
+            }
+
             if (
                 !canGenerateActivitiesForAssessmentRound(
                     currentActivity.phqResult.assessmentRound,
@@ -639,18 +738,32 @@ export async function confirmActivityComplete(
 }
 
 /**
- * Update teacher notes for an activity
+ * Update teacher notes for an activity.
+ *
+ * expectedNotes is the saved text the teacher started from. Comparing this
+ * field instead of the row version lets a teacher upload worksheets or
+ * reschedule while a notes draft is open without a false conflict.
  */
 export async function updateTeacherNotes(
     activityProgressId: string,
     notes: string,
-): Promise<{ success: boolean; data?: ActivityProgress; error?: string }> {
+    expectedNotes: string | null,
+): Promise<UpdateTeacherNotesResult> {
     try {
         // Validate shape and constraints before DB access.
-        const validated = updateTeacherNotesSchema.parse({
+        const parsed = updateTeacherNotesSchema.safeParse({
             activityProgressId,
             notes,
+            expectedNotes,
         });
+        if (!parsed.success) {
+            if (!hasInvalidEditBaseline(parsed.error)) throw parsed.error;
+            return {
+                success: false,
+                error: ERROR_MESSAGES.activity.editBaselineRequired,
+            };
+        }
+        const validated = parsed.data;
 
         const session = await requireAuth();
 
@@ -701,21 +814,40 @@ export async function updateTeacherNotes(
             activityProgress.phqResultId,
         );
         if (!latestCheck.allowed) {
-            return { success: false, error: latestCheck.error };
+            return {
+                success: false,
+                error: latestCheck.error ?? ERROR_MESSAGES.activity.latestOnly,
+            };
         }
 
-        const result = await runSerializableTransaction(async (tx) => {
+        return await runSerializableTransaction<UpdateTeacherNotesResult>(async (tx) => {
             const currentActivity = await tx.activityProgress.findUnique({
                 where: { id: validated.activityProgressId },
                 select: {
                     studentId: true,
                     teacherId: true,
+                    teacherNotes: true,
+                    updatedAt: true,
                     phqResultId: true,
                     phqResult: { select: { assessmentRound: true } },
                 },
             });
             if (!currentActivity) {
                 return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
+            }
+
+            const access = await verifyStudentActivityAccess(
+                currentActivity.studentId,
+                session.user.id,
+                session.user.role,
+                "manage",
+                tx,
+            );
+            if (!access.allowed) {
+                return {
+                    success: false,
+                    error: access.error || "ไม่มีสิทธิ์เข้าถึง",
+                };
             }
 
             if (
@@ -738,18 +870,22 @@ export async function updateTeacherNotes(
                 };
             }
 
-            const updated = await tx.activityProgress.update({
-                where: { id: validated.activityProgressId },
+            const [updated] = await tx.activityProgress.updateManyAndReturn({
+                where: {
+                    id: validated.activityProgressId,
+                    teacherNotes: validated.expectedNotes,
+                },
                 data: {
                     teacherNotes: validated.notes,
                     teacherId: currentActivity.teacherId || session.user.id,
+                    updatedAt: nextRecordVersion(currentActivity.updatedAt),
                 },
             });
 
-            return { success: true, data: updated };
+            return updated
+                ? { success: true, data: updated }
+                : staleEdit({ teacherNotes: currentActivity.teacherNotes });
         });
-
-        return result;
     } catch (error) {
         return handleActionError({
             context: "Error updating teacher notes:",

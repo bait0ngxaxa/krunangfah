@@ -12,6 +12,7 @@ import {
     TeacherNotesSection,
     ProgressIndicator,
     ScheduleDateSection,
+    UnsavedNotesDialog,
 } from "./components";
 import { getDownloadUrls } from "./constants";
 import type { ActivityWorkspaceProps } from "./types";
@@ -34,21 +35,16 @@ export function ActivityWorkspace({
         canRetryUpload,
         previewFile,
         setPreviewFile,
-        teacherNotes,
-        setTeacherNotes,
-        savingNotes,
-        confirmingComplete,
+        completion,
         config,
         activityNumbers,
         activities,
         currentProgress,
         currentActivityNumber,
         currentActivity,
-        handleConfirmComplete,
         handleFileSelect,
         handleRetryUpload,
         handleDeleteUpload,
-        handleSaveNotes,
     } = useActivityWorkspace({
         studentId,
         riskLevel,
@@ -73,6 +69,14 @@ export function ActivityWorkspace({
                 file={previewFile}
                 onClose={() => setPreviewFile(null)}
             />
+            {completion.isDecisionOpen && (
+                <UnsavedNotesDialog
+                    canSave={completion.notes.value.trim() !== ""}
+                    onReturn={completion.returnToEdit}
+                    onDiscard={completion.discardAndComplete}
+                    onSave={completion.saveAndComplete}
+                />
+            )}
 
             <div className="relative min-h-screen overflow-hidden bg-canvas px-3 py-4 sm:px-4 sm:py-8">
                 <div className="max-w-4xl mx-auto relative z-10">
@@ -134,12 +138,15 @@ export function ActivityWorkspace({
                                         riskLevel={riskLevel}
                                         uploading={uploading}
                                         canRetryUpload={canRetryUpload}
-                                        confirmingComplete={confirmingComplete}
+                                        confirmingComplete={
+                                            completion.isConfirming
+                                        }
+                                        savingNotes={completion.notes.isSaving}
                                         onFileSelect={handleFileSelect}
                                         onRetryUpload={handleRetryUpload}
                                         onRemove={handleDeleteUpload}
                                         onConfirmComplete={
-                                            handleConfirmComplete
+                                            completion.requestComplete
                                         }
                                         onPreview={setPreviewFile}
                                     />
@@ -148,10 +155,12 @@ export function ActivityWorkspace({
                                 {/* Teacher Notes */}
                                 <div className="order-1 md:order-2">
                                     <TeacherNotesSection
-                                        notes={teacherNotes}
-                                        onNotesChange={setTeacherNotes}
-                                        onSave={handleSaveNotes}
-                                        isSaving={savingNotes}
+                                        key={currentProgress.id}
+                                        draft={completion.notes}
+                                        isLocked={completion.isConfirming}
+                                        conflictNoticeRef={
+                                            completion.conflictNoticeRef
+                                        }
                                         savedNotes={
                                             currentProgress?.teacherNotes
                                         }

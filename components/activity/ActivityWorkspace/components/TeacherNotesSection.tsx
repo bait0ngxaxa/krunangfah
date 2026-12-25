@@ -1,9 +1,11 @@
 "use client";
 
 import { ButtonSpinner } from "@/components/ui/Button";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { FileText, Save, Pencil, X } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
+import { EditConflictNotice } from "@/components/activity/EditConflictNotice";
+import type { TeacherNotesDraft } from "../useTeacherNotesDraft";
 import {
     getAssessmentColors,
     getUploadColors,
@@ -11,12 +13,12 @@ import {
 } from "../constants";
 
 interface TeacherNotesSectionProps {
-    notes: string;
-    onNotesChange: (notes: string) => void;
-    onSave: () => void;
-    isSaving: boolean;
+    draft: TeacherNotesDraft;
     savedNotes?: string | null;
     riskLevel: WorksheetRiskLevel;
+    /** Activity completion is running; edits made now would be lost. */
+    isLocked?: boolean;
+    conflictNoticeRef?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -25,38 +27,41 @@ interface TeacherNotesSectionProps {
  * Edit mode: textarea + save/cancel buttons
  */
 export function TeacherNotesSection({
-    notes,
-    onNotesChange,
-    onSave,
-    isSaving,
+    draft,
     savedNotes,
     riskLevel,
+    isLocked = false,
+    conflictNoticeRef,
 }: TeacherNotesSectionProps) {
-    const [isEditing, setIsEditing] = useState(!savedNotes);
+    const { value: notes, isDirty, isSaving, conflict } = draft;
+    const [isEditing, setIsEditing] = useState(
+        !savedNotes || isDirty || conflict !== null,
+    );
     const [prevSavedNotes, setPrevSavedNotes] = useState(savedNotes);
     const colors = getUploadColors(riskLevel);
     const assessmentColors = getAssessmentColors(riskLevel);
 
-    // Switch to view mode when savedNotes update (after save + refresh)
+    // Switch to view mode when savedNotes update (after save + refresh).
+    // Unsaved text stays on screen even if someone else's notes arrive.
     if (savedNotes !== prevSavedNotes) {
         setPrevSavedNotes(savedNotes);
-        if (savedNotes) {
+        if (savedNotes && !isDirty) {
             setIsEditing(false);
         }
     }
 
     const handleEdit = () => {
-        onNotesChange(savedNotes || "");
+        draft.discard();
         setIsEditing(true);
     };
 
     const handleCancel = () => {
-        onNotesChange(savedNotes || "");
+        draft.discard();
         setIsEditing(false);
     };
 
     const handleSave = () => {
-        onSave();
+        void draft.save();
     };
 
     return (
@@ -75,18 +80,35 @@ export function TeacherNotesSection({
                     </p>
                     <textarea
                         aria-label="บันทึกของครู"
-                        disabled={isSaving}
+                        disabled={isSaving || isLocked}
                         value={notes}
                         maxLength={INPUT_LIMITS.activity.teacherNotes}
-                        onChange={(e) => onNotesChange(e.target.value)}
+                        onChange={(e) => draft.change(e.target.value)}
                         placeholder="พิมพ์บันทึกของคุณที่นี่..."
                         className={`w-full flex-1 resize-none rounded-xl border bg-surface p-4 transition-base placeholder:text-gray-300 focus:outline-none focus:ring-4 ${assessmentColors.border} ${assessmentColors.borderFocus} ${assessmentColors.ringFocus}`}
                         rows={5}
                     />
+                    {conflict && (
+                        <EditConflictNotice
+                            ref={conflictNoticeRef}
+                            onKeepDraft={draft.keepDraft}
+                            onUseLatest={draft.acceptLatest}
+                        >
+                            <p className="font-bold">บันทึกล่าสุดในระบบ</p>
+                            <p className="whitespace-pre-wrap">
+                                {conflict.teacherNotes ?? "บันทึกเดิมถูกล้างแล้ว"}
+                            </p>
+                        </EditConflictNotice>
+                    )}
                     <div className="mt-4 flex flex-wrap gap-3">
                         <button
                             onClick={handleSave}
-                            disabled={isSaving || !notes.trim()}
+                            disabled={
+                                isSaving ||
+                                isLocked ||
+                                conflict !== null ||
+                                !notes.trim()
+                            }
                             aria-busy={isSaving}
                             className="ui-button ui-button--primary flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition-colors sm:px-6"
                         >
@@ -105,7 +127,7 @@ export function TeacherNotesSection({
                         {savedNotes && (
                             <button
                                 onClick={handleCancel}
-                                disabled={isSaving}
+                                disabled={isSaving || isLocked}
                                 className="ui-button ui-button--secondary flex items-center gap-2 rounded-xl border-2 px-5 py-3 font-bold transition-colors"
                             >
                                 <X className="w-5 h-5" />
@@ -124,6 +146,7 @@ export function TeacherNotesSection({
                     </div>
                     <button
                         onClick={handleEdit}
+                        disabled={isLocked}
                         className={`mt-4 flex items-center justify-center gap-2 rounded-xl border bg-surface px-4 py-3 sm:px-6 font-bold ${colors.completeText} shadow-sm transition-base hover:-translate-y-0.5 hover:shadow-md ${colors.border} ${colors.bgLight}`}
                     >
                         <Pencil className="w-5 h-5" />

@@ -70,7 +70,7 @@ npm run dev
 | `npm test -- --run` | รัน unit tests หนึ่งรอบ |
 | `npm run test:integration` | รัน integration tests; ใช้ได้เฉพาะฐานข้อมูลทดสอบที่แยกจากข้อมูลจริง |
 | `npm run test:coverage` | รัน tests พร้อม coverage |
-| `npm run cleanup:files` | ประมวลผล file-deletion outbox เมื่อ environment ถูก export ไว้แล้ว |
+| `npm run cleanup:files` | ประมวลผล file-deletion outbox เมื่อ environment ถูก export ไว้แล้ว; ไม่ถือ lock ของ cron จึงใช้เฉพาะเครื่องที่ไม่มี cron |
 
 Scheduler ใน production ไม่เรียก `npm run cleanup:files` ตรง ๆ เพราะ CLI นี้ไม่ได้โหลด `.env` ผ่าน Next.js ให้ใช้คำสั่งและ cron template ใน [Deployment runbook](docs/deployment.md#scheduled-file-cleanup) แทน
 

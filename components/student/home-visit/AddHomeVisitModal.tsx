@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { createHomeVisit } from "@/lib/actions/home-visit.actions";
 import type { HomeVisitPhotoData } from "@/lib/actions/home-visit.actions";
+import type { CreateHomeVisitInput } from "@/lib/validations/home-visit.validation";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import { HomeVisitPhotoUploader } from "./HomeVisitPhotoUploader";
 import { toast } from "sonner";
@@ -27,6 +28,12 @@ interface AddHomeVisitModalProps {
 
 type ModalStep = "form" | "photos";
 
+/** A sent request whose outcome is unknown. Kept in memory only. */
+interface UnresolvedRequest {
+    request: CreateHomeVisitInput;
+    canRetry: boolean;
+}
+
 export function AddHomeVisitModal({
     studentId,
     academicYearId,
@@ -39,7 +46,9 @@ export function AddHomeVisitModal({
     const form = useRef<HTMLFormElement>(null);
     const submitLock = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isResultUnconfirmed, setIsResultUnconfirmed] = useState(false);
+    const retryLock = useRef(false);
+    const [unresolved, setUnresolved] = useState<UnresolvedRequest | null>(null);
+    const isResultUnconfirmed = unresolved !== null;
     const photoPending = useRef(false);
     const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -56,12 +65,11 @@ export function AddHomeVisitModal({
     const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
         if (submitLock.current || createdVisitId) return;
-        submitLock.current = true;
-        setIsSubmitting(true);
-        setError(null);
 
+        let request: CreateHomeVisitInput;
         try {
-            const result = await createHomeVisit({
+            request = {
+                idempotencyKey: crypto.randomUUID(),
                 studentId,
                 academicYearId,
                 visitDate: new Date(formData.visitDate),
@@ -69,33 +77,67 @@ export function AddHomeVisitModal({
                 nextScheduledDate: formData.nextScheduledDate
                     ? new Date(formData.nextScheduledDate)
                     : undefined,
-            });
+            };
+        } catch {
+            setError("เริ่มบันทึกไม่ได้ กรุณาลองใหม่");
+            return;
+        }
+        submitLock.current = true;
+        await sendRequest(request, false);
+    };
+
+    const handleRetry = async (): Promise<void> => {
+        if (!unresolved?.canRetry || retryLock.current) return;
+        retryLock.current = true;
+        await sendRequest(unresolved.request, true);
+        retryLock.current = false;
+    };
+
+    // submitLock stays held once the outcome is uncertain, so the form can only
+    // resend the original request and never start a second one.
+    const sendRequest = async (
+        request: CreateHomeVisitInput,
+        isRetry: boolean,
+    ): Promise<void> => {
+        setIsSubmitting(true);
+        setError(null);
+        try {
+            const result = await createHomeVisit(request);
             if (!form.current?.isConnected) return;
 
+            if (result?.status === "success" &&
+                typeof result.visitId === "string" && result.visitId.trim()) {
+                setUnresolved(null);
+                setPhotos(result.photos ?? []);
+                setCreatedVisitId(result.visitId);
+                setStep("photos");
+                toast.success(result.replayed
+                    ? "ยืนยันว่าบันทึกการเยี่ยมบ้านเดิมสำเร็จแล้ว"
+                    : "บันทึกข้อมูลการเยี่ยมบ้านเรียบร้อยแล้ว");
+                return;
+            }
+            if (result?.status === "conflict" || result?.status === "unavailable") {
+                setUnresolved({ request, canRetry: false });
+                setError(result.message);
+                return;
+            }
             if (result?.status === "rejected" && typeof result.message === "string") {
-                submitLock.current = false;
                 setError(result.message || "เกิดข้อผิดพลาด");
+                // Rejecting a retry says nothing about the earlier attempt.
+                if (!isRetry) submitLock.current = false;
                 return;
             }
-
-            if (result?.status !== "success" ||
-                typeof result.visitId !== "string" || !result.visitId.trim()) {
-                showUnconfirmedResult();
-                return;
-            }
-            setCreatedVisitId(result.visitId);
-            setStep("photos");
-            toast.success("บันทึกข้อมูลการเยี่ยมบ้านเรียบร้อยแล้ว");
+            showUnconfirmedResult(request);
         } catch {
-            if (form.current?.isConnected) showUnconfirmedResult();
+            if (form.current?.isConnected) showUnconfirmedResult(request);
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    const showUnconfirmedResult = (): void => {
-        setIsResultUnconfirmed(true);
-        setError("ยังยืนยันผลไม่ได้ ระบบอาจบันทึกแล้ว กรุณาตรวจสอบรายการล่าสุดในปี/เทอมเดิมก่อนสร้างรายการใหม่");
+    const showUnconfirmedResult = (request: CreateHomeVisitInput): void => {
+        setUnresolved({ request, canRetry: true });
+        setError("ยังยืนยันผลไม่ได้ ระบบอาจบันทึกแล้ว กดลองส่งคำขอเดิมเพื่อยืนยันผลโดยไม่สร้างรายการซ้ำ หรือกลับไปตรวจสอบรายการล่าสุดก่อนสร้างรายการใหม่");
     };
 
     const handleDone = () => {
@@ -106,6 +148,7 @@ export function AddHomeVisitModal({
     };
 
     const handleModalClose = () => {
+        if (retryLock.current) return;
         if (step === "form" && submitLock.current && !isResultUnconfirmed) return;
         if (photoPending.current) {
             toast.info("กำลังอัปโหลดรูปภาพ กรุณารอสักครู่");
@@ -278,6 +321,20 @@ export function AddHomeVisitModal({
                         >
                             {isResultUnconfirmed ? "กลับไปตรวจสอบรายการ" : "ยกเลิก"}
                         </Button>
+                        {unresolved?.canRetry && (
+                            <Button
+                                type="button"
+                                onClick={handleRetry}
+                                disabled={isSubmitting}
+                                aria-busy={isSubmitting}
+                                variant="primary"
+                                size="lg"
+                                className="flex-1"
+                            >
+                                {isSubmitting && <ButtonSpinner className="size-5" />}
+                                {isSubmitting ? "กำลังตรวจสอบ…" : "ลองส่งคำขอเดิม"}
+                            </Button>
+                        )}
                         {!isResultUnconfirmed && (
                             <Button
                                 type="submit"

@@ -30,6 +30,8 @@ const tx = {
     },
 };
 
+const VERSION = "2026-06-01T05:00:00.000Z";
+
 type SerializableCallback = (transaction: typeof tx) => Promise<unknown>;
 
 vi.mock("@/lib/auth/session", () => ({
@@ -195,7 +197,7 @@ describe("confirmActivityComplete teacher assessment gate", () => {
             internalProblems: "ปัญหาภายใน",
             externalProblems: "ปัญหาภายนอก",
             problemType: "internal",
-        });
+        }, VERSION);
 
         expect(result).toEqual({
             success: false,
@@ -235,6 +237,7 @@ describe("confirmActivityComplete teacher assessment gate", () => {
         const result = await updateTeacherNotes(
             "cprogress1",
             "บันทึกที่ไม่ควรถูกเพิ่ม",
+            null,
         );
 
         expect(result).toEqual({
@@ -261,7 +264,7 @@ describe("confirmActivityComplete teacher assessment gate", () => {
             internalProblems: "ปัญหาภายใน",
             externalProblems: "ปัญหาภายนอก",
             problemType: "internal",
-        });
+        }, VERSION);
 
         expect(result).toEqual({
             success: false,
@@ -449,19 +452,25 @@ describe("confirmActivityComplete teacher assessment gate", () => {
             phqResultId: "phq-1",
             activityNumber: 1,
             phqResult: { assessmentRound: 1 },
+            updatedAt: new Date(VERSION),
             worksheetUploads: [{ uploadedAt }],
         });
+        mocks.txActivityProgressUpdateMany.mockResolvedValue({ count: 1 });
         mocks.txActivityProgressFindFirst.mockResolvedValue({ id: "progress-2" });
 
         const result = await submitTeacherAssessment("cprogress1", {
             internalProblems: "ปัญหาภายใน",
             externalProblems: "ปัญหาภายนอก",
             problemType: "internal",
-        });
+        }, VERSION);
 
         expect(result).toEqual({ success: true });
-        expect(mocks.txActivityProgressUpdate).toHaveBeenCalledWith({
-            where: { id: "cprogress1" },
+        expect(mocks.txActivityProgressUpdateMany).toHaveBeenCalledWith({
+            where: {
+                id: "cprogress1",
+                updatedAt: new Date(VERSION),
+                status: "pending_assessment",
+            },
             data: expect.objectContaining({
                 internalProblems: "ปัญหาภายใน",
                 externalProblems: "ปัญหาภายนอก",
@@ -480,6 +489,40 @@ describe("confirmActivityComplete teacher assessment gate", () => {
                 unlockedAt: expect.any(Date),
             },
         });
+    });
+
+    it("does not unlock activity 2 when the assessment version is stale", async () => {
+        const row = {
+            id: "cprogress1",
+            status: "pending_assessment",
+            scheduledDate: null,
+            studentId: "student-1",
+            phqResultId: "phq-1",
+            activityNumber: 1,
+            phqResult: { assessmentRound: 1 },
+            internalProblems: null,
+            externalProblems: null,
+            problemType: null,
+            updatedAt: new Date("2026-06-01T06:00:00.000Z"),
+            worksheetUploads: [],
+        };
+        mocks.activityProgressFindUnique.mockResolvedValue(row);
+        mocks.txActivityProgressFindUnique.mockResolvedValue(row);
+        mocks.txActivityProgressUpdateMany.mockResolvedValue({ count: 0 });
+
+        const result = await submitTeacherAssessment("cprogress1", {
+            internalProblems: "ปัญหาภายใน",
+            externalProblems: "ปัญหาภายนอก",
+            problemType: "internal",
+        }, VERSION);
+
+        expect(result).toMatchObject({
+            success: false,
+            code: "STALE_DATA",
+            latest: { updatedAt: "2026-06-01T06:00:00.000Z" },
+        });
+        expect(mocks.txActivityProgressUpdateMany).toHaveBeenCalledTimes(1);
+        expect(mocks.txActivityProgressFindFirst).not.toHaveBeenCalled();
     });
 
     it("does not complete teacher assessment before required worksheets are uploaded", async () => {
@@ -508,7 +551,7 @@ describe("confirmActivityComplete teacher assessment gate", () => {
             internalProblems: "ปัญหาภายใน",
             externalProblems: "ปัญหาภายนอก",
             problemType: "internal",
-        });
+        }, VERSION);
 
         expect(result).toEqual({
             success: false,

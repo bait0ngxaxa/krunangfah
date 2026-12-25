@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
     uploadWorksheet,
-    updateTeacherNotes,
     deleteWorksheetUpload,
-    confirmActivityComplete,
 } from "@/lib/actions/activity";
+import { useActivityCompletion } from "./useActivityCompletion";
+import { useTeacherNotesDraft } from "./useTeacherNotesDraft";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
     IMAGE_FILE_INPUT_ACCEPT,
@@ -28,10 +28,6 @@ import type {
     UseActivityWorkspaceReturn,
     PreviewFile,
 } from "./types";
-import {
-    studentHelpAssessmentRoute,
-    studentHelpEncouragementRoute,
-} from "@/lib/constants/student-routes";
 
 function getErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim().length > 0) {
@@ -63,7 +59,6 @@ export function useActivityWorkspace({
 
     // State
     const worksheetLock = useRef(false);
-    const notesLock = useRef(false);
     const mounted = useRef(false);
     useEffect(() => {
         mounted.current = true;
@@ -74,15 +69,6 @@ export function useActivityWorkspace({
     const [pendingUpload, setPendingUpload] =
         useState<PendingWorksheetUpload | null>(null);
     const [previewFile, setPreviewFile] = useState<PreviewFile | null>(null);
-    const [teacherNotesDraft, setTeacherNotesDraft] = useState<{
-        progressId: string | null;
-        value: string;
-    }>({
-        progressId: null,
-        value: "",
-    });
-    const [savingNotes, setSavingNotes] = useState(false);
-    const [confirmingComplete, setConfirmingComplete] = useState(false);
 
     // Computed values
     const config = getWorkspaceColorConfig(riskLevel);
@@ -100,20 +86,14 @@ export function useActivityWorkspace({
         (a) => a.number === currentActivityNumber,
     );
 
-    const currentProgressId = currentProgress?.id ?? null;
-    const currentTeacherNotes = currentProgress?.teacherNotes ?? "";
-    const teacherNotes =
-        teacherNotesDraft.progressId === currentProgressId
-            ? teacherNotesDraft.value
-            : currentTeacherNotes;
-    const setTeacherNotes = (next: SetStateAction<string>): void => {
-        const resolvedValue =
-            typeof next === "function" ? next(teacherNotes) : next;
-        setTeacherNotesDraft({
-            progressId: currentProgressId,
-            value: resolvedValue,
-        });
-    };
+    const completion = useActivityCompletion({
+        studentId,
+        phqResultId,
+        returnContext,
+        currentProgress,
+        notes: useTeacherNotesDraft(currentProgress),
+        worksheetLockRef: worksheetLock,
+    });
 
     const handleUpload = async (
         progressId: string,
@@ -185,50 +165,6 @@ export function useActivityWorkspace({
         );
     };
 
-    const handleConfirmComplete = async (): Promise<void> => {
-        if (!currentProgress || worksheetLock.current) return;
-        worksheetLock.current = true;
-
-        setConfirmingComplete(true);
-        let navigated = false;
-        try {
-            const result = await confirmActivityComplete(currentProgress.id);
-            if (!mounted.current) return;
-            if (result.success && result.activityNumber) {
-                if (result.activityNumber === 1) {
-                    router.push(
-                        studentHelpAssessmentRoute(
-                            studentId,
-                            result.activityNumber,
-                            phqResultId,
-                            returnContext,
-                        ),
-                    );
-                } else {
-                    router.push(
-                        studentHelpEncouragementRoute(
-                            studentId,
-                            result.activityNumber,
-                            { phqResultId },
-                            returnContext,
-                        ),
-                    );
-                }
-                navigated = true;
-            } else {
-                toast.error(result.error || "เกิดข้อผิดพลาด");
-                if (result.refreshRequired) router.refresh();
-            }
-        } catch {
-            toast.error("เกิดข้อผิดพลาด");
-        } finally {
-            if (!navigated) {
-                worksheetLock.current = false;
-                setConfirmingComplete(false);
-            }
-        }
-    };
-
     const handleFileSelect = (progressId: string): void => {
         if (worksheetLock.current) return;
 
@@ -265,42 +201,13 @@ export function useActivityWorkspace({
         }
     };
 
-    const handleSaveNotes = async (): Promise<void> => {
-        if (!currentProgress || notesLock.current) return;
-        notesLock.current = true;
-
-        setSavingNotes(true);
-        try {
-            const result = await updateTeacherNotes(
-                currentProgress.id,
-                teacherNotes,
-            );
-
-            if (!mounted.current) return;
-            if (result.success) {
-                toast.success("บันทึกโน๊ตสำเร็จ");
-                router.refresh();
-            } else {
-                toast.error(result.error || "เกิดข้อผิดพลาดในการบันทึก");
-            }
-        } catch {
-            toast.error("เกิดข้อผิดพลาดในการบันทึก");
-        } finally {
-            notesLock.current = false;
-            setSavingNotes(false);
-        }
-    };
-
     return {
         // State
         uploading,
         canRetryUpload: pendingUpload !== null,
         previewFile,
         setPreviewFile,
-        teacherNotes,
-        setTeacherNotes,
-        savingNotes,
-        confirmingComplete,
+        completion,
 
         // Computed values
         config,
@@ -314,7 +221,5 @@ export function useActivityWorkspace({
         handleFileSelect,
         handleRetryUpload,
         handleDeleteUpload,
-        handleConfirmComplete,
-        handleSaveNotes,
     };
 }
