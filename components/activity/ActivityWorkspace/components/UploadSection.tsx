@@ -19,6 +19,7 @@ interface UploadSectionProps {
     uploading: string | null;
     canRetryUpload: boolean;
     confirmingComplete: boolean;
+    savingNotes?: boolean;
     onFileSelect: (progressId: string) => void;
     onRetryUpload: () => Promise<void>;
     onRemove: (uploadId: string) => Promise<string | null>;
@@ -37,6 +38,7 @@ export function UploadSection({
     uploading,
     canRetryUpload,
     confirmingComplete,
+    savingNotes = false,
     onFileSelect,
     onRetryUpload,
     onRemove,
@@ -221,7 +223,7 @@ export function UploadSection({
                         </p>
                         <button
                             onClick={onConfirmComplete}
-                            disabled={confirmingComplete || Boolean(uploading)}
+                            disabled={confirmingComplete || savingNotes || Boolean(uploading)}
                             aria-busy={confirmingComplete}
                             className="ui-button ui-button--primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-lg font-bold transition-colors"
                         >

@@ -16,6 +16,14 @@ interface DraftState {
     conflict: SavedNotes | null;
 }
 
+/**
+ * Only "saved" proves the draft is stored. "unconfirmed" means the response was
+ * lost, so the write may or may not have reached the database.
+ */
+export interface SaveNotesOutcome {
+    status: "saved" | "conflict" | "rejected" | "unconfirmed" | "busy";
+}
+
 export interface TeacherNotesDraft {
     value: string;
     isDirty: boolean;
@@ -25,7 +33,9 @@ export interface TeacherNotesDraft {
     discard: () => void;
     keepDraft: () => void;
     acceptLatest: () => void;
-    save: () => Promise<void>;
+    save: () => Promise<SaveNotesOutcome>;
+    /** Reads the lock itself, so it is correct before the next render. */
+    isSaveInFlight: () => boolean;
 }
 
 export function useTeacherNotesDraft(
@@ -56,32 +66,40 @@ export function useTeacherNotesDraft(
         });
     };
 
-    const save = async (): Promise<void> => {
-        if (!progress || conflict || saveLock.current) return;
+    const save = async (): Promise<SaveNotesOutcome> => {
+        if (saveLock.current) return { status: "busy" };
+        if (!progress) return { status: "rejected" };
+        if (conflict) return { status: "conflict" };
         saveLock.current = true;
         setIsSaving(true);
         const progressId = progress.id;
         const baseline = draft ? draft.baseline : savedNotes;
         try {
             const result = await updateTeacherNotes(progressId, value, baseline);
-            if (!mounted.current) return;
-
             // A retry after a lost response finds this exact text already saved.
             const alreadySaved =
                 !result.success &&
                 result.code === "STALE_DATA" &&
                 result.latest.teacherNotes === value;
             if (result.success || alreadySaved) {
-                setStored({ progressId, value, baseline: value, conflict: null });
-                toast.success("บันทึกโน๊ตสำเร็จ");
-                router.refresh();
-            } else if (result.code === "STALE_DATA") {
+                if (mounted.current) {
+                    setStored({ progressId, value, baseline: value, conflict: null });
+                    toast.success("บันทึกโน๊ตสำเร็จ");
+                    router.refresh();
+                }
+                return { status: "saved" };
+            }
+            if (result.code === "STALE_DATA") {
                 setStored({ progressId, value, baseline, conflict: result.latest });
-            } else {
+                return { status: "conflict" };
+            }
+            if (mounted.current) {
                 toast.error(result.error || "เกิดข้อผิดพลาดในการบันทึก");
             }
+            return { status: "rejected" };
         } catch {
             if (mounted.current) toast.error("เกิดข้อผิดพลาดในการบันทึก");
+            return { status: "unconfirmed" };
         } finally {
             saveLock.current = false;
             setIsSaving(false);
@@ -112,5 +130,6 @@ export function useTeacherNotesDraft(
             router.refresh();
         },
         save,
+        isSaveInFlight: () => saveLock.current,
     };
 }

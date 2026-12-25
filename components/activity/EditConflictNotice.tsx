@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode, Ref } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
@@ -8,15 +8,20 @@ interface EditConflictNoticeProps {
     children: ReactNode;
     onKeepDraft: () => void;
     onUseLatest?: () => void;
+    /** Lets a blocked action move focus here. */
+    ref?: Ref<HTMLDivElement>;
 }
 
 export function EditConflictNotice({
     children,
     onKeepDraft,
     onUseLatest,
+    ref,
 }: EditConflictNoticeProps): ReactElement {
     return (
         <div
+            ref={ref}
+            tabIndex={-1}
             role="alert"
             className="my-4 rounded-xl border border-danger bg-danger-soft p-4 text-sm text-danger"
         >

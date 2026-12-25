@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import {
     uploadWorksheet,
     deleteWorksheetUpload,
-    confirmActivityComplete,
 } from "@/lib/actions/activity";
+import { useActivityCompletion } from "./useActivityCompletion";
 import { useTeacherNotesDraft } from "./useTeacherNotesDraft";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
@@ -28,10 +28,6 @@ import type {
     UseActivityWorkspaceReturn,
     PreviewFile,
 } from "./types";
-import {
-    studentHelpAssessmentRoute,
-    studentHelpEncouragementRoute,
-} from "@/lib/constants/student-routes";
 
 function getErrorMessage(error: unknown): string {
     if (error instanceof Error && error.message.trim().length > 0) {
@@ -73,7 +69,6 @@ export function useActivityWorkspace({
     const [pendingUpload, setPendingUpload] =
         useState<PendingWorksheetUpload | null>(null);
     const [previewFile, setPreviewFile] = useState<PreviewFile | null>(null);
-    const [confirmingComplete, setConfirmingComplete] = useState(false);
 
     // Computed values
     const config = getWorkspaceColorConfig(riskLevel);
@@ -91,7 +86,14 @@ export function useActivityWorkspace({
         (a) => a.number === currentActivityNumber,
     );
 
-    const notes = useTeacherNotesDraft(currentProgress);
+    const completion = useActivityCompletion({
+        studentId,
+        phqResultId,
+        returnContext,
+        currentProgress,
+        notes: useTeacherNotesDraft(currentProgress),
+        worksheetLockRef: worksheetLock,
+    });
 
     const handleUpload = async (
         progressId: string,
@@ -163,50 +165,6 @@ export function useActivityWorkspace({
         );
     };
 
-    const handleConfirmComplete = async (): Promise<void> => {
-        if (!currentProgress || worksheetLock.current) return;
-        worksheetLock.current = true;
-
-        setConfirmingComplete(true);
-        let navigated = false;
-        try {
-            const result = await confirmActivityComplete(currentProgress.id);
-            if (!mounted.current) return;
-            if (result.success && result.activityNumber) {
-                if (result.activityNumber === 1) {
-                    router.push(
-                        studentHelpAssessmentRoute(
-                            studentId,
-                            result.activityNumber,
-                            phqResultId,
-                            returnContext,
-                        ),
-                    );
-                } else {
-                    router.push(
-                        studentHelpEncouragementRoute(
-                            studentId,
-                            result.activityNumber,
-                            { phqResultId },
-                            returnContext,
-                        ),
-                    );
-                }
-                navigated = true;
-            } else {
-                toast.error(result.error || "เกิดข้อผิดพลาด");
-                if (result.refreshRequired) router.refresh();
-            }
-        } catch {
-            toast.error("เกิดข้อผิดพลาด");
-        } finally {
-            if (!navigated) {
-                worksheetLock.current = false;
-                setConfirmingComplete(false);
-            }
-        }
-    };
-
     const handleFileSelect = (progressId: string): void => {
         if (worksheetLock.current) return;
 
@@ -249,8 +207,7 @@ export function useActivityWorkspace({
         canRetryUpload: pendingUpload !== null,
         previewFile,
         setPreviewFile,
-        notes,
-        confirmingComplete,
+        completion,
 
         // Computed values
         config,
@@ -264,6 +221,5 @@ export function useActivityWorkspace({
         handleFileSelect,
         handleRetryUpload,
         handleDeleteUpload,
-        handleConfirmComplete,
     };
 }

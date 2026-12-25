@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonSpinner } from "@/components/ui/Button";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { FileText, Save, Pencil, X } from "lucide-react";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import { EditConflictNotice } from "@/components/activity/EditConflictNotice";
@@ -16,6 +16,9 @@ interface TeacherNotesSectionProps {
     draft: TeacherNotesDraft;
     savedNotes?: string | null;
     riskLevel: WorksheetRiskLevel;
+    /** Activity completion is running; edits made now would be lost. */
+    isLocked?: boolean;
+    conflictNoticeRef?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -27,9 +30,13 @@ export function TeacherNotesSection({
     draft,
     savedNotes,
     riskLevel,
+    isLocked = false,
+    conflictNoticeRef,
 }: TeacherNotesSectionProps) {
     const { value: notes, isDirty, isSaving, conflict } = draft;
-    const [isEditing, setIsEditing] = useState(!savedNotes || isDirty);
+    const [isEditing, setIsEditing] = useState(
+        !savedNotes || isDirty || conflict !== null,
+    );
     const [prevSavedNotes, setPrevSavedNotes] = useState(savedNotes);
     const colors = getUploadColors(riskLevel);
     const assessmentColors = getAssessmentColors(riskLevel);
@@ -73,7 +80,7 @@ export function TeacherNotesSection({
                     </p>
                     <textarea
                         aria-label="บันทึกของครู"
-                        disabled={isSaving}
+                        disabled={isSaving || isLocked}
                         value={notes}
                         maxLength={INPUT_LIMITS.activity.teacherNotes}
                         onChange={(e) => draft.change(e.target.value)}
@@ -83,6 +90,7 @@ export function TeacherNotesSection({
                     />
                     {conflict && (
                         <EditConflictNotice
+                            ref={conflictNoticeRef}
                             onKeepDraft={draft.keepDraft}
                             onUseLatest={draft.acceptLatest}
                         >
@@ -95,7 +103,12 @@ export function TeacherNotesSection({
                     <div className="mt-4 flex flex-wrap gap-3">
                         <button
                             onClick={handleSave}
-                            disabled={isSaving || conflict !== null || !notes.trim()}
+                            disabled={
+                                isSaving ||
+                                isLocked ||
+                                conflict !== null ||
+                                !notes.trim()
+                            }
                             aria-busy={isSaving}
                             className="ui-button ui-button--primary flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold transition-colors sm:px-6"
                         >
@@ -114,7 +127,7 @@ export function TeacherNotesSection({
                         {savedNotes && (
                             <button
                                 onClick={handleCancel}
-                                disabled={isSaving}
+                                disabled={isSaving || isLocked}
                                 className="ui-button ui-button--secondary flex items-center gap-2 rounded-xl border-2 px-5 py-3 font-bold transition-colors"
                             >
                                 <X className="w-5 h-5" />
@@ -133,6 +146,7 @@ export function TeacherNotesSection({
                     </div>
                     <button
                         onClick={handleEdit}
+                        disabled={isLocked}
                         className={`mt-4 flex items-center justify-center gap-2 rounded-xl border bg-surface px-4 py-3 sm:px-6 font-bold ${colors.completeText} shadow-sm transition-base hover:-translate-y-0.5 hover:shadow-md ${colors.border} ${colors.bgLight}`}
                     >
                         <Pencil className="w-5 h-5" />

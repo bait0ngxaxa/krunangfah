@@ -4,6 +4,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/database/prisma";
 import { ActivityStatus } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
+import type { Session } from "next-auth";
 import {
     canGenerateActivitiesForAssessmentRound,
     getRequiredWorksheetCount,
@@ -128,11 +129,13 @@ function staleAssessment(
 /**
  * expectedUpdatedAt is the version the teacher opened. Transaction retries
  * reuse it unchanged, so a retry reports a conflict instead of overwriting.
+ * Access is checked again on every attempt, before any saved answer is returned.
  */
 async function saveTeacherAssessment(
     activityProgressId: string,
     data: SubmitAssessmentData,
     expectedUpdatedAt: Date,
+    actor: Pick<Session["user"], "id" | "role">,
 ): Promise<SubmitAssessmentResult> {
     return runSerializableTransaction(async (tx) => {
         const currentActivity = await tx.activityProgress.findUnique({
@@ -159,6 +162,20 @@ async function saveTeacherAssessment(
 
         if (!currentActivity) {
             return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
+        }
+
+        const access = await verifyStudentActivityAccess(
+            currentActivity.studentId,
+            actor.id,
+            actor.role,
+            "manage",
+            tx,
+        );
+        if (!access.allowed) {
+            return {
+                success: false,
+                error: access.error || "ไม่มีสิทธิ์เข้าถึง",
+            };
         }
 
         if (
@@ -458,6 +475,7 @@ export async function submitTeacherAssessment(
             validated.activityProgressId,
             validated,
             validated.expectedUpdatedAt,
+            session.user,
         );
     } catch (error) {
         return handleActionError({
@@ -615,6 +633,20 @@ export async function confirmActivityComplete(
 
             if (!currentActivity) {
                 return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
+            }
+
+            const access = await verifyStudentActivityAccess(
+                currentActivity.studentId,
+                session.user.id,
+                session.user.role,
+                "manage",
+                tx,
+            );
+            if (!access.allowed) {
+                return {
+                    success: false,
+                    error: access.error || "ไม่มีสิทธิ์เข้าถึง",
+                };
             }
 
             if (
@@ -802,6 +834,20 @@ export async function updateTeacherNotes(
             });
             if (!currentActivity) {
                 return { success: false, error: "ไม่พบข้อมูลกิจกรรม" };
+            }
+
+            const access = await verifyStudentActivityAccess(
+                currentActivity.studentId,
+                session.user.id,
+                session.user.role,
+                "manage",
+                tx,
+            );
+            if (!access.allowed) {
+                return {
+                    success: false,
+                    error: access.error || "ไม่มีสิทธิ์เข้าถึง",
+                };
             }
 
             if (
