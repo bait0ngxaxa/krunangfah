@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ParsedStudent } from "@/lib/utils/excel-parser";
 import { prisma } from "@/lib/database/prisma";
@@ -61,8 +62,25 @@ async function onlyKey(): Promise<string> {
     expect(keys).toHaveLength(1);
     return keys[0];
 }
-const evidenceIds = async (): Promise<string[]> =>
-    JSON.parse((await redis.get(await onlyKey())) ?? "{}").evidence.phqResultIds;
+interface StoredRecord {
+    status: string;
+    result: { imported: number };
+    evidence?: unknown;
+}
+const storedRecord = async (): Promise<StoredRecord> => JSON.parse((await redis.get(await onlyKey())) ?? "{}");
+/** Which screening each student has now, by student code. */
+const screeningIds = async (round = 1): Promise<Record<string, string>> =>
+    Object.fromEntries((await screenings(round)).map(({ id, student }) => [student.studentId, id]));
+const importedCodes = (result: { importedStudents?: { studentId: string }[] }) =>
+    result.importedStudents?.map(({ studentId }) => studentId);
+const evidenceOf = (created: string[], existing: string[]) =>
+    ({ version: 2, createdPhqResultIds: created, existingPhqResultIds: existing });
+/** R-1 is screened by an earlier import whose own stored result is out of the way. */
+async function screenBeforehand(round = 1, students = [row("R-1")]): Promise<void> {
+    if (round === 2) await run(rows, 1);
+    expect(await run(students, round)).toMatchObject({ success: true });
+    await deleteTestKeys(redis, PREFIX);
+}
 
 beforeAll(async () => { redis = await connectTestRedis(); });
 beforeEach(async () => {
@@ -134,7 +152,7 @@ describe("the same file after an administrative reset", () => {
         expect(after).toHaveLength(3);
         expect([after[0], after[2]]).toEqual([before[0], before[2]]);
         expect(await activityCount()).toBe(9);
-        expect(await evidenceIds()).toEqual([after[1].id]);
+        expect((await storedRecord()).evidence).toEqual(evidenceOf([after[1].id], [after[0].id, after[2].id]));
     });
 
     it("lets one of two simultaneous imports recreate the screenings", async () => {
@@ -168,24 +186,208 @@ describe("the same file after an administrative reset", () => {
 });
 
 describe("which results are stored", () => {
-    it("records only the committed screenings of a partial import", async () => {
-        await run([row("R-1")]);
-        await deleteTestKeys(redis, PREFIX);
+    it("tracks the screening that made it skip a row, and imports that row after a reset", async () => {
+        await screenBeforehand();
         const file = [row("R-1"), row("R-2"), row("R-3", "ม.9/9")];
-        const partial = await run(file);
-        expect(partial).toMatchObject({ success: true, status: "partial", imported: 1, skipped: 1 });
-        const created = (await screenings()).find(({ student }) => student.studentId === "R-2");
-        expect(await evidenceIds()).toEqual([created?.id]);
+        const first = await run(file);
+        expect(first).toMatchObject({ success: true, status: "partial", imported: 1, skipped: 1 });
+        expect(importedCodes(first)).toEqual(["R-2"]);
+        const before = await screeningIds();
+        expect((await storedRecord()).evidence).toEqual(evidenceOf([before["R-2"]], [before["R-1"]]));
         expect(await redis.get(await onlyKey())).not.toContain("scores");
+        expect(JSON.stringify(first)).not.toContain(before["R-1"]);
 
-        // R-1 belongs to an earlier import, so resetting it leaves this result valid.
         await reset("R-1");
-        expect(await run(file)).toEqual(asJson(partial));
+        const second = await run(file);
+        expect(second).toMatchObject({ success: true, status: "partial", imported: 1, skipped: 1 });
+        expect(importedCodes(second)).toEqual(["R-1"]);
+        expect(second.failedStudents?.find(({ studentId }) => studentId === "R-3")?.reason)
+            .toBe("ยังไม่มีห้องเรียนดังกล่าวในระบบ");
+        const after = await screeningIds();
+        expect(after).toEqual({ "R-1": expect.any(String), "R-2": before["R-2"] });
+        expect(after["R-1"]).not.toBe(before["R-1"]);
+        expect(await activityCount()).toBe(6);
+        expect((await storedRecord()).evidence).toEqual(evidenceOf([after["R-1"]], [after["R-2"]]));
     });
 
     it("stores nothing when no row was imported", async () => {
         expect(await run([row("R-1", "ม.9/9")])).toMatchObject({ success: false, imported: 0 });
         expect(await storedKeys()).toEqual([]);
+    });
+});
+
+describe.each([1, 2])("a round %i row skipped because its screening already exists", (round) => {
+    it("replays the partial result while nothing was reset", async () => {
+        await screenBeforehand(round);
+        const first = await run(rows, round);
+        expect(first).toMatchObject({ status: "partial", imported: 2, duplicateRoundsSkipped: 1 });
+        const before = [await screenings(round), await activityCount(), await storedRecord()];
+        const transactions = vi.spyOn(prisma, "$transaction");
+        expect(await run(rows, round)).toEqual(asJson(first));
+        expect(transactions).not.toHaveBeenCalled();
+        expect([await screenings(round), await activityCount(), await storedRecord()]).toEqual(before);
+    });
+
+    it("recreates whichever screening each reset removes", async () => {
+        await screenBeforehand(round);
+        expect(importedCodes(await run(rows, round))).toEqual(["R-2", "R-3"]);
+        const key = await onlyKey();
+        let current = await screeningIds(round);
+        expect((await storedRecord()).evidence)
+            .toEqual(evidenceOf([current["R-2"], current["R-3"]], [current["R-1"]]));
+
+        let latest: unknown;
+        for (const code of ["R-1", "R-2", "R-3"]) {
+            const others = ["R-1", "R-2", "R-3"].filter((other) => other !== code);
+            await reset(code, round);
+            latest = await run(rows, round);
+            expect(latest).toMatchObject({
+                success: true, status: "partial", imported: 1, createdStudents: 0, duplicateRoundsSkipped: 2,
+                importedStudents: [{ studentId: code }],
+            });
+            const next = await screeningIds(round);
+            expect(next).toEqual({ ...current, [code]: expect.any(String) });
+            expect(next[code]).not.toBe(current[code]);
+            // Only current IDs: nothing is carried over from the result it replaced.
+            expect((await storedRecord()).evidence)
+                .toEqual(evidenceOf([next[code]], others.map((other) => next[other])));
+            expect(await onlyKey()).toBe(key);
+            expect(await prisma.student.count({ where: { schoolId } })).toBe(3);
+            // Only round 1 screenings have activities, three for this risk level.
+            expect(await activityCount()).toBe(9);
+            current = next;
+        }
+        expect(await run(rows, round)).toEqual(asJson(latest));
+        expect(await screeningIds(round)).toEqual(current);
+    });
+});
+
+describe("what a skipped row leaves behind", () => {
+    it("is not satisfied by a replacement of the screening that caused the skip", async () => {
+        await screenBeforehand();
+        await run();
+        const key = await onlyKey();
+        const oldRecord = await redis.get(key);
+        await reset("R-1");
+        const changed: ParsedStudent = { ...row("R-1"), scores: { ...row("R-1").scores, q1: 3 } };
+        expect(await run([changed])).toMatchObject({ success: true, imported: 1 });
+        const current = await screenings();
+        expect(await redis.get(key)).toBe(oldRecord);
+        expect(await run()).toMatchObject({ success: false, imported: 0, duplicateRoundsSkipped: 3 });
+        expect(await screenings()).toEqual(current);
+    });
+
+    it("records no dependency for rows rejected for another reason", async () => {
+        const named = (student: ParsedStudent, firstName: string, lastName: string) => ({ ...student, firstName, lastName });
+        mockSession(users.schoolAdmin);
+        // R-5 and R-6 have screenings, but identity and class access reject them.
+        await screenBeforehand(1, [row("R-1"), row("R-5"), row("R-6", "ม.1/2")]);
+        mockSession(users.classTeacher);
+        const result = await run([
+            row("R-1"), row("R-2"), row("R-3", "ม.9/9"), row("R-4", "ม.1/2"),
+            named(row("R-5"), "คนอื่น", "ต่างกัน"), row("R-6"), row("R-7"), row("R-7"),
+        ]);
+        expect(result).toMatchObject({
+            status: "partial", imported: 1, skipped: 3, duplicateRoundsSkipped: 1, identityConflicts: 1,
+        });
+        expect(importedCodes(result)).toEqual(["R-2"]);
+        expect(result.errors).toHaveLength(4);
+        const ids = await screeningIds();
+        expect((await storedRecord()).evidence).toEqual(evidenceOf([ids["R-2"]], [ids["R-1"]]));
+    });
+
+    it("does not mistake a missing round 1 for an existing round 2", async () => {
+        await run([row("R-1"), row("R-2")]);
+        await run([row("R-1")], 2);
+        await deleteTestKeys(redis, PREFIX);
+        // Both rejections share one public counter.
+        expect(await run(rows, 2)).toMatchObject({ imported: 1, duplicateRoundsSkipped: 2 });
+        const ids = await screeningIds(2);
+        expect((await storedRecord()).evidence).toEqual(evidenceOf([ids["R-2"]], [ids["R-1"]]));
+    });
+
+    it("lets one of two overlapping imports recreate it and makes the other wait", async () => {
+        await screenBeforehand();
+        await run();
+        const before = await screeningIds();
+        await reset("R-1");
+        const transaction = prisma.$transaction.bind(prisma);
+        let second: unknown;
+        vi.spyOn(prisma, "$transaction").mockImplementationOnce((async (
+            ...args: Parameters<typeof transaction>
+        ) => {
+            second = await run();
+            return transaction(...args);
+        }) as never);
+        expect(await run()).toMatchObject({ success: true, imported: 1, duplicateRoundsSkipped: 2 });
+        expect(second).toEqual({ success: false, status: "error", message: WAITING });
+        expect(await screeningIds()).toEqual({ ...before, "R-1": expect.any(String) });
+        expect(await activityCount()).toBe(9);
+    });
+
+    it("rebuilds the evidence when the transaction is retried", async () => {
+        await screenBeforehand();
+        const transaction = prisma.$transaction.bind(prisma) as unknown as (
+            callback: (tx: Prisma.TransactionClient) => Promise<unknown>, options: object,
+        ) => Promise<unknown>;
+        let rolledBack: string[] = [];
+        vi.spyOn(prisma, "$transaction").mockImplementationOnce((async (
+            ...[callback, options]: Parameters<typeof transaction>
+        ) => {
+            await transaction(async (tx) => {
+                await callback(tx);
+                const created = await tx.phqResult.findMany({ where: { student: { schoolId } }, select: { id: true } });
+                rolledBack = created.map(({ id }) => id);
+                throw new Error("Synthetic rollback");
+            }, options).catch(() => undefined);
+            // R-1 loses its screening and R-3 gains one before the next attempt.
+            await reset("R-1");
+            await run([row("R-3")]);
+            throw new Prisma.PrismaClientKnownRequestError("Synthetic", { code: "P2034", clientVersion: "test" });
+        }) as never);
+        const result = await run();
+        expect(result).toMatchObject({ imported: 2, duplicateRoundsSkipped: 1 });
+        expect(importedCodes(result)).toEqual(["R-1", "R-2"]);
+        const ids = await screeningIds();
+        const records = await Promise.all((await storedKeys()).map(async (key): Promise<StoredRecord> =>
+            JSON.parse((await redis.get(key)) ?? "{}")));
+        const record = records.find((stored) => stored.result.imported === 2);
+        expect(record?.evidence).toEqual(evidenceOf([ids["R-1"], ids["R-2"]], [ids["R-3"]]));
+        expect(rolledBack).toHaveLength(3);
+        for (const id of rolledBack) expect(JSON.stringify(record)).not.toContain(id);
+    });
+});
+
+describe("evidence that cannot vouch for a partial result", () => {
+    const unusable: [string, (ids: Record<string, string>) => unknown][] = [
+        ["is missing", () => undefined],
+        ["is version 1, which lists only created screenings",
+            (ids) => ({ version: 1, phqResultIds: [ids["R-2"], ids["R-3"]] })],
+        ["has an unsupported version", (ids) => ({ ...evidenceOf([ids["R-2"], ids["R-3"]], []), version: 3 })],
+        ["is not an object", () => "text"],
+        ["is null", () => null],
+        ["has no list of existing screenings", (ids) => ({ version: 2, createdPhqResultIds: [ids["R-2"]] })],
+        ["has no list of created screenings", (ids) => ({ version: 2, existingPhqResultIds: [ids["R-2"]] })],
+        ["has a list that is not an array",
+            (ids) => ({ ...evidenceOf([ids["R-2"]], []), existingPhqResultIds: ids["R-1"] })],
+        ["has an ID that is not text",
+            (ids) => ({ ...evidenceOf([ids["R-2"]], []), existingPhqResultIds: [1] })],
+        ["lists no created screening", (ids) => evidenceOf([], [ids["R-2"]])],
+    ];
+    it.each(unusable)("imports again when it %s", async (_name, evidence) => {
+        await screenBeforehand();
+        await run();
+        const before = await screeningIds();
+        const { status, result } = await storedRecord();
+        await redis.set(await onlyKey(), JSON.stringify({ status, result, evidence: evidence(before) }));
+        await reset("R-1");
+        expect(await run()).toMatchObject({
+            success: true, imported: 1, duplicateRoundsSkipped: 2, importedStudents: [{ studentId: "R-1" }],
+        });
+        const after = await screeningIds();
+        expect(after).toEqual({ ...before, "R-1": expect.any(String) });
+        expect((await storedRecord()).evidence)
+            .toEqual(evidenceOf([after["R-1"]], [after["R-2"], after["R-3"]]));
     });
 });
 

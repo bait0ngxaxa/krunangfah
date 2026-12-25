@@ -263,7 +263,9 @@ describe("a transaction attempt that is retried", () => {
         // Only the committed screening may vouch for a replay.
         const [stored] = await prisma.phqResult.findMany({ where: { student: { schoolId } }, select: { id: true } });
         const record = JSON.parse((await redis.get((await importKeys())[0])) ?? "{}");
-        expect(record.evidence).toEqual({ version: 1, phqResultIds: [stored.id] });
+        expect(record.evidence).toEqual({
+            version: 2, createdPhqResultIds: [stored.id], existingPhqResultIds: [],
+        });
         expect(JSON.stringify(result)).not.toContain(stored.id);
     });
 

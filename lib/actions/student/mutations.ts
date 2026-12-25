@@ -57,7 +57,11 @@ import {
     selectTargetClasses,
     type ImportScope,
 } from "./import-guard";
-import { createImportReplayEvidence, isImportReplayCurrent } from "./import-replay";
+import {
+    createImportReplayEvidence,
+    isImportReplayCurrent,
+    type ImportReplayEvidence,
+} from "./import-replay";
 import { createImportStudentSummary, formatImportStudentError } from "./import-row-summary";
 import {
     applyStudentClassCountAdjustments,
@@ -517,7 +521,7 @@ export async function importStudents(
         }
         const finishImport = async (
             result: ImportResult,
-            phqResultIds: readonly string[] = [],
+            evidence?: ImportReplayEvidence,
         ): Promise<ImportResult> => {
             if (!importClaim) return result;
 
@@ -530,7 +534,7 @@ export async function importStudents(
                           claim,
                           IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
                           result,
-                          createImportReplayEvidence(phqResultIds),
+                          evidence,
                       )
                     : releaseIdempotentOperation(claim),
             );
@@ -598,7 +602,6 @@ export async function importStudents(
                     identityConflictErrors,
                     identityConflictFailures,
                     classAccessFailures,
-                    phqResultIds: [] as string[],
                     eligibility,
                 };
             }
@@ -727,7 +730,6 @@ export async function importStudents(
                     identityConflictErrors,
                     identityConflictFailures,
                     classAccessFailures,
-                    phqResultIds: [] as string[],
                     eligibility,
                 };
             }
@@ -741,11 +743,12 @@ export async function importStudents(
                     academicYearId: resolvedAcademicYearId,
                     assessmentRound,
                 },
-                select: { studentId: true },
+                select: { id: true, studentId: true },
             });
-            const hasExistingResultSet = new Set(
-                existingPhqResults.map((result) => result.studentId),
+            const existingResultIdByStudent = new Map(
+                existingPhqResults.map((result) => [result.studentId, result.id]),
             );
+            const skippingPhqResultIds: string[] = [];
             const round1StudentSet =
                 assessmentRound === 2
                     ? new Set(
@@ -775,10 +778,10 @@ export async function importStudents(
                     duplicateRoundFailures.push(summarizeResolvedRow(entry, reason));
                     return false;
                 }
-                if (
-                    existingStudentId &&
-                    hasExistingResultSet.has(existingStudentId)
-                ) {
+                const existingResultId =
+                    existingStudentId && existingResultIdByStudent.get(existingStudentId);
+                if (existingResultId) {
+                    skippingPhqResultIds.push(existingResultId);
                     const reason = `มีข้อมูลการประเมินครั้งที่ ${assessmentRound} อยู่แล้ว`;
                     duplicateRoundErrors.push(formatImportStudentError(entry.source, reason));
                     duplicateRoundFailures.push(summarizeResolvedRow(entry, reason));
@@ -798,7 +801,6 @@ export async function importStudents(
                     identityConflictErrors,
                     identityConflictFailures,
                     classAccessFailures,
-                    phqResultIds: [] as string[],
                     eligibility,
                 };
             }
@@ -972,7 +974,10 @@ export async function importStudents(
                 identityConflictErrors,
                 identityConflictFailures,
                 classAccessFailures,
-                phqResultIds: createdPhqResults.map(({ id }) => id),
+                replayEvidence: createImportReplayEvidence(
+                    createdPhqResults.map(({ id }) => id),
+                    skippingPhqResultIds,
+                ),
                 eligibility,
             };
         });
@@ -1075,7 +1080,7 @@ export async function importStudents(
             importedStudents: txResult.importedStudents,
             failedStudents:
                 failedStudents.length > 0 ? failedStudents : undefined,
-        }, txResult.phqResultIds);
+        }, txResult.replayEvidence);
         await revalidateCommitted("Student import", [
             () => revalidatePath("/dashboard"),
             () => revalidatePath("/students"),

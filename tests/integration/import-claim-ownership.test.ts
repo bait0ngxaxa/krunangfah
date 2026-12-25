@@ -116,13 +116,13 @@ it("stores and replays the committed result without exposing its owner", async (
     expect(ownerToken).toEqual(expect.any(String));
     expect(JSON.stringify(result)).not.toContain(ownerToken);
     const screenings = await prisma.phqResult.findMany({ where: { student: { schoolId } }, select: { id: true } });
-    const record = JSON.parse((await stored()) ?? "{}") as { evidence: { phqResultIds: string[] } };
+    const record = JSON.parse((await stored()) ?? "{}") as { evidence: { createdPhqResultIds: string[] } };
     expect(record).toEqual({
         status: "completed",
         result: JSON.parse(JSON.stringify(result)),
-        evidence: { version: 1, phqResultIds: expect.any(Array) },
+        evidence: { version: 2, createdPhqResultIds: expect.any(Array), existingPhqResultIds: [] },
     });
-    expect([...record.evidence.phqResultIds].sort()).toEqual(screenings.map(({ id }) => id).sort());
+    expect([...record.evidence.createdPhqResultIds].sort()).toEqual(screenings.map(({ id }) => id).sort());
     expect(JSON.stringify(result)).not.toContain(screenings[0].id);
     expect(await control.ttl(await claimKey())).toBeGreaterThan(1790);
     expect(await run()).toEqual(JSON.parse(JSON.stringify(result)));

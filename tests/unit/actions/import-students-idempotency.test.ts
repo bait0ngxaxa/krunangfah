@@ -307,7 +307,6 @@ describe("importStudents idempotency", () => {
             identityConflictErrors: [],
             identityConflictFailures: [],
             classAccessFailures: [],
-            phqResultIds: [],
             eligibility: { eligibleRows: [], errors: [], failedStudents: [], skippedCount: 0 },
         });
 
@@ -339,7 +338,7 @@ describe("importStudents idempotency", () => {
             .mockResolvedValueOnce([existingStudent])
             .mockResolvedValueOnce([existingStudent]);
         mocks.phqResultFindMany.mockResolvedValueOnce([
-            { studentId: existingStudent.id },
+            { id: "phq-existing", studentId: existingStudent.id },
         ]);
         mocks.transaction.mockImplementation(async (callback) =>
             callback({
