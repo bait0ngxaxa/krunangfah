@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
     ensureSchoolClassTermsForAcademicYear: vi.fn(),
     startIdempotentOperation: vi.fn(),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 
 vi.mock("@/lib/auth/session", () => ({ requireAuth: mocks.requireAuth }));
@@ -41,7 +41,7 @@ vi.mock("@/lib/services/import-term-policy", async (importOriginal) => ({
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: mocks.startIdempotentOperation,
     completeIdempotentOperation: mocks.completeIdempotentOperation,
-    clearIdempotentOperation: mocks.clearIdempotentOperation,
+    releaseIdempotentOperation: mocks.releaseIdempotentOperation,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/actions/analytics/cache", () => ({ revalidateAnalyticsCache: vi.fn() }));
@@ -163,7 +163,9 @@ describe("importStudents numeric student code resolution", () => {
         signInAs("school_admin");
         mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }, { name: "ม.1/2" }]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
-        mocks.startIdempotentOperation.mockResolvedValue({ status: "started" });
+        mocks.startIdempotentOperation.mockImplementation(async (key: string) => ({
+            status: "started", claim: { key, ownerToken: "owner" },
+        }));
         mocks.phqResultFindMany.mockResolvedValue([]);
         installFakeDatabase();
     });
@@ -348,7 +350,9 @@ describe("importStudents numeric student code acknowledgement", () => {
         signInAs("school_admin");
         mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
-        mocks.startIdempotentOperation.mockResolvedValue({ status: "started" });
+        mocks.startIdempotentOperation.mockImplementation(async (key: string) => ({
+            status: "started", claim: { key, ownerToken: "owner" },
+        }));
         mocks.phqResultFindMany.mockResolvedValue([]);
         installFakeDatabase();
     });
@@ -370,7 +374,7 @@ describe("importStudents numeric student code acknowledgement", () => {
         expect(result.errors).toEqual([expect.stringContaining("มากกว่าหนึ่งรายการ")]);
         expectNoWrites();
         expect(mocks.completeIdempotentOperation).not.toHaveBeenCalled();
-        expect(mocks.clearIdempotentOperation).toHaveBeenCalledTimes(1);
+        expect(mocks.releaseIdempotentOperation).toHaveBeenCalledTimes(1);
     });
 
     it("creates new numeric students with their string codes once acknowledged", async () => {
@@ -425,6 +429,6 @@ describe("importStudents numeric student code acknowledgement", () => {
         expect(accepted).toMatchObject({ success: true, createdStudents: 1 });
         const [firstKey, secondKey] = mocks.startIdempotentOperation.mock.calls.map(([key]) => key);
         expect(firstKey).not.toBe(secondKey);
-        expect(mocks.clearIdempotentOperation).toHaveBeenCalledWith(firstKey);
+        expect(mocks.releaseIdempotentOperation).toHaveBeenCalledWith({ key: firstKey, ownerToken: "owner" });
     });
 });

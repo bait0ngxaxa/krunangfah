@@ -27,7 +27,16 @@ const redis = vi.hoisted(() => {
             return "OK";
         }),
         get: (key: string) => run(() => store.get(key) ?? null),
-        setEx: (key: string, _ttl: number, value: string) => run(() => { store.set(key, value); }),
+        // Three arguments replace an unchanged value; one argument deletes it.
+        // redis-claim-ownership.test.ts runs the real scripts.
+        eval: (_script: string, { keys: [key], arguments: [expected, next] }: {
+            keys: string[]; arguments: string[];
+        }) => run(() => {
+            if (store.get(key) !== expected) return 0;
+            if (next === undefined) store.delete(key);
+            else store.set(key, next);
+            return 1;
+        }),
         del: (key: string) => run(() => store.delete(key)),
         incr: () => run(() => 1),
         sMembers: () => run(() => [] as string[]),
@@ -181,7 +190,7 @@ describe("Redis outages", () => {
             expect(await run([row("O-1"), row("O-2")])).toMatchObject(FULL);
             expect(await committed()).toEqual({ students: 2, screenings: 2 });
             // The claim is neither completed nor cleared, so an identical file waits for its expiry.
-            expect(claim()).toEqual({ status: "processing" });
+            expect(claim()).toEqual({ status: "processing", ownerToken: expect.any(String) });
             redis.state.mode = "up";
             expect(await run([row("O-1"), row("O-2")])).toMatchObject({
                 success: false, message: "ไฟล์นี้กำลังนำเข้าอยู่ กรุณารอสักครู่แล้วลองใหม่",

@@ -39,9 +39,9 @@ vi.mock("@/lib/services/import-term-policy", async (importOriginal) => ({
     })),
 }));
 vi.mock("@/lib/cache/redis-idempotency", () => ({
-    startIdempotentOperation: vi.fn(async () => ({ status: "started" })),
+    startIdempotentOperation: vi.fn(async () => ({ status: "started", claim: { key: "claimed", ownerToken: "owner" } })),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/actions/analytics/cache", () => ({ revalidateAnalyticsCache: vi.fn() }));

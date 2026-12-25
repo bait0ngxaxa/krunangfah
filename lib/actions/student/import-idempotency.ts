@@ -110,3 +110,8 @@ export function isImportResult(value: unknown): value is ImportResult {
                 record.failedStudents.every(isImportStudentSummary)))
     );
 }
+
+/** Only a committed import may be replayed; anything else must run again. */
+export function isReplayableImportResult(value: unknown): value is ImportResult {
+    return isImportResult(value) && value.success;
+}

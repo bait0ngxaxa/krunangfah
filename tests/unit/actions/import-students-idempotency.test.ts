@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
     ensureSchoolClassTermsForAcademicYear: vi.fn(),
     startIdempotentOperation: vi.fn(),
     completeIdempotentOperation: vi.fn(),
-    clearIdempotentOperation: vi.fn(),
+    releaseIdempotentOperation: vi.fn(),
     studentFindMany: vi.fn(),
     studentCreateMany: vi.fn(),
     studentUpdate: vi.fn(),
@@ -53,7 +53,7 @@ vi.mock("@/lib/services/import-term-policy", async (importOriginal) => ({
 vi.mock("@/lib/cache/redis-idempotency", () => ({
     startIdempotentOperation: mocks.startIdempotentOperation,
     completeIdempotentOperation: mocks.completeIdempotentOperation,
-    clearIdempotentOperation: mocks.clearIdempotentOperation,
+    releaseIdempotentOperation: mocks.releaseIdempotentOperation,
 }));
 
 vi.mock("next/cache", () => ({
@@ -92,6 +92,8 @@ function createParsedStudent(): ParsedStudent {
     };
 }
 
+const CLAIM = { key: "claimed", ownerToken: "owner" };
+
 describe("importStudents idempotency", () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -106,9 +108,9 @@ describe("importStudents idempotency", () => {
             teacher: null,
         });
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
-        mocks.startIdempotentOperation.mockResolvedValue({ status: "started" });
+        mocks.startIdempotentOperation.mockResolvedValue({ status: "started", claim: CLAIM });
         mocks.completeIdempotentOperation.mockResolvedValue(undefined);
-        mocks.clearIdempotentOperation.mockResolvedValue(undefined);
+        mocks.releaseIdempotentOperation.mockResolvedValue(undefined);
     });
 
     it("rejects a non-current academic year before provisioning or claiming idempotency", async () => {
@@ -214,40 +216,17 @@ describe("importStudents idempotency", () => {
         expect(mocks.transaction).not.toHaveBeenCalled();
     });
 
-    it("clears cached failed completed results and reruns the import", async () => {
-        const cachedResult = {
-            success: false,
-            status: "error" as const,
-            message: "ไม่สามารถนำเข้าได้ทั้งหมด 1 คน (ข้อมูลซ้ำหรือไม่ผ่านเงื่อนไข)",
-            imported: 0,
-            skipped: 0,
-            errors: ["สมชาย ใจดี (1001): มีข้อมูลการประเมินครั้งที่ 1 อยู่แล้ว"],
-        };
-        mocks.startIdempotentOperation.mockResolvedValue({
-            status: "completed",
-            result: cachedResult,
-        });
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
-        mocks.transaction.mockResolvedValue({
-            importedCount: 1,
-            duplicateRoundErrors: [],
-            duplicateRoundFailures: [],
-            importedStudents: [],
-            createdStudentCount: 1,
-            updatedStudentCount: 0,
-            identityConflictErrors: [],
-            identityConflictFailures: [],
-            classAccessFailures: [],
-        });
+    it("replays only a stored success, so a stored failure is claimed again", async () => {
+        mocks.startIdempotentOperation.mockResolvedValue({ status: "processing" });
+        await importStudents([createParsedStudent()], "ay-input", 1);
 
-        const result = await importStudents([createParsedStudent()], "ay-input", 1);
-
-        expect(result.success).toBe(true);
-        expect(mocks.clearIdempotentOperation).toHaveBeenCalledWith(
-            expect.stringMatching(/^idem:import-students:user-1:school-1:ay-1:1:/),
-        );
-        expect(mocks.schoolClassFindMany).toHaveBeenCalled();
-        expect(mocks.transaction).toHaveBeenCalled();
+        const [key, , isReplayable] = mocks.startIdempotentOperation.mock.calls[0];
+        expect(key).toMatch(/^idem:import-students:user-1:school-1:ay-1:1:/);
+        const stored = { success: true, status: "success", message: "นำเข้าสำเร็จทั้งหมด 1 คน" };
+        expect(isReplayable(stored)).toBe(true);
+        for (const unusable of [{ ...stored, success: false, status: "error" }, { success: true }, null, "text"]) {
+            expect(isReplayable(unusable)).toBe(false);
+        }
     });
 
     it("clears early validation results after starting idempotency", async () => {
@@ -270,9 +249,7 @@ describe("importStudents idempotency", () => {
             status: "error",
             message: "ไม่พบข้อมูลห้องที่คุณดูแล กรุณาตั้งค่าโปรไฟล์ก่อน",
         });
-        expect(mocks.clearIdempotentOperation).toHaveBeenCalledWith(
-            expect.stringMatching(/^idem:import-students:user-1:school-1:ay-1:1:/),
-        );
+        expect(mocks.releaseIdempotentOperation).toHaveBeenCalledWith(CLAIM);
         expect(mocks.completeIdempotentOperation).not.toHaveBeenCalled();
         expect(mocks.transaction).not.toHaveBeenCalled();
     });
@@ -299,9 +276,7 @@ describe("importStudents idempotency", () => {
         expect(result.errors).toContain(
             "สมชาย ใจดี (1001): มีข้อมูลการประเมินครั้งที่ 1 อยู่แล้ว",
         );
-        expect(mocks.clearIdempotentOperation).toHaveBeenCalledWith(
-            expect.stringMatching(/^idem:import-students:user-1:school-1:ay-1:1:/),
-        );
+        expect(mocks.releaseIdempotentOperation).toHaveBeenCalledWith(CLAIM);
         expect(mocks.completeIdempotentOperation).not.toHaveBeenCalled();
     });
 

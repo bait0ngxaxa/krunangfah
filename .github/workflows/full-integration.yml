@@ -139,7 +139,7 @@ jobs:
           docker version --format 'Docker Engine {{.Server.Version}}'
           docker compose version
 
-      - name: Provision disposable PostgreSQL
+      - name: Provision disposable PostgreSQL and Redis
         id: database
         run: bash .github/ci/provision-integration-db.sh
 
@@ -156,11 +156,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
-      - name: PostgreSQL diagnostics on failure
+      - name: Database diagnostics on failure
         if: ${{ failure() && steps.database.outcome != 'skipped' }}
-        run: docker compose --env-file /dev/null -f .github/ci/compose.integration.yml logs --no-color --tail=200 db
+        run: docker compose --env-file /dev/null -f .github/ci/compose.integration.yml logs --no-color --tail=200 db redis
 
-      - name: Remove disposable PostgreSQL
+      - name: Remove disposable PostgreSQL and Redis
         if: ${{ always() && steps.database.outcome != 'skipped' }}
         run: docker compose --env-file /dev/null -f .github/ci/compose.integration.yml down --volumes --remove-orphans
 

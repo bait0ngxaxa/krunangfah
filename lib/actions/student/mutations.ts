@@ -14,7 +14,7 @@ import {
 } from "@/lib/actions/activity/constants";
 import { revalidatePath } from "next/cache";
 import type { ImportResult, ImportStudentSummary, ImportStudentsOptions } from "./types";
-import { logError } from "@/lib/utils/logging";
+import { logError, logWarn } from "@/lib/utils/logging";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { ensureSchoolClassTermsForAcademicYear } from "@/lib/services/school-class-term-service";
@@ -36,13 +36,15 @@ import {
     type StudentStatusValue,
 } from "@/lib/constants/student-status";
 import {
-    clearIdempotentOperation,
     completeIdempotentOperation,
+    releaseIdempotentOperation,
     startIdempotentOperation,
+    type ClaimSettlement,
+    type IdempotencyClaim,
 } from "@/lib/cache/redis-idempotency";
 import {
     createImportIdempotencyKey,
-    isImportResult,
+    isReplayableImportResult,
 } from "./import-idempotency";
 import { revalidateStudentsCache } from "./cache";
 import {
@@ -118,14 +120,22 @@ async function runImportTransaction<T>(
 /**
  * Records or releases this import's Redis claim. Redis is only a replay aid, so
  * its failure is logged and never replaces the result PostgreSQL decided.
+ *
+ * The timeout limits only this wait. The command may still run later, which is
+ * safe because Redis checks the claim's owner at that moment.
  */
-async function settleImportClaim(settle: () => Promise<void>): Promise<void> {
+async function settleImportClaim(
+    settle: () => Promise<ClaimSettlement>,
+): Promise<void> {
     try {
-        await withTimeout(
+        const settlement = await withTimeout(
             settle(),
             POST_COMMIT_REDIS_TIMEOUT_MS,
             "Import idempotency update timed out",
         );
+        if (settlement === "lost") {
+            logWarn("Import idempotency claim had expired or been replaced");
+        }
     } catch (error) {
         logError("Import idempotency update failed:", error);
     }
@@ -331,9 +341,8 @@ export async function importStudents(
     assessmentRound: number = 1,
     options?: ImportStudentsOptions,
 ): Promise<ImportResult> {
-    let importIdempotencyKey: string | null = null;
-    // True only while this call owns a claim whose outcome is not yet settled.
-    let shouldClearImportIdempotency = false;
+    // Set only while this call owns a claim whose outcome is not yet settled.
+    let importClaim: IdempotencyClaim | null = null;
 
     try {
         const session = await requireAuth();
@@ -467,7 +476,7 @@ export async function importStudents(
             };
         }
 
-        importIdempotencyKey = createImportIdempotencyKey({
+        const importIdempotencyKey = createImportIdempotencyKey({
             userId,
             schoolId,
             academicYearId: resolvedAcademicYearId,
@@ -479,16 +488,11 @@ export async function importStudents(
         const idempotencyResult = await startIdempotentOperation(
             importIdempotencyKey,
             IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
+            isReplayableImportResult,
         );
 
         if (idempotencyResult.status === "completed") {
-            if (
-                isImportResult(idempotencyResult.result) &&
-                idempotencyResult.result.success
-            ) {
-                return idempotencyResult.result;
-            }
-            await clearIdempotentOperation(importIdempotencyKey);
+            return idempotencyResult.result;
         }
 
         if (idempotencyResult.status === "processing") {
@@ -499,25 +503,25 @@ export async function importStudents(
             };
         }
 
-        shouldClearImportIdempotency = idempotencyResult.status === "started";
+        if (idempotencyResult.status === "started") {
+            importClaim = idempotencyResult.claim;
+        }
         const finishImport = async (
             result: ImportResult,
         ): Promise<ImportResult> => {
-            if (!importIdempotencyKey || !shouldClearImportIdempotency) {
-                return result;
-            }
+            if (!importClaim) return result;
 
-            // Settled first, so no later failure can clear a committed result.
-            shouldClearImportIdempotency = false;
-            const key = importIdempotencyKey;
+            // Settled first, so no later failure can release a committed result.
+            const claim = importClaim;
+            importClaim = null;
             await settleImportClaim(() =>
                 result.success
                     ? completeIdempotentOperation(
-                          key,
+                          claim,
                           IMPORT_STUDENTS_IDEMPOTENCY_TTL_SECONDS,
                           result,
                       )
-                    : clearIdempotentOperation(key),
+                    : releaseIdempotentOperation(claim),
             );
             return result;
         };
@@ -1113,9 +1117,9 @@ export async function importStudents(
         ]);
         return committedResult;
     } catch (error) {
-        if (importIdempotencyKey && shouldClearImportIdempotency) {
-            const key = importIdempotencyKey;
-            await settleImportClaim(() => clearIdempotentOperation(key));
+        if (importClaim) {
+            const claim = importClaim;
+            await settleImportClaim(() => releaseIdempotentOperation(claim));
         }
 
         logError("Import students error:", {
