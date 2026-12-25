@@ -86,7 +86,7 @@ describe("uploadHomeVisitPhoto", () => {
             role: "class_teacher",
             deletedAt: null,
         });
-        mocks.verifyStudentAccessForUser.mockResolvedValue({ allowed: true });
+        mocks.verifyStudentAccessForUser.mockResolvedValue({ allowed: true, schoolId: "school-1" });
         mocks.mkdir.mockResolvedValue(undefined);
         mocks.writeFile.mockImplementation(async (filePath: string) => {
             physicalFiles.add(filePath);

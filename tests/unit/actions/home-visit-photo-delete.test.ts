@@ -59,7 +59,7 @@ describe("deleteHomeVisitPhoto", () => {
             role: "class_teacher",
             deletedAt: null,
         });
-        mocks.verifyStudentAccessForUser.mockResolvedValue({ allowed: true });
+        mocks.verifyStudentAccessForUser.mockResolvedValue({ allowed: true, schoolId: "school-1" });
         mocks.revalidatePath.mockReset();
         mocks.unlink.mockResolvedValue(undefined);
         mocks.transactionDelete.mockResolvedValue({ id: "photo-1" });

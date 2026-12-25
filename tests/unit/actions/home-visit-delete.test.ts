@@ -43,7 +43,7 @@ describe("deleteHomeVisit", () => {
         mocks.requireAuth.mockResolvedValue({
             user: { id: "teacher-1", role: "class_teacher" },
         });
-        mocks.verifyAccess.mockResolvedValue({ allowed: true });
+        mocks.verifyAccess.mockResolvedValue({ allowed: true, schoolId: "school-1" });
         mocks.findUnique.mockResolvedValue({
             studentId: "student-1",
             photos: [
@@ -58,6 +58,7 @@ describe("deleteHomeVisit", () => {
                         findUnique: mocks.transactionHomeVisitFindUnique,
                         update: mocks.softDelete,
                     },
+                    user: { findUnique: vi.fn(async () => ({ role: "class_teacher", deletedAt: null })) },
                     fileDeletionOutbox: { createMany: mocks.enqueueCleanup },
                 }),
         );
