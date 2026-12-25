@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { z } from "zod";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
 import {
+    hasInvalidEditBaseline,
     submitAssessmentSchema,
     scheduleActivitySchema,
     updateTeacherNotesSchema,
@@ -11,25 +13,29 @@ import {
     type UpdateTeacherNotesInput,
 } from "@/lib/validations/activity.validation";
 
+const VERSION = "2026-06-01T05:00:00.123Z";
+
 describe("submitAssessmentSchema", () => {
     describe("Valid inputs", () => {
         it("should accept valid assessment data with internal problem type", () => {
-            const data: SubmitAssessmentInput = {
+            const data: z.input<typeof submitAssessmentSchema> = {
                 activityProgressId: "clxyz123456789abcdef",
                 internalProblems: "ปัญหาภายใน: ความเครียด",
                 externalProblems: "ปัญหาภายนอก: ครอบครัว",
                 problemType: "internal",
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(true);
         });
 
         it("should accept valid assessment data with external problem type", () => {
-            const data: SubmitAssessmentInput = {
+            const data: z.input<typeof submitAssessmentSchema> = {
                 activityProgressId: "clxyz123456789abcdef",
                 internalProblems: "ความกังวล",
                 externalProblems: "ปัญหาเพื่อน",
                 problemType: "external",
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(true);
@@ -43,6 +49,7 @@ describe("submitAssessmentSchema", () => {
                 internalProblems: "ปัญหาภายใน",
                 externalProblems: "ปัญหาภายนอก",
                 problemType: "internal" as const,
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -61,6 +68,7 @@ describe("submitAssessmentSchema", () => {
                 internalProblems: "",
                 externalProblems: "ปัญหาภายนอก",
                 problemType: "internal" as const,
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -79,6 +87,7 @@ describe("submitAssessmentSchema", () => {
                 ),
                 externalProblems: "ปัญหาภายนอก",
                 problemType: "internal" as const,
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -92,6 +101,7 @@ describe("submitAssessmentSchema", () => {
                 internalProblems: "ปัญหาภายใน",
                 externalProblems: "",
                 problemType: "external" as const,
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -110,6 +120,7 @@ describe("submitAssessmentSchema", () => {
                 internalProblems: "ปัญหาภายใน",
                 externalProblems: "ปัญหาภายนอก",
                 problemType: "invalid" as SubmitAssessmentInput["problemType"],
+                expectedUpdatedAt: VERSION,
             };
             const result = submitAssessmentSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -122,11 +133,37 @@ describe("submitAssessmentSchema", () => {
                     internalProblems: "ปัญหาภายใน",
                     externalProblems: "ปัญหาภายนอก",
                     problemType: type,
+                    expectedUpdatedAt: VERSION,
                 };
                 const result = submitAssessmentSchema.safeParse(data);
                 expect(result.success).toBe(true);
             });
         });
+    });
+
+    it.each([undefined, null, "", "not-a-date", 0, true, "2026-06-01", "2026-06-01T05:00:00Z", "2026-13-01T05:00:00.000Z"])(
+        "rejects edit version %s",
+        (expectedUpdatedAt) => {
+            const result = submitAssessmentSchema.safeParse({
+                activityProgressId: "clxyz123456789abcdef",
+                internalProblems: "ปัญหาภายใน",
+                externalProblems: "ปัญหาภายนอก",
+                problemType: "internal",
+                expectedUpdatedAt,
+            });
+            expect(result.success).toBe(false);
+            if (!result.success) expect(hasInvalidEditBaseline(result.error)).toBe(true);
+        },
+    );
+
+    it("preserves the edit version to the millisecond", () => {
+        expect(submitAssessmentSchema.parse({
+            activityProgressId: "clxyz123456789abcdef",
+            internalProblems: "ปัญหาภายใน",
+            externalProblems: "ปัญหาภายนอก",
+            problemType: "internal",
+            expectedUpdatedAt: VERSION,
+        }).expectedUpdatedAt.toISOString()).toBe(VERSION);
     });
 });
 
@@ -201,6 +238,7 @@ describe("updateTeacherNotesSchema", () => {
             const data: UpdateTeacherNotesInput = {
                 activityProgressId: "clxyz123456789abcdef",
                 notes: "บันทึกของครู",
+                expectedNotes: null,
             };
             const result = updateTeacherNotesSchema.safeParse(data);
             expect(result.success).toBe(true);
@@ -212,6 +250,7 @@ describe("updateTeacherNotesSchema", () => {
             const data = {
                 activityProgressId: "invalid-id",
                 notes: "บันทึก",
+                expectedNotes: null,
             };
             const result = updateTeacherNotesSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -223,6 +262,7 @@ describe("updateTeacherNotesSchema", () => {
             const data = {
                 activityProgressId: "clxyz123456789abcdef",
                 notes: "",
+                expectedNotes: null,
             };
             const result = updateTeacherNotesSchema.safeParse(data);
             expect(result.success).toBe(false);
@@ -235,10 +275,21 @@ describe("updateTeacherNotesSchema", () => {
             const data = {
                 activityProgressId: "clxyz123456789abcdef",
                 notes: "ก".repeat(INPUT_LIMITS.activity.teacherNotes + 1),
+                expectedNotes: null,
             };
             const result = updateTeacherNotesSchema.safeParse(data);
             expect(result.success).toBe(false);
         });
+    });
+
+    it.each([undefined, 1, {}])("rejects notes baseline %s", (expectedNotes) => {
+        const result = updateTeacherNotesSchema.safeParse({
+            activityProgressId: "clxyz123456789abcdef",
+            notes: "บันทึก",
+            expectedNotes,
+        });
+        expect(result.success).toBe(false);
+        if (!result.success) expect(hasInvalidEditBaseline(result.error)).toBe(true);
     });
 });
 

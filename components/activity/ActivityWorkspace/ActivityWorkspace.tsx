@@ -34,9 +34,7 @@ export function ActivityWorkspace({
         canRetryUpload,
         previewFile,
         setPreviewFile,
-        teacherNotes,
-        setTeacherNotes,
-        savingNotes,
+        notes,
         confirmingComplete,
         config,
         activityNumbers,
@@ -48,7 +46,6 @@ export function ActivityWorkspace({
         handleFileSelect,
         handleRetryUpload,
         handleDeleteUpload,
-        handleSaveNotes,
     } = useActivityWorkspace({
         studentId,
         riskLevel,
@@ -148,10 +145,8 @@ export function ActivityWorkspace({
                                 {/* Teacher Notes */}
                                 <div className="order-1 md:order-2">
                                     <TeacherNotesSection
-                                        notes={teacherNotes}
-                                        onNotesChange={setTeacherNotes}
-                                        onSave={handleSaveNotes}
-                                        isSaving={savingNotes}
+                                        key={currentProgress.id}
+                                        draft={notes}
                                         savedNotes={
                                             currentProgress?.teacherNotes
                                         }

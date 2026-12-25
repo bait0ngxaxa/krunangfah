@@ -1,8 +1,7 @@
 "use client";
 
 import { BrandIcon } from "@/components/ui/BrandIcon";
-import { useEffect, useRef, useState, type ReactElement } from "react";
-import { useRouter } from "next/navigation";
+import type { ReactElement } from "react";
 import {
     Check,
     ArrowRight,
@@ -12,14 +11,14 @@ import {
 import { ButtonSpinner } from "@/components/ui/Button";
 import { BackButton } from "@/components/ui/BackButton";
 import { INPUT_LIMITS } from "@/lib/constants/input-limits";
-import { toast } from "sonner";
-import { submitTeacherAssessment } from "@/lib/actions/activity";
+import type { SavedAssessment } from "@/lib/actions/activity/types";
+import { EditConflictNotice } from "./EditConflictNotice";
+import { useTeacherAssessment } from "./useTeacherAssessment";
 import {
     getWorkspaceColorConfig,
     getAssessmentColors,
 } from "./ActivityWorkspace/constants";
 import {
-    studentHelpEncouragementRoute,
     studentRoute,
     type CareReturnContext,
 } from "@/lib/constants/student-routes";
@@ -31,6 +30,7 @@ interface TeacherAssessmentFormProps {
     activityNumber: number;
     activityTitle: string;
     riskLevel: "orange" | "yellow" | "green";
+    savedAssessment: SavedAssessment;
     phqResultId?: string;
     returnContext?: CareReturnContext;
 }
@@ -42,64 +42,27 @@ export function TeacherAssessmentForm({
     activityNumber,
     activityTitle,
     riskLevel,
+    savedAssessment,
     phqResultId,
     returnContext,
 }: TeacherAssessmentFormProps): ReactElement {
-    const router = useRouter();
     const config = getWorkspaceColorConfig(riskLevel);
     const assessmentColors = getAssessmentColors(riskLevel);
 
-    const [internalProblems, setInternalProblems] = useState("");
-    const [externalProblems, setExternalProblems] = useState("");
-    const [problemType, setProblemType] = useState<
-        "internal" | "external" | null
-    >(null);
-    const [submitting, setSubmitting] = useState(false);
-    const submitLockRef = useRef(false);
-    const mounted = useRef(false);
-    useEffect(() => {
-        mounted.current = true;
-        return () => { mounted.current = false; };
-    }, []);
-
-    const canSubmit =
-        internalProblems.trim() && externalProblems.trim() && problemType;
-
-    const handleSubmit = async (): Promise<void> => {
-        if (!canSubmit || submitLockRef.current) return;
-
-        const submittedAssessment = { internalProblems, externalProblems, problemType };
-        submitLockRef.current = true;
-        setSubmitting(true);
-        let navigated = false;
-        try {
-            const result = await submitTeacherAssessment(activityProgressId, submittedAssessment);
-
-            if (!mounted.current) return;
-            if (result.success) {
-                // Redirect to encouragement page with problem type and activity number
-                const phqParam = phqResultId
-                    ? phqResultId
-                    : undefined;
-                router.push(
-                    studentHelpEncouragementRoute(studentId, activityNumber, {
-                        type: submittedAssessment.problemType,
-                        phqResultId: phqParam,
-                    }, returnContext),
-                );
-                navigated = true;
-            } else {
-                toast.error(result.error || "เกิดข้อผิดพลาด");
-            }
-        } catch {
-            if (mounted.current) toast.error("เกิดข้อผิดพลาดในการบันทึก");
-        } finally {
-            if (mounted.current && !navigated) {
-                setSubmitting(false);
-                submitLockRef.current = false;
-            }
-        }
-    };
+    const {
+        internalProblems, setInternalProblems,
+        externalProblems, setExternalProblems,
+        problemType, setProblemType,
+        submitting, canSubmit, conflict,
+        keepDraft, acceptLatest, handleSubmit,
+    } = useTeacherAssessment({
+        studentId,
+        activityProgressId,
+        activityNumber,
+        savedAssessment,
+        phqResultId,
+        returnContext,
+    });
 
     return (
         <div className="min-h-screen bg-canvas px-3 py-4 sm:px-4 sm:py-10">
@@ -266,6 +229,26 @@ export function TeacherAssessmentForm({
                             </button>
                         </div>
                     </div>
+
+                    {conflict && (
+                        <EditConflictNotice
+                            onKeepDraft={keepDraft}
+                            onUseLatest={conflict.problemType ? acceptLatest : undefined}
+                        >
+                            {conflict.problemType ? (
+                                <dl className="space-y-2">
+                                    <dt className="font-bold">ปัญหาภายในล่าสุด</dt>
+                                    <dd className="whitespace-pre-wrap">{conflict.internalProblems}</dd>
+                                    <dt className="font-bold">ปัญหาภายนอกล่าสุด</dt>
+                                    <dd className="whitespace-pre-wrap">{conflict.externalProblems}</dd>
+                                    <dt className="font-bold">ปัญหาหลักล่าสุด</dt>
+                                    <dd>{conflict.problemType === "internal" ? "ปัญหาภายใน" : "ปัญหาภายนอก"}</dd>
+                                </dl>
+                            ) : (
+                                <p>ข้อมูลส่วนอื่นของกิจกรรมนี้ถูกแก้ไข และยังไม่มีผลประเมินที่บันทึกไว้</p>
+                            )}
+                        </EditConflictNotice>
+                    )}
 
                     {/* Submit Button */}
                     <button

@@ -153,6 +153,7 @@ export default async function TeacherAssessmentPage({
 
     return (
         <TeacherAssessmentForm
+            key={currentProgress.id}
             returnContext={context}
             studentId={studentId}
             studentName={`${student.firstName} ${student.lastName}`}
@@ -163,6 +164,12 @@ export default async function TeacherAssessmentPage({
                 `กิจกรรมที่ ${currentProgress.activityNumber}`
             }
             riskLevel={riskLevel as "orange" | "yellow" | "green"}
+            savedAssessment={{
+                internalProblems: currentProgress.internalProblems,
+                externalProblems: currentProgress.externalProblems,
+                problemType: currentProgress.problemType,
+                updatedAt: currentProgress.updatedAt.toISOString(),
+            }}
             phqResultId={phqResultId}
         />
     );

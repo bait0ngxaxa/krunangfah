@@ -40,9 +40,21 @@ const SAME_SCHOOL_OTHER_CLASS_TEACHER: MockUser = {
 const { getActivityProgress } = await import("@/lib/actions/activity/queries");
 const {
     initializeActivityProgress,
-    submitTeacherAssessment,
+    submitTeacherAssessment: submitAssessment,
     confirmActivityComplete,
 } = await import("@/lib/actions/activity/mutations");
+
+/** Submits from a freshly loaded form, so these tests isolate the other guards. */
+async function submitTeacherAssessment(
+    id: string,
+    data: Parameters<typeof submitAssessment>[1],
+): Promise<{ success: boolean; error?: string }> {
+    const { updatedAt } = await prisma.activityProgress.findUniqueOrThrow({
+        where: { id },
+        select: { updatedAt: true },
+    });
+    return submitAssessment(id, data, updatedAt.toISOString());
+}
 
 describe("Integration: Activity Flow", () => {
     let schoolId: string;

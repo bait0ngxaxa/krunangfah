@@ -1,5 +1,6 @@
 import type { CareReturnContext } from "@/lib/constants/student-routes";
 import type { Activity } from "./constants";
+import type { TeacherNotesDraft } from "./useTeacherNotesDraft";
 
 /**
  * Activity progress data from database
@@ -47,9 +48,7 @@ export interface UseActivityWorkspaceReturn {
     canRetryUpload: boolean;
     previewFile: PreviewFile | null;
     setPreviewFile: (file: PreviewFile | null) => void;
-    teacherNotes: string;
-    setTeacherNotes: (notes: string) => void;
-    savingNotes: boolean;
+    notes: TeacherNotesDraft;
     confirmingComplete: boolean;
 
     // Computed values
@@ -73,5 +72,4 @@ export interface UseActivityWorkspaceReturn {
     handleRetryUpload: () => Promise<void>;
     handleDeleteUpload: (uploadId: string) => Promise<string | null>;
     handleConfirmComplete: () => Promise<void>;
-    handleSaveNotes: () => Promise<void>;
 }

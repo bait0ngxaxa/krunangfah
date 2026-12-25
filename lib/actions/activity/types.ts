@@ -1,4 +1,5 @@
 // Activity-related type definitions
+import type { ActivityProgress } from "@prisma/client";
 
 export interface ActivityProgressData {
     id: string;
@@ -61,6 +62,38 @@ export interface SubmitAssessmentData {
     externalProblems: string;
     problemType: "internal" | "external";
 }
+
+/** Another writer changed the record after this edit began; nothing was saved. */
+export interface StaleActivityEdit<TLatest> {
+    success: false;
+    code: "STALE_DATA";
+    error: string;
+    latest: TLatest;
+}
+
+interface ActivityEditRejection {
+    success: false;
+    code?: never;
+    error: string;
+}
+
+export interface SavedAssessment {
+    internalProblems: string | null;
+    externalProblems: string | null;
+    problemType: "internal" | "external" | null;
+    /** Record version as an ISO timestamp. */
+    updatedAt: string;
+}
+
+export type SubmitAssessmentResult =
+    | { success: true }
+    | ActivityEditRejection
+    | StaleActivityEdit<SavedAssessment>;
+
+export type UpdateTeacherNotesResult =
+    | { success: true; data: ActivityProgress }
+    | ActivityEditRejection
+    | StaleActivityEdit<{ teacherNotes: string | null }>;
 
 export interface ScheduleActivityData {
     scheduledDate: Date;
