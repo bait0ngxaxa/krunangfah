@@ -61,6 +61,17 @@ async function resetPhq(id = ids.phq) {
     const { updatedAt } = await prisma.phqResult.findUniqueOrThrow({ where: { id } });
     return resetSystemPhqResult({ id, expectedUpdatedAt: updatedAt, reason: "ทดสอบล้างผล" }, actor);
 }
+/**
+ * Prisma stamps `nextAttemptAt` from its own engine clock, which can run a few
+ * milliseconds ahead of the `Date` the worker compares it with. A new job may
+ * therefore not be due yet, so tests that need a due job must say so.
+ */
+async function makeJobsDue(): Promise<void> {
+    await prisma.fileDeletionOutbox.updateMany({
+        where: { fileUrl: { in: allUrls() }, processedAt: null },
+        data: { nextAttemptAt: new Date(Date.now() - 60_000) },
+    });
+}
 async function drainOutbox(): Promise<void> {
     while (true) {
         const { processed, failed } = await processFileDeletionOutbox(100);
@@ -103,6 +114,7 @@ it("queues the files of a reset activity and every later one", async () => {
         where: { targetId: activities[1].id, action: "RESET" },
     })).toBe(1);
 
+    await makeJobsDue();
     await drainOutbox();
     expect(existing()).toEqual([first.fileUrl, unrelatedUrl].sort());
     expect(await prisma.fileDeletionOutbox.count({
@@ -115,6 +127,7 @@ it("queues every worksheet of a reset PHQ result", async () => {
     expect(await jobs()).toEqual(activities.map(({ fileUrl }) => fileUrl).sort());
     expect(await storedUrls()).toEqual([unrelatedUrl]);
     expect(existing()).toEqual(allUrls().sort());
+    await makeJobsDue();
     await drainOutbox();
     expect(existing()).toEqual([unrelatedUrl]);
 });
@@ -194,14 +207,41 @@ it("retries a queued file after a filesystem failure", async () => {
     await rm(path);
     await mkdir(path);
     expect((await resetActivity(2)).success).toBe(true);
+    await makeJobsDue();
     await drainOutbox();
     const job = await prisma.fileDeletionOutbox.findUniqueOrThrow({ where: { fileUrl } });
     expect(job).toMatchObject({ attempts: 1, processedAt: null });
 
     await rm(path, { recursive: true });
     await writeFile(path, "restored");
-    await prisma.fileDeletionOutbox.update({ where: { fileUrl }, data: { nextAttemptAt: new Date() } });
+    await makeJobsDue();
     await drainOutbox();
     expect(existsSync(path)).toBe(false);
     expect((await prisma.fileDeletionOutbox.findUniqueOrThrow({ where: { fileUrl } })).processedAt).not.toBeNull();
+});
+
+it.each([
+    ["one millisecond", 1],
+    ["an hour", 60 * 60 * 1_000],
+])("leaves a job scheduled %s ahead until the worker's clock reaches it", async (_name, aheadMs) => {
+    const { fileUrl } = activities[2];
+    const nextAttemptAt = new Date("2031-01-01T00:00:00.000Z");
+    expect((await resetActivity(2)).success).toBe(true);
+    await prisma.fileDeletionOutbox.update({ where: { fileUrl }, data: { nextAttemptAt } });
+    const job = () => prisma.fileDeletionOutbox.findUniqueOrThrow({ where: { fileUrl } });
+    const before = await job();
+    // Only the worker's `Date` is fixed. Timers and the database keep running.
+    vi.useFakeTimers({ toFake: ["Date"], now: nextAttemptAt.getTime() - aheadMs });
+    try {
+        await processFileDeletionOutbox(100);
+        expect(await job()).toEqual(before);
+        expect(existsSync(pathOf(fileUrl))).toBe(true);
+
+        vi.setSystemTime(nextAttemptAt);
+        await processFileDeletionOutbox(100);
+        expect((await job()).processedAt).toEqual(nextAttemptAt);
+        expect(existsSync(pathOf(fileUrl))).toBe(false);
+    } finally {
+        vi.useRealTimers();
+    }
 });

@@ -16,6 +16,7 @@
     "test:coverage": "vitest --coverage",
     "test:ui": "vitest --ui",
     "cleanup:files": "tsx scripts/process-file-deletion-outbox.ts",
+    "audit:storage": "tsx --env-file=.env scripts/audit-storage.ts",
     "audit:legacy-round-two-activities": "tsx --env-file=.env scripts/audit-legacy-round-two-activities.ts"
   },
   "prisma": {

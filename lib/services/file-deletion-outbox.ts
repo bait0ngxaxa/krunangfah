@@ -1,18 +1,9 @@
 import { unlink } from "fs/promises";
 import { join } from "path";
+import { parseManagedUploadUrl } from "@/lib/constants/uploads";
 import { prisma } from "@/lib/database/prisma";
 import { logError } from "@/lib/utils/logging";
 
-const MANAGED_UPLOAD_LOCATIONS = [
-    {
-        prefix: "/api/uploads/home-visits/",
-        directory: "home-visits",
-    },
-    {
-        prefix: "/api/uploads/worksheets/",
-        directory: "worksheets",
-    },
-] as const;
 const DEFAULT_BATCH_SIZE = 50;
 const MAX_BATCH_SIZE = 100;
 const MAX_BACKOFF_MS = 24 * 60 * 60 * 1_000;
@@ -28,24 +19,9 @@ export interface FileDeletionCleanupResult {
 }
 
 function getManagedFilePath(fileUrl: string): string | null {
-    const location = MANAGED_UPLOAD_LOCATIONS.find(({ prefix }) =>
-        fileUrl.startsWith(prefix),
-    );
-    if (!location) return null;
-
-    const fileName = fileUrl.slice(location.prefix.length);
-    if (
-        !fileName ||
-        fileName === "." ||
-        fileName === ".." ||
-        fileName.includes("/") ||
-        fileName.includes("\\") ||
-        fileName.includes("\0")
-    ) {
-        return null;
-    }
-
-    return join(process.cwd(), ".data", "uploads", location.directory, fileName);
+    const target = parseManagedUploadUrl(fileUrl);
+    if (!target) return null;
+    return join(process.cwd(), ".data", "uploads", target.category, target.fileName);
 }
 
 function isMissingFileError(error: unknown): boolean {
