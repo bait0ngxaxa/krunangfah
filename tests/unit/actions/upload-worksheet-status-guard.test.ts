@@ -252,12 +252,6 @@ describe("uploadWorksheet activity status guard", () => {
             worksheetNumber: 2,
             fileUrl: "/api/uploads/worksheets/existing.png",
             uploadedById: "teacher-1",
-            activityProgress: {
-                activityNumber: 3,
-                studentId: "student-1",
-                phqResultId: "phq-1",
-                phqResult: { assessmentRound: 1 },
-            },
         });
         mocks.txWorksheetUploadCount.mockResolvedValue(2);
 

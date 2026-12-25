@@ -12,13 +12,9 @@
 
 import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/database/prisma";
-import { Prisma } from "@prisma/client";
 import { randomUUID } from "crypto";
-import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
-import { existsSync } from "fs";
 import { validateFileSignature } from "@/lib/utils/file-signature";
-import { canAccessStudentByRole } from "@/lib/security/student-access";
 import { revalidatePath } from "next/cache";
 import { logError } from "@/lib/utils/logging";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
@@ -32,13 +28,23 @@ import {
     compressWorksheetImageBuffer,
     isSupportedWorksheetImageExtension,
 } from "@/lib/utils/server-image-compression";
-import { getStudentActionBlockedMessage } from "@/lib/constants/student-status";
 import { acquireRedisLock, releaseRedisLock } from "@/lib/cache/redis-lock";
 import { getUploadRequestId } from "@/lib/validations/upload.validation";
 import {
-    canMutateAcademicYearContext,
-    LATEST_CARE_RECORD_ONLY_MESSAGE,
-} from "@/lib/actions/care-record-current-policy";
+    authorizeHomeVisitPhotoChange,
+    deleteHomeVisitPhotoRecord,
+    MAX_PHOTOS_PER_VISIT,
+    replayHomeVisitPhoto,
+    saveHomeVisitPhoto,
+    type HomeVisitPhotoFile,
+    type HomeVisitPhotoRequest,
+} from "@/lib/actions/home-visit-photo-persistence";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
+import {
+    persistUploadCandidate,
+    writeUploadCandidate,
+    type UploadCandidate,
+} from "@/lib/services/upload-candidate";
 import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
 
 /** Allowed image extensions for home visit photos */
@@ -47,9 +53,7 @@ const ALLOWED_IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png"]);
 /** Maximum file size after compression */
 const MAX_FILE_SIZE = MAX_IMAGE_UPLOAD_SIZE;
 
-/** Maximum photos per home visit */
-const MAX_PHOTOS_PER_VISIT = 5;
-const MAX_HOME_VISIT_SLOT_RETRIES = MAX_PHOTOS_PER_VISIT + 1;
+const MAX_PHOTO_SAVE_ATTEMPTS = MAX_PHOTOS_PER_VISIT + 1;
 const HOME_VISIT_UPLOAD_LOCK_TTL_SECONDS = 90;
 
 export interface HomeVisitPhotoUploadResult {
@@ -67,6 +71,7 @@ export interface HomeVisitPhotoUploadResult {
         | "UPLOAD_LIMIT_REACHED"
         | "UPLOAD_IN_PROGRESS"
         | "UPLOAD_IMAGE_COMPRESSION_FAILED"
+        | "UPLOAD_UNCONFIRMED"
         | "UPLOAD_UNKNOWN_ERROR";
     retryable?: boolean;
     photo?: { id: string; fileUrl: string; fileName: string };
@@ -118,158 +123,55 @@ async function withHomeVisitPhotoLock(
     }
 }
 
-type HomeVisitPhotoDbClient = Pick<
-    Prisma.TransactionClient,
-    "homeVisitPhoto"
->;
-
-async function findIdempotentHomeVisitPhoto(
-    client: HomeVisitPhotoDbClient,
-    idempotencyKey: string,
-    homeVisitId: string,
+async function findStoredPhoto(
+    request: HomeVisitPhotoRequest,
 ): Promise<HomeVisitPhotoUploadResult | null> {
-    const photo = await client.homeVisitPhoto.findUnique({
-        where: { idempotencyKey },
-        select: { id: true, homeVisitId: true, fileName: true, fileUrl: true },
-    });
+    const replayed = await runSerializableTransaction((tx) =>
+        replayHomeVisitPhoto(tx, request),
+    );
+    return replayed?.result ?? null;
+}
 
-    if (!photo) {
-        return null;
-    }
-    if (photo.homeVisitId !== homeVisitId) {
-        return {
-            success: false,
-            message: "คำขออัปโหลดไม่ถูกต้อง",
-            error: "UPLOAD_REQUEST_ID_INVALID",
-        };
-    }
-
-    return {
-        success: true,
-        message: "อัปโหลดรูปภาพสำเร็จ",
-        photo: {
-            id: photo.id,
-            fileName: photo.fileName,
-            fileUrl: photo.fileUrl,
-        },
+/** Writes the processed photo outside any transaction, then records it. */
+async function storePhoto(
+    request: HomeVisitPhotoRequest,
+    content: Buffer<ArrayBufferLike>,
+    extension: string,
+    metadata: Pick<HomeVisitPhotoFile, "fileName" | "fileType">,
+): Promise<HomeVisitPhotoUploadResult> {
+    const storedName = `${randomUUID()}.${extension}`;
+    const candidate: UploadCandidate = {
+        filePath: join(process.cwd(), ".data", "uploads", "home-visits", storedName),
+        fileUrl: `/api/uploads/home-visits/${storedName}`,
     };
-}
+    await writeUploadCandidate(candidate, content);
 
-async function findAvailableHomeVisitPhotoSlot(
-    client: HomeVisitPhotoDbClient,
-    homeVisitId: string,
-): Promise<number | null> {
-    const photos = await client.homeVisitPhoto.findMany({
-        where: { homeVisitId },
-        select: { slot: true },
-    });
-    const occupiedSlots = new Set(photos.map((photo) => photo.slot));
-
-    for (let slot = 1; slot <= MAX_PHOTOS_PER_VISIT; slot++) {
-        if (!occupiedSlots.has(slot)) {
-            return slot;
-        }
-    }
-
-    return null;
-}
-
-function isRetryablePhotoTransactionError(error: unknown): boolean {
-    return (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        (error.code === "P2002" || error.code === "P2034")
-    );
-}
-
-interface CreateHomeVisitPhotoInput {
-    homeVisitId: string;
-    idempotencyKey: string;
-    fileName: string;
-    fileUrl: string;
-    fileType: string;
-    fileSize: number;
-}
-
-type HomeVisitPhotoTransactionResult =
-    | {
-          kind: "created";
-          photo: { id: string; fileUrl: string; fileName: string };
-      }
-    | { kind: "existing"; result: HomeVisitPhotoUploadResult }
-    | { kind: "not-found" }
-    | { kind: "historical" }
-    | { kind: "limit-reached" };
-
-type HomeVisitPhotoTransactionCheck =
-    | { kind: "ready"; slot: number }
-    | Exclude<HomeVisitPhotoTransactionResult, { kind: "created" }>;
-
-async function checkHomeVisitPhotoTransaction(
-    tx: Prisma.TransactionClient,
-    input: CreateHomeVisitPhotoInput,
-): Promise<HomeVisitPhotoTransactionCheck> {
-    const homeVisit = await tx.homeVisit.findFirst({
-        where: { id: input.homeVisitId, deletedAt: null },
-        select: { id: true, studentId: true, academicYearId: true },
-    });
-    if (!homeVisit) {
-        return { kind: "not-found" };
-    }
-    const isCurrentContext = await canMutateAcademicYearContext(
-        homeVisit.studentId,
-        homeVisit.academicYearId,
-        tx,
-    );
-    if (!isCurrentContext) {
-        return { kind: "historical" };
-    }
-
-    const existingPhoto = await findIdempotentHomeVisitPhoto(
-        tx,
-        input.idempotencyKey,
-        input.homeVisitId,
-    );
-    if (existingPhoto) {
-        return { kind: "existing", result: existingPhoto };
-    }
-
-    const slot = await findAvailableHomeVisitPhotoSlot(tx, input.homeVisitId);
-    return slot === null ? { kind: "limit-reached" } : { kind: "ready", slot };
-}
-
-async function createHomeVisitPhotoRecord(
-    input: CreateHomeVisitPhotoInput,
-): Promise<HomeVisitPhotoTransactionResult> {
-    return prisma.$transaction(
-        async (tx): Promise<HomeVisitPhotoTransactionResult> => {
-            const check = await checkHomeVisitPhotoTransaction(tx, input);
-            if (check.kind !== "ready") {
-                return check;
-            }
-
-            const photo = await tx.homeVisitPhoto.create({
-                data: {
-                    homeVisitId: input.homeVisitId,
-                    slot: check.slot,
-                    fileName: input.fileName,
-                    fileUrl: input.fileUrl,
-                    fileType: input.fileType,
-                    fileSize: input.fileSize,
-                    idempotencyKey: input.idempotencyKey,
-                },
+    const file: HomeVisitPhotoFile = {
+        ...metadata,
+        fileUrl: candidate.fileUrl,
+        fileSize: content.length,
+    };
+    const persisted = await persistUploadCandidate<HomeVisitPhotoUploadResult>(candidate, {
+        save: (tx) => saveHomeVisitPhoto(tx, request, file),
+        replay: (tx) => replayHomeVisitPhoto(tx, request),
+        findStoredFileUrl: async () => {
+            const photo = await prisma.homeVisitPhoto.findUnique({
+                where: { idempotencyKey: request.idempotencyKey },
+                select: { fileUrl: true },
             });
-
-            return {
-                kind: "created",
-                photo: {
-                    id: photo.id,
-                    fileUrl: photo.fileUrl,
-                    fileName: photo.fileName,
-                },
-            };
+            return photo?.fileUrl ?? null;
         },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
-    );
+        slotFields: ["homeVisitId", "slot"],
+        maxAttempts: MAX_PHOTO_SAVE_ATTEMPTS,
+    });
+    return persisted.status === "settled"
+        ? persisted.result
+        : {
+              success: false,
+              message: ERROR_MESSAGES.upload.unconfirmed,
+              error: "UPLOAD_UNCONFIRMED",
+              retryable: true,
+          };
 }
 
 /**
@@ -378,206 +280,41 @@ export async function uploadHomeVisitPhoto(
             };
         }
 
-        // Get home visit with student info for authorization
-        const homeVisit = await prisma.homeVisit.findFirst({
-            where: { id: homeVisitId, deletedAt: null },
-            select: {
-                id: true,
-                studentId: true,
-                academicYearId: true,
-                student: {
-                    select: { schoolId: true, class: true, status: true },
-                },
-            },
-        });
-
-        if (!homeVisit) {
-            return {
-                success: false,
-                message: "ไม่พบข้อมูลการเยี่ยมบ้าน",
-                error: "UPLOAD_NOT_FOUND",
-            };
-        }
-
-        const user = await prisma.user.findUnique({
-            where: { id: session.user.id },
-            select: {
-                schoolId: true,
-                role: true,
-                teacher: { select: { advisoryClass: true } },
-            },
-        });
-
-        if (!user) {
-            return {
-                success: false,
-                message: "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้",
-                error: "UPLOAD_ACCESS_DENIED",
-            };
-        }
-
-        const canAccess = canAccessStudentByRole(
-            {
-                role: user.role,
-                schoolId: user.schoolId,
-                advisoryClass: user.teacher?.advisoryClass,
-            },
-            {
-                schoolId: homeVisit.student.schoolId,
-                className: homeVisit.student.class,
-            },
-        );
-
-        if (!canAccess) {
-            return {
-                success: false,
-                message: "ไม่มีสิทธิ์เข้าถึงข้อมูลนี้",
-                error: "UPLOAD_ACCESS_DENIED",
-            };
-        }
-
-        const statusError = getStudentActionBlockedMessage(
-            homeVisit.student.status,
-        );
-        if (statusError) {
-            return {
-                success: false,
-                message: statusError,
-                error: "UPLOAD_ACCESS_DENIED",
-            };
-        }
-
-        const isCurrentContext = await canMutateAcademicYearContext(
-            homeVisit.studentId,
-            homeVisit.academicYearId,
-        );
-        if (!isCurrentContext) {
-            return {
-                success: false,
-                message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-                error: "UPLOAD_ACCESS_DENIED",
-            };
-        }
-
-        const existingPhoto = await findIdempotentHomeVisitPhoto(
+        const access = await authorizeHomeVisitPhotoChange(
             prisma,
-            idempotencyKey,
             homeVisitId,
+            session.user.id,
         );
+        if (!access.allowed) {
+            return { success: false, message: access.message, error: access.code };
+        }
+
+        const request: HomeVisitPhotoRequest = {
+            homeVisitId,
+            idempotencyKey,
+            actorId: session.user.id,
+        };
+        const existingPhoto = await findStoredPhoto(request);
         if (existingPhoto) {
             return existingPhoto;
         }
 
-        return withHomeVisitPhotoLock(homeVisitId, async () => {
-            const photoAfterLock = await findIdempotentHomeVisitPhoto(
-                prisma,
-                idempotencyKey,
-                homeVisitId,
-            );
-            if (photoAfterLock) {
-                return photoAfterLock;
-            }
-
-            // Create upload directory
-            const uploadDir = join(
-                process.cwd(),
-                ".data",
-                "uploads",
-                "home-visits",
-            );
-            if (!existsSync(uploadDir)) {
-                await mkdir(uploadDir, { recursive: true });
-            }
-
-            for (
-                let attempt = 0;
-                attempt < MAX_HOME_VISIT_SLOT_RETRIES;
-                attempt++
-            ) {
-                const fileName = `${randomUUID()}.${outputExt}`;
-                const filePath = join(uploadDir, fileName);
-
-                // Save file to disk
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- filePath built from random UUID + whitelist-validated extension
-                await writeFile(filePath, buffer);
-
-                const fileUrl = `/api/uploads/home-visits/${fileName}`;
-                let transactionResult: HomeVisitPhotoTransactionResult;
-                try {
-                    transactionResult = await createHomeVisitPhotoRecord({
-                        homeVisitId,
-                        idempotencyKey,
-                        fileName: file.name,
-                        fileUrl,
-                        fileType: outputMimeType,
-                        fileSize: buffer.length,
-                    });
-                } catch (dbError) {
-                    const duplicatePhoto = await findIdempotentHomeVisitPhoto(
-                        prisma,
-                        idempotencyKey,
-                        homeVisitId,
-                    );
-                    const { unlink } = await import("fs/promises");
-                    await unlink(filePath).catch(() => {});
-                    if (duplicatePhoto) {
-                        return duplicatePhoto;
-                    }
-                    if (!isRetryablePhotoTransactionError(dbError)) {
-                        throw dbError;
-                    }
-                    if (attempt === MAX_HOME_VISIT_SLOT_RETRIES - 1) {
-                        throw dbError;
-                    }
-                    continue;
-                }
-
-                if (transactionResult.kind === "created") {
-                    try {
-                        revalidatePath(`/students/${homeVisit.studentId}`);
-                    } catch (error) {
-                        logError(
-                            "Failed to revalidate after home visit photo upload:",
-                            error,
-                        );
-                    }
-
-                    return {
-                        success: true,
-                        message: "อัปโหลดรูปภาพสำเร็จ",
-                        photo: transactionResult.photo,
-                    };
-                }
-
-                const { unlink } = await import("fs/promises");
-                await unlink(filePath).catch(() => {});
-
-                if (transactionResult.kind === "existing") {
-                    return transactionResult.result;
-                }
-                if (transactionResult.kind === "not-found") {
-                    return {
-                        success: false,
-                        message: "ไม่พบข้อมูลการเยี่ยมบ้าน",
-                        error: "UPLOAD_NOT_FOUND",
-                    };
-                }
-                if (transactionResult.kind === "historical") {
-                    return {
-                        success: false,
-                        message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-                        error: "UPLOAD_ACCESS_DENIED",
-                    };
-                }
-                return {
-                    success: false,
-                    message: `อัปโหลดรูปภาพได้สูงสุด ${MAX_PHOTOS_PER_VISIT} รูปต่อครั้ง`,
-                    error: "UPLOAD_LIMIT_REACHED",
-                };
-            }
-
-            throw new Error("ไม่สามารถกำหนดช่องรูปภาพได้");
-        });
+        // Awaited so errors thrown inside the lock reach the catch below and map to a result.
+        const result = await withHomeVisitPhotoLock(
+            homeVisitId,
+            async () =>
+                (await findStoredPhoto(request)) ??
+                storePhoto(request, buffer, outputExt, {
+                    fileName: file.name,
+                    fileType: outputMimeType,
+                }),
+        );
+        if (result.success) {
+            await revalidateCommitted("Home visit photo upload", [
+                () => revalidatePath(`/students/${access.studentId}`),
+            ]);
+        }
+        return result;
     } catch (error) {
         logError("Error uploading home visit photo:", error);
         return {
@@ -608,101 +345,17 @@ export async function deleteHomeVisitPhoto(
             };
         }
 
-        const photo = await prisma.homeVisitPhoto.findUnique({
-            where: { id: photoId },
-            include: {
-                homeVisit: {
-                    select: {
-                        studentId: true,
-                        academicYearId: true,
-                        student: {
-                            select: {
-                                schoolId: true,
-                                class: true,
-                                status: true,
-                            },
-                        },
-                    },
-                },
-            },
-        });
-
-        if (!photo) {
-            return { success: false, message: "ไม่พบรูปภาพที่ต้องการลบ" };
-        }
-
-        const user = await prisma.user.findUnique({
-            where: { id: session.user.id },
-            select: {
-                schoolId: true,
-                role: true,
-                teacher: { select: { advisoryClass: true } },
-            },
-        });
-
-        if (!user) {
-            return { success: false, message: "ไม่มีสิทธิ์ลบรูปภาพนี้" };
-        }
-
-        const canAccess = canAccessStudentByRole(
-            {
-                role: user.role,
-                schoolId: user.schoolId,
-                advisoryClass: user.teacher?.advisoryClass,
-            },
-            {
-                schoolId: photo.homeVisit.student.schoolId,
-                className: photo.homeVisit.student.class,
-            },
+        const actorId = session.user.id;
+        const result = await runSerializableTransaction((tx) =>
+            deleteHomeVisitPhotoRecord(tx, photoId, actorId),
         );
-
-        if (!canAccess) {
-            return { success: false, message: "ไม่มีสิทธิ์ลบรูปภาพนี้" };
+        if (!result.deleted) {
+            return { success: false, message: result.message };
         }
 
-        const statusError = getStudentActionBlockedMessage(
-            photo.homeVisit.student.status,
-        );
-        if (statusError) {
-            return { success: false, message: statusError };
-        }
-
-        const isCurrentContext = await canMutateAcademicYearContext(
-            photo.homeVisit.studentId,
-            photo.homeVisit.academicYearId,
-        );
-        if (!isCurrentContext) {
-            return {
-                success: false,
-                message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-            };
-        }
-
-        const deleted = await runSerializableTransaction(async (tx) => {
-            const remainsCurrent = await canMutateAcademicYearContext(
-                photo.homeVisit.studentId,
-                photo.homeVisit.academicYearId,
-                tx,
-            );
-            if (!remainsCurrent) return false;
-
-            await tx.homeVisitPhoto.delete({
-                where: { id: photoId },
-            });
-            await tx.fileDeletionOutbox.createMany({
-                data: [{ fileUrl: photo.fileUrl }],
-                skipDuplicates: true,
-            });
-            return true;
-        });
-        if (!deleted) {
-            return {
-                success: false,
-                message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-            };
-        }
-
-        revalidatePath(`/students/${photo.homeVisit.studentId}`);
+        await revalidateCommitted("Home visit photo deletion", [
+            () => revalidatePath(`/students/${result.studentId}`),
+        ]);
 
         return { success: true, message: "ลบรูปภาพสำเร็จ" };
     } catch (error) {

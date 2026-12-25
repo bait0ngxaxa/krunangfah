@@ -3,19 +3,20 @@
 import { randomUUID } from "crypto";
 import { requireAuth } from "@/lib/auth/session";
 import { prisma } from "@/lib/database/prisma";
-import { Prisma } from "@prisma/client";
-import { writeFile, mkdir } from "fs/promises";
-import { existsSync } from "fs";
 import {
     ALLOWED_EXTENSIONS,
     MAX_FILE_SIZE,
     canGenerateActivitiesForAssessmentRound,
-    getRequiredWorksheetCount,
 } from "./constants";
+import { getWorksheetUploadRejection } from "./worksheet-upload-guard";
 import {
-    getWorksheetUploadRejection,
-    type WorksheetUploadRejection,
-} from "./worksheet-upload-guard";
+    deleteWorksheetRecord,
+    replayWorksheetUpload,
+    saveWorksheetUpload,
+    toUploadRejectionResult,
+    type WorksheetFile,
+    type WorksheetUploadRequest,
+} from "./worksheet-persistence";
 import { validateFileSignature } from "@/lib/utils/file-signature";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import type { UploadWorksheetResult } from "./types";
@@ -27,7 +28,6 @@ import {
     MAX_IMAGE_UPLOAD_SIZE_MB,
 } from "@/lib/constants/image-upload";
 import {
-    UPLOAD_WORKSHEETS_DIR,
     buildWorksheetFilePath,
     buildWorksheetFileUrl,
     extractWorksheetFileName,
@@ -41,8 +41,14 @@ import { acquireRedisLock, releaseRedisLock } from "@/lib/cache/redis-lock";
 import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
 import { getUploadRequestId } from "@/lib/validations/upload.validation";
 import { canMutatePhqContext } from "@/lib/actions/care-record-current-policy";
+import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
+import {
+    persistUploadCandidate,
+    writeUploadCandidate,
+    type UploadCandidate,
+} from "@/lib/services/upload-candidate";
 
-const MAX_WORKSHEET_NUMBER_RETRIES = 3;
+const MAX_WORKSHEET_SAVE_ATTEMPTS = 5;
 const WORKSHEET_UPLOAD_LOCK_TTL_SECONDS = 90;
 
 class UploadWorksheetError extends Error {
@@ -50,10 +56,7 @@ class UploadWorksheetError extends Error {
         public readonly code:
             | "UPLOAD_IMAGE_COMPRESSION_FAILED"
             | "UPLOAD_FILE_WRITE_FAILED"
-            | "UPLOAD_DB_FAILED"
-            | "UPLOAD_ACTIVITY_NOT_FOUND"
-            | "UPLOAD_ACCESS_DENIED"
-            | WorksheetUploadRejection["code"],
+            | "UPLOAD_DB_FAILED",
         message: string,
         options?: { cause?: unknown },
     ) {
@@ -63,33 +66,6 @@ class UploadWorksheetError extends Error {
             this.cause = options.cause;
         }
     }
-}
-
-const NON_RETRYABLE_UPLOAD_ERRORS: ReadonlySet<UploadWorksheetError["code"]> = new Set([
-    "UPLOAD_IMAGE_COMPRESSION_FAILED",
-    "UPLOAD_ACTIVITY_NOT_FOUND",
-    "UPLOAD_ACCESS_DENIED",
-    "UPLOAD_ACTIVITY_LOCKED",
-    "UPLOAD_ACTIVITY_COMPLETED",
-    "UPLOAD_LIMIT_REACHED",
-]);
-
-const STALE_ACTIVITY_UPLOAD_ERRORS: ReadonlySet<UploadWorksheetError["code"]> = new Set([
-    "UPLOAD_ACTIVITY_LOCKED",
-    "UPLOAD_ACTIVITY_COMPLETED",
-    "UPLOAD_LIMIT_REACHED",
-]);
-
-function toUploadRejectionResult(
-    rejection: WorksheetUploadRejection,
-): UploadWorksheetResult {
-    return {
-        success: false,
-        message: rejection.message,
-        error: rejection.code,
-        retryable: false,
-        refreshRequired: true,
-    };
 }
 
 function getValidExtension(fileName: string): string | null {
@@ -106,90 +82,71 @@ function createWorksheetUploadLockKey(activityProgressId: string): string {
     return `lock:worksheet-upload:${activityProgressId}`;
 }
 
-async function reconcileIdempotentWorksheetUpload(
-    idempotencyKey: string,
-    activityProgressId: string,
-    fallbackTeacherId: string,
+async function findStoredWorksheet(
+    request: WorksheetUploadRequest,
 ): Promise<UploadWorksheetResult | null> {
-    return runSerializableTransaction(async (tx) => {
-        const upload = await tx.worksheetUpload.findUnique({
-            where: { idempotencyKey },
-            select: {
-                id: true,
-                activityProgressId: true,
-                worksheetNumber: true,
-                fileUrl: true,
-                uploadedById: true,
-                activityProgress: {
-                    select: {
-                        activityNumber: true,
-                        studentId: true,
-                        phqResultId: true,
-                        phqResult: { select: { assessmentRound: true } },
-                    },
-                },
-            },
-        });
+    const replayed = await runSerializableTransaction((tx) =>
+        replayWorksheetUpload(tx, request),
+    );
+    return replayed?.result ?? null;
+}
 
-        if (!upload) return null;
-        if (upload.activityProgressId !== activityProgressId) {
-            return {
-                success: false,
-                message: "คำขออัปโหลดไม่ถูกต้อง",
-                error: "UPLOAD_REQUEST_ID_INVALID" as const,
-            };
-        }
-
-        if (
-            !canGenerateActivitiesForAssessmentRound(
-                upload.activityProgress.phqResult.assessmentRound,
-            )
-        ) {
-            return {
-                success: false,
-                message: ERROR_MESSAGES.activity.roundOneOnly,
-                error: "UPLOAD_ACCESS_DENIED" as const,
-            };
-        }
-
-        const remainsCurrent = await canMutatePhqContext(
-            upload.activityProgress.studentId,
-            upload.activityProgress.phqResultId,
-            tx,
+/** Writes the processed file outside any transaction, then records it. */
+async function storeWorksheet(
+    request: WorksheetUploadRequest,
+    content: Buffer<ArrayBufferLike>,
+    extension: string,
+    metadata: Pick<WorksheetFile, "fileName" | "fileType">,
+): Promise<UploadWorksheetResult> {
+    const storedName = `${randomUUID()}.${extension}`;
+    const candidate: UploadCandidate = {
+        filePath: buildWorksheetFilePath(storedName),
+        fileUrl: buildWorksheetFileUrl(storedName),
+    };
+    try {
+        await writeUploadCandidate(candidate, content);
+    } catch (error) {
+        throw new UploadWorksheetError(
+            "UPLOAD_FILE_WRITE_FAILED",
+            "ไม่สามารถบันทึกไฟล์ได้ กรุณาลองใหม่อีกครั้ง",
+            { cause: error },
         );
-        if (!remainsCurrent) {
-            return {
-                success: false,
-                message: ERROR_MESSAGES.activity.latestOnly,
-                error: "UPLOAD_ACCESS_DENIED" as const,
-            };
-        }
+    }
 
-        await tx.activityProgress.updateMany({
-            where: { id: activityProgressId, teacherId: null },
-            data: { teacherId: upload.uploadedById ?? fallbackTeacherId },
-        });
-        const uploadedCount = await tx.worksheetUpload.count({
-            where: { activityProgressId },
-        });
-        const requiredCount = getRequiredWorksheetCount(
-            upload.activityProgress.activityNumber,
-        );
-
-        return {
-            success: true,
-            message: "อัปโหลดใบงานสำเร็จ",
-            worksheet: {
-                id: upload.id,
-                worksheetNumber: upload.worksheetNumber,
-                filePath: upload.fileUrl,
+    const file: WorksheetFile = {
+        ...metadata,
+        fileUrl: candidate.fileUrl,
+        fileSize: content.length,
+    };
+    try {
+        const persisted = await persistUploadCandidate<UploadWorksheetResult>(candidate, {
+            save: (tx) => saveWorksheetUpload(tx, request, file),
+            replay: (tx) => replayWorksheetUpload(tx, request),
+            findStoredFileUrl: async () => {
+                const upload = await prisma.worksheetUpload.findUnique({
+                    where: { idempotencyKey: request.idempotencyKey },
+                    select: { fileUrl: true },
+                });
+                return upload?.fileUrl ?? null;
             },
-            uploadedCount,
-            requiredCount,
-            allUploaded: uploadedCount >= requiredCount,
-            activityNumber: upload.activityProgress.activityNumber,
-        };
-    });
+            slotFields: ["activityProgressId", "worksheetNumber"],
+            maxAttempts: MAX_WORKSHEET_SAVE_ATTEMPTS,
+        });
+        if (persisted.status === "settled") return persisted.result;
+    } catch (error) {
+        throw new UploadWorksheetError(
+            "UPLOAD_DB_FAILED",
+            "ไม่สามารถบันทึกข้อมูลไฟล์ได้ กรุณาลองใหม่อีกครั้ง",
+            { cause: error },
+        );
+    }
+    return {
+        success: false,
+        message: ERROR_MESSAGES.upload.unconfirmed,
+        error: "UPLOAD_UNCONFIRMED",
+        retryable: true,
+        refreshRequired: true,
+    };
 }
 
 async function withWorksheetUploadLock(
@@ -344,11 +301,12 @@ export async function uploadWorksheet(
             };
         }
 
-        const existingUpload = await reconcileIdempotentWorksheetUpload(
-            idempotencyKey,
+        const request: WorksheetUploadRequest = {
             activityProgressId,
-            session.user.id,
-        );
+            idempotencyKey,
+            actor: { id: session.user.id, role: session.user.role },
+        };
+        const existingUpload = await findStoredWorksheet(request);
         if (existingUpload) {
             return existingUpload;
         }
@@ -410,214 +368,15 @@ export async function uploadWorksheet(
 
         // Awaited so errors thrown inside the lock reach the catch below and map to a result.
         return await withWorksheetUploadLock(activityProgressId, async () => {
-            const uploadAfterLock = await reconcileIdempotentWorksheetUpload(
-                idempotencyKey,
-                activityProgressId,
-                session.user.id,
-            );
+            const uploadAfterLock = await findStoredWorksheet(request);
             if (uploadAfterLock) {
                 return uploadAfterLock;
             }
 
-            // Create upload directory if not exists
-            // SECURITY: Store outside public/ to prevent unauthenticated access
-            // Files are served exclusively through the /api/uploads/ route with auth checks
-            const uploadDir = UPLOAD_WORKSHEETS_DIR;
-            // eslint-disable-next-line security/detect-non-literal-fs-filename -- uploadDir is a fixed trusted constant path
-            if (!existsSync(uploadDir)) {
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- uploadDir is a fixed trusted constant path
-                await mkdir(uploadDir, { recursive: true });
-            }
-
-            // Generate a collision-resistant physical filename using the validated extension.
-            const fileName = `${randomUUID()}.${outputExt}`;
-            const filePath = buildWorksheetFilePath(fileName);
-
-            // Save file to disk
-            try {
-                // eslint-disable-next-line security/detect-non-literal-fs-filename -- filePath built from random UUID + whitelist-validated extension
-                await writeFile(filePath, buffer);
-            } catch (error) {
-                throw new UploadWorksheetError(
-                    "UPLOAD_FILE_WRITE_FAILED",
-                    "ไม่สามารถบันทึกไฟล์ได้ กรุณาลองใหม่อีกครั้ง",
-                    { cause: error },
-                );
-            }
-
-            // Save metadata and required post-processing atomically. The physical
-            // file remains outside PostgreSQL and is compensated if this fails.
-            const fileUrl = buildWorksheetFileUrl(fileName);
-
-            try {
-                for (
-                    let attempt = 0;
-                    attempt < MAX_WORKSHEET_NUMBER_RETRIES;
-                    attempt++
-                ) {
-                    try {
-                        const saved = await runSerializableTransaction(
-                            async (tx) => {
-                                const currentActivity =
-                                    await tx.activityProgress.findUnique({
-                                        where: { id: activityProgressId },
-                                        select: {
-                                            id: true,
-                                            studentId: true,
-                                            phqResultId: true,
-                                            activityNumber: true,
-                                            status: true,
-                                            phqResult: {
-                                                select: { assessmentRound: true },
-                                            },
-                                        },
-                                    });
-                                if (!currentActivity) {
-                                    throw new UploadWorksheetError(
-                                        "UPLOAD_ACTIVITY_NOT_FOUND",
-                                        "ไม่พบข้อมูลกิจกรรม",
-                                    );
-                                }
-
-                                if (
-                                    !canGenerateActivitiesForAssessmentRound(
-                                        currentActivity.phqResult.assessmentRound,
-                                    )
-                                ) {
-                                    throw new UploadWorksheetError(
-                                        "UPLOAD_ACCESS_DENIED",
-                                        ERROR_MESSAGES.activity.roundOneOnly,
-                                    );
-                                }
-
-                                const remainsCurrent =
-                                    await canMutatePhqContext(
-                                        currentActivity.studentId,
-                                        currentActivity.phqResultId,
-                                        tx,
-                                    );
-                                if (!remainsCurrent) {
-                                    throw new UploadWorksheetError(
-                                        "UPLOAD_ACCESS_DENIED",
-                                        ERROR_MESSAGES.activity.latestOnly,
-                                    );
-                                }
-
-                                const existingUploads =
-                                    await tx.worksheetUpload.findMany({
-                                        where: { activityProgressId },
-                                        select: { worksheetNumber: true },
-                                    });
-                                // Authoritative re-check: status or count may have changed since the pre-check.
-                                const rejection = getWorksheetUploadRejection(
-                                    currentActivity,
-                                    existingUploads.length,
-                                );
-                                if (rejection) {
-                                    throw new UploadWorksheetError(
-                                        rejection.code,
-                                        rejection.message,
-                                    );
-                                }
-                                const existingNumbers = new Set(
-                                    existingUploads.map(
-                                        (item) => item.worksheetNumber,
-                                    ),
-                                );
-                                let worksheetNumber = 1;
-                                while (existingNumbers.has(worksheetNumber)) {
-                                    worksheetNumber++;
-                                }
-
-                                const upload = await tx.worksheetUpload.create({
-                                    data: {
-                                        activityProgressId,
-                                        worksheetNumber,
-                                        fileName: file.name,
-                                        fileUrl,
-                                        fileType: outputFileType,
-                                        fileSize: buffer.length,
-                                        uploadedById: session.user.id,
-                                        idempotencyKey,
-                                    },
-                                    select: { id: true },
-                                });
-                                await tx.activityProgress.updateMany({
-                                    where: {
-                                        id: activityProgressId,
-                                        teacherId: null,
-                                    },
-                                    data: { teacherId: session.user.id },
-                                });
-                                const uploadedCount =
-                                    await tx.worksheetUpload.count({
-                                        where: { activityProgressId },
-                                    });
-                                const requiredCount = getRequiredWorksheetCount(
-                                    currentActivity.activityNumber,
-                                );
-
-                                return {
-                                    upload,
-                                    worksheetNumber,
-                                    uploadedCount,
-                                    requiredCount,
-                                    activityNumber:
-                                        currentActivity.activityNumber,
-                                };
-                            },
-                        );
-
-                        return {
-                            success: true,
-                            message: "อัปโหลดใบงานสำเร็จ",
-                            worksheet: {
-                                id: saved.upload.id,
-                                worksheetNumber: saved.worksheetNumber,
-                                filePath: fileUrl,
-                            },
-                            uploadedCount: saved.uploadedCount,
-                            requiredCount: saved.requiredCount,
-                            allUploaded:
-                                saved.uploadedCount >= saved.requiredCount,
-                            activityNumber: saved.activityNumber,
-                        };
-                    } catch (createError) {
-                        if (
-                            createError instanceof
-                                Prisma.PrismaClientKnownRequestError &&
-                            createError.code === "P2002"
-                        ) {
-                            const duplicateUpload =
-                                await reconcileIdempotentWorksheetUpload(
-                                    idempotencyKey,
-                                    activityProgressId,
-                                    session.user.id,
-                                );
-                            if (duplicateUpload) {
-                                const { unlink } = await import("fs/promises");
-                                await unlink(filePath).catch(() => {});
-                                return duplicateUpload;
-                            }
-                            if (attempt < MAX_WORKSHEET_NUMBER_RETRIES - 1) {
-                                continue;
-                            }
-                        }
-                        throw createError;
-                    }
-                }
-                throw new Error("ไม่สามารถกำหนดหมายเลขใบงานได้");
-            } catch (dbError) {
-                // Clean up orphaned file if DB insert fails
-                const { unlink } = await import("fs/promises");
-                await unlink(filePath).catch(() => {});
-                if (dbError instanceof UploadWorksheetError) throw dbError;
-                throw new UploadWorksheetError(
-                    "UPLOAD_DB_FAILED",
-                    "ไม่สามารถบันทึกข้อมูลไฟล์ได้ กรุณาลองใหม่อีกครั้ง",
-                    { cause: dbError },
-                );
-            }
+            return storeWorksheet(request, buffer, outputExt, {
+                fileName: file.name,
+                fileType: outputFileType,
+            });
         });
     } catch (error) {
         logError("Error uploading worksheet:", error);
@@ -626,10 +385,7 @@ export async function uploadWorksheet(
                 success: false,
                 message: error.message,
                 error: error.code,
-                retryable: !NON_RETRYABLE_UPLOAD_ERRORS.has(error.code),
-                ...(STALE_ACTIVITY_UPLOAD_ERRORS.has(error.code)
-                    ? { refreshRequired: true }
-                    : {}),
+                retryable: error.code !== "UPLOAD_IMAGE_COMPRESSION_FAILED",
             };
         }
 
@@ -724,72 +480,19 @@ export async function deleteWorksheetUpload(
             return { success: false, message: "ไม่พบไฟล์ที่ต้องการลบ" };
         }
 
-        const requiredCount = getRequiredWorksheetCount(
-            activityProgress.activityNumber,
+        const result = await runSerializableTransaction((tx) =>
+            deleteWorksheetRecord(tx, uploadId, {
+                id: session.user.id,
+                role: session.user.role,
+            }),
         );
-
-        const deleted = await runSerializableTransaction(async (tx) => {
-            const currentActivity = await tx.activityProgress.findUnique({
-                where: { id: activityProgress.id },
-                select: {
-                    status: true,
-                    phqResult: { select: { assessmentRound: true } },
-                },
-            });
-            if (!currentActivity) return false;
-            if (
-                !canGenerateActivitiesForAssessmentRound(
-                    currentActivity.phqResult.assessmentRound,
-                )
-            ) {
-                return false;
-            }
-
-            const remainsCurrent = await canMutatePhqContext(
-                activityProgress.student.id,
-                activityProgress.phqResultId,
-                tx,
-            );
-            if (!remainsCurrent) return false;
-
-            await tx.worksheetUpload.delete({
-                where: { id: uploadId },
-            });
-            await tx.fileDeletionOutbox.createMany({
-                data: [{ fileUrl: upload.fileUrl }],
-                skipDuplicates: true,
-            });
-            const remainingCount = await tx.worksheetUpload.count({
-                where: { activityProgressId: activityProgress.id },
-            });
-            if (
-                remainingCount < requiredCount &&
-                (currentActivity?.status === "completed" ||
-                    currentActivity?.status === "pending_assessment")
-            ) {
-                await tx.activityProgress.updateMany({
-                    where: {
-                        id: activityProgress.id,
-                        status: {
-                            in: ["completed", "pending_assessment"],
-                        },
-                    },
-                    data: {
-                        status: "in_progress",
-                        completedAt: null,
-                    },
-                });
-            }
-            return true;
-        });
-        if (!deleted) {
-            return {
-                success: false,
-                message: ERROR_MESSAGES.activity.latestOnly,
-            };
+        if (!result.deleted) {
+            return { success: false, message: result.message };
         }
 
-        await revalidateAnalyticsCache(upload.activityProgress.student.schoolId);
+        await revalidateCommitted("Worksheet deletion", [
+            () => revalidateAnalyticsCache(activityProgress.student.schoolId),
+        ]);
 
         return { success: true, message: "ลบไฟล์สำเร็จ" };
     } catch (error) {

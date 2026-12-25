@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactElement } from "react";
 import { Camera, X, ImageIcon } from "lucide-react";
+import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
     IMAGE_FILE_INPUT_ACCEPT,
@@ -36,13 +37,6 @@ const MAX_PHOTOS = 5;
 interface PendingHomeVisitPhotoUpload {
     file: File;
     requestId: string;
-}
-
-function getErrorMessage(error: unknown): string {
-    if (error instanceof Error && error.message.trim().length > 0) {
-        return error.message;
-    }
-    return "เกิดข้อผิดพลาดในการอัปโหลดรูปภาพ";
 }
 
 export function HomeVisitPhotoUploader({
@@ -140,10 +134,11 @@ export function HomeVisitPhotoUploader({
                 );
                 reportUploadError(result.message);
             }
-        } catch (error) {
+        } catch {
+            // The response was lost, so the photo may already be saved.
             if (!fileInputRef.current?.isConnected) return;
             setPendingUpload({ file, requestId });
-            reportUploadError(getErrorMessage(error));
+            reportUploadError(ERROR_MESSAGES.upload.unconfirmed);
         } finally {
             setUploading(false);
             setMutationPending(false);

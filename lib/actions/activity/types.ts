@@ -43,6 +43,7 @@ export interface UploadWorksheetResult {
         | "UPLOAD_IMAGE_COMPRESSION_FAILED"
         | "UPLOAD_FILE_WRITE_FAILED"
         | "UPLOAD_DB_FAILED"
+        | "UPLOAD_UNCONFIRMED"
         | "UPLOAD_REQUEST_ID_INVALID"
         | "UPLOAD_ACTIVITY_LOCKED"
         | "UPLOAD_ACTIVITY_COMPLETED"

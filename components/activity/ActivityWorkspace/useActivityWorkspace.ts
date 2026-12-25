@@ -7,6 +7,7 @@ import {
 } from "@/lib/actions/activity";
 import { useActivityCompletion } from "./useActivityCompletion";
 import { useTeacherNotesDraft } from "./useTeacherNotesDraft";
+import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { compressImage } from "@/lib/utils/image-compression";
 import {
     IMAGE_FILE_INPUT_ACCEPT,
@@ -28,13 +29,6 @@ import type {
     UseActivityWorkspaceReturn,
     PreviewFile,
 } from "./types";
-
-function getErrorMessage(error: unknown): string {
-    if (error instanceof Error && error.message.trim().length > 0) {
-        return error.message;
-    }
-    return "เกิดข้อผิดพลาดในการอัปโหลด";
-}
 
 interface PendingWorksheetUpload {
     progressId: string;
@@ -143,10 +137,12 @@ export function useActivityWorkspace({
                 toast.error(result.message || "เกิดข้อผิดพลาดในการอัปโหลด");
                 if (result.refreshRequired) router.refresh();
             }
-        } catch (error) {
+        } catch {
+            // The response was lost, so the worksheet may already be saved.
             if (!mounted.current) return;
             setPendingUpload({ progressId, file, requestId });
-            toast.error(getErrorMessage(error));
+            toast.error(ERROR_MESSAGES.upload.unconfirmed);
+            router.refresh();
         } finally {
             worksheetLock.current = false;
             setUploading(null);
