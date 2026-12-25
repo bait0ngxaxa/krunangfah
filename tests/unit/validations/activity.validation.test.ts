@@ -299,6 +299,7 @@ describe("updateScheduledDateSchema", () => {
             const result = updateScheduledDateSchema.safeParse({
                 activityProgressId: "clxyz123456789abcdef",
                 scheduledDate: "2024-06-01",
+                expectedScheduledDate: null,
             });
             expect(result.success).toBe(true);
         });
@@ -307,12 +308,47 @@ describe("updateScheduledDateSchema", () => {
             const result = updateScheduledDateSchema.safeParse({
                 activityProgressId: "clxyz123456789abcdef",
                 scheduledDate: "2024-06-01T10:00:00.000Z",
+                expectedScheduledDate: "2024-05-01T08:15:30.123Z",
             });
             expect(result.success).toBe(true);
+            expect(result.data?.expectedScheduledDate).toEqual(
+                new Date("2024-05-01T08:15:30.123Z"),
+            );
         });
     });
 
+    describe("Invalid baseline", () => {
+        it.each([undefined, "", "2024-06-01", "2024-02-30T00:00:00.000Z", 1, {}])(
+            "rejects baseline %s as an outdated client",
+            (expectedScheduledDate) => {
+                const result = updateScheduledDateSchema.safeParse({
+                    activityProgressId: "clxyz123456789abcdef",
+                    scheduledDate: "2024-06-01",
+                    expectedScheduledDate,
+                });
+                expect(result.success).toBe(false);
+                if (!result.success) expect(hasInvalidEditBaseline(result.error)).toBe(true);
+            },
+        );
+    });
+
     describe("Invalid scheduledDate", () => {
+        it.each(["2024-02-30", "2023-02-29", "2024-13-01", "2024-6-1", "June 1, 2024", "2024-04-31T00:00:00.000Z"])(
+            "rejects %s, which is not a real calendar date in ISO form",
+            (scheduledDate) => {
+                const result = updateScheduledDateSchema.safeParse({
+                    activityProgressId: "clxyz123456789abcdef",
+                    scheduledDate,
+                    expectedScheduledDate: null,
+                });
+                expect(result.success).toBe(false);
+                if (!result.success) {
+                    expect(result.error.issues.map(({ message }) => message)).toEqual(["วันที่ไม่ถูกต้อง"]);
+                    expect(hasInvalidEditBaseline(result.error)).toBe(false);
+                }
+            },
+        );
+
         it("should reject an invalid date string", () => {
             const result = updateScheduledDateSchema.safeParse({
                 activityProgressId: "clxyz123456789abcdef",

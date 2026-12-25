@@ -18,7 +18,7 @@ import { createActiveStudentReferral } from "@/lib/services/student-referral-com
 
 setupAuthMocks();
 
-const { confirmActivityComplete, submitTeacherAssessment, updateTeacherNotes } =
+const { confirmActivityComplete, submitTeacherAssessment, updateScheduledDate, updateTeacherNotes } =
     await import("@/lib/actions/activity/mutations");
 
 const users = createMockUsers("activity-access");
@@ -78,6 +78,7 @@ const refer = async () => expect(await createActiveStudentReferral({
 const mutations: [string, () => Promise<{ success: boolean; error?: string }>][] = [
     ["notes", () => updateTeacherNotes(activityId, "ไม่ควรบันทึก", null)],
     ["assessment", () => submitTeacherAssessment(activityId, answers, opened)],
+    ["schedule", () => updateScheduledDate(activityId, "2026-07-01", null)],
     ["completion", () => confirmActivityComplete(activityId)],
 ];
 const revocations: [string, () => Promise<unknown>, string][] = [
@@ -149,11 +150,11 @@ describe.each(mutations)("%s after access changes", (_name, mutate) => {
 });
 
 describe("conflict details", () => {
-    it.each(mutations.slice(0, 2))("are not returned for %s once access is lost", async (_name, mutate) => {
+    it.each(mutations.slice(0, 3))("are not returned for %s once access is lost", async (_name, mutate) => {
         const secret = "ข้อความของครูคนอื่น";
         commitBeforeTransaction(async () => {
             await prisma.activityProgress.update({
-                where: { id: activityId }, data: { teacherNotes: secret, internalProblems: secret },
+                where: { id: activityId }, data: { teacherNotes: secret, internalProblems: secret, scheduledDate: new Date("2026-06-10") },
             });
             await updateTeacher({ teacher: { update: { advisoryClass: "ม.3/1" } } });
         });

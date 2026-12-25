@@ -17,6 +17,10 @@ import { prisma } from "@/lib/database/prisma";
 
 setupAuthMocks();
 
+const { revalidatePath, updateTag } = await import("next/cache");
+const { resetSystemActivityProgress } = await import(
+    "@/lib/actions/system-admin/care-records-activity-reset"
+);
 const { submitTeacherAssessment, updateScheduledDate, updateTeacherNotes } =
     await import("@/lib/actions/activity/mutations");
 
@@ -118,7 +122,7 @@ describe("teacher notes", () => {
     });
 
     it("accepts a draft after the same activity is rescheduled", async () => {
-        await updateScheduledDate(activityId, "2026-06-10");
+        await updateScheduledDate(activityId, "2026-06-10", null);
         expect((await updateTeacherNotes(activityId, "ร่างที่เปิดไว้ก่อนนัด", null)).success).toBe(true);
         expect((await load()).scheduledDate?.toISOString()).toBe("2026-06-10T00:00:00.000Z");
     });
@@ -154,6 +158,198 @@ describe("teacher notes", () => {
         });
         expect(await load()).toEqual(saved);
     });
+});
+
+describe("scheduled date", () => {
+    const iso = (date: string) => `${date}T00:00:00.000Z`;
+    const reschedule = (date: string, expected: string | null) =>
+        updateScheduledDate(activityId, date, expected);
+    const stored = async () => (await load()).scheduledDate?.toISOString() ?? null;
+
+    it("saves a first date and then a change made from that exact value", async () => {
+        const before = await load();
+        expect(await reschedule("2026-06-10", null)).toEqual({ success: true });
+        const first = await load();
+        expect(first.scheduledDate?.toISOString()).toBe(iso("2026-06-10"));
+        expect(first.updatedAt.getTime()).toBeGreaterThan(before.updatedAt.getTime());
+        expect(await reschedule("2026-06-12", iso("2026-06-10"))).toEqual({ success: true });
+        expect(await stored()).toBe(iso("2026-06-12"));
+    });
+
+    it.each([null, "2026-06-01T00:00:00.000Z", "2026-06-01T08:15:30.123Z"])(
+        "rejects a later save from the outdated baseline %s", async (opened) => {
+            await prisma.activityProgress.update({
+                where: { id: activityId }, data: { scheduledDate: opened },
+            });
+            expect(await reschedule("2026-06-10", opened)).toEqual({ success: true });
+            const winner = await load();
+            expect(await reschedule("2026-06-20", opened)).toEqual({
+                success: false,
+                code: "STALE_DATA",
+                error: ERROR_MESSAGES.activity.staleData,
+                latest: { scheduledDate: iso("2026-06-10") },
+            });
+            expect(await load()).toEqual(winner);
+        },
+    );
+
+    it.each([null, "2026-06-01T08:15:30.123Z"])(
+        "lets exactly one of two overlapping saves from baseline %s win", async (opened) => {
+            await prisma.activityProgress.update({
+                where: { id: activityId }, data: { scheduledDate: opened },
+            });
+            const dates = ["2026-06-10", "2026-06-20"];
+            const results = await runContenders(activityLock,
+                ...dates.map((date) => () => reschedule(date, opened)));
+            const winner = results.findIndex((result) => result.success);
+            expect(results.filter((result) => result.success)).toHaveLength(1);
+            expect(results[1 - winner]).toMatchObject({
+                code: "STALE_DATA", latest: { scheduledDate: iso(dates[winner]) },
+            });
+            expect(await stored()).toBe(iso(dates[winner]));
+        },
+    );
+
+    it("treats the same day at another time as a different saved value", async () => {
+        await prisma.activityProgress.update({
+            where: { id: activityId }, data: { scheduledDate: "2026-06-01T08:15:30.123Z" },
+        });
+        expect(await reschedule("2026-06-10", iso("2026-06-01"))).toMatchObject({
+            code: "STALE_DATA", latest: { scheduledDate: "2026-06-01T08:15:30.123Z" },
+        });
+    });
+
+    it("ignores a notes edit made while the date editor was open", async () => {
+        await updateTeacherNotes(activityId, "บันทึกระหว่างเลือกวัน", null);
+        expect(await reschedule("2026-06-10", null)).toEqual({ success: true });
+        expect(await load()).toMatchObject({ teacherNotes: "บันทึกระหว่างเลือกวัน" });
+    });
+
+    it("invalidates an assessment that was opened before the date changed", async () => {
+        await addWorksheets(2);
+        const opened = await load();
+        vi.spyOn(Date, "now").mockReturnValue(opened.updatedAt.getTime());
+        expect(await reschedule("2026-06-10", null)).toEqual({ success: true });
+        expect((await load()).updatedAt.getTime()).toBe(opened.updatedAt.getTime() + 1);
+        expect(await submitTeacherAssessment(activityId, answers("เก่า"), opened.updatedAt.toISOString()))
+            .toMatchObject({ code: "STALE_DATA" });
+    });
+
+    it.each([undefined, "", "2026-06-01", 1])("rejects baseline %s without writing", async (baseline) => {
+        const saved = await load();
+        expect(await updateScheduledDate(activityId, "2026-06-10", baseline as never)).toEqual({
+            success: false, error: ERROR_MESSAGES.activity.editBaselineRequired,
+        });
+        expect(await load()).toEqual(saved);
+    });
+
+    it.each(["2026-02-30", "2026-13-01", "ไม่ใช่วันที่", ""])("rejects the date %s without writing", async (date) => {
+        const saved = await load();
+        expect((await reschedule(date, null)).success).toBe(false);
+        expect(await load()).toEqual(saved);
+    });
+
+    it.each(["locked", "completed"] as const)(
+        "rejects a save when the activity became %s, even inside a retry", async (status) => {
+            const [result] = await runContenders(async (tx) => {
+                await tx.activityProgress.update({ where: { id: activityId }, data: { status } });
+            }, () => reschedule("2026-06-10", null));
+            expect(result).toMatchObject({ success: false, refreshRequired: true });
+            expect(result).not.toHaveProperty("code");
+            expect(await stored()).toBeNull();
+            expect(await reschedule("2026-06-10", null)).toEqual(result);
+        },
+    );
+
+    it("rejects a historical screening and system admins", async () => {
+        mockSession(users.systemAdmin);
+        expect((await reschedule("2026-06-10", null)).success).toBe(false);
+        mockSession(users.classTeacher);
+        const newer = await createTestAcademicYear({ year: 2792 });
+        await createTestPhqResult(studentId, newer.id, users.classTeacher.id);
+        expect(await reschedule("2026-06-10", null)).toEqual({
+            success: false, error: ERROR_MESSAGES.activity.latestOnly,
+        });
+        expect(await stored()).toBeNull();
+    });
+
+    it("reports the committed date when every cache invalidation fails", async () => {
+        const tags = vi.mocked(updateTag).mockClear();
+        const paths = vi.mocked(revalidatePath).mockClear();
+        for (const invalidate of [tags, paths]) {
+            invalidate.mockImplementation(() => { throw new Error("Synthetic cache outage"); });
+        }
+        try {
+            expect(await reschedule("2026-06-10", null)).toEqual({ success: true });
+        } finally {
+            tags.mockReset();
+            paths.mockReset();
+        }
+        expect(await stored()).toBe(iso("2026-06-10"));
+    });
+});
+
+describe("teacher notes after an admin reset", () => {
+    const admin = { id: users.systemAdmin.id, role: "system_admin" };
+    /** Completes activity 1 and opens activity 2, as the teacher sees it. */
+    async function openLaterActivity(teacherNotes: string | null): Promise<string> {
+        const completed = await prisma.activityProgress.update({
+            where: { id: activityId }, data: { status: "completed", completedAt: new Date() },
+        });
+        await prisma.activityProgress.update({
+            where: { id: nextId }, data: { status: "in_progress", teacherNotes },
+        });
+        return completed.updatedAt.toISOString();
+    }
+    const reset = (expectedUpdatedAt: string) => resetSystemActivityProgress(
+        { id: activityId, reason: "ทดสอบล้างผล", expectedUpdatedAt: new Date(expectedUpdatedAt) }, admin,
+    );
+    afterEach(async () => {
+        await prisma.systemAdminEvent.deleteMany({ where: { targetId: activityId } });
+    });
+
+    it.each([null, "บันทึกเดิม"])("rejects a draft based on %s", async (opened) => {
+        expect((await reset(await openLaterActivity(opened))).success).toBe(true);
+        const locked = await load(nextId);
+        expect(locked).toMatchObject({ status: "locked", teacherNotes: null, teacherId: null });
+        expect(await updateTeacherNotes(nextId, "ร่างจากหน้าเก่า", opened)).toEqual({
+            success: false, error: ERROR_MESSAGES.activity.notOpen, refreshRequired: true,
+        });
+        expect(await load(nextId)).toEqual(locked);
+    });
+
+    it("sees the lock on the attempt after a serialization failure", async () => {
+        await openLaterActivity(null);
+        const [result] = await runContenders(async (tx) => {
+            await tx.activityProgress.update({
+                where: { id: nextId }, data: { status: "locked", teacherId: null },
+            });
+        }, () => updateTeacherNotes(nextId, "ร่างจากหน้าเก่า", null));
+        expect(result).toMatchObject({ success: false, refreshRequired: true });
+        expect(await load(nextId)).toMatchObject({ status: "locked", teacherNotes: null, teacherId: null });
+    });
+
+    it("ends locked and empty in either order when a reset and a save overlap", async () => {
+        const version = await openLaterActivity(null);
+        const nextLock = (tx: Prisma.TransactionClient) =>
+            tx.$queryRaw`SELECT id FROM activity_progress WHERE id = ${nextId} FOR UPDATE`;
+        const [notes, resetResult] = await runContenders<{ success: boolean }>(nextLock,
+            () => updateTeacherNotes(nextId, "บันทึกพร้อมการล้างผล", null),
+            () => reset(version),
+        );
+        expect(resetResult.success).toBe(true);
+        // A successful save happened before the reset, which then cleared it.
+        expect(typeof notes.success).toBe("boolean");
+        expect(await load(nextId)).toMatchObject({ status: "locked", teacherNotes: null, teacherId: null });
+    });
+
+    it.each(["in_progress", "pending_assessment", "completed"] as const)(
+        "still accepts notes on a %s activity", async (status) => {
+            await prisma.activityProgress.update({ where: { id: activityId }, data: { status } });
+            expect((await updateTeacherNotes(activityId, "บันทึกปกติ", null)).success).toBe(true);
+            expect(await load()).toMatchObject({ status, teacherNotes: "บันทึกปกติ", teacherId: users.classTeacher.id });
+        },
+    );
 });
 
 describe("teacher assessment", () => {

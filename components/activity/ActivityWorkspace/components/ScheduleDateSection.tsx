@@ -1,10 +1,11 @@
 "use client";
 
 import { ButtonSpinner } from "@/components/ui/Button";
-import { useId, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useId, type ReactElement } from "react";
 import { CalendarDays, Check, X } from "lucide-react";
-import { updateScheduledDate } from "@/lib/actions/activity/mutations";
+import { ScheduleConflictNotice } from "@/components/activity/ScheduleConflictNotice";
+import { useScheduledDateEditor } from "@/components/activity/useScheduledDateEditor";
+import { formatScheduledDate } from "@/lib/utils/scheduled-date";
 
 interface ScheduleDateSectionProps {
     activityProgressId: string;
@@ -12,8 +13,8 @@ interface ScheduleDateSectionProps {
     status: string;
 }
 
-function formatDateThai(date: Date | string): string {
-    return new Date(date).toLocaleDateString("th-TH", {
+function formatDateThai(date: string): string {
+    return formatScheduledDate(date, {
         weekday: "short",
         month: "long",
         day: "numeric",
@@ -21,63 +22,25 @@ function formatDateThai(date: Date | string): string {
     });
 }
 
-function toInputDateValue(date: Date | string): string {
-    const d = new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-}
-
 /**
  * Section for selecting/editing the scheduled appointment date
  * within the ActivityWorkspace page.
  */
-export function ScheduleDateSection({
+export function ScheduleDateSection(props: ScheduleDateSectionProps): ReactElement {
+    return <ScheduleDateEditor key={props.activityProgressId} {...props} />;
+}
+
+function ScheduleDateEditor({
     activityProgressId,
     currentDate,
     status,
-}: ScheduleDateSectionProps) {
+}: ScheduleDateSectionProps): ReactElement {
     const dateLabelId = useId();
-    const saveLock = useRef(false);
-    const [error, setError] = useState<string | null>(null);
-    const [isEditing, setIsEditing] = useState(false);
-    const [dateValue, setDateValue] = useState(
-        currentDate ? toInputDateValue(currentDate) : "",
-    );
-    const [isPending, startTransition] = useTransition();
-    const router = useRouter();
+    const editor = useScheduledDateEditor(activityProgressId, currentDate);
+    const { savedDate, isEditing, isSaving, error } = editor;
     const isLocked = status === "locked";
     const isCompleted = status === "completed";
     const isDisabled = isLocked || isCompleted;
-
-    const handleSave = (): void => {
-        if (!dateValue || isDisabled || saveLock.current) return;
-        saveLock.current = true;
-        setError(null);
-        startTransition(async () => {
-            try {
-                const result = await updateScheduledDate(activityProgressId, dateValue);
-                if (result.success) {
-                    setIsEditing(false);
-                    router.refresh();
-                } else {
-                    setError(result.error || "เกิดข้อผิดพลาดในการบันทึกวันนัดหมาย");
-                }
-            } catch {
-                setError("เกิดข้อผิดพลาดในการบันทึกวันนัดหมาย");
-            } finally {
-                saveLock.current = false;
-            }
-        });
-    };
-
-    const handleCancel = (): void => {
-        if (saveLock.current) return;
-        setError(null);
-        setDateValue(currentDate ? toInputDateValue(currentDate) : "");
-        setIsEditing(false);
-    };
 
     return (
         <div className="mb-6 rounded-2xl border border-subtle/80 bg-surface/90 p-4 shadow-sm">
@@ -95,11 +58,11 @@ export function ScheduleDateSection({
                                 {isLocked
                                     ? "กิจกรรมยังล็อคอยู่"
                                     : isCompleted
-                                      ? currentDate
-                                          ? formatDateThai(currentDate)
+                                      ? savedDate
+                                          ? formatDateThai(savedDate)
                                           : "กิจกรรมนี้จบแล้ว"
-                                    : currentDate
-                                      ? formatDateThai(currentDate)
+                                    : savedDate
+                                      ? formatDateThai(savedDate)
                                       : "ยังไม่ได้นัดหมาย"}
                             </p>
                         )}
@@ -117,20 +80,20 @@ export function ScheduleDateSection({
                         <input
                             type="date"
                             aria-labelledby={dateLabelId}
-                            value={dateValue}
-                            onChange={(e) => setDateValue(e.target.value)}
+                            value={editor.value}
+                            onChange={(e) => editor.change(e.target.value)}
                             className="min-h-11 w-40 max-w-full rounded-lg lg:min-h-0 border border-control bg-surface px-3 py-1.5 text-sm focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
-                            disabled={isPending}
+                            disabled={isSaving}
                         />
                         <button
                             type="button"
-                            onClick={handleSave}
-                            disabled={isPending || !dateValue}
-                            aria-busy={isPending}
+                            onClick={() => void editor.save()}
+                            disabled={!editor.canSave}
+                            aria-busy={isSaving}
                             className="ui-button ui-button--primary inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg lg:min-h-0 lg:min-w-0 p-1.5 transition-colors"
                             title="บันทึก"
                         >
-                            {isPending ? (
+                            {isSaving ? (
                                 <ButtonSpinner />
                             ) : (
                                 <Check className="w-4 h-4" />
@@ -138,8 +101,8 @@ export function ScheduleDateSection({
                         </button>
                         <button
                             type="button"
-                            onClick={handleCancel}
-                            disabled={isPending}
+                            onClick={editor.cancel}
+                            disabled={isSaving}
                             className="ui-button ui-button--secondary inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-lg lg:min-h-0 lg:min-w-0 transition-colors border"
                             title="ยกเลิก"
                         >
@@ -149,14 +112,15 @@ export function ScheduleDateSection({
                 ) : (
                     <button
                         type="button"
-                        onClick={() => setIsEditing(true)}
+                        onClick={editor.open}
                         className="ui-button ui-button--secondary flex min-h-11 lg:min-h-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
                     >
                         <CalendarDays className="w-3.5 h-3.5" />
-                        {currentDate ? "เปลี่ยนวัน" : "เลือกวันนัดหมาย"}
+                        {savedDate ? "เปลี่ยนวัน" : "เลือกวันนัดหมาย"}
                     </button>
                 )}
             </div>
+            {!isDisabled && <ScheduleConflictNotice editor={editor} />}
             {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
         </div>
     );

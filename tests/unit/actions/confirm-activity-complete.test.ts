@@ -217,6 +217,7 @@ describe("confirmActivityComplete teacher assessment gate", () => {
         const result = await updateScheduledDate(
             "cprogress1",
             "2026-06-10T00:00:00.000Z",
+            null,
         );
 
         expect(result).toEqual({
@@ -288,6 +289,7 @@ describe("confirmActivityComplete teacher assessment gate", () => {
         const result = await updateScheduledDate(
             "cprogress1",
             "2026-06-10T00:00:00.000Z",
+            null,
         );
 
         expect(result).toEqual({
