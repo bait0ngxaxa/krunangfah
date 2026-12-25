@@ -162,7 +162,7 @@ curl --fail --silent --show-error --output /dev/null https://YOUR_DOMAIN/signin
 
 ## Scheduled file cleanup
 
-การลบถาวรบาง workflow จะ enqueue `FileDeletionOutbox` ใน transaction แล้วให้ CLI ลบไฟล์จริงภายหลัง Job ปัจจุบัน:
+การลบถาวร การลบใบงานหรือรูปเยี่ยมบ้าน และการล้างผลโดยผู้ดูแลระบบจะ enqueue `FileDeletionOutbox` ใน transaction แล้วให้ CLI ลบไฟล์จริงภายหลัง ดู[วงจรไฟล์อัปโหลด](engineering/UPLOAD_FILE_LIFECYCLE.md) Job ปัจจุบัน:
 
 - ดึงสูงสุด 50 รายการที่ถึงเวลาในแต่ละรอบ
 - ประมวลผลเรียงตามเวลาสร้าง
