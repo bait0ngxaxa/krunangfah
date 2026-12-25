@@ -1,7 +1,4 @@
-import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
-import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
-import { revalidateStudentsCache } from "@/lib/actions/student/cache";
 import { prisma } from "@/lib/database/prisma";
 import type {
     SystemActivityRecord,
@@ -17,8 +14,8 @@ import {
 } from "./care-records-selects";
 import { staleCareRecordResponse } from "./care-records-concurrency";
 import {
-    CARE_RECORD_FILE_CLEANUP_WARNING_MESSAGE,
-    cleanupSystemCareRecordFiles,
+    deleteWorksheetsAndQueueFiles,
+    revalidateCommittedReset,
 } from "./care-record-file-cleanup";
 import {
     canMutatePhqContext,
@@ -62,7 +59,13 @@ export async function resetSystemActivityProgress(
 
         const row = await resetSelectedActivity(tx, existing, input.expectedUpdatedAt);
         if (!row) return { status: "stale" } as const;
-        const fileUrls = await resetWorksheets(tx, existing);
+        await deleteWorksheetsAndQueueFiles(tx, {
+            activityProgress: {
+                studentId: existing.studentId,
+                phqResultId: existing.phqResultId,
+                activityNumber: { gte: existing.activityNumber },
+            },
+        });
         await lockLaterActivities(tx, existing);
         await createSystemAdminEditEvent({
             tx,
@@ -79,45 +82,23 @@ export async function resetSystemActivityProgress(
                 after: "in_progress",
             }],
         });
-        return { status: "updated", updated: row, fileUrls } as const;
+        return { status: "updated", updated: row } as const;
     });
     if (transactionResult.status === "historical") {
         return { success: false, message: LATEST_CARE_RECORD_ONLY_MESSAGE };
     }
     if (transactionResult.status === "stale") return staleCareRecordResponse();
 
-    const { updated, fileUrls } = transactionResult;
-
-    const hasFileCleanupWarnings = await cleanupSystemCareRecordFiles(fileUrls);
-    await revalidateCarePaths(updated.student.schoolId, updated.studentId);
+    const { updated } = transactionResult;
+    await revalidateCommittedReset(updated.student.schoolId, updated.studentId);
     return {
         success: true,
-        message: hasFileCleanupWarnings
-            ? CARE_RECORD_FILE_CLEANUP_WARNING_MESSAGE
-            : "ล้างผลกิจกรรมและถอยกลับเป็นกำลังดำเนินการแล้ว",
+        message: "ล้างผลกิจกรรมและถอยกลับเป็นกำลังดำเนินการแล้ว",
         updated: toActivityRecord(updated),
     };
 }
 
 type Tx = Prisma.TransactionClient;
-
-async function resetWorksheets(tx: Tx, activity: ActivityRow): Promise<string[]> {
-    const where = {
-        activityProgress: {
-            studentId: activity.studentId,
-            phqResultId: activity.phqResultId,
-            activityNumber: { gte: activity.activityNumber },
-        },
-    };
-    const files = await tx.worksheetUpload.findMany({
-        where,
-        select: { fileUrl: true },
-    });
-    await tx.worksheetUpload.deleteMany({
-        where,
-    });
-    return files.map((file) => file.fileUrl);
-}
 
 async function lockLaterActivities(tx: Tx, activity: ActivityRow): Promise<void> {
     await tx.activityProgress.updateMany({
@@ -166,14 +147,4 @@ async function resetSelectedActivity(
         where: { id: activity.id },
         select: ACTIVITY_SELECT,
     });
-}
-
-async function revalidateCarePaths(
-    schoolId: string,
-    studentId: string,
-): Promise<void> {
-    revalidateStudentsCache(schoolId, studentId);
-    revalidatePath(`/students/${studentId}`);
-    revalidatePath("/admin/system");
-    await revalidateAnalyticsCache(schoolId);
 }

@@ -6,11 +6,11 @@ const prismaMocks = vi.hoisted(() => {
         activityProgress: { updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
         phqResult: { findFirst: vi.fn() },
         systemAdminEvent: { create: vi.fn() },
+        fileDeletionOutbox: { createMany: vi.fn() },
     };
     return {
         activityProgressFindUnique: vi.fn(),
         phqResultFindFirst: vi.fn(),
-        deleteFilesByUrl: vi.fn(),
         transaction: vi.fn(),
         tx,
     };
@@ -41,14 +41,12 @@ vi.mock("@/lib/actions/student/cache", () => ({
     revalidateStudentsCache: vi.fn(),
 }));
 
-vi.mock("@/lib/actions/data-management/file-storage", () => ({
-    deleteFilesByUrl: prismaMocks.deleteFilesByUrl,
-}));
-
 vi.mock("@/lib/utils/logging", () => ({
     logError: logMocks.logError,
 }));
 
+import { revalidatePath } from "next/cache";
+import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { resetSystemActivityProgress } from "@/lib/actions/system-admin/care-records-activity-reset";
 
 const activityId = "cmactivity000000000000001";
@@ -76,7 +74,6 @@ describe("resetSystemActivityProgress", () => {
         prismaMocks.tx.activityProgress.findUniqueOrThrow.mockResolvedValue(
             createActivityRow("in_progress"),
         );
-        prismaMocks.deleteFilesByUrl.mockResolvedValue([]);
     });
 
     it("clears selected and later activity data, then returns selected activity to in_progress", async () => {
@@ -130,10 +127,13 @@ describe("resetSystemActivityProgress", () => {
                 problemType: null,
             }),
         });
-        expect(prismaMocks.deleteFilesByUrl).toHaveBeenCalledWith([
-            "/api/uploads/worksheets/activity-2.png",
-            "/api/uploads/worksheets/activity-3.png",
-        ]);
+        expect(prismaMocks.tx.fileDeletionOutbox.createMany).toHaveBeenCalledWith({
+            data: [
+                { fileUrl: "/api/uploads/worksheets/activity-2.png" },
+                { fileUrl: "/api/uploads/worksheets/activity-3.png" },
+            ],
+            skipDuplicates: true,
+        });
         expect(prismaMocks.tx.systemAdminEvent.create).toHaveBeenCalledWith({
             data: expect.objectContaining({
                 action: "RESET",
@@ -216,9 +216,11 @@ describe("resetSystemActivityProgress", () => {
         expect(prismaMocks.tx.systemAdminEvent.create).not.toHaveBeenCalled();
     });
 
-    it("reports worksheet cleanup warnings after a successful reset", async () => {
-        const warnings = ["ลบไฟล์ไม่สำเร็จ: /api/uploads/worksheets/activity-2.png"];
-        prismaMocks.deleteFilesByUrl.mockResolvedValue(warnings);
+    it("keeps the committed reset successful when cache invalidation fails", async () => {
+        vi.mocked(revalidateAnalyticsCache).mockRejectedValue(new Error("cache down"));
+        vi.mocked(revalidatePath).mockImplementation(() => {
+            throw new Error("cache down");
+        });
 
         const result = await resetSystemActivityProgress(
             { id: activityId, expectedUpdatedAt, reason: "ทดสอบไฟล์ค้าง" },
@@ -230,14 +232,11 @@ describe("resetSystemActivityProgress", () => {
             },
         );
 
-        expect(result).toEqual(expect.objectContaining({
-            success: true,
-            message: "สำเร็จ แต่มีไฟล์บางรายการลบไม่สำเร็จ",
-        }));
-        expect(logMocks.logError).toHaveBeenCalledWith(
-            "System admin care record file cleanup warnings:",
-            warnings,
-        );
+        expect(result.success).toBe(true);
+        // Every invalidation is attempted even though earlier ones failed.
+        expect(revalidatePath).toHaveBeenCalledTimes(2);
+        expect(revalidateAnalyticsCache).toHaveBeenCalledOnce();
+        expect(logMocks.logError).toHaveBeenCalledTimes(3);
     });
 
     it.each(["locked", "in_progress"] as const)(
@@ -262,11 +261,11 @@ describe("resetSystemActivityProgress", () => {
                 message: "ล้างผลกิจกรรมได้เฉพาะกิจกรรมที่เสร็จแล้ว",
             });
             expect(prismaMocks.transaction).not.toHaveBeenCalled();
-            expect(prismaMocks.deleteFilesByUrl).not.toHaveBeenCalled();
+            expect(prismaMocks.tx.fileDeletionOutbox.createMany).not.toHaveBeenCalled();
         },
     );
 
-    it("does not delete worksheet files when the transaction rolls back", async () => {
+    it("fails the reset when the audit event cannot be written", async () => {
         prismaMocks.tx.systemAdminEvent.create.mockRejectedValue(
             new Error("audit failed"),
         );
@@ -283,7 +282,6 @@ describe("resetSystemActivityProgress", () => {
             ),
         ).rejects.toThrow("audit failed");
 
-        expect(prismaMocks.deleteFilesByUrl).not.toHaveBeenCalled();
     });
 
     it("rejects a stale reset without clearing newer activity data or writing an audit event", async () => {
@@ -309,7 +307,7 @@ describe("resetSystemActivityProgress", () => {
         });
         expect(prismaMocks.tx.worksheetUpload.deleteMany).not.toHaveBeenCalled();
         expect(prismaMocks.tx.systemAdminEvent.create).not.toHaveBeenCalled();
-        expect(prismaMocks.deleteFilesByUrl).not.toHaveBeenCalled();
+        expect(prismaMocks.tx.fileDeletionOutbox.createMany).not.toHaveBeenCalled();
     });
 });
 
