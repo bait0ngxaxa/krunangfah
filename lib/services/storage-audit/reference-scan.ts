@@ -87,14 +87,23 @@ function countReferences(scan: CategoryScan, observations: readonly ReferenceObs
     }
 }
 
-/** Reports what two observations agree on. Anything else changed during the audit. */
+/**
+ * Reports what two observations agree on. A dropped suspicion counts as a change only
+ * when the second look succeeded. If that look failed, the file's state is unknown and
+ * the audit is incomplete. Findings that rest on the database alone are still confirmed.
+ */
 function recordConfirmed(
     scan: CategoryScan,
     first: ReferenceObservation,
     second: ReferenceObservation | undefined,
 ): void {
     const confirmed = first.kinds.filter((kind) => second?.kinds.includes(kind));
-    if (confirmed.length < first.kinds.length) scan.report.transientObservations += 1;
+    if (second?.entry?.kind === "inaccessible") {
+        // The first look has already counted a file that it could not inspect either.
+        if (first.entry?.kind !== "inaccessible") scan.report.inaccessibleEntries += 1;
+    } else if (confirmed.length < first.kinds.length) {
+        scan.report.transientObservations += 1;
+    }
     const { fileUrl, recordType, id } = first.reference;
     for (const kind of confirmed) {
         if (kind === "missingLiveFile") scan.report.missingFiles += 1;

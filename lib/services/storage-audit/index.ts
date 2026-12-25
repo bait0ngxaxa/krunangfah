@@ -8,6 +8,7 @@ import {
     inspectStorageLayout,
     nodeAuditFileSystem,
     type AuditFileSystem,
+    type StorageFolder,
     type StorageLayout,
 } from "./file-system";
 import { FindingCollector } from "./findings";
@@ -80,14 +81,39 @@ async function scanCategory(category: ManagedUploadCategory, run: AuditRun): Pro
     judgeCategory(category, run);
 }
 
-/** Detects a folder that was replaced, mounted or unmounted during the audit. */
-async function verifyLayoutUnchanged(run: AuditRun): Promise<void> {
+/** Judges one folder by its state at the end. Returns the code of an unreported change. */
+function judgeFinalFolder(
+    before: StorageFolder,
+    after: StorageFolder,
+    report: CategoryReport,
+): string | null {
+    // The layout failure that made this folder unavailable already describes the event.
+    if (before.state === "available" && after.state !== "unavailable") {
+        return before.identity === after.identity ? null : "CHANGED_DURING_AUDIT";
+    }
+    if (report.directory !== "unused" || after.state === "missing") return null;
+    // The folder was absent when it was scanned, so nothing in it has been checked.
+    report.directory = "unavailable";
+    return after.state === "available" ? "CREATED_DURING_AUDIT" : null;
+}
+
+/**
+ * Inspects the layout once more and adds what is new. Failures from the start stay,
+ * even if the storage has recovered, because the scans ran without it.
+ */
+async function verifyFinalLayout(run: AuditRun): Promise<void> {
     const after = await inspectStorageLayout(run.fileSystem, run.appRoot);
+    const isReported = ({ phase, code }: AuditFailure): boolean =>
+        run.failures.some((failure) => failure.phase === phase && failure.code === code);
+    run.failures.push(...after.failures.filter((failure) => !isReported(failure)));
+
     for (const { category } of MANAGED_UPLOAD_LOCATIONS) {
-        const before = run.layout.folders[category];
-        if (before.state === "available" && before.identity !== after.folders[category].identity) {
-            run.failures.push({ phase: `storage:${category}`, code: "CHANGED_DURING_AUDIT" });
-        }
+        const code = judgeFinalFolder(
+            run.layout.folders[category],
+            after.folders[category],
+            run.categories[category],
+        );
+        if (code) run.failures.push({ phase: `storage:${category}`, code });
     }
 }
 
@@ -118,7 +144,7 @@ export async function runStorageAudit(input: StorageAuditInput): Promise<Storage
     if (databaseTime) {
         for (const { category } of MANAGED_UPLOAD_LOCATIONS) await scanCategory(category, run);
         outbox = await attempt(run.failures, "outbox", () => scanOutbox({ ...run, databaseTime }));
-        await verifyLayoutUnchanged(run);
+        await verifyFinalLayout(run);
     }
     return buildReport({ ...run, startedAt, finishedAt: now(), databaseTime, outbox });
 }
