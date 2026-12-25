@@ -91,6 +91,9 @@ const existingStudent = {
 function mockTransaction(): void {
     mocks.transaction.mockImplementation(async (callback) =>
         callback({
+            $queryRaw: vi.fn(async () => []),
+            user: { findUnique: mocks.userFindUnique },
+            schoolClass: { findMany: mocks.schoolClassFindMany },
             student: {
                 findMany: mocks.studentFindMany,
                 createManyAndReturn: mocks.studentCreateMany,
@@ -98,7 +101,7 @@ function mockTransaction(): void {
             },
             phqResult: {
                 findMany: mocks.phqResultFindMany,
-                createMany: mocks.phqResultCreateMany,
+                createManyAndReturn: mocks.phqResultCreateMany,
             },
             activityProgress: {
                 createMany: mocks.activityProgressCreateMany,
@@ -125,8 +128,8 @@ describe("importStudents identity reconciliation", () => {
         mocks.requireAuth.mockResolvedValue({
             user: { id: "user-1", role: "school_admin" },
         });
-        mocks.userFindUnique.mockResolvedValue({ schoolId: "school-1", teacher: null });
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }]);
+        mocks.userFindUnique.mockResolvedValue({ role: "school_admin", schoolId: "school-1", teacher: null });
+        mocks.schoolClassFindMany.mockResolvedValue([{ id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] }]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
         mocks.startIdempotentOperation.mockResolvedValue({ status: "started", claim: { key: "claimed", ownerToken: "owner" } });
         mocks.completeIdempotentOperation.mockResolvedValue(undefined);
@@ -134,7 +137,9 @@ describe("importStudents identity reconciliation", () => {
         mocks.phqResultFindMany.mockResolvedValue([]);
         mocks.studentCreateMany.mockResolvedValue([]);
         mocks.studentUpdate.mockResolvedValue(existingStudent);
-        mocks.phqResultCreateMany.mockResolvedValue({ count: 1 });
+        mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: object[] }) =>
+            data.map((record, index) => ({ id: `phq-${index}`, ...record })),
+        );
         mockTransaction();
     });
 
@@ -266,7 +271,6 @@ describe("importStudents identity reconciliation", () => {
             .mockResolvedValueOnce([])
             .mockResolvedValueOnce([]);
         mocks.studentCreateMany.mockResolvedValueOnce(createdStudents);
-        mocks.phqResultCreateMany.mockResolvedValueOnce({ count: 2 });
 
         const result = await importStudents(
             [importedRow, secondRow],

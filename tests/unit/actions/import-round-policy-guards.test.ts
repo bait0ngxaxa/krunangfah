@@ -108,25 +108,31 @@ describe("import round policy regression guards", () => {
         vi.clearAllMocks();
         mocks.studentFindMany.mockReset();
         mocks.requireAuth.mockResolvedValue({ user: { id: "user-1", role: "school_admin" } });
-        mocks.userFindUnique.mockResolvedValue({ schoolId: "school-1", teacher: null });
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }, { name: "ม.1/2" }]);
+        mocks.userFindUnique.mockResolvedValue({ role: "school_admin", schoolId: "school-1", teacher: null });
+        mocks.schoolClassFindMany.mockResolvedValue([
+            { id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] },
+            { id: "class-2", name: "ม.1/2", archivedAt: null, terms: [{ id: "term-2" }] },
+        ]);
         mocks.ensureSchoolClassTermsForAcademicYear.mockResolvedValue("ay-1");
         mocks.schoolPhqCount.mockResolvedValue(1);
         mocks.studentCreateMany.mockResolvedValue([]);
         mocks.studentUpdate.mockResolvedValue(existingStudent);
-        mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: unknown[] }) => ({
-            count: data.length,
-        }));
+        mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: object[] }) =>
+            data.map((record, index) => ({ id: `phq-${index}`, ...record })),
+        );
         mocks.activityProgressCreateMany.mockResolvedValue({ count: 0 });
         mocks.transaction.mockImplementation(async (callback) =>
             // No activityProgress reads: a round-2 import must never consult activity completion.
             callback({
+                $queryRaw: vi.fn(async () => []),
+                user: { findUnique: mocks.userFindUnique },
+                schoolClass: { findMany: mocks.schoolClassFindMany },
                 student: {
                     findMany: mocks.studentFindMany,
                     createManyAndReturn: mocks.studentCreateMany,
                     update: mocks.studentUpdate,
                 },
-                phqResult: { findMany: mocks.phqResultFindMany, createMany: mocks.phqResultCreateMany },
+                phqResult: { findMany: mocks.phqResultFindMany, createManyAndReturn: mocks.phqResultCreateMany },
                 activityProgress: { createMany: mocks.activityProgressCreateMany },
             }),
         );
@@ -150,9 +156,9 @@ describe("import round policy regression guards", () => {
         const result = await importStudents([row()], "ay-1", 2);
 
         expect(result).toMatchObject({ success: true, phqCreated: 1, duplicateRoundsSkipped: 0 });
-        expect(mocks.phqResultCreateMany).toHaveBeenCalledWith({
+        expect(mocks.phqResultCreateMany).toHaveBeenCalledWith(expect.objectContaining({
             data: [expect.objectContaining({ studentId: existingStudent.id, assessmentRound: 2 })],
-        });
+        }));
         expect(mocks.activityProgressCreateMany).not.toHaveBeenCalled();
     });
 

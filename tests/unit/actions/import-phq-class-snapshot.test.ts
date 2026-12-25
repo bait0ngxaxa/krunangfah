@@ -92,26 +92,32 @@ describe("import stores the file's class on each PHQ result", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         mocks.requireAuth.mockResolvedValue({ user: { id: "user-1", role: "school_admin" } });
-        mocks.userFindUnique.mockResolvedValue({ schoolId: "school-1", teacher: null });
-        mocks.schoolClassFindMany.mockResolvedValue([{ name: "ม.1/1" }, { name: "ม.1/2" }]);
+        mocks.userFindUnique.mockResolvedValue({ role: "school_admin", schoolId: "school-1", teacher: null });
+        mocks.schoolClassFindMany.mockResolvedValue([
+            { id: "class-1", name: "ม.1/1", archivedAt: null, terms: [{ id: "term-1" }] },
+            { id: "class-2", name: "ม.1/2", archivedAt: null, terms: [{ id: "term-2" }] },
+        ]);
         mocks.studentUpdate.mockResolvedValue(storedStudent);
         mocks.phqResultFindMany.mockImplementation(async ({ where }: {
             where: { assessmentRound: number; studentId: { in: string[] } };
         }) => (where.assessmentRound === 1 && where.studentId.in.includes(storedStudent.id)
             ? [{ studentId: storedStudent.id }]
             : []));
-        mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: unknown[] }) => ({
-            count: data.length,
-        }));
+        mocks.phqResultCreateMany.mockImplementation(async ({ data }: { data: object[] }) =>
+            data.map((record, index) => ({ id: `phq-${index}`, ...record })),
+        );
         mocks.activityProgressCreateMany.mockResolvedValue({ count: 0 });
         mocks.transaction.mockImplementation(async (callback) =>
             callback({
+                $queryRaw: vi.fn(async () => []),
+                user: { findUnique: mocks.userFindUnique },
+                schoolClass: { findMany: mocks.schoolClassFindMany },
                 student: {
                     findMany: mocks.studentFindMany,
                     createManyAndReturn: mocks.studentCreateMany,
                     update: mocks.studentUpdate,
                 },
-                phqResult: { findMany: mocks.phqResultFindMany, createMany: mocks.phqResultCreateMany },
+                phqResult: { findMany: mocks.phqResultFindMany, createManyAndReturn: mocks.phqResultCreateMany },
                 activityProgress: { createMany: mocks.activityProgressCreateMany },
             }),
         );
@@ -140,8 +146,8 @@ describe("import stores the file's class on each PHQ result", () => {
         const result = await importStudents([row({ class: "ม.1/1" })], "ay-1", 2);
 
         expect(result).toMatchObject({ success: true, phqCreated: 1 });
-        expect(mocks.phqResultCreateMany).toHaveBeenCalledWith({
+        expect(mocks.phqResultCreateMany).toHaveBeenCalledWith(expect.objectContaining({
             data: [expect.objectContaining({ studentId: storedStudent.id, className: "ม.1/1" })],
-        });
+        }));
     });
 });

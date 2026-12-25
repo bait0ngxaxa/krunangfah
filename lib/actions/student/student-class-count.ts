@@ -137,6 +137,14 @@ export async function getCurrentAcademicYearId(
     return latestAcademicYear?.id ?? null;
 }
 
+/**
+ * The one order in which a transaction may lock several classes. Imports use it
+ * too, so overlapping writers cannot wait for each other in a circle.
+ */
+export function compareClassLockOrder(left: string, right: string): number {
+    return left.localeCompare(right);
+}
+
 export async function applyStudentClassCountAdjustments(
     tx: Prisma.TransactionClient,
     input: ApplyStudentClassCountAdjustmentsInput,
@@ -144,7 +152,7 @@ export async function applyStudentClassCountAdjustments(
     if (!input.academicYearId || input.adjustments.length === 0) return;
 
     const adjustments = [...input.adjustments].sort((left, right) =>
-        left.className.localeCompare(right.className),
+        compareClassLockOrder(left.className, right.className),
     );
     for (const adjustment of adjustments) {
         await applyClassCountAdjustment(tx, input, adjustment);
