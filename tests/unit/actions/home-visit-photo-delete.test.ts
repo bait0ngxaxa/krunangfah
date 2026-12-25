@@ -49,6 +49,7 @@ describe("deleteHomeVisitPhoto", () => {
         mocks.findUnique.mockResolvedValue({
             homeVisitId: "visit-1",
             fileUrl: "/api/uploads/home-visits/photo.png",
+            idempotencyKey: null,
         });
         mocks.homeVisitFindFirst.mockResolvedValue({
             studentId: "student-1",
@@ -72,6 +73,7 @@ describe("deleteHomeVisitPhoto", () => {
                         findUnique: mocks.findUnique,
                     },
                     user: { findUnique: mocks.userFindUnique },
+                    uploadDeletionTombstone: { createMany: vi.fn() },
                     fileDeletionOutbox: { createMany: mocks.enqueueCleanup },
                 }),
         );

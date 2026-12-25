@@ -24,13 +24,23 @@ vi.mock("@/lib/actions/home-visit-photo.actions", () => ({
     uploadHomeVisitPhoto: vi.fn(), deleteHomeVisitPhoto: vi.fn(),
 }));
 vi.mock("@/lib/utils/image-compression", () => ({ compressImage: async (file: File) => file }));
-vi.mock("@/lib/utils/upload-retry", () => ({
-    retryUpload: async (operation: () => Promise<unknown>) => operation(),
-}));
+// Failures are not repeated automatically, so tests control each attempt.
+const { automaticRetry } = vi.hoisted(() => ({ automaticRetry: { enabled: false } }));
+vi.mock("@/lib/utils/upload-retry", async (importOriginal) => {
+    const { retryUpload } = await importOriginal<typeof import("@/lib/utils/upload-retry")>();
+    return {
+        retryUpload: ((operation, onRetry) =>
+            automaticRetry.enabled ? retryUpload(operation, onRetry) : operation()) as typeof retryUpload,
+    };
+});
 
 const { unconfirmed } = ERROR_MESSAGES.upload;
 const UNCONFIRMED = {
     success: false, message: unconfirmed, error: "UPLOAD_UNCONFIRMED" as const, retryable: true,
+};
+const DELETED = {
+    success: false, message: ERROR_MESSAGES.upload.requestDeleted, error: "UPLOAD_REQUEST_DELETED" as const,
+    retryable: false, refreshRequired: true,
 };
 const picture = (name: string): File => new File(["synthetic"], name, { type: "image/png" });
 const requestIds = (action: typeof uploadWorksheet | typeof uploadHomeVisitPhoto): unknown[] =>
@@ -46,6 +56,7 @@ const press = async (name: string): Promise<void> => {
 };
 
 beforeEach(() => {
+    automaticRetry.enabled = false;
     vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -88,6 +99,24 @@ describe("worksheet upload", () => {
         expect(screen.queryByRole("button", { name: RETRY })).toBeNull();
     });
 
+    it("drops a deleted request and lets the same file be chosen again", async () => {
+        vi.mocked(uploadWorksheet).mockResolvedValueOnce(UNCONFIRMED);
+        await chooseWorksheet("first.png");
+        automaticRetry.enabled = true;
+        vi.mocked(uploadWorksheet).mockResolvedValue(DELETED);
+        await press(RETRY);
+        expect(uploadWorksheet).toHaveBeenCalledTimes(2);
+        expect(toastError).toHaveBeenLastCalledWith(DELETED.message);
+        expect(toastSuccess).not.toHaveBeenCalled();
+        expect(refresh).toHaveBeenCalledOnce();
+        expect(screen.queryByRole("button", { name: RETRY })).toBeNull();
+
+        await chooseWorksheet("first.png");
+        const [first, retry, fresh] = requestIds(uploadWorksheet);
+        expect(retry).toBe(first);
+        expect(fresh).not.toBe(first);
+    });
+
     it("gives a newly chosen file its own request", async () => {
         vi.mocked(uploadWorksheet).mockResolvedValue(UNCONFIRMED);
         await chooseWorksheet("first.png");
@@ -109,6 +138,28 @@ describe("home visit photo upload", () => {
         show = setPhotos;
         return <HomeVisitPhotoUploader homeVisitId="visit" photos={photos} onPhotosChange={setPhotos} />;
     }
+
+    it("drops a deleted request and lets the same file be chosen again", async () => {
+        const { container } = render(<Uploader />);
+        const input = container.querySelector("input[type=file]");
+        if (!input) throw new Error("Photo picker missing");
+        vi.mocked(uploadHomeVisitPhoto).mockResolvedValueOnce(UNCONFIRMED);
+        await choose(input, picture("first.png"));
+        automaticRetry.enabled = true;
+        vi.mocked(uploadHomeVisitPhoto).mockResolvedValue(DELETED);
+        await press(RETRY);
+        expect(uploadHomeVisitPhoto).toHaveBeenCalledTimes(2);
+        expect(screen.getByRole("alert").textContent).toBe(DELETED.message);
+        expect(toastSuccess).not.toHaveBeenCalled();
+        expect(refresh).toHaveBeenCalledOnce();
+        expect(screen.queryByRole("button", { name: RETRY })).toBeNull();
+        expect(screen.queryAllByRole("img", { name: "first.png" })).toEqual([]);
+
+        await choose(input, picture("first.png"));
+        const [first, retry, fresh] = requestIds(uploadHomeVisitPhoto);
+        expect(retry).toBe(first);
+        expect(fresh).not.toBe(first);
+    });
 
     it("recovers a photo that the list already shows without duplicating it", async () => {
         const { container } = render(<Uploader />);

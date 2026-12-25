@@ -222,6 +222,14 @@ curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3000/signi
 curl --fail --silent --show-error --output /dev/null https://YOUR_DOMAIN/signin
 ```
 
+Release ที่เพิ่ม `upload_deletion_tombstones` ควรปิดช่วงที่ process เดิมยังลบหรือรับไฟล์โดยไม่ตรวจตารางใหม่ ให้ build ให้เสร็จก่อน แล้วใช้ลำดับนี้แทน `migrate deploy` และ `pm2 restart` ข้างต้น ดู[เหตุผล](engineering/UPLOAD_FILE_LIFECYCLE.md#deployment)
+
+```bash
+pm2 stop krunangfah
+npx prisma migrate deploy
+pm2 start deploy/pm2/ecosystem.config.js --only krunangfah
+```
+
 ตรวจ sign-in, password reset, invite link และ upload/download ด้วยบัญชีทดสอบตามความเสี่ยงของ release
 
 อย่า `docker compose pull` อัตโนมัติในทุก release เพราะ tags `postgres:16-alpine` และ `redis:7-alpine` สามารถเปลี่ยน image digest ได้ ให้ upgrade data services เป็นงานแยกที่มี backup และ rollback plan

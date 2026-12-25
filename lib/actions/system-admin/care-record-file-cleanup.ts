@@ -3,26 +3,25 @@ import type { Prisma } from "@prisma/client";
 import { revalidateAnalyticsCache } from "@/lib/actions/analytics/cache";
 import { revalidateCommitted } from "@/lib/actions/post-commit-revalidation";
 import { revalidateStudentsCache } from "@/lib/actions/student/cache";
+import { recordUploadDeletion } from "@/lib/services/upload-deletion";
 
 /**
- * Deletes the matching worksheet rows and queues their files in the caller's
- * transaction. The cleanup worker removes the files after the commit.
+ * Deletes the matching worksheet rows, blocks their request IDs and queues their
+ * files in the caller's Serializable transaction, whose snapshot makes the read
+ * and the delete cover the same rows. The cleanup worker removes the files later.
  */
 export async function deleteWorksheetsAndQueueFiles(
     tx: Prisma.TransactionClient,
     where: Prisma.WorksheetUploadWhereInput,
 ): Promise<void> {
-    const files = await tx.worksheetUpload.findMany({
+    const uploads = await tx.worksheetUpload.findMany({
         where,
-        select: { fileUrl: true },
+        select: { fileUrl: true, idempotencyKey: true },
     });
-    if (files.length === 0) return;
+    if (uploads.length === 0) return;
 
     await tx.worksheetUpload.deleteMany({ where });
-    await tx.fileDeletionOutbox.createMany({
-        data: files.map(({ fileUrl }) => ({ fileUrl })),
-        skipDuplicates: true,
-    });
+    await recordUploadDeletion(tx, "worksheet", uploads);
 }
 
 /** Refreshes pages after a reset has committed. */

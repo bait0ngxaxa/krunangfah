@@ -67,8 +67,8 @@ describe("resetSystemActivityProgress", () => {
         prismaMocks.phqResultFindFirst.mockResolvedValue({ id: phqResultId });
         prismaMocks.tx.phqResult.findFirst.mockResolvedValue({ id: phqResultId });
         prismaMocks.tx.worksheetUpload.findMany.mockResolvedValue([
-            { fileUrl: "/api/uploads/worksheets/activity-2.png" },
-            { fileUrl: "/api/uploads/worksheets/activity-3.png" },
+            { fileUrl: "/api/uploads/worksheets/activity-2.png", idempotencyKey: null },
+            { fileUrl: "/api/uploads/worksheets/activity-3.png", idempotencyKey: null },
         ]);
         prismaMocks.tx.activityProgress.updateMany.mockResolvedValue({ count: 1 });
         prismaMocks.tx.activityProgress.findUniqueOrThrow.mockResolvedValue(
@@ -96,7 +96,7 @@ describe("resetSystemActivityProgress", () => {
                     activityNumber: { gte: 2 },
                 },
             },
-            select: { fileUrl: true },
+            select: { fileUrl: true, idempotencyKey: true },
         });
         expect(prismaMocks.tx.worksheetUpload.deleteMany).toHaveBeenCalledWith({
             where: {

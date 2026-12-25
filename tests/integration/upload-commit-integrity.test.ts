@@ -7,7 +7,7 @@ import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { runContenders } from "./helpers/contention";
 import {
     breakCache, cleanUploadFixture, contentOf, expectedFiles, failAfterWrite, filesIn, ids, interceptTransactions,
-    pathOf, photoFlow, pngContent, removeSandbox, sandboxRoot, seedFile, seedUploadFixture, users,
+    loseAcknowledgement, pathOf, photoFlow, pngContent, removeSandbox, sandboxRoot, seedFile, seedUploadFixture, users,
     worksheetFlow, type UploadFlow, type UploadReply,
 } from "./helpers/upload-fixture";
 
@@ -26,21 +26,6 @@ afterEach(async () => {
     await cleanUploadFixture();
 });
 afterAll(removeSandbox);
-
-/** PostgreSQL commits the first transaction that stores a row; its reply never arrives. */
-function loseAcknowledgement(flow: UploadFlow, afterCommit = async (): Promise<unknown> => undefined) {
-    let lost = false;
-    return interceptTransactions(async (run, callback) => {
-        const before = lost ? 0 : (await flow.rows()).length;
-        const result = await run(callback);
-        if (!lost && (await flow.rows()).length > before) {
-            lost = true;
-            await afterCommit();
-            throw new Error("Synthetic lost commit acknowledgement");
-        }
-        return result;
-    });
-}
 
 describe.each([worksheetFlow, photoFlow])("$name upload", (flow) => {
     const seedRow = async (slot: number, key?: string) => {
@@ -253,7 +238,8 @@ describe.each([worksheetFlow, photoFlow])("$name upload", (flow) => {
     });
 
     it("deletes a file once when two deletions overlap", async () => {
-        const { id, fileUrl } = await seedRow(1);
+        const key = randomUUID();
+        const { id, fileUrl } = await seedRow(1, key);
         const replies = await runContenders(
             (tx) => flow.model === "worksheetUpload"
                 ? tx.$queryRaw`SELECT id FROM worksheet_uploads WHERE id = ${id} FOR UPDATE`
@@ -263,6 +249,7 @@ describe.each([worksheetFlow, photoFlow])("$name upload", (flow) => {
         expect(replies.filter(({ success }) => success)).toHaveLength(1);
         expect(await flow.rows()).toEqual([]);
         expect(await prisma.fileDeletionOutbox.count({ where: { fileUrl } })).toBe(1);
+        expect(await prisma.uploadDeletionTombstone.count({ where: { requestId: key } })).toBe(1);
     });
 });
 

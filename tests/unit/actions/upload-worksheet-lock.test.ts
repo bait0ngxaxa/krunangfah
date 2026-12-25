@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
     transactionActivityProgressUpdate: vi.fn(),
     transactionActivityProgressUpdateMany: vi.fn(),
     enqueueCleanup: vi.fn(),
+    tombstoneFindUnique: vi.fn(async () => null),
+    tombstoneCreateMany: vi.fn(),
     unlink: vi.fn(),
     mkdir: vi.fn(),
     writeFile: vi.fn(),
@@ -190,6 +192,10 @@ describe("uploadWorksheet lock", () => {
                         updateMany: mocks.transactionActivityProgressUpdateMany,
                     },
                     fileDeletionOutbox: { createMany: mocks.enqueueCleanup },
+                    uploadDeletionTombstone: {
+                        findUnique: mocks.tombstoneFindUnique,
+                        createMany: mocks.tombstoneCreateMany,
+                    },
                 }),
         );
     });
@@ -489,6 +495,7 @@ describe("uploadWorksheet lock", () => {
         mocks.transactionWorksheetUploadFindUnique.mockResolvedValue({
             activityProgressId: "progress-1",
             fileUrl: "/api/uploads/worksheets/worksheet.png",
+            idempotencyKey: null,
         });
         mocks.verifyStudentActivityAccess.mockResolvedValue({ allowed: true });
         mocks.existsSync.mockReturnValue(true);
@@ -534,6 +541,7 @@ describe("uploadWorksheet lock", () => {
             mocks.transactionWorksheetUploadFindUnique.mockResolvedValue({
                 activityProgressId: "progress-1",
                 fileUrl: "/api/uploads/worksheets/worksheet.png",
+                idempotencyKey: null,
             });
             mocks.transactionActivityProgressFindUnique.mockResolvedValue({
                 id: "progress-1",

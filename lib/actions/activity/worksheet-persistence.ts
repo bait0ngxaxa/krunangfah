@@ -2,6 +2,11 @@ import type { Prisma } from "@prisma/client";
 import { canMutatePhqContext } from "@/lib/actions/care-record-current-policy";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import type { UploadOutcome } from "@/lib/services/upload-candidate";
+import {
+    DELETED_REQUEST_REJECTION,
+    isUploadRequestDeleted,
+    recordUploadDeletion,
+} from "@/lib/services/upload-deletion";
 import type { UserRole } from "@/types/auth.types";
 import { verifyStudentActivityAccess } from "./access";
 import {
@@ -119,7 +124,7 @@ function rejected(
     };
 }
 
-/** Returns the worksheet this request already stored, or null if there is none. */
+/** Returns the worksheet this request stored, a rejection, or null for a new request. */
 export async function replayWorksheetUpload(
     tx: Prisma.TransactionClient,
     request: WorksheetUploadRequest,
@@ -197,10 +202,13 @@ async function replayForActivity(
             uploadedById: true,
         },
     });
-    if (!upload) return null;
-    if (upload.activityProgressId !== activity.id) {
+    if (upload && upload.activityProgressId !== activity.id) {
         return rejected("UPLOAD_REQUEST_ID_INVALID", "คำขออัปโหลดไม่ถูกต้อง");
     }
+    if (await isUploadRequestDeleted(tx, "worksheet", idempotencyKey, upload !== null)) {
+        return DELETED_REQUEST_REJECTION;
+    }
+    if (!upload) return null;
     return finishStoredUpload(tx, activity, upload, upload.uploadedById ?? actor.id);
 }
 
@@ -247,19 +255,16 @@ export async function deleteWorksheetRecord(
 ): Promise<{ deleted: true } | { deleted: false; message: string }> {
     const upload = await tx.worksheetUpload.findUnique({
         where: { id: uploadId },
-        select: { activityProgressId: true, fileUrl: true },
+        select: { activityProgressId: true, fileUrl: true, idempotencyKey: true },
     });
     if (!upload) return { deleted: false, message: "ไม่พบไฟล์ที่ต้องการลบ" };
 
-    const { activityProgressId, fileUrl } = upload;
+    const { activityProgressId } = upload;
     const access = await authorizeWorksheetChange(tx, activityProgressId, actor);
     if (!access.allowed) return { deleted: false, message: access.message };
 
     await tx.worksheetUpload.delete({ where: { id: uploadId } });
-    await tx.fileDeletionOutbox.createMany({
-        data: [{ fileUrl }],
-        skipDuplicates: true,
-    });
+    await recordUploadDeletion(tx, "worksheet", [upload]);
     const remainingCount = await tx.worksheetUpload.count({
         where: { activityProgressId },
     });

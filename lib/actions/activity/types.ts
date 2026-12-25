@@ -45,6 +45,7 @@ export interface UploadWorksheetResult {
         | "UPLOAD_DB_FAILED"
         | "UPLOAD_UNCONFIRMED"
         | "UPLOAD_REQUEST_ID_INVALID"
+        | "UPLOAD_REQUEST_DELETED"
         | "UPLOAD_ACTIVITY_LOCKED"
         | "UPLOAD_ACTIVITY_COMPLETED"
         | "UPLOAD_LIMIT_REACHED"

@@ -134,6 +134,7 @@ describe("uploadWorksheet activity status guard", () => {
                     findUnique: mocks.txActivityProgressFindUnique,
                     updateMany: mocks.txActivityProgressUpdateMany,
                 },
+                uploadDeletionTombstone: { findUnique: async () => null },
                 worksheetUpload: {
                     findMany: mocks.txWorksheetUploadFindMany,
                     findUnique: mocks.txWorksheetUploadFindUnique,

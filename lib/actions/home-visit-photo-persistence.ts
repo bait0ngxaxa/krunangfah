@@ -7,6 +7,11 @@ import type { HomeVisitPhotoUploadResult } from "@/lib/actions/home-visit-photo.
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { verifyStudentAccessForUser } from "@/lib/security/student-access";
 import type { UploadOutcome } from "@/lib/services/upload-candidate";
+import {
+    DELETED_REQUEST_REJECTION,
+    isUploadRequestDeleted,
+    recordUploadDeletion,
+} from "@/lib/services/upload-deletion";
 
 /** Maximum photos per home visit */
 export const MAX_PHOTOS_PER_VISIT = 5;
@@ -116,7 +121,7 @@ function stored(photo: { id: string; fileUrl: string; fileName: string }): Photo
     };
 }
 
-/** Returns the photo this request already stored, or null if there is none. */
+/** Returns the photo this request stored, a rejection, or null for a new request. */
 export async function replayHomeVisitPhoto(
     tx: Prisma.TransactionClient,
     { homeVisitId, idempotencyKey, actorId }: HomeVisitPhotoRequest,
@@ -128,10 +133,13 @@ export async function replayHomeVisitPhoto(
         where: { idempotencyKey },
         select: { id: true, homeVisitId: true, fileName: true, fileUrl: true },
     });
-    if (!photo) return null;
-    return photo.homeVisitId === homeVisitId
-        ? stored(photo)
-        : rejected("UPLOAD_REQUEST_ID_INVALID", "คำขออัปโหลดไม่ถูกต้อง");
+    if (photo && photo.homeVisitId !== homeVisitId) {
+        return rejected("UPLOAD_REQUEST_ID_INVALID", "คำขออัปโหลดไม่ถูกต้อง");
+    }
+    if (await isUploadRequestDeleted(tx, "home_visit_photo", idempotencyKey, photo !== null)) {
+        return DELETED_REQUEST_REJECTION;
+    }
+    return photo && stored(photo);
 }
 
 /** Returns the photo this request already stored, or stores it now. */
@@ -182,7 +190,7 @@ export async function deleteHomeVisitPhotoRecord(
 ): Promise<{ deleted: true; studentId: string } | { deleted: false; message: string }> {
     const photo = await tx.homeVisitPhoto.findUnique({
         where: { id: photoId },
-        select: { homeVisitId: true, fileUrl: true },
+        select: { homeVisitId: true, fileUrl: true, idempotencyKey: true },
     });
     if (!photo) return { deleted: false, message: "ไม่พบรูปภาพที่ต้องการลบ" };
 
@@ -190,9 +198,6 @@ export async function deleteHomeVisitPhotoRecord(
     if (!access.allowed) return { deleted: false, message: access.message };
 
     await tx.homeVisitPhoto.delete({ where: { id: photoId } });
-    await tx.fileDeletionOutbox.createMany({
-        data: [{ fileUrl: photo.fileUrl }],
-        skipDuplicates: true,
-    });
+    await recordUploadDeletion(tx, "home_visit_photo", [photo]);
     return { deleted: true, studentId: access.studentId };
 }

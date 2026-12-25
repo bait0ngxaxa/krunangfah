@@ -62,6 +62,7 @@ export interface HomeVisitPhotoUploadResult {
     error?:
         | "UPLOAD_UNAUTHORIZED"
         | "UPLOAD_REQUEST_ID_INVALID"
+        | "UPLOAD_REQUEST_DELETED"
         | "UPLOAD_FILE_MISSING"
         | "UPLOAD_FILE_TOO_LARGE"
         | "UPLOAD_INVALID_EXTENSION"
@@ -74,6 +75,8 @@ export interface HomeVisitPhotoUploadResult {
         | "UPLOAD_UNCONFIRMED"
         | "UPLOAD_UNKNOWN_ERROR";
     retryable?: boolean;
+    /** The visit changed since the page loaded; the client should resync. */
+    refreshRequired?: boolean;
     photo?: { id: string; fileUrl: string; fileName: string };
 }
 

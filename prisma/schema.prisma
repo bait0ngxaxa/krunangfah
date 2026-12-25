@@ -53,6 +53,11 @@ enum ProblemType {
   external
 }
 
+enum UploadType {
+  worksheet
+  home_visit_photo
+}
+
 enum DataManagementTargetType {
   school
   student
@@ -685,6 +690,17 @@ model HomeVisitPhoto {
 
   @@unique([homeVisitId, slot])
   @@map("home_visit_photos")
+}
+
+// Request IDs of deleted uploads. Kept without expiry so that a late retry cannot
+// store the file again. Has no relation to the upload, which no longer exists.
+model UploadDeletionTombstone {
+  uploadType UploadType
+  requestId  String     @db.Uuid
+  deletedAt  DateTime   @default(now())
+
+  @@id([uploadType, requestId])
+  @@map("upload_deletion_tombstones")
 }
 
 model FileDeletionOutbox {

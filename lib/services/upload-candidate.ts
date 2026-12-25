@@ -31,7 +31,10 @@ type UploadStep<TOutcome> = (tx: Prisma.TransactionClient) => Promise<TOutcome>;
 export interface UploadPersistence<TResult> {
     /** Return the row this request already created, or create it. Must authorize first. */
     save: UploadStep<UploadOutcome<TResult>>;
-    /** Return the row this request already created, or null. Must authorize first. */
+    /**
+     * Return the row this request already created, a rejection such as a deleted
+     * request, or null when the request is unknown. Must authorize first.
+     */
     replay: UploadStep<UploadOutcome<TResult> | null>;
     /**
      * The file URL committed under this request's idempotency key. Used only to
@@ -144,23 +147,30 @@ async function recoverUnknownCommit<TResult>(
     candidate: UploadCandidate,
     persistence: UploadPersistence<TResult>,
 ): Promise<PersistedUpload<TResult>> {
+    let settled: UploadOutcome<TResult> | null = null;
     try {
         const storedFileUrl = await persistence.findStoredFileUrl();
-        if (storedFileUrl !== null) {
-            // The key is unique and this request wrote no other row. If the key's
-            // row has another file, no row can refer to this candidate.
-            if (storedFileUrl !== candidate.fileUrl) await discardUploadCandidate(candidate);
-            const replayed = await runSerializableTransaction(persistence.replay);
-            if (replayed) return { status: "settled", result: replayed.result };
+        // The key is unique and this request wrote no other row. If the key's
+        // row has another file, no row can refer to this candidate.
+        if (storedFileUrl !== null && storedFileUrl !== candidate.fileUrl) {
+            await discardUploadCandidate(candidate);
+        }
+        settled = await runSerializableTransaction(persistence.replay);
+        if (settled && (storedFileUrl !== null || settled.status === "stored")) {
+            return { status: "settled", result: settled.result };
         }
     } catch (error) {
         logError("Failed to reconcile an upload with an unknown commit outcome:", error);
     }
+    // No row was seen, so the file may belong to a commit still in progress or to
+    // an upload that was already deleted and queued. A rejection proves neither.
     // The generated URL holds no personal data and lets an operator find the file.
     logError("Upload is unconfirmed and its file may be unused:", {
         fileUrl: candidate.fileUrl,
     });
-    return { status: "unconfirmed" };
+    return settled
+        ? { status: "settled", result: settled.result }
+        : { status: "unconfirmed" };
 }
 
 /**

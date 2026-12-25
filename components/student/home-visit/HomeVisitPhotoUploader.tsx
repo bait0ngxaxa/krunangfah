@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactElement } from "react";
+import { useRouter } from "next/navigation";
 import { Camera, X, ImageIcon } from "lucide-react";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { compressImage } from "@/lib/utils/image-compression";
@@ -46,6 +47,7 @@ export function HomeVisitPhotoUploader({
     readOnly = false,
     onPendingChange,
 }: HomeVisitPhotoUploaderProps): ReactElement {
+    const router = useRouter();
     const mutationLock = useRef(false);
     const [uploadFeedback, setUploadFeedback] = useState<{ message: string; error: boolean } | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -133,6 +135,7 @@ export function HomeVisitPhotoUploader({
                     result.retryable ? { file, requestId } : null,
                 );
                 reportUploadError(result.message);
+                if (result.refreshRequired) router.refresh();
             }
         } catch {
             // The response was lost, so the photo may already be saved.

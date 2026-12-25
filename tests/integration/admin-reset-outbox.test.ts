@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/database/prisma";
-import { createTestPhqResult, createTestStudent } from "./helpers/seed";
+import { createTestActivityProgress, createTestPhqResult, createTestStudent } from "./helpers/seed";
 import {
-    breakCache, cleanUploadFixture, failAfterWrite, ids, pathOf, removeSandbox, seedFile, seedUploadFixture, users,
+    breakCache, cleanUploadFixture, failAfterWrite, ids, pathOf, removeSandbox, seedFile, seedUploadFixture,
+    uploadWorksheetTo, users,
 } from "./helpers/upload-fixture";
 
 const { resetSystemActivityProgress } = await import("@/lib/actions/system-admin/care-records-activity-reset");
@@ -12,10 +14,10 @@ const { resetSystemPhqResult } = await import("@/lib/actions/system-admin/care-r
 const { processFileDeletionOutbox } = await import("@/lib/services/file-deletion-outbox");
 
 const actor = { id: users.systemAdmin.id, name: "ผู้ดูแล", email: "admin@test.local", role: "system_admin" as const };
-let activities: { id: string; fileUrl: string }[];
+let activities: { id: string; fileUrl: string; key: string | null }[];
 let unrelatedUrl: string;
 
-async function seedActivity(studentId: string, phqResultId: string, activityNumber: number) {
+async function seedActivity(studentId: string, phqResultId: string, activityNumber: number, key: string | null = null) {
     const { id } = await prisma.activityProgress.upsert({
         where: { studentId_phqResultId_activityNumber: { studentId, phqResultId, activityNumber } },
         create: { studentId, phqResultId, activityNumber, status: "completed" },
@@ -24,17 +26,20 @@ async function seedActivity(studentId: string, phqResultId: string, activityNumb
     const fileUrl = await seedFile("worksheets");
     await prisma.worksheetUpload.create({
         data: {
-            activityProgressId: id, worksheetNumber: 1, fileUrl,
+            activityProgressId: id, worksheetNumber: 1, fileUrl, idempotencyKey: key,
             fileName: "synthetic.png", fileType: "image/png", fileSize: 4,
         },
     });
-    return { id, fileUrl };
+    return { id, fileUrl, key };
 }
 
 const allUrls = () => [...activities.map(({ fileUrl }) => fileUrl), unrelatedUrl];
 const jobs = async () => (await prisma.fileDeletionOutbox.findMany({
     where: { fileUrl: { in: allUrls() } }, select: { fileUrl: true },
 })).map(({ fileUrl }) => fileUrl).sort();
+const deletedRequests = async () => (await prisma.uploadDeletionTombstone.findMany({
+    where: { requestId: { in: activities.flatMap(({ key }) => key ?? []) } },
+})).map(({ uploadType, requestId }) => `${uploadType}:${requestId}`).sort();
 const storedUrls = async () => (await prisma.worksheetUpload.findMany({
     where: { fileUrl: { in: allUrls() } }, select: { fileUrl: true },
 })).map(({ fileUrl }) => fileUrl).sort();
@@ -44,6 +49,7 @@ const state = () => Promise.all([
     prisma.phqResult.findMany({ where: { studentId: ids.student } }),
     storedUrls(),
     jobs(),
+    deletedRequests(),
     prisma.systemAdminEvent.count({ where: { targetId: { in: [ids.activity, ids.phq, activities[1].id] } } }),
 ]);
 
@@ -66,7 +72,10 @@ beforeEach(async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await seedUploadFixture();
     activities = [];
-    for (const number of [1, 2, 3]) activities.push(await seedActivity(ids.student, ids.phq, number));
+    // The third upload predates request IDs.
+    for (const [index, key] of [randomUUID(), randomUUID(), null].entries()) {
+        activities.push(await seedActivity(ids.student, ids.phq, index + 1, key));
+    }
     const other = await createTestStudent(ids.school, { studentId: "UPLOAD-2" });
     const otherPhq = await createTestPhqResult(other.id, ids.term, users.schoolAdmin.id);
     unrelatedUrl = (await seedActivity(other.id, otherPhq.id, 1)).fileUrl;
@@ -126,10 +135,41 @@ it("reuses a job that already exists for the same file", async () => {
     expect(await jobs()).toEqual([activities[1].fileUrl, activities[2].fileUrl].sort());
 });
 
+it("does not restore reset worksheets when their uploads are retried", async () => {
+    const [first, second] = activities;
+    expect((await resetActivity(0)).success).toBe(true);
+    expect(await deletedRequests()).toEqual([`worksheet:${first.key}`, `worksheet:${second.key}`].sort());
+    const before = await state();
+    for (const { id, key } of [first, second]) {
+        expect(await uploadWorksheetTo(id, key ?? "")).toMatchObject({
+            success: false, error: "UPLOAD_REQUEST_DELETED", retryable: false, refreshRequired: true,
+        });
+    }
+    expect(await state()).toEqual(before);
+    expect(before[0].map(({ status, teacherId }) => [status, teacherId]))
+        .toEqual([["in_progress", null], ["locked", null], ["locked", null]]);
+
+    expect(await uploadWorksheetTo(first.id, randomUUID())).toMatchObject({ success: true });
+    expect(await uploadWorksheetTo(second.id, randomUUID())).toMatchObject({ error: "UPLOAD_ACTIVITY_LOCKED" });
+});
+
+it("does not restore worksheets of a reset PHQ result, even in a new screening", async () => {
+    const [{ id, key }, second] = activities;
+    expect((await resetPhq()).success).toBe(true);
+    expect(await deletedRequests()).toEqual([`worksheet:${key}`, `worksheet:${second.key}`].sort());
+    expect(await uploadWorksheetTo(id, key ?? "")).toMatchObject({ error: "UPLOAD_ACTIVITY_NOT_FOUND" });
+
+    const phq = await createTestPhqResult(ids.student, ids.term, users.schoolAdmin.id);
+    const activity = await createTestActivityProgress(ids.student, phq.id, 1, { status: "in_progress" });
+    expect(await uploadWorksheetTo(activity.id, key ?? "")).toMatchObject({ error: "UPLOAD_REQUEST_DELETED" });
+    expect(await prisma.worksheetUpload.count({ where: { activityProgressId: activity.id } })).toBe(0);
+    expect(await uploadWorksheetTo(activity.id, randomUUID())).toMatchObject({ success: true });
+});
+
 describe.each([["activity", () => resetActivity(0)], ["PHQ", () => resetPhq()]] as const)(
     "%s reset", (_name, reset) => {
         it.each([
-            ["fileDeletionOutbox", "createMany"], ["systemAdminEvent", "create"],
+            ["uploadDeletionTombstone", "createMany"], ["fileDeletionOutbox", "createMany"], ["systemAdminEvent", "create"],
         ] as const)("rolls back completely when the %s write fails", async (model, method) => {
             const before = await state();
             const fault = failAfterWrite(model, method);

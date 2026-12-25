@@ -142,6 +142,7 @@ describe("uploadHomeVisitPhoto", () => {
                         findUnique: mocks.transactionPhotoFindUnique,
                     },
                     user: { findUnique: mocks.userFindUnique },
+                    uploadDeletionTombstone: { findUnique: async () => null },
                 }),
         );
         mocks.revalidatePath.mockImplementation(() => {

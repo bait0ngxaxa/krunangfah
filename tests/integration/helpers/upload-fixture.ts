@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import type { Prisma } from "@prisma/client";
+import type { Prisma, UploadType } from "@prisma/client";
 import { vi } from "vitest";
 import { prisma } from "@/lib/database/prisma";
 import { createMockUsers, mockSession } from "./auth-mock";
@@ -120,13 +120,14 @@ const { uploadHomeVisitPhoto, deleteHomeVisitPhoto } = await import("@/lib/actio
 
 export interface StoredFile { id: string; fileUrl: string; idempotencyKey: string | null; slot: number }
 export interface UploadReply {
-    success: boolean; message: string; error?: string; retryable?: boolean;
+    success: boolean; message: string; error?: string; retryable?: boolean; refreshRequired?: boolean;
     id?: string; fileUrl?: string;
 }
 export interface UploadFlow {
     name: string;
     folder: "worksheets" | "home-visits";
     model: "worksheetUpload" | "homeVisitPhoto";
+    uploadType: UploadType;
     /** Files that one activity or visit accepts. */
     limit: number;
     upload: (key: string, content?: Buffer) => Promise<UploadReply>;
@@ -148,12 +149,16 @@ function createForm(key: string, content: Buffer): FormData {
     return form;
 }
 
+export async function uploadWorksheetTo(
+    activityId: string, key: string, content = pngContent(key),
+): Promise<UploadReply> {
+    const { worksheet, ...reply } = await uploadWorksheet(activityId, createForm(key, content));
+    return { ...reply, id: worksheet?.id, fileUrl: worksheet?.filePath };
+}
+
 export const worksheetFlow: UploadFlow = {
-    name: "worksheet", folder: "worksheets", model: "worksheetUpload", limit: 2,
-    upload: async (key, content = pngContent(key)) => {
-        const { worksheet, ...reply } = await uploadWorksheet(ids.activity, createForm(key, content));
-        return { ...reply, id: worksheet?.id, fileUrl: worksheet?.filePath };
-    },
+    name: "worksheet", folder: "worksheets", model: "worksheetUpload", uploadType: "worksheet", limit: 2,
+    upload: (key, content) => uploadWorksheetTo(ids.activity, key, content),
     remove: deleteWorksheetUpload,
     rows: async () => (await prisma.worksheetUpload.findMany({
         where: { activityProgressId: ids.activity }, orderBy: { worksheetNumber: "asc" },
@@ -169,7 +174,7 @@ export const worksheetFlow: UploadFlow = {
 };
 
 export const photoFlow: UploadFlow = {
-    name: "home visit photo", folder: "home-visits", model: "homeVisitPhoto", limit: 5,
+    name: "home visit photo", folder: "home-visits", model: "homeVisitPhoto", uploadType: "home_visit_photo", limit: 5,
     upload: async (key, content = pngContent(key)) => {
         const { photo, ...reply } = await uploadHomeVisitPhoto(ids.visit, createForm(key, content));
         return { ...reply, id: photo?.id, fileUrl: photo?.fileUrl };
@@ -205,9 +210,24 @@ export function interceptTransactions(
         wrapper((real) => transaction(real, options), callback)) as never);
 }
 
+/** PostgreSQL commits the first transaction that stores a row; its reply never arrives. */
+export function loseAcknowledgement(flow: UploadFlow, afterCommit = async (): Promise<unknown> => undefined) {
+    let lost = false;
+    return interceptTransactions(async (run, callback) => {
+        const before = lost ? 0 : (await flow.rows()).length;
+        const result = await run(callback);
+        if (!lost && (await flow.rows()).length > before) {
+            lost = true;
+            await afterCommit();
+            throw new Error("Synthetic lost commit acknowledgement");
+        }
+        return result;
+    });
+}
+
 /** Fails one real write inside its transaction, after PostgreSQL has performed it. */
 export function failAfterWrite(
-    model: "worksheetUpload" | "homeVisitPhoto" | "fileDeletionOutbox" | "systemAdminEvent",
+    model: "worksheetUpload" | "homeVisitPhoto" | "fileDeletionOutbox" | "uploadDeletionTombstone" | "systemAdminEvent",
     method: "create" | "createMany",
     before: () => Promise<unknown> = async () => undefined,
 ) {

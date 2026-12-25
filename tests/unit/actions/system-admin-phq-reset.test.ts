@@ -77,7 +77,7 @@ describe("resetSystemPhqResult", () => {
             createPhqRow(phqRound1Id, 1),
         );
         prismaMocks.tx.worksheetUpload.findMany.mockResolvedValue([
-            { fileUrl: "/api/uploads/worksheets/phq-round-1.png" },
+            { fileUrl: "/api/uploads/worksheets/phq-round-1.png", idempotencyKey: null },
         ]);
         prismaMocks.tx.phqResult.updateMany.mockResolvedValue({ count: 1 });
     });
@@ -142,7 +142,7 @@ describe("resetSystemPhqResult", () => {
                     phqResultId: { in: [phqRound2Id] },
                 },
             },
-            select: { fileUrl: true },
+            select: { fileUrl: true, idempotencyKey: true },
         });
         expect(prismaMocks.tx.activityProgress.deleteMany).toHaveBeenCalledWith({
             where: { phqResultId: { in: [phqRound2Id] } },
