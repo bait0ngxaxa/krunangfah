@@ -110,6 +110,7 @@ describe("Integration: contiguous Bangkok academic term boundaries", () => {
             academicYearId,
             visitDate: octoberTwentieth,
             description: "เยี่ยมบ้านปลายเดือนตุลาคม",
+            idempotencyKey: crypto.randomUUID(),
         });
 
         expect(result.status).toBe("success");

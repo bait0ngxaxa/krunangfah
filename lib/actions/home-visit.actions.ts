@@ -10,14 +10,17 @@
 
 "use server";
 
+import { randomInt } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
 import {
-    HOME_VISIT_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
+    HOME_VISIT_REQUEST_KEY_ERROR_MESSAGE,
     createHomeVisitSchema,
     deleteHomeVisitSchema,
+    type CreateHomeVisitInput,
 } from "@/lib/validations/home-visit.validation";
 import { logError } from "@/lib/utils/logging";
 import { handleActionError } from "./error-handler";
@@ -26,15 +29,20 @@ import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
 import { ERROR_MESSAGES } from "@/lib/constants/error-messages";
 import { verifyStudentAccessForUser } from "@/lib/security/student-access";
 import { runSerializableTransaction } from "@/lib/utils/serializable-transaction";
-import { isDateWithinAcademicYear } from "@/lib/utils/academic-year";
 import type { OffsetPagination } from "@/types/pagination.types";
 import type { AcademicYearDateRange } from "@/lib/utils/student-detail-filters";
 import {
     canMutateAcademicYearContext,
     LATEST_CARE_RECORD_ONLY_MESSAGE,
 } from "@/lib/actions/care-record-current-policy";
+import {
+    createOrReplayHomeVisit,
+    isRetryableHomeVisitCreateError,
+    type CreateHomeVisitResult,
+} from "@/lib/actions/home-visit-creation";
 
-const MAX_VISIT_NUMBER_RETRIES = 3;
+const MAX_CREATE_ATTEMPTS = 5;
+const HOME_VISIT_CREATE_ERROR_MESSAGE = "เกิดข้อผิดพลาดในการบันทึกข้อมูล";
 const DEFAULT_HOME_VISIT_PAGE_SIZE = 5;
 const MAX_HOME_VISIT_PAGE_SIZE = 50;
 
@@ -78,30 +86,6 @@ function normalizePaginationParams(
             : DEFAULT_HOME_VISIT_PAGE_SIZE;
 
     return { page: safePage, pageSize: safePageSize };
-}
-
-interface ResolvedAcademicYear {
-    id: string;
-    startDate: Date;
-    endDate: Date;
-}
-
-async function resolveAcademicYear(
-    academicYearId?: string,
-): Promise<ResolvedAcademicYear | null> {
-    if (academicYearId) {
-        const selectedYear = await prisma.academicYear.findUnique({
-            where: { id: academicYearId },
-            select: { id: true, startDate: true, endDate: true },
-        });
-        return selectedYear;
-    }
-
-    const currentYear = await prisma.academicYear.findFirst({
-        where: { isCurrent: true },
-        select: { id: true, startDate: true, endDate: true },
-    });
-    return currentYear;
 }
 
 interface SoftDeleteHomeVisitInput {
@@ -281,178 +265,83 @@ export async function getHomeVisits(
     }
 }
 
-export type CreateHomeVisitResult =
-    | { status: "success"; visitId: string }
-    | { status: "rejected"; message: string }
-    | { status: "unconfirmed" };
-
-/** Create a new home visit record. */
-export async function createHomeVisit(data: {
-    studentId: string;
-    academicYearId?: string;
-    visitDate: Date;
-    description: string;
-    nextScheduledDate?: Date;
-}): Promise<CreateHomeVisitResult> {
+/** Create a home visit, or return the visit this request already created. */
+export async function createHomeVisit(
+    data: CreateHomeVisitInput,
+): Promise<CreateHomeVisitResult> {
     let commitMayHaveStarted = false;
-    let committed: { visitId: string; studentId: string };
+    let result: CreateHomeVisitResult;
     try {
-        const validated = createHomeVisitSchema.parse(data);
-        const session = await requireAuth();
-
-        if (session.user.role === "system_admin") {
+        const { user } = await requireAuth();
+        if (user.role === "system_admin") {
             return {
                 status: "rejected",
                 message: ERROR_MESSAGES.role.systemAdminReadonly("แก้ไขข้อมูล"),
             };
         }
 
-        const userId = session.user.id;
-
-        const { allowed, error } = await verifyStudentAccessForUser({
-            studentId: validated.studentId,
-            userId,
-            userRole: session.user.role,
-            mode: "manage",
-        });
-
-        if (!allowed) {
-            return { status: "rejected", message: error || "ไม่มีสิทธิ์เข้าถึง" };
-        }
-
-        const academicYear = await resolveAcademicYear(
-            validated.academicYearId,
-        );
-        if (!academicYear) {
-            return { status: "rejected", message: "ไม่พบปี/เทอมสำหรับบันทึกนี้" };
-        }
-        if (!isDateWithinAcademicYear(validated.visitDate, academicYear)) {
+        const parsed = createHomeVisitSchema.safeParse(data);
+        if (!parsed.success) {
+            const invalidKey = parsed.error.issues.some(
+                ({ path }) => path[0] === "idempotencyKey",
+            );
             return {
                 status: "rejected",
-                message: HOME_VISIT_ACADEMIC_YEAR_DATE_ERROR_MESSAGE,
+                message: invalidKey
+                    ? HOME_VISIT_REQUEST_KEY_ERROR_MESSAGE
+                    : HOME_VISIT_CREATE_ERROR_MESSAGE,
             };
         }
+        const input = parsed.data;
 
-        // Get teacher info for snapshot
-        const user = await prisma.user.findUnique({
-            where: { id: userId },
-            select: {
-                role: true,
-                teacher: {
-                    select: { firstName: true, lastName: true, advisoryClass: true },
-                },
-            },
-        });
-
-        const teacherName = user?.teacher
-            ? `${user.teacher.firstName} ${user.teacher.lastName}`
-            : "ไม่ระบุ";
-
-        let teacherRole = "ไม่ระบุ";
-        if (user?.role === "school_admin") {
-            teacherRole = "ครูนางฟ้า";
-        } else if (user?.role === "class_teacher" && user.teacher?.advisoryClass) {
-            teacherRole = `ครูประจำชั้น ห้อง ${user.teacher.advisoryClass}`;
-        }
-
-        let visit:
-            | {
-                  id: string;
-              }
-            | undefined;
-
-        for (let attempt = 0; attempt < MAX_VISIT_NUMBER_RETRIES; attempt++) {
+        // Each retry starts a fresh transaction. PostgreSQL cannot read a
+        // winning receipt inside a transaction aborted by a unique violation.
+        for (let attempt = 1; ; attempt++) {
             commitMayHaveStarted = false;
             try {
-                const transactionResult = await prisma.$transaction(
+                result = await prisma.$transaction(
                     async (tx) => {
-                        const isCurrentContext =
-                            await canMutateAcademicYearContext(
-                                validated.studentId,
-                                academicYear.id,
-                                tx,
-                            );
-                        if (!isCurrentContext) {
-                            return { kind: "historical" } as const;
-                        }
-
-                        const visitNumbers = await tx.homeVisit.aggregate({
-                            where: { studentId: validated.studentId },
-                            _max: { visitNumber: true },
-                        });
-
-                        const visitNumber =
-                            (visitNumbers._max.visitNumber ?? 0) + 1;
-
-                        const created = await tx.homeVisit.create({
-                            data: {
-                                studentId: validated.studentId,
-                                academicYearId: academicYear.id,
-                                visitNumber,
-                                visitDate: validated.visitDate,
-                                description: validated.description,
-                                nextScheduledDate: validated.nextScheduledDate,
-                                teacherName,
-                                teacherRole,
-                                createdById: userId,
-                            },
-                            select: { id: true },
-                        });
+                        const outcome = await createOrReplayHomeVisit(tx, input, user);
                         // Prisma commits only after the interactive callback returns.
-                        commitMayHaveStarted = true;
-                        return { kind: "created", created } as const;
+                        commitMayHaveStarted = outcome.status === "success";
+                        return outcome;
                     },
-                    {
-                        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-                    },
+                    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
                 );
-                if (transactionResult.kind === "historical") {
-                    return {
-                        status: "rejected",
-                        message: LATEST_CARE_RECORD_ONLY_MESSAGE,
-                    };
-                }
-                visit = transactionResult.created;
                 break;
-            } catch (txError) {
-                if (
-                    txError instanceof Prisma.PrismaClientKnownRequestError &&
-                    (txError.code === "P2002" || txError.code === "P2034")
-                ) {
-                    // A constraint or serialization rejection confirms no commit.
-                    commitMayHaveStarted = false;
-                    if (attempt < MAX_VISIT_NUMBER_RETRIES - 1) continue;
+            } catch (error) {
+                if (!isRetryableHomeVisitCreateError(error)) throw error;
+                if (attempt >= MAX_CREATE_ATTEMPTS) {
+                    // This attempt rolled back, but a concurrent request with
+                    // the same key may have won. Have the client keep its key.
+                    commitMayHaveStarted = true;
+                    throw error;
                 }
-                throw txError;
+                const backoff = 10 * 2 ** (attempt - 1);
+                await delay(backoff + randomInt(backoff));
             }
         }
-
-        if (!visit) {
-            return { status: "rejected", message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" };
-        }
-
-        committed = { visitId: visit.id, studentId: validated.studentId };
+        if (result.status !== "success") return result;
     } catch (error) {
         return handleActionError<CreateHomeVisitResult>({
             context: "Error creating home visit:",
             error,
             fallback: commitMayHaveStarted
                 ? { status: "unconfirmed" }
-                : { status: "rejected", message: "เกิดข้อผิดพลาดในการบันทึกข้อมูล" },
+                : { status: "rejected", message: HOME_VISIT_CREATE_ERROR_MESSAGE },
         });
     }
 
-    const success = { status: "success", visitId: committed.visitId } as const;
     try {
-        revalidatePath(`/students/${committed.studentId}`);
+        revalidatePath(`/students/${data.studentId}`);
     } catch (error) {
-        return handleActionError({
+        return handleActionError<CreateHomeVisitResult>({
             context: "Error revalidating committed home visit:",
             error,
-            fallback: success,
+            fallback: result,
         });
     }
-    return success;
+    return result;
 }
 
 /**

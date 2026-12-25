@@ -9,6 +9,7 @@ describe("createHomeVisitSchema", () => {
     function validInput(overrides: Record<string, unknown> = {}) {
         return {
             studentId: "cmlxdhmsq003dm6to89zm40sp", // valid CUID
+            idempotencyKey: "3f2b8c1e-5d4a-4c6b-9e7f-0a1b2c3d4e5f",
             visitDate: "2026-02-24",
             description: "เยี่ยมบ้านนักเรียนเรียบร้อย",
             ...overrides,
@@ -79,6 +80,14 @@ describe("createHomeVisitSchema", () => {
     });
 
     // ─── Invalid inputs ───
+
+    it.each([undefined, "", "not-a-uuid", "3f2b8c1e-5d4a-1c6b-9e7f-0a1b2c3d4e5f"])(
+        "should reject request key %s",
+        (idempotencyKey) => {
+            const result = createHomeVisitSchema.safeParse(validInput({ idempotencyKey }));
+            expect(result.success).toBe(false);
+        },
+    );
 
     it("should reject invalid studentId (not CUID)", () => {
         const result = createHomeVisitSchema.safeParse(

@@ -9,12 +9,13 @@
 
 "use server";
 
-import { createHash, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/database/prisma";
 import { requireAuth } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
+import { hashRequest } from "@/lib/utils/request-hash";
 import { logError } from "@/lib/utils/logging";
 import { handleActionError, handleQueryError } from "./error-handler";
 import { queryEmpty, querySuccess, type QueryResult } from "./query-result";
@@ -392,10 +393,6 @@ async function createOrReplayCounseling(
     });
 
     return { success: true, session };
-}
-
-function hashRequest(parts: string[]): string {
-    return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 }
 
 function fingerprintCreation(
