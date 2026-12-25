@@ -84,6 +84,7 @@ export function useActivityWorkspace({
         studentId,
         phqResultId,
         returnContext,
+        activityProgress,
         currentProgress,
         notes: useTeacherNotesDraft(currentProgress),
         worksheetLockRef: worksheetLock,

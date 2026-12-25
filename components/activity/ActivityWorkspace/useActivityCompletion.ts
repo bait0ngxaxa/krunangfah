@@ -11,6 +11,7 @@ import type { TeacherNotesDraft } from "./useTeacherNotesDraft";
 
 interface ActivityCompletionOptions
     extends Pick<ActivityWorkspaceProps, "studentId" | "phqResultId" | "returnContext"> {
+    activityProgress: ActivityProgressData[];
     currentProgress: ActivityProgressData | undefined;
     notes: TeacherNotesDraft;
     /** Shared with worksheet uploads and deletes, which must not overlap completion. */
@@ -29,24 +30,61 @@ export interface ActivityCompletion {
     returnToEdit: () => void;
 }
 
+/** One completion attempt and the workspace it was started from. */
+interface CompletionOperation {
+    workspaceKey: string;
+    progressId: string;
+}
+
+interface WorkspaceSnapshot {
+    workspaceKey: string;
+    currentId: string | undefined;
+    completedIds: ReadonlySet<string>;
+}
+
+/**
+ * Completing an activity moves the workspace on to the next one, sometimes
+ * before its own response is handled. That is still the same operation, so an
+ * activity that is no longer current stays relevant once it shows as completed.
+ */
+function isOperationRelevant(
+    { workspaceKey, progressId }: CompletionOperation,
+    latest: WorkspaceSnapshot,
+): boolean {
+    return (
+        latest.workspaceKey === workspaceKey &&
+        (latest.currentId === progressId || latest.completedIds.has(progressId))
+    );
+}
+
 /**
  * Completing an activity leaves the page and drops any notes draft, so unsaved
  * text needs a decision first. Notes and completion are separate server
  * actions: saved notes stay saved when completion then fails.
+ *
+ * Each attempt owns the shared lock. When the student, screening, return context
+ * or activity changes underneath it, the attempt loses the lock at once and its
+ * late response may no longer navigate, refresh, notify or unlock anything.
  */
 export function useActivityCompletion({
     studentId,
     phqResultId,
     returnContext,
+    activityProgress,
     currentProgress,
     notes,
     worksheetLockRef,
 }: ActivityCompletionOptions): ActivityCompletion {
     const router = useRouter();
     const mounted = useRef(false);
-    const completing = useRef(false);
+    const operation = useRef<CompletionOperation | null>(null);
     const conflictNoticeRef = useRef<HTMLDivElement>(null);
-    const currentId = useRef(currentProgress?.id);
+    const workspaceKey = JSON.stringify([studentId, phqResultId, returnContext]);
+    const latest = useRef<WorkspaceSnapshot>({
+        workspaceKey,
+        currentId: currentProgress?.id,
+        completedIds: new Set(),
+    });
     const [isConfirming, setIsConfirming] = useState(false);
     const [decisionFor, setDecisionFor] = useState<string | null>(null);
     const [conflictFocusCount, setConflictFocusCount] = useState(0);
@@ -56,8 +94,20 @@ export function useActivityCompletion({
         return () => { mounted.current = false; };
     }, []);
     useLayoutEffect(() => {
-        currentId.current = currentProgress?.id;
-    }, [currentProgress?.id]);
+        latest.current = {
+            workspaceKey,
+            currentId: currentProgress?.id,
+            completedIds: new Set(
+                activityProgress
+                    .filter(({ status }) => status === "completed")
+                    .map(({ id }) => id),
+            ),
+        };
+        if (!operation.current || isOperationRelevant(operation.current, latest.current)) return;
+        operation.current = null;
+        worksheetLockRef.current = false;
+        setIsConfirming(false);
+    }, [workspaceKey, currentProgress?.id, activityProgress, worksheetLockRef]);
     useEffect(() => {
         // Runs after the notice has rendered, including one a save just raised.
         if (conflictFocusCount > 0) conflictNoticeRef.current?.focus();
@@ -65,20 +115,26 @@ export function useActivityCompletion({
 
     const showConflict = (): void => setConflictFocusCount((count) => count + 1);
 
-    const saveDraft = async (progressId: string): Promise<boolean> => {
+    const isActive = (current: CompletionOperation): boolean =>
+        mounted.current &&
+        operation.current === current &&
+        isOperationRelevant(current, latest.current);
+
+    const saveDraft = async (current: CompletionOperation): Promise<boolean> => {
         const { status } = await notes.save();
-        if (!mounted.current) return false;
-        if (status === "conflict") showConflict();
+        // Another student or screening is on screen, so say nothing here.
+        if (!mounted.current || latest.current.workspaceKey !== current.workspaceKey) return false;
+        if (status === "conflict" && isActive(current)) showConflict();
         if (status !== "saved") return false;
-        if (currentId.current === progressId) return true;
+        if (isActive(current) && latest.current.currentId === current.progressId) return true;
         toast.error("กิจกรรมนี้เปลี่ยนไปแล้ว กรุณาตรวจสอบก่อนยืนยันอีกครั้ง");
         return false;
     };
 
     /** True once navigation has started. */
-    const confirmAndNavigate = async (progressId: string): Promise<boolean> => {
-        const result = await confirmActivityComplete(progressId);
-        if (!mounted.current) return false;
+    const confirmAndNavigate = async (current: CompletionOperation): Promise<boolean> => {
+        const result = await confirmActivityComplete(current.progressId);
+        if (!isActive(current)) return false;
         if (!result.success || !result.activityNumber) {
             toast.error(result.error || "เกิดข้อผิดพลาด");
             if (result.refreshRequired) router.refresh();
@@ -107,20 +163,21 @@ export function useActivityCompletion({
     const complete = async (saveFirst: boolean): Promise<void> => {
         setDecisionFor(null);
         if (!currentProgress || isBlocked()) return;
-        const progressId = currentProgress.id;
+        const current: CompletionOperation = { workspaceKey, progressId: currentProgress.id };
         worksheetLockRef.current = true;
-        completing.current = true;
+        operation.current = current;
         setIsConfirming(true);
         let navigated = false;
         try {
-            const ready = !saveFirst || (await saveDraft(progressId));
-            navigated = ready && (await confirmAndNavigate(progressId));
+            const ready = !saveFirst || (await saveDraft(current));
+            navigated = ready && (await confirmAndNavigate(current));
         } catch {
-            if (mounted.current) toast.error("เกิดข้อผิดพลาด");
+            if (isActive(current)) toast.error("เกิดข้อผิดพลาด");
         } finally {
-            if (!navigated) {
+            // A replaced attempt no longer owns the lock and must leave it alone.
+            if (!navigated && operation.current === current) {
                 worksheetLockRef.current = false;
-                completing.current = false;
+                operation.current = null;
                 setIsConfirming(false);
             }
         }
@@ -141,13 +198,13 @@ export function useActivityCompletion({
         notes: {
             ...notes,
             change: (value) => {
-                if (!completing.current) notes.change(value);
+                if (!operation.current) notes.change(value);
             },
             discard: () => {
-                if (!completing.current) notes.discard();
+                if (!operation.current) notes.discard();
             },
             save: async () =>
-                completing.current ? { status: "busy" } : notes.save(),
+                operation.current ? { status: "busy" } : notes.save(),
         },
         isConfirming,
         isDecisionOpen: decisionFor !== null && decisionFor === currentProgress?.id,

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActivityWorkspace } from "@/components/activity/ActivityWorkspace/ActivityWorkspace";
 import type { ActivityProgressData } from "@/components/activity/ActivityWorkspace/types";
-import { confirmActivityComplete, updateTeacherNotes } from "@/lib/actions/activity";
+import { confirmActivityComplete, deleteWorksheetUpload, updateTeacherNotes } from "@/lib/actions/activity";
 
 const { push, refresh, toastError, toastSuccess } = vi.hoisted(() => ({
     push: vi.fn(), refresh: vi.fn(), toastError: vi.fn(), toastSuccess: vi.fn(),
@@ -57,6 +57,7 @@ const type = (value = DRAFT) => fireEvent.change(field(), { target: { value } })
 const dialog = () => screen.queryByRole("alertdialog");
 const COMPLETE = "ยืนยันจบกิจกรรม";
 const SAVE_AND_COMPLETE = "บันทึกและจบกิจกรรม";
+const COMPLETING = "กำลังบันทึก…";
 const DISCARD = "ทิ้งข้อความและจบกิจกรรม";
 
 /** The teacher is still here, with the draft intact and every control usable. */
@@ -331,5 +332,144 @@ describe("overlapping operations", () => {
         click(COMPLETE);
         expect(dialog()).not.toBeNull();
         expect(screen.queryByRole("button", { name: SAVE_AND_COMPLETE })).toBeNull();
+    });
+});
+
+describe("a completion that outlives its workspace", () => {
+    interface View { student?: string; phq?: string; year?: string; progress: ActivityProgressData[] }
+    const view = ({ student = "student", phq = "phq", year, progress }: View) => (
+        <ActivityWorkspace studentId={student} studentName="นักเรียนทดสอบ" riskLevel="orange"
+            activityProgress={progress} phqResultId={phq} returnContext={{ year }} />
+    );
+    const done = (progress: ActivityProgressData) => ({ ...progress, status: "completed" });
+    const other = (id: string, activityNumber = 2) => ({ ...activity(activityNumber), id });
+    const start = { progress: [activity(2), { ...activity(3), status: "locked" }] };
+    const success: Confirmed = { success: true, activityNumber: 2 };
+
+    const changes: [string, View][] = [
+        ["student", { student: "other", progress: [other("other-student")] }],
+        ["screening", { phq: "newer", progress: [other("other-screening")] }],
+        ["return context", { ...start, year: "2569" }],
+        ["activity, after an admin reset", { progress: [activity(1), { ...activity(2), status: "locked" }] }],
+    ];
+    const outcomes: [string, (pending: PromiseWithResolvers<Confirmed>) => void][] = [
+        ["succeeds", (pending) => pending.resolve(success)],
+        ["is refused", (pending) => pending.resolve({ success: false, error: "ปฏิเสธ", refreshRequired: true })],
+        ["is lost", (pending) => pending.reject(new Error("offline"))],
+    ];
+    const cases = changes.flatMap(([change, next]) =>
+        outcomes.map(([outcome, settle]) => ({ change, next, outcome, settle })));
+
+    function begin(): { pending: PromiseWithResolvers<Confirmed>; show: (next: View) => void } {
+        const pending = Promise.withResolvers<Confirmed>();
+        confirm.mockReturnValueOnce(pending.promise);
+        const { rerender } = render(view(start));
+        click(COMPLETE);
+        expect(button(COMPLETING).disabled).toBe(true);
+        return { pending, show: (next) => rerender(view(next)) };
+    }
+    function expectSilence(): void {
+        for (const effect of [push, refresh, toastError, toastSuccess]) expect(effect).not.toHaveBeenCalled();
+    }
+
+    it.each(cases)("stays silent when the $change changes and it $outcome", async ({ next, settle }) => {
+        const { pending, show } = begin();
+        show(next);
+        // The new workspace is usable at once, and its draft survives the old response.
+        type("ร่างใหม่");
+        await act(async () => settle(pending));
+        expectSilence();
+        expect(field().value).toBe("ร่างใหม่");
+        expect(button(COMPLETE).disabled).toBe(false);
+    });
+
+    it("still navigates when its own success advanced the workspace first", async () => {
+        const { pending, show } = begin();
+        show({ progress: [done(activity(2)), activity(3)] });
+        await act(async () => pending.resolve(success));
+        expect(push).toHaveBeenCalledTimes(1);
+        const url = new URL(push.mock.calls[0][0], "https://example.test");
+        expect(url.pathname).toBe("/students/student/help/start/encouragement");
+        expect(url.searchParams.get("activity")).toBe("2");
+        expect(url.searchParams.get("phqResultId")).toBe("phq");
+    });
+
+    it("keeps the return context in the next page's address", async () => {
+        render(view({ ...start, year: "2569" }));
+        click(COMPLETE);
+        await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+        expect(new URL(push.mock.calls[0][0], "https://example.test").searchParams.get("year")).toBe("2569");
+    });
+
+    it("cannot release or finish a newer completion", async () => {
+        const { pending: older, show } = begin();
+        show({ student: "other", progress: [other("newer")] });
+        const newer = Promise.withResolvers<Confirmed>();
+        confirm.mockReturnValueOnce(newer.promise);
+        click(COMPLETE);
+        expect(confirm).toHaveBeenLastCalledWith("newer");
+
+        await act(async () => older.resolve(success));
+        expectSilence();
+        expect(button(COMPLETING).disabled).toBe(true);
+        type("ห้ามพิมพ์ระหว่างยืนยัน");
+        expect(field().value).toBe("");
+
+        await act(async () => newer.resolve(success));
+        expect(push).toHaveBeenCalledTimes(1);
+        expect(push.mock.calls[0][0]).toContain("/students/other/");
+    });
+
+    it("cannot release a worksheet deletion started in the new workspace", async () => {
+        const { pending, show } = begin();
+        show({ student: "other", progress: [other("newer")] });
+        const removal = Promise.withResolvers<{ success: boolean; message: string }>();
+        vi.mocked(deleteWorksheetUpload).mockReturnValueOnce(removal.promise);
+        fireEvent.click(screen.getAllByTitle("ลบไฟล์")[0]);
+        fireEvent.click(screen.getAllByRole("button", { name: "ลบไฟล์" }).at(-1) as HTMLElement);
+        expect(deleteWorksheetUpload).toHaveBeenCalledTimes(1);
+        await act(async () => pending.resolve(success));
+        click(COMPLETE);
+        expect(confirm).toHaveBeenCalledTimes(1);
+        await act(async () => removal.resolve({ success: true, message: "ลบแล้ว" }));
+    });
+
+    it.each(changes.slice(0, 2))("does not complete or announce notes saved before the %s changed", async (_name, next) => {
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        const { rerender } = render(view(start));
+        type();
+        click(COMPLETE);
+        click(SAVE_AND_COMPLETE);
+        rerender(view(next));
+        await act(async () => pending.resolve(savedResult));
+        expect(confirm).not.toHaveBeenCalled();
+        expectSilence();
+        expect(field().value).toBe("");
+        expect(button(COMPLETE).disabled).toBe(false);
+    });
+
+    it("tells the teacher when the activity moved on while notes were saving", async () => {
+        const pending = Promise.withResolvers<Saved>();
+        save.mockReturnValueOnce(pending.promise);
+        const { rerender } = render(view(start));
+        type();
+        click(COMPLETE);
+        click(SAVE_AND_COMPLETE);
+        rerender(view({ progress: [done(activity(2)), activity(3)] }));
+        await act(async () => pending.resolve(savedResult));
+        expect(confirm).not.toHaveBeenCalled();
+        expect(toastError).toHaveBeenCalledExactlyOnceWith("กิจกรรมนี้เปลี่ยนไปแล้ว กรุณาตรวจสอบก่อนยืนยันอีกครั้ง");
+        expect(button(COMPLETE).disabled).toBe(false);
+    });
+
+    it("refreshes after notes are refused because the activity was relocked", async () => {
+        render(view(start));
+        type();
+        save.mockResolvedValueOnce({ success: false, error: "กิจกรรมล็อก", refreshRequired: true });
+        click("บันทึก");
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+        expect(toastError).toHaveBeenCalledExactlyOnceWith("กิจกรรมล็อก");
+        expect(field().value).toBe(DRAFT);
     });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateTeacherNotes } from "@/lib/actions/activity";
@@ -44,12 +44,16 @@ export function useTeacherNotesDraft(
     const router = useRouter();
     const saveLock = useRef(false);
     const mounted = useRef(false);
+    const currentId = useRef(progress?.id);
     const [isSaving, setIsSaving] = useState(false);
     const [stored, setStored] = useState<DraftState | null>(null);
     useEffect(() => {
         mounted.current = true;
         return () => { mounted.current = false; };
     }, []);
+    useLayoutEffect(() => {
+        currentId.current = progress?.id;
+    }, [progress?.id]);
 
     const savedNotes = progress?.teacherNotes ?? null;
     const draft = stored && stored.progressId === progress?.id ? stored : null;
@@ -74,6 +78,13 @@ export function useTeacherNotesDraft(
         setIsSaving(true);
         const progressId = progress.id;
         const baseline = draft ? draft.baseline : savedNotes;
+        // A late response must not announce, refresh or replace another activity's work.
+        const isOnScreen = (): boolean =>
+            mounted.current && currentId.current === progressId;
+        const storeOwnDraft = (next: DraftState): void =>
+            setStored((latest) =>
+                latest === null || latest.progressId === progressId ? next : latest,
+            );
         try {
             const result = await updateTeacherNotes(progressId, value, baseline);
             // A retry after a lost response finds this exact text already saved.
@@ -82,23 +93,24 @@ export function useTeacherNotesDraft(
                 result.code === "STALE_DATA" &&
                 result.latest.teacherNotes === value;
             if (result.success || alreadySaved) {
-                if (mounted.current) {
-                    setStored({ progressId, value, baseline: value, conflict: null });
+                storeOwnDraft({ progressId, value, baseline: value, conflict: null });
+                if (isOnScreen()) {
                     toast.success("บันทึกโน๊ตสำเร็จ");
                     router.refresh();
                 }
                 return { status: "saved" };
             }
             if (result.code === "STALE_DATA") {
-                setStored({ progressId, value, baseline, conflict: result.latest });
+                storeOwnDraft({ progressId, value, baseline, conflict: result.latest });
                 return { status: "conflict" };
             }
-            if (mounted.current) {
+            if (isOnScreen()) {
                 toast.error(result.error || "เกิดข้อผิดพลาดในการบันทึก");
+                if (result.refreshRequired) router.refresh();
             }
             return { status: "rejected" };
         } catch {
-            if (mounted.current) toast.error("เกิดข้อผิดพลาดในการบันทึก");
+            if (isOnScreen()) toast.error("เกิดข้อผิดพลาดในการบันทึก");
             return { status: "unconfirmed" };
         } finally {
             saveLock.current = false;
